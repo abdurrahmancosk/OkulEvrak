@@ -385,6 +385,24 @@ class EkranGoruntuleriTest {
     }
 
     @Test
+    fun tutanakVeYedek() {
+        runBlocking {
+            db.belgeDao().ekle(com.okulevrak.app.data.model.Belge(tur = com.okulevrak.app.data.model.BelgeTuru.ZUMRE,
+                baslik = "1. Dönem Başı Matematik Zümre Toplantısı", tarih = LocalDate.of(2026, 9, 10), dosyaAdi = "a.pdf"))
+            db.belgeDao().ekle(com.okulevrak.app.data.model.Belge(tur = com.okulevrak.app.data.model.BelgeTuru.SUBE_OGRETMENLER_KURULU,
+                baslik = "9-C Şube Öğretmenler Kurulu", tarih = LocalDate.of(2026, 11, 26), dosyaAdi = "b.jpg"))
+        }
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("HZ-B")
+        git("diger", "Toplantı tutanakları")
+        kaydet("49-diger")
+        git("diger/tutanak", "Zümre Toplantısı")
+        kaydet("50-tutanaklar")
+        git("diger/yedek", "Yedekten geri yükle")
+        kaydet("51-yedek")
+    }
+
+    @Test
     fun paketOnizleme() {
         compose.setContent {
             OkulEvrakTheme {

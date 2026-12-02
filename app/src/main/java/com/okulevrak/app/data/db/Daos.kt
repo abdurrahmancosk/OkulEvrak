@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
 import com.okulevrak.app.data.model.Ayar
+import com.okulevrak.app.data.model.Belge
 import com.okulevrak.app.data.model.KulupEtkinlik
 import com.okulevrak.app.data.model.KulupPlanSatiri
 import com.okulevrak.app.data.model.KulupOgrencisi
@@ -410,6 +411,24 @@ interface PlanDao {
            AND id NOT IN (SELECT yillikPlanId FROM SinifDers WHERE yillikPlanId IS NOT NULL)"""
     )
     suspend fun sahipsizleriSil(yilId: Long)
+}
+
+@Dao
+interface BelgeDao {
+    @Query("SELECT * FROM Belge ORDER BY tarih DESC, id DESC")
+    fun belgeler(): Flow<List<Belge>>
+
+    @Query("SELECT * FROM Belge WHERE id = :id")
+    fun belge(id: Long): Flow<Belge?>
+
+    @Insert
+    suspend fun ekle(belge: Belge): Long
+
+    @Update
+    suspend fun guncelle(belge: Belge)
+
+    @Query("DELETE FROM Belge WHERE id = :id")
+    suspend fun sil(id: Long)
 }
 
 @Dao

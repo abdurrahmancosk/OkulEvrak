@@ -225,7 +225,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
 | 8 ✅ | Günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme ve paylaşma (Gemini ile zenginleştirme 7. aşamada) | 0.6.0 |
 | 9 ✅ | Kulüpler: çok öğretmen, öğrenci listesi (Excel, e-Okul web çıktısı, yapıştırma), yıllık çalışma planı (şablonlu), etkinlik kaydı, aylık/dönem/yıl sonu raporları (PDF/Word) | 0.7.0 |
-| 10 | Toplantı tutanakları, yedekleme, cilalama | |
+| 10 ✅ | Toplantı tutanakları (PDF/fotoğraf yükle, uygulama içinde görüntüle, paylaş), yedekleme ve geri yükleme (.zip) | 0.8.0 |
 
 Her aşama sonunda APK yayımlanır ve telefonda denenir.
 

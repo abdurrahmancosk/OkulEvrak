@@ -20,7 +20,7 @@ import com.okulevrak.app.data.model.*
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
     ],
-    version = 5,
+    version = OkulEvrakDatabase.SURUM,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -37,8 +37,11 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun planDao(): PlanDao
     abstract fun ayarDao(): AyarDao
     abstract fun gunlukPlanDao(): GunlukPlanDao
+    abstract fun belgeDao(): BelgeDao
 
     companion object {
+        const val SURUM = 5
+
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
         val GOC_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {

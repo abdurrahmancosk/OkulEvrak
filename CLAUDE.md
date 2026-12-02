@@ -55,6 +55,11 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - Kurulum paketi yeniden yüklenince kulüpler silinmez, yeni yıla taşınır. Öğrenci adları yalnızca telefonda tutulur.
 - Kullanıcı etkinlikleri elle doldurmak istemiyor: etkinlik kayıtları yıllık plandan kendiliğinden üretilir (`KulupEtkinlikUretici`, `KulupDoldurucu`; kulüp günü ayarlanabilir), raporlar hazır gelir. Kullanıcının öğrenci listesi kişisel pakette (`kulupler[].ogrenciler`).
 
+## Tutanaklar ve yedekleme
+
+- Tutanaklar (`belge/Tutanaklar.kt`) `files/belgeler/` altına kopyalanır, `Belge` tablosunda tutulur; PDF'ler `PdfRenderer` ile uygulama içinde gösterilir.
+- `yedek/Yedekleme.kt`: veritabanı (WAL boşaltılarak), belgeler ve tercih dosyası tek .zip; geri yüklemede şema sürümü daha yeni yedek reddedilir, uygulama yeniden başlatılır. Yeni bir veri dosyası eklenirse yedeğe de eklenmeli.
+
 ## Kullanıcı kararları (geri getirmeyin)
 
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.
