@@ -1,6 +1,7 @@
 package com.okulevrak.app
 
 import android.app.Application
+import com.okulevrak.app.bildirim.Bildirimler
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.DersSaati
@@ -26,6 +27,7 @@ class OkulEvrakApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Bildirimler.kanallariOlustur(this)
         uygulamaKapsami.launch {
             ilkAcilisHazirla()
             gomuluPlanlariUygula()

@@ -28,13 +28,16 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.ui.screens.BugunEkrani
+import com.okulevrak.app.ui.screens.DefterEkrani
 import com.okulevrak.app.ui.screens.DersAyrintiEkrani
 import com.okulevrak.app.ui.screens.plan.PlanDetayEkrani
 import com.okulevrak.app.ui.screens.plan.PlanListesiEkrani
 import com.okulevrak.app.ui.screens.YakindaEkrani
+import com.okulevrak.app.ui.screens.diger.BildirimEkrani
 import com.okulevrak.app.ui.screens.diger.DersSaatleriEkrani
 import com.okulevrak.app.ui.screens.diger.DigerEkrani
 import com.okulevrak.app.ui.screens.diger.DigerSayfa
+import com.okulevrak.app.ui.screens.diger.NobetEkrani
 import com.okulevrak.app.ui.screens.diger.PaketEkrani
 import com.okulevrak.app.ui.screens.diger.ProfilEkrani
 import com.okulevrak.app.ui.screens.diger.SiniflarEkrani
@@ -64,7 +67,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                     Sekme.entries.forEach { s ->
                         NavigationBarItem(
                             selected = aktifRota == s.rota || aktifRota.startsWith(s.rota + "/") ||
-                                (s == Sekme.BUGUN && aktifRota.startsWith("ders/")),
+                                (s == Sekme.BUGUN && (aktifRota.startsWith("ders/") || aktifRota == "defter")),
                             onClick = {
                                 nav.navigate(s.rota) {
                                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -80,7 +83,12 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
             },
         ) { ic ->
             NavHost(nav, startDestination = baslangic, modifier = Modifier.padding(ic)) {
-                composable(Sekme.BUGUN.rota) { BugunEkrani(onDersAc = { t, no -> nav.navigate("ders/$t/$no") }) }
+                composable(Sekme.BUGUN.rota) {
+                    BugunEkrani(onDersAc = { t, no -> nav.navigate("ders/$t/$no") }, onDefterAc = { nav.navigate("defter") })
+                }
+                composable("defter") {
+                    DefterEkrani(onGeri = { nav.popBackStack() }, onDersAc = { t, no -> nav.navigate("ders/$t/$no") })
+                }
                 composable(
                     "ders/{tarih}/{no}",
                     arguments = listOf(navArgument("tarih") { type = NavType.StringType }, navArgument("no") { type = NavType.IntType }),
@@ -121,6 +129,8 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                 composable(DigerSayfa.YIL.rota) { YilEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.SAATLER.rota) { DersSaatleriEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.SINIFLAR.rota) { SiniflarEkrani(onGeri = { nav.popBackStack() }) }
+                composable(DigerSayfa.BILDIRIM.rota) { BildirimEkrani(onGeri = { nav.popBackStack() }) }
+                composable(DigerSayfa.NOBET.rota) { NobetEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.PAKET.rota) {
                     PaketEkrani(
                         onGeri = { nav.popBackStack() },

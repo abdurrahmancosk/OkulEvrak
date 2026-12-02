@@ -18,9 +18,9 @@ import com.okulevrak.app.data.model.*
         NobetDuzeni::class, NobetIstisna::class,
         Kulup::class, KulupOgretmeni::class, KulupOgrencisi::class,
         KulupPlanSatiri::class, KulupEtkinlik::class,
-        Belge::class,
+        Belge::class, Ayar::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -35,6 +35,8 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun nobetDao(): NobetDao
     abstract fun kulupDao(): KulupDao
     abstract fun planDao(): PlanDao
+    abstract fun oturumDao(): OturumDao
+    abstract fun ayarDao(): AyarDao
 
     companion object {
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
@@ -47,7 +49,14 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3)
+        /** 3 → 4: anahtar-değer ayar tablosu. */
+        val GOC_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `Ayar` (`anahtar` TEXT NOT NULL, `deger` TEXT NOT NULL, PRIMARY KEY(`anahtar`))")
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

@@ -18,7 +18,7 @@ class GocTest {
     val yardimci = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), OkulEvrakDatabase::class.java)
 
     @Test
-    fun surum2den3e() {
+    fun surum2den4e() {
         yardimci.createDatabase("goc.db", 2).apply {
             execSQL("INSERT INTO EgitimYili (id, ad, baslangic, bitis, aktif) VALUES (1, '2026-2027', 20710, 20994, 1)")
             execSQL("INSERT INTO Tatil (id, yilId, ad, baslangic, bitis, ilkDersNo) VALUES (1, 1, 'Ara tatil', 20773, 20777, NULL)")
@@ -30,7 +30,7 @@ class GocTest {
             )
             close()
         }
-        val db = yardimci.runMigrationsAndValidate("goc.db", 3, true, *OkulEvrakDatabase.GOCLER)
+        val db = yardimci.runMigrationsAndValidate("goc.db", 4, true, *OkulEvrakDatabase.GOCLER)
         db.query("SELECT ciktiKodu, yontem, aracGerec, farklilastirma FROM PlanSatiri").use { c ->
             c.moveToFirst()
             assertEquals("9.1.1", c.getString(0))
@@ -39,5 +39,7 @@ class GocTest {
             assertEquals("", c.getString(3))
         }
         db.query("SELECT COUNT(*) FROM Tatil").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+        db.execSQL("INSERT INTO Ayar (anahtar, deger) VALUES ('deneme', '1')")
+        db.query("SELECT deger FROM Ayar").use { c -> c.moveToFirst(); assertEquals("1", c.getString(0)) }
     }
 }

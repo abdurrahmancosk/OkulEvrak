@@ -208,8 +208,8 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 2 ✅ | Profil, eğitim yılı, tatiller, ders saatleri, ders programı sürümleri, kurulum paketi, Bugün ekranında günün dersleri ve nöbet | Program elle girilebilir |
 | 3 ✅ | Yıllık planlar: MEB Excel planları uygulamaya gömülü (Anadolu, Fen, Temel), okul planları kurulum paketiyle | Planlar yüklü |
 | 4 ✅ | **Bugün ekranında öğrenme çıktısı** (kod + metin, kopyala), ders ayrıntısı, yıllık plan gezgini, haftaya bağlı ders sayacı | Asıl ihtiyaç karşılanır |
-| 5 | Defter boşluk takibi, "işlenemedi" kaydırması, bildirimler | |
-| 6 | Nöbet | |
+| 5 ✅ | Defter takibi (yazıldı / işlenemedi, konu kaydırması), yazılmamış dersler listesi, bildirimler (ders öncesi, nöbet sabahı, gün sonu defter) | |
+| 6 ✅ | Nöbet ekranı: düzen, yaklaşan haftalar, haftalık değişiklikler | |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
 | 8 | Uygulama içi belge görüntüleyici; günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme | |
 | 9 | Kulüpler: öğrenci listesi içe aktarma, plan, etkinlikler, raporlar | |

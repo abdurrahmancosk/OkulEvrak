@@ -1,0 +1,150 @@
+package com.okulevrak.app.bildirim
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.okulevrak.app.OkulEvrakApp
+import com.okulevrak.app.data.Depo
+import com.okulevrak.app.domain.GunProgrami
+import com.okulevrak.app.ui.Bicim
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/**
+ * Günün hatırlatmalarını AlarmManager ile kurar. Kesin alarm izni gerekmesin diye birkaç dakikalık
+ * pencereli alarmlar kullanılır. Her gün gece yarısından sonra ve açılışta yeniden planlanır.
+ */
+class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo) {
+
+    private val alarm = context.getSystemService(AlarmManager::class.java)
+
+    suspend fun planla(simdi: LocalDateTime = LocalDateTime.now()) {
+        hepsiniIptal()
+        val ayar = BildirimAyarlari.getir(depo.db.ayarDao())
+        val bugun = simdi.toLocalDate()
+        val g = depo.gunProgrami(bugun).first()
+
+        if (ayar.dersOncesi && g.durum == GunProgrami.Durum.NORMAL) {
+            for (d in g.dersler) {
+                if (d.tatil != null || d.islenemedi) continue
+                val zaman = bugun.atTime(d.saat.baslangic).minusMinutes(ayar.dersDakika.toLong())
+                if (!zaman.isAfter(simdi)) continue
+                val p = d.planSatiri
+                val metin = when {
+                    p == null -> d.sinifDers.dersAd
+                    p.ozelSatir -> p.ciktiMetni
+                    else -> "${p.ciktiKodu} ${p.ciktiMetni}"
+                }
+                kur(KOD_DERS + d.saat.no, zaman, TUR_DERS, Bildirimler.KANAL_DERS,
+                    "${d.saat.no}. ders · ${d.sinifDers.sinifAd} · ${Bicim.saat(d.saat.baslangic)}", metin)
+            }
+        }
+        if (ayar.nobet) {
+            val yer = depo.nobetYeri(bugun).first()
+            val zaman = bugun.atTime(ayar.nobetSaati)
+            if (yer != null && zaman.isAfter(simdi)) {
+                kur(KOD_NOBET, zaman, TUR_NOBET, Bildirimler.KANAL_NOBET, "Bugün nöbetçisiniz", yer)
+            }
+        }
+        if (ayar.defter && g.durum == GunProgrami.Durum.NORMAL && g.dersler.any { it.tatil == null }) {
+            val zaman = bugun.atTime(ayar.defterSaati)
+            if (zaman.isAfter(simdi)) kur(KOD_DEFTER, zaman, TUR_DEFTER, Bildirimler.KANAL_DEFTER, "", "")
+        }
+        // Ertesi gün için yeniden planla
+        kur(KOD_YENIDEN, bugun.plusDays(1).atTime(0, 10), TUR_YENIDEN, "", "", "")
+    }
+
+    fun hepsiniIptal() {
+        (listOf(KOD_NOBET, KOD_DEFTER, KOD_YENIDEN) + (1..15).map { KOD_DERS + it }).forEach { kod ->
+            alarm?.cancel(bekleyen(kod, Intent(context, HatirlatmaAlici::class.java)))
+        }
+    }
+
+    private fun kur(kod: Int, zaman: LocalDateTime, tur: String, kanal: String, baslik: String, metin: String) {
+        val niyet = Intent(context, HatirlatmaAlici::class.java)
+            .putExtra(EK_TUR, tur).putExtra(EK_KANAL, kanal).putExtra(EK_BASLIK, baslik).putExtra(EK_METIN, metin).putExtra(EK_KOD, kod)
+        val ms = zaman.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        alarm?.setWindow(AlarmManager.RTC_WAKEUP, ms, PENCERE_MS, bekleyen(kod, niyet))
+    }
+
+    private fun bekleyen(kod: Int, niyet: Intent): PendingIntent =
+        PendingIntent.getBroadcast(context, kod, niyet, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    companion object {
+        const val EK_TUR = "tur"
+        const val EK_KANAL = "kanal"
+        const val EK_BASLIK = "baslik"
+        const val EK_METIN = "metin"
+        const val EK_KOD = "kod"
+        const val TUR_DERS = "ders"
+        const val TUR_NOBET = "nobet"
+        const val TUR_DEFTER = "defter"
+        const val TUR_YENIDEN = "yeniden"
+        const val KOD_DERS = 1000
+        const val KOD_NOBET = 2000
+        const val KOD_DEFTER = 3000
+        const val KOD_YENIDEN = 4000
+        private const val PENCERE_MS = 60_000L
+
+        /** Uygulamanın kendi deposuyla arka planda yeniden planlar. */
+        fun arkaPlandaPlanla(context: Context, bitti: () -> Unit = {}) {
+            val app = context.applicationContext as? OkulEvrakApp ?: return bitti()
+            CoroutineScope(Dispatchers.Default).launch {
+                try { HatirlatmaPlanlayici(app, app.depo).planla() } finally { bitti() }
+            }
+        }
+    }
+}
+
+/** Alarm geldiğinde bildirimi gösterir; gün sonu defter hatırlatmasında yazılmamış dersleri sayar. */
+class HatirlatmaAlici : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val tur = intent.getStringExtra(HatirlatmaPlanlayici.EK_TUR)
+        val kod = intent.getIntExtra(HatirlatmaPlanlayici.EK_KOD, 0)
+        when (tur) {
+            HatirlatmaPlanlayici.TUR_DERS, HatirlatmaPlanlayici.TUR_NOBET -> Bildirimler.goster(
+                context, kod, intent.getStringExtra(HatirlatmaPlanlayici.EK_KANAL).orEmpty(),
+                intent.getStringExtra(HatirlatmaPlanlayici.EK_BASLIK).orEmpty(), intent.getStringExtra(HatirlatmaPlanlayici.EK_METIN).orEmpty(),
+            )
+            HatirlatmaPlanlayici.TUR_DEFTER -> {
+                val app = context.applicationContext as? OkulEvrakApp ?: return
+                val sonuc = goAsync()
+                CoroutineScope(Dispatchers.Default).launch {
+                    try {
+                        val simdi = LocalDateTime.now()
+                        val bugun = app.depo.defterBosluklari { simdi }.first().count { it.tarih == simdi.toLocalDate() }
+                        if (bugun > 0) {
+                            Bildirimler.goster(app, kod, Bildirimler.KANAL_DEFTER, "Ders defteri",
+                                "Bugün $bugun dersin defteri yazılmadı. Öğrenme çıktıları uygulamada hazır.")
+                        }
+                    } finally {
+                        sonuc.finish()
+                    }
+                }
+            }
+            HatirlatmaPlanlayici.TUR_YENIDEN -> {
+                val sonuc = goAsync()
+                HatirlatmaPlanlayici.arkaPlandaPlanla(context) { sonuc.finish() }
+            }
+        }
+    }
+}
+
+/** Telefon yeniden başlayınca, uygulama güncellenince ya da saat değişince hatırlatmaları yeniden kurar. */
+class SistemOlayAlici : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                val sonuc = goAsync()
+                HatirlatmaPlanlayici.arkaPlandaPlanla(context) { sonuc.finish() }
+            }
+        }
+    }
+}
