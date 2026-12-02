@@ -303,7 +303,7 @@ class EkranGoruntuleriTest {
         kaydet("32-ders-ayrintisi-gunluk-plan")
         git("gunlukplan/2026-12-02/6", "PDF indir")
         compose.waitUntil(30_000) {
-            compose.onAllNodes(hasContentDescription("Günlük plan, sayfa 1")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasContentDescription("Belge sayfası 1")).fetchSemanticsNodes().isNotEmpty()
         }
         kaydet("33-gunluk-plan")
         compose.mainClock.autoAdvance = false
@@ -324,6 +324,63 @@ class EkranGoruntuleriTest {
             File(klasor, "$ad.docx").outputStream().use {
                 com.okulevrak.app.belge.DocxCizici(GunlukPlanBelgesi.belge(plan.icerik), cizici.yaziOlcegi).yaz(it)
             }
+        }
+    }
+
+    @Test
+    fun kulupEkranlari() {
+        val kulupId = runBlocking {
+            val yil = db.yilDao().aktifYilGetir()!!
+            val k = db.kulupDao().yilinKulupleri(yil.id).single()
+            val dao = db.kulupDao()
+            dao.ogretmenEkle(com.okulevrak.app.data.model.KulupOgretmeni(kulupId = k.id, adSoyad = "Türkçe Öğretmeni"))
+            listOf(
+                Triple("1021", "Ayşe YILMAZ", "9-C") to "Başkan", Triple("1187", "Mehmet DEMİR", "HZ-B") to "Sekreter",
+                Triple("1203", "Zeynep KAYA", "HZ-A") to null, Triple("1250", "Elif ARSLAN", "11-A") to null,
+            ).forEach { (o, g) ->
+                dao.ogrenciKaydet(com.okulevrak.app.data.model.KulupOgrencisi(kulupId = k.id, okulNo = o.first, adSoyad = o.second, sinif = o.third, gorev = g))
+            }
+            dao.planSatirlariEkle(com.okulevrak.app.kulup.KulupPlanUretici.uret(k.ad, k.id))
+            dao.etkinlikKaydet(com.okulevrak.app.data.model.KulupEtkinlik(kulupId = k.id, tarih = LocalDate.of(2026, 10, 20),
+                baslik = "Haberin yapısı: 5N1K ile haber çözümleme çalışması", aciklama = "Gazete haberleri gruplarla incelendi.", katilimciSayisi = 18))
+            dao.etkinlikKaydet(com.okulevrak.app.data.model.KulupEtkinlik(kulupId = k.id, tarih = LocalDate.of(2026, 12, 1),
+                baslik = "Dezenformasyon ve yalan haber: doğrulama atölyesi", aciklama = "Teyit araçları uygulamalı tanıtıldı.",
+                katilimciSayisi = 15, toplumHizmetiSaati = 2))
+            k.id
+        }
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("HZ-B")
+        git("kulup", "öğrenci")
+        kaydet("40-kulup-listesi")
+        git("kulup/$kulupId", "Danışman öğretmenler")
+        kaydet("41-kulup-genel")
+        compose.onNodeWithText("Öğrenciler").performClick()
+        bekle("Ayşe YILMAZ")
+        kaydet("42-kulup-ogrenciler")
+        compose.onNodeWithText("Yıllık plan").performClick()
+        bekle("Planı görüntüle")
+        kaydet("43-kulup-plan")
+        compose.onNodeWithText("Etkinlikler").performClick()
+        bekle("doğrulama atölyesi")
+        kaydet("44-kulup-etkinlikler")
+        compose.onNodeWithText("Raporlar").performClick()
+        bekle("Yıl sonu faaliyet raporu")
+        kaydet("45-kulup-raporlar")
+        git("kulup/$kulupId/belge/donem1", "PDF indir")
+        compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Belge sayfası 1")).fetchSemanticsNodes().isNotEmpty() }
+        kaydet("46-kulup-rapor-onizleme")
+        // Belge sayfaları (görsel kontrol)
+        val depo = Depo(db, testKatalogu)
+        val v = runBlocking { depo.kulupVerisi(kulupId).first()!! }
+        listOf(
+            "47-kulup-plan-sayfa" to com.okulevrak.app.kulup.KulupBelgeleri.plan(v),
+            "48-kulup-donem-raporu" to com.okulevrak.app.kulup.KulupBelgeleri.rapor(v, com.okulevrak.app.kulup.RaporTuru.BirinciDonem, null, LocalDate.of(2027, 1, 22)),
+        ).forEach { (ad, belge) ->
+            val cizici = TuvalCizici.sigdir(belge)
+            cizici.goruntuler(2f).forEachIndexed { i, b ->
+                File(klasor, "$ad-${i + 1}.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            File(klasor, "$ad.docx").outputStream().use { com.okulevrak.app.belge.DocxCizici(belge, cizici.yaziOlcegi).yaz(it) }
         }
     }
 

@@ -49,6 +49,11 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - `belge/`: `TuvalCizici` hem PDF'i hem önizlemeyi aynı kodla çizer (`sigdir` tek sayfaya sığdırır); `DocxCizici` Word dosyasını kütüphanesiz yazar. Word çıktısını kontrol için: `soffice --headless --convert-to pdf`.
 - Belge testleri `app/build/ekranlar/` altına plan sayfalarını (PNG) ve örnek .docx'i yazar.
 
+## Kulüpler
+
+- `kulup/`: `KulupPlanUretici` (Medya ve Bilgi Okuryazarlığı, Matematik ve genel şablon; `BelirliGunler`), `KulupBelgeleri` (yıllık plan, aylık/dönem/yıl sonu raporu), `OgrenciListesi` (xlsx, HTML tablolu .xls, yapıştırılan metin; eski ikili .xls desteklenmez).
+- Kurulum paketi yeniden yüklenince kulüpler silinmez, yeni yıla taşınır. Öğrenci adları yalnızca telefonda tutulur.
+
 ## Kullanıcı kararları (geri getirmeyin)
 
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.

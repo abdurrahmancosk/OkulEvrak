@@ -9,6 +9,7 @@ import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.paket.KurulumPaketi
 import com.okulevrak.app.data.paket.PaketYukleyici
 import com.okulevrak.app.data.model.PansiyonNobeti
+import com.okulevrak.app.data.model.KulupOgrencisi
 import com.okulevrak.app.data.pansiyon.PansiyonGunu
 import com.okulevrak.app.data.pansiyon.PansiyonListesi
 import com.okulevrak.app.domain.GunProgrami
@@ -79,6 +80,17 @@ class PaketYukleyiciTest {
         assertEquals(listOf(LocalDate.of(2026, 12, 3), LocalDate.of(2027, 1, 4)), hepsi.map { it.tarih })
         assertEquals("Aralık", hepsi.first().kaynak)
         assertEquals("true", db.ayarDao().getir("zil.acik"))
+    }
+
+    @Test
+    fun paketYenidenYuklenincekulupVerisiKorunur() = runBlocking {
+        val ilkYil = PaketYukleyici(db, testKatalogu).yukle(paket)
+        val kulup = db.kulupDao().yilinKulupleri(ilkYil).single()
+        db.kulupDao().ogrenciKaydet(KulupOgrencisi(kulupId = kulup.id, okulNo = "1021", adSoyad = "Ayşe Yılmaz", sinif = "9-A"))
+        val ikinciYil = PaketYukleyici(db, testKatalogu).yukle(paket)
+        val kulupler = db.kulupDao().yilinKulupleri(ikinciYil)
+        assertEquals(listOf(kulup.id), kulupler.map { it.id }) // aynı kulüp yeni yıla taşındı, kopya yok
+        assertEquals(listOf("Ayşe Yılmaz"), db.kulupDao().ogrenciler(kulup.id).first().map { it.adSoyad })
     }
 
     @Test

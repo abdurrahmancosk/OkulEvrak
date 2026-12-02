@@ -70,14 +70,30 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
                     append(hucre(c, paragraflar(o.metin2)))
                     append("</w:tr></w:tbl>")
                 }
+                is Oge.AraBaslik -> append(paragraf(listOf(Parca(o.metin, true)), punto = boy(16)))
+                is Oge.Tablo -> {
+                    val toplam = o.oranlar.sum()
+                    val gen = o.oranlar.map { (ICERIK * it / toplam).toInt() }
+                    append(tabloBasi(gen))
+                    append("<w:tr><w:trPr><w:tblHeader/></w:trPr>")
+                    o.basliklar.zip(gen).forEach { (b, w) -> append(hucre(w, listOf(etiket(b)), gri = true)) }
+                    append("</w:tr>")
+                    o.satirlar.forEach { satir ->
+                        append("<w:tr><w:trPr><w:cantSplit/></w:trPr>")
+                        satir.zip(gen).forEach { (m, w) -> append(hucre(w, paragraflar(Metin.duz(m.ifBlank { " " })))) }
+                        append("</w:tr>")
+                    }
+                    append("</w:tbl>")
+                    append(paragraf(emptyList(), punto = 8))
+                }
                 is Oge.Imza -> {
                     append(paragraf(emptyList()))
-                    val yarim = ICERIK / 2
-                    append(tabloBasi(listOf(yarim, yarim), kenarlik = false))
+                    val sutun = ICERIK / o.sutunlar.size.coerceAtLeast(1)
+                    append(tabloBasi(List(o.sutunlar.size) { sutun }, kenarlik = false))
                     append("<w:tr>")
-                    listOf(o.sol, o.sag).forEach { satirlar ->
-                        append(hucre(yarim, satirlar.mapIndexed { i, s ->
-                            paragraf(listOf(Parca(s)), ortali = true, punto = if (i == satirlar.lastIndex) 14 else 17,
+                    o.sutunlar.forEach { satirlar ->
+                        append(hucre(sutun, satirlar.mapIndexed { i, s ->
+                            paragraf(listOf(Parca(s)), ortali = true, punto = if (i == satirlar.lastIndex) boy(14) else boy(17),
                                 renk = if (i == satirlar.lastIndex) "555555" else null)
                         }))
                     }

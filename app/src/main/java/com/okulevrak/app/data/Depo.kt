@@ -8,6 +8,7 @@ import com.okulevrak.app.domain.GunProgrami
 import com.okulevrak.app.domain.GunProgramiHesap
 import com.okulevrak.app.domain.Nobet
 import com.okulevrak.app.domain.YilVerisi
+import com.okulevrak.app.kulup.KulupVerisi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -48,6 +49,17 @@ class Depo(val db: OkulEvrakDatabase, val katalog: PlanKatalogu) {
             GunProgramiHesap.hesapla(tarih, null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         } else {
             GunProgramiHesap.hesapla(tarih, v.yil, v.saatler, v.surumler, v.tatiller, v.sinifDersler, v.hucreler, v.planlar)
+        }
+    }
+
+    /** Kulübün belgeler ve ekranlar için bütün verisi (kulüp ya da eğitim yılı yoksa null). */
+    fun kulupVerisi(kulupId: Long): Flow<KulupVerisi?> {
+        val dao = db.kulupDao()
+        val kulup = combine(dao.kulup(kulupId), dao.ogretmenler(kulupId), dao.ogrenciler(kulupId)) { k, ogt, ogr -> Triple(k, ogt, ogr) }
+        val calisma = combine(dao.planSatirlari(kulupId), dao.etkinlikler(kulupId)) { p, e -> p to e }
+        val genel = combine(db.profilDao().izle(), aktifYil) { p, y -> p to y }
+        return combine(kulup, calisma, genel) { (k, ogt, ogr), (p, e), (profil, yil) ->
+            if (k == null || yil == null) null else KulupVerisi(k, ogt, ogr, p, e, profil, yil)
         }
     }
 

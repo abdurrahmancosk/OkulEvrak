@@ -76,6 +76,10 @@ import com.okulevrak.app.ui.BilgiKarti
 import com.okulevrak.app.ui.BosDurum
 import com.okulevrak.app.ui.EkranIskeleti
 import com.okulevrak.app.ui.LocalDepo
+import com.okulevrak.app.ui.BelgeEylemleri
+import com.okulevrak.app.ui.BelgeOnizleme
+import com.okulevrak.app.ui.IndirmeDugmeleri
+import com.okulevrak.app.ui.rememberBelgeIslemleri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -93,9 +97,9 @@ const val GUNLUK_PLAN_BIRLESIK = "gunlukplan.birlesik"
 @Composable
 fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit) {
     val depo = LocalDepo.current
-    val baglam = LocalContext.current
     val kapsam = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val islemler = rememberBelgeIslemleri(snackbar)
     val gp by remember(tarih) { depo.gunProgrami(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val birlesik by remember { depo.db.ayarDao().izle(GUNLUK_PLAN_BIRLESIK).map { it != "false" } }
         .collectAsStateWithLifecycle(initialValue = true)
@@ -106,62 +110,9 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit) {
     }
     var duzenle by rememberSaveable { mutableStateOf(false) }
     var yakin by rememberSaveable { mutableStateOf(false) }
-    var paylasMenu by remember { mutableStateOf(false) }
-    val bekleyenYazici = remember { mutableStateOf<((OutputStream) -> Unit)?>(null) }
-
-    val dosyaSonucu: (android.net.Uri?) -> Unit = { uri ->
-        val yaz = bekleyenYazici.value
-        bekleyenYazici.value = null
-        if (uri != null && yaz != null) kapsam.launch {
-            runCatching { withContext(Dispatchers.IO) { BelgeKaydedici.adrese(baglam, uri, yaz) } }
-                .onSuccess { snackbar.showSnackbar("Kaydedildi") }
-                .onFailure { snackbar.showSnackbar("Kaydedilemedi: ${it.message}") }
-        }
-    }
-    val pdfSec = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BelgeKaydedici.PDF), dosyaSonucu)
-    val docxSec = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BelgeKaydedici.DOCX), dosyaSonucu)
 
     val h = (durum as? PlanDurumu.Var)?.plan
-    fun yazici(i: GunlukPlanIcerik, word: Boolean): (OutputStream) -> Unit = { out ->
-        val b = GunlukPlanBelgesi.belge(i)
-        val cizici = TuvalCizici.sigdir(b)
-        if (word) DocxCizici(b, cizici.yaziOlcegi).yaz(out) else cizici.pdf(out)
-    }
-    fun dosyaAdi(hz: HazirPlan, word: Boolean) = GunlukPlanBelgesi.dosyaAdi(hz.icerik, tarih, hz.blok.saatNolari) + if (word) ".docx" else ".pdf"
-
-    fun indir(word: Boolean) {
-        val hz = h ?: return
-        val ad = dosyaAdi(hz, word)
-        val tur = if (word) BelgeKaydedici.DOCX else BelgeKaydedici.PDF
-        val yaz = yazici(hz.icerik, word)
-        kapsam.launch {
-            runCatching { withContext(Dispatchers.IO) { BelgeKaydedici.indirilenlere(baglam, ad, tur, yaz) } }
-                .onSuccess { uri ->
-                    if (uri == null) {
-                        bekleyenYazici.value = yaz
-                        (if (word) docxSec else pdfSec).launch(ad)
-                    } else {
-                        val s = snackbar.showSnackbar("İndirilenler › OkulEvrak klasörüne kaydedildi", actionLabel = "Aç",
-                            duration = SnackbarDuration.Long)
-                        if (s == SnackbarResult.ActionPerformed && !BelgeKaydedici.ac(baglam, uri, tur)) {
-                            snackbar.showSnackbar("Bu dosyayı açacak bir uygulama bulunamadı")
-                        }
-                    }
-                }
-                .onFailure { snackbar.showSnackbar("Kaydedilemedi: ${it.message}") }
-        }
-    }
-
-    fun paylas(word: Boolean) {
-        val hz = h ?: return
-        kapsam.launch {
-            runCatching {
-                val ad = dosyaAdi(hz, word)
-                val yaz = yazici(hz.icerik, word)
-                withContext(Dispatchers.IO) { BelgeKaydedici.paylas(baglam, ad, if (word) BelgeKaydedici.DOCX else BelgeKaydedici.PDF, yaz) }
-            }.onFailure { snackbar.showSnackbar("Paylaşılamadı: ${it.message}") }
-        }
-    }
+    fun dosyaAdi(hz: HazirPlan) = GunlukPlanBelgesi.dosyaAdi(hz.icerik, tarih, hz.blok.saatNolari)
 
     BackHandler(enabled = duzenle) { duzenle = false }
 
@@ -171,17 +122,8 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit) {
         snackbar = snackbar,
         eylemler = {
             if (!duzenle && h != null) {
-                IconButton(onClick = { yakin = !yakin }) {
-                    Icon(if (yakin) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (yakin) "Uzaklaştır" else "Yakınlaştır")
-                }
                 IconButton(onClick = { duzenle = true }) { Icon(Icons.Outlined.Edit, contentDescription = "Düzenle") }
-                Box {
-                    IconButton(onClick = { paylasMenu = true }) { Icon(Icons.Outlined.Share, contentDescription = "Paylaş") }
-                    DropdownMenu(expanded = paylasMenu, onDismissRequest = { paylasMenu = false }) {
-                        DropdownMenuItem(text = { Text("PDF olarak paylaş") }, onClick = { paylasMenu = false; paylas(false) })
-                        DropdownMenuItem(text = { Text("Word olarak paylaş") }, onClick = { paylasMenu = false; paylas(true) })
-                    }
-                }
+                BelgeEylemleri(yakin, { yakin = it }) { word -> islemler.paylas(GunlukPlanBelgesi.belge(h.icerik), dosyaAdi(h), word) }
             }
         },
     ) { ic ->
@@ -217,11 +159,9 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit) {
                             }
                         },
                     )
-                    Onizleme(d.plan.icerik, yakin, Modifier.weight(1f))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = { indir(false) }, modifier = Modifier.weight(1f)) { Text("PDF indir") }
-                        OutlinedButton(onClick = { indir(true) }, modifier = Modifier.weight(1f)) { Text("Word indir") }
-                    }
+                    val belge = remember(d.plan.icerik) { GunlukPlanBelgesi.belge(d.plan.icerik) }
+                    BelgeOnizleme(belge, yakin, Modifier.weight(1f))
+                    IndirmeDugmeleri { word -> islemler.indir(belge, dosyaAdi(d.plan), word) }
                 }
             }
         }
@@ -253,36 +193,6 @@ private fun UstBilgi(hz: HazirPlan, birlesik: Boolean, onBirlesik: (Boolean) -> 
         }
     }
     HorizontalDivider()
-}
-
-@Composable
-private fun Onizleme(icerik: GunlukPlanIcerik, yakin: Boolean, modifier: Modifier) {
-    val sayfalar by produceState<List<ImageBitmap>?>(null, icerik) {
-        value = withContext(Dispatchers.Default) {
-            TuvalCizici.sigdir(GunlukPlanBelgesi.belge(icerik)).goruntuler(2.5f).map { it.asImageBitmap() }
-        }
-    }
-    BoxWithConstraints(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
-        val s = sayfalar
-        if (s == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            return@BoxWithConstraints
-        }
-        val genislik = if (yakin) maxWidth * 2 else maxWidth - 24.dp
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            s.forEachIndexed { n, sayfa ->
-                Image(
-                    bitmap = sayfa,
-                    contentDescription = "Günlük plan, sayfa ${n + 1}",
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.width(genislik).aspectRatio(TuvalCizici.GEN / TuvalCizici.YUK).shadow(2.dp).background(Color.White),
-                )
-            }
-        }
-    }
 }
 
 @Composable

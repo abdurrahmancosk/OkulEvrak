@@ -34,7 +34,10 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
 
     private val genislik = GEN - 2 * KENAR
 
-    /** Sayfaya yerleşen parça: bütün bir öğe ya da uzun bir satırın [ilk, son) metin satırları. */
+    /**
+     * Sayfaya yerleşen parça: bütün bir öğe, uzun bir satırın [ilk, son) metin satırları ya da bir tablonun
+     * [ilk, son) satırları.
+     */
     private class Dilim(val oge: Oge, val ilk: Int = 0, val son: Int = 0, val devam: Boolean = false)
 
     /** Öğelerin sayfalara dağılımı. Sayfaya sığmayan uzun satırlar metin satırlarından bölünür. */
@@ -44,6 +47,24 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
         val sinir = YUK - 2 * KENAR - ALT_BOSLUK
         fun yeniSayfa() { sonuc += mutableListOf<Dilim>(); y = 0f }
         for (o in belge.ogeler) {
+            if (o is Oge.Tablo) {
+                val bas = tabloBasligi(o)
+                val yukseklikler = tabloSatirlari(o)
+                var i = 0
+                while (i < yukseklikler.size) {
+                    // Başlık ve en az bir satır sığmıyorsa yeni sayfa
+                    if (y + bas + yukseklikler[i] > sinir && sonuc.last().isNotEmpty()) yeniSayfa()
+                    var son = i
+                    var h = bas
+                    while (son < yukseklikler.size && y + h + yukseklikler[son] <= sinir) { h += yukseklikler[son]; son++ }
+                    if (son == i) { h += yukseklikler[i]; son = i + 1 }
+                    sonuc.last() += Dilim(o, i, son, devam = i > 0)
+                    y += h + aralik(o)
+                    i = son
+                    if (i < yukseklikler.size) yeniSayfa()
+                }
+                continue
+            }
             if (o !is Oge.Satir) {
                 val h = olc(o)
                 if (y + h > sinir && sonuc.last().isNotEmpty()) yeniSayfa()
@@ -104,6 +125,8 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
             if (o is Oge.Satir) {
                 satirDilimiCiz(c, o, d, KENAR, y)
                 y += dilimYuksekligi(o, d.ilk, d.son, d.devam) + aralik(o)
+            } else if (o is Oge.Tablo) {
+                y += tabloDilimiCiz(c, o, d.ilk, d.son, KENAR, y) + aralik(o)
             } else {
                 ciz(c, o, KENAR, y)
                 y += olc(o) + aralik(o)
@@ -128,11 +151,50 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
                 duzen(o.etiket2, etiketYazi, e2 - 2 * IC).height, duzen(bicimli(o.metin2), yazi, c2 - 2 * IC).height,
             ).max() + 2 * IC
         }
-        is Oge.Imza -> maxOf(o.sol.size, o.sag.size) * 13f + 26f
+        is Oge.Tablo -> tabloBasligi(o) + tabloSatirlari(o).sum()
+        is Oge.AraBaslik -> duzen(o.metin, etiketYazi, genislik).height + 6f
+        is Oge.Imza -> (o.sutunlar.maxOfOrNull { it.size } ?: 0) * 13f + 26f
+    }
+
+    private fun sutunGenislikleri(o: Oge.Tablo): List<Float> {
+        val toplam = o.oranlar.sum()
+        return o.oranlar.map { genislik * it / toplam }
+    }
+
+    private fun tabloBasligi(o: Oge.Tablo): Float =
+        o.basliklar.zip(sutunGenislikleri(o)).maxOf { (b, w) -> duzen(b, etiketYazi, w - 2 * IC).height } + 2 * IC
+
+    private fun tabloSatirlari(o: Oge.Tablo): List<Float> {
+        val gen = sutunGenislikleri(o)
+        return o.satirlar.map { satir -> satir.zip(gen).maxOf { (m, w) -> duzen(m.ifBlank { " " }, yazi, w - 2 * IC).height } + 2 * IC }
+    }
+
+    /** Tablonun başlığını ve [ilk, son) satırlarını çizer; kaplanan yüksekliği döner. */
+    private fun tabloDilimiCiz(c: Canvas, o: Oge.Tablo, ilk: Int, son: Int, x: Float, y: Float): Float {
+        val gen = sutunGenislikleri(o)
+        var yy = y
+        val bas = tabloBasligi(o)
+        var xx = x
+        o.basliklar.zip(gen).forEach { (b, w) ->
+            hucre(c, xx, yy, w, bas, duzen(b, etiketYazi, w - 2 * IC), gri = true)
+            xx += w
+        }
+        yy += bas
+        val yukseklikler = tabloSatirlari(o)
+        for (r in ilk until son) {
+            xx = x
+            o.satirlar[r].zip(gen).forEach { (m, w) ->
+                hucre(c, xx, yy, w, yukseklikler[r], duzen(m.ifBlank { " " }, yazi, w - 2 * IC), gri = false)
+                xx += w
+            }
+            yy += yukseklikler[r]
+        }
+        return yy - y
     }
 
     private fun aralik(o: Oge): Float = when (o) {
-        is Oge.Baslik, is Oge.Izgara -> 6f
+        is Oge.Baslik, is Oge.Izgara, is Oge.Tablo -> 6f
+        is Oge.AraBaslik -> 0f
         is Oge.Imza -> 0f
         else -> -0.6f // komşu satırların çizgileri üst üste gelir
     }
@@ -195,16 +257,20 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
                 hucre(c, x + e1 + c1 + e2, y, c2, h, duzen(bicimli(o.metin2), yazi, c2 - 2 * IC), gri = false)
             }
             is Oge.Imza -> {
-                val yarim = genislik / 2
-                listOf(o.sol to x, o.sag to x + yarim).forEach { (satirlar, xx) ->
+                val sutun = genislik / o.sutunlar.size.coerceAtLeast(1)
+                o.sutunlar.forEachIndexed { n, satirlar ->
                     var yy = y + 14f
                     satirlar.forEachIndexed { i, s ->
                         val boya = if (i == satirlar.lastIndex) kucuk else yazi
-                        val l = duzen(s, boya, yarim, Layout.Alignment.ALIGN_CENTER)
-                        c.save(); c.translate(xx, yy); l.draw(c); c.restore()
+                        val l = duzen(s, boya, sutun, Layout.Alignment.ALIGN_CENTER)
+                        c.save(); c.translate(x + n * sutun, yy); l.draw(c); c.restore()
                         yy += 13f
                     }
                 }
+            }
+            is Oge.Tablo -> tabloDilimiCiz(c, o, 0, o.satirlar.size, x, y)
+            is Oge.AraBaslik -> {
+                c.save(); c.translate(x, y + 4f); duzen(o.metin, etiketYazi, genislik).draw(c); c.restore()
             }
         }
     }
@@ -265,11 +331,11 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
          */
         fun sigdir(belge: Belge): TuvalCizici {
             var son = TuvalCizici(belge)
-            for (olcek in listOf(0.94f, 0.88f, 0.84f, 0.8f)) {
+            for (olcek in listOf(0.94f, 0.88f, 0.84f, 0.8f).filter { it >= belge.enKucukYazi - 1e-4f }) {
                 if (son.sayfaSayisi == 1) return son
                 son = TuvalCizici(belge, olcek)
             }
-            return if (son.sayfaSayisi == 1) son else TuvalCizici(belge, 0.9f)
+            return if (son.sayfaSayisi == 1) son else TuvalCizici(belge, maxOf(0.9f, belge.enKucukYazi))
         }
 
         /** A4, punto. */

@@ -37,11 +37,11 @@ object GunlukPlanBelgesi {
         Oge.Satir("ÖLÇME VE DEĞERLENDİRME", Metin.duz(i.olcme)),
         Oge.Satir("FARKLILAŞTIRMA", Metin.duz(i.farklilastirma, etiketleriKalin = true)),
         Oge.Satir("ÖDEV / AÇIKLAMA", Metin.duz(i.odev)),
-        Oge.Imza(
-            sol = listOf("Ders Öğretmeni", i.ogretmen.ifBlank { " " }, "İmza"),
-            sag = listOf("Uygundur", i.onayTarihi, "Okul Müdürü", i.mudur.ifBlank { " " }, "İmza"),
-        ),
-    ))
+        Oge.Imza(listOf(
+            listOf("Ders Öğretmeni", i.ogretmen.ifBlank { " " }, "İmza"),
+            listOf("Uygundur", i.onayTarihi, "Okul Müdürü", i.mudur.ifBlank { " " }, "İmza"),
+        )),
+    ), enKucukYazi = 0.8f)
 
     private fun cikti(i: GunlukPlanIcerik): Metin = when {
         i.ciktiKodu.isBlank() -> Metin.duz(i.ciktiMetni)

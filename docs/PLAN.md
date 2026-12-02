@@ -224,7 +224,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 6b ✅ | Pansiyon nöbeti (liste fotoğraf/PDF/Excel'den cihazda okunur, bir gün önce hatırlatma) ve okul zili | 0.5.0 |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
 | 8 ✅ | Günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme ve paylaşma (Gemini ile zenginleştirme 7. aşamada) | 0.6.0 |
-| 9 | Kulüpler: öğrenci listesi içe aktarma, plan, etkinlikler, raporlar | |
+| 9 ✅ | Kulüpler: çok öğretmen, öğrenci listesi (Excel, e-Okul web çıktısı, yapıştırma), yıllık çalışma planı (şablonlu), etkinlik kaydı, aylık/dönem/yıl sonu raporları (PDF/Word) | 0.7.0 |
 | 10 | Toplantı tutanakları, yedekleme, cilalama | |
 
 Her aşama sonunda APK yayımlanır ve telefonda denenir.

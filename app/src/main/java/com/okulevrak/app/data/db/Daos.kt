@@ -8,6 +8,9 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
 import com.okulevrak.app.data.model.Ayar
+import com.okulevrak.app.data.model.KulupEtkinlik
+import com.okulevrak.app.data.model.KulupPlanSatiri
+import com.okulevrak.app.data.model.KulupOgrencisi
 import com.okulevrak.app.data.model.GunlukPlan
 import com.okulevrak.app.data.model.Ders
 import com.okulevrak.app.data.model.DersSaati
@@ -272,14 +275,75 @@ interface KulupDao {
     @Query("SELECT * FROM Kulup WHERE yilId = :yilId ORDER BY ad")
     fun kulupler(yilId: Long): Flow<List<Kulup>>
 
+    @Query("SELECT * FROM Kulup WHERE yilId = :yilId")
+    suspend fun yilinKulupleri(yilId: Long): List<Kulup>
+
+    @Query("SELECT * FROM Kulup WHERE id = :id")
+    fun kulup(id: Long): Flow<Kulup?>
+
     @Insert
     suspend fun ekle(kulup: Kulup): Long
+
+    @Update
+    suspend fun guncelle(kulup: Kulup)
+
+    @Query("DELETE FROM Kulup WHERE id = :id")
+    suspend fun sil(id: Long)
+
+    /** Eğitim yılı yeniden oluşturulduğunda (kurulum paketi) kulüpler yeni yıla taşınır; veriler korunur. */
+    @Query("UPDATE Kulup SET yilId = :yeni WHERE yilId = :eski")
+    suspend fun yilDegistir(eski: Long, yeni: Long)
 
     @Insert
     suspend fun ogretmenEkle(ogretmen: KulupOgretmeni): Long
 
-    @Query("DELETE FROM Kulup WHERE yilId = :yilId")
-    suspend fun yiliSil(yilId: Long)
+    @Query("SELECT * FROM KulupOgretmeni WHERE kulupId = :kulupId ORDER BY ben DESC, adSoyad")
+    fun ogretmenler(kulupId: Long): Flow<List<KulupOgretmeni>>
+
+    @Query("SELECT * FROM KulupOgretmeni")
+    fun butunOgretmenler(): Flow<List<KulupOgretmeni>>
+
+    @Query("DELETE FROM KulupOgretmeni WHERE id = :id")
+    suspend fun ogretmenSil(id: Long)
+
+    @Query("SELECT * FROM KulupOgrencisi WHERE kulupId = :kulupId ORDER BY sinif, adSoyad")
+    fun ogrenciler(kulupId: Long): Flow<List<KulupOgrencisi>>
+
+    @Query("SELECT * FROM KulupOgrencisi")
+    fun butunOgrenciler(): Flow<List<KulupOgrencisi>>
+
+    @Upsert
+    suspend fun ogrenciKaydet(ogrenci: KulupOgrencisi)
+
+    @Insert
+    suspend fun ogrencileriEkle(ogrenciler: List<KulupOgrencisi>)
+
+    @Query("DELETE FROM KulupOgrencisi WHERE id = :id")
+    suspend fun ogrenciSil(id: Long)
+
+    @Query("SELECT * FROM KulupPlanSatiri WHERE kulupId = :kulupId")
+    fun planSatirlari(kulupId: Long): Flow<List<KulupPlanSatiri>>
+
+    @Upsert
+    suspend fun planSatiriKaydet(satir: KulupPlanSatiri)
+
+    @Insert
+    suspend fun planSatirlariEkle(satirlar: List<KulupPlanSatiri>)
+
+    @Query("DELETE FROM KulupPlanSatiri WHERE kulupId = :kulupId")
+    suspend fun planiSil(kulupId: Long)
+
+    @Query("SELECT * FROM KulupEtkinlik WHERE kulupId = :kulupId ORDER BY tarih DESC, id DESC")
+    fun etkinlikler(kulupId: Long): Flow<List<KulupEtkinlik>>
+
+    @Query("SELECT * FROM KulupEtkinlik")
+    fun butunEtkinlikler(): Flow<List<KulupEtkinlik>>
+
+    @Upsert
+    suspend fun etkinlikKaydet(etkinlik: KulupEtkinlik)
+
+    @Query("DELETE FROM KulupEtkinlik WHERE id = :id")
+    suspend fun etkinlikSil(id: Long)
 }
 
 @Dao

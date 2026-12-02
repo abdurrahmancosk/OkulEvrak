@@ -34,9 +34,12 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
                 ogretmen = it.ogretmen, brans = it.brans))
         }
 
-        db.yilDao().adlaGetir(paket.yil.ad)?.let { yiliTemizle(it.id) }
+        val eskiYil = db.yilDao().adlaGetir(paket.yil.ad)
+        eskiYil?.let { yiliTemizle(it.id) }
         val yilId = db.yilDao().ekle(EgitimYili(ad = paket.yil.ad, baslangic = paket.yil.baslangic,
             bitis = paket.yil.bitis, aktif = true))
+        // Kulüplerde öğretmenin girdiği öğrenci, plan ve etkinlikler var: silinmez, yeni yıla taşınır
+        eskiYil?.let { db.kulupDao().yilDegistir(it.id, yilId) }
         db.yilDao().aktifYap(yilId)
 
         db.tatilDao().ekle(paket.tatiller.map { Tatil(yilId = yilId, ad = it.ad, baslangic = it.baslangic,
@@ -97,7 +100,8 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
             db.nobetDao().duzenKaydet(NobetDuzeni(yilId = yilId, gun = it.gun, yerler = it.yerler,
                 baslangicTarihi = it.baslangicTarihi, baslangicYerIndeksi = it.baslangicYerIndeksi))
         }
-        for (k in paket.kulupler) {
+        val mevcutKulupler = db.kulupDao().yilinKulupleri(yilId).map { it.ad }.toSet()
+        for (k in paket.kulupler.filter { it.ad !in mevcutKulupler }) {
             val kulupId = db.kulupDao().ekle(Kulup(yilId = yilId, ad = k.ad))
             k.ogretmenler.forEach { db.kulupDao().ogretmenEkle(KulupOgretmeni(kulupId = kulupId, adSoyad = it.adSoyad, ben = it.ben)) }
         }
@@ -123,7 +127,6 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
         db.programDao().yiliSil(yilId)
         db.sinifDersDao().yiliSil(yilId)
         db.nobetDao().yiliSil(yilId)
-        db.kulupDao().yiliSil(yilId)
         db.yilDao().sil(yilId) // tatiller ve ders saatleri CASCADE ile silinir
     }
 }

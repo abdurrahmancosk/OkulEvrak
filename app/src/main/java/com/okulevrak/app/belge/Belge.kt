@@ -31,14 +31,29 @@ sealed interface Oge {
     /** Etiket-değer hücrelerinden oluşan bilgi tablosu. */
     data class Izgara(val hucreler: List<Pair<String, String>>, val sutun: Int = 3) : Oge
 
+    /** Kalın ara başlık (ör. tablonun üstünde "GERÇEKLEŞTİRİLEN ETKİNLİKLER"). */
+    data class AraBaslik(val metin: String) : Oge
+
     /** Solda gri etiket, sağda içerik. */
     data class Satir(val etiket: String, val metin: Metin) : Oge
 
     /** Yan yana iki etiket-içerik çifti. */
     data class Ikili(val etiket1: String, val metin1: Metin, val etiket2: String, val metin2: Metin) : Oge
 
-    /** Çerçevesiz imza alanı: sol ve sağ sütunun satırları. */
-    data class Imza(val sol: List<String>, val sag: List<String>) : Oge
+    /**
+     * Çok sütunlu tablo. [oranlar] sütun genişliklerinin oranlarıdır. Sayfaya sığmazsa satır satır bölünür ve
+     * başlık satırı yeni sayfada yinelenir.
+     */
+    data class Tablo(val basliklar: List<String>, val oranlar: List<Float>, val satirlar: List<List<String>>) : Oge {
+        init { require(basliklar.size == oranlar.size && satirlar.all { it.size == basliklar.size }) }
+    }
+
+    /** Çerçevesiz imza alanı: her sütun ayrı bir imza (ör. danışman öğretmenler ve okul müdürü). */
+    data class Imza(val sutunlar: List<List<String>>) : Oge
 }
 
-data class Belge(val ogeler: List<Oge>)
+/**
+ * [enKucukYazi]: tek sayfaya sığdırmak için yazının en çok ne kadar küçültülebileceği. Tek sayfa zorunlu belgelerde
+ * (günlük plan) 0,8; uzun tablolu belgelerde 0,94 (gerekirse ikinci sayfaya geçilir).
+ */
+data class Belge(val ogeler: List<Oge>, val enKucukYazi: Float = 0.94f)

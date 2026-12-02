@@ -31,12 +31,14 @@ import com.okulevrak.app.ui.screens.BugunEkrani
 import com.okulevrak.app.ui.screens.DersAyrintiEkrani
 import com.okulevrak.app.ui.screens.plan.PlanDetayEkrani
 import com.okulevrak.app.ui.screens.plan.PlanListesiEkrani
-import com.okulevrak.app.ui.screens.YakindaEkrani
 import com.okulevrak.app.ui.screens.diger.BildirimEkrani
 import com.okulevrak.app.ui.screens.diger.DersSaatleriEkrani
 import com.okulevrak.app.ui.screens.diger.DigerEkrani
 import com.okulevrak.app.ui.screens.diger.ZilEkrani
 import com.okulevrak.app.ui.screens.gunlukplan.GunlukPlanEkrani
+import com.okulevrak.app.ui.screens.kulup.KulupBelgeEkrani
+import com.okulevrak.app.ui.screens.kulup.KulupDetayEkrani
+import com.okulevrak.app.ui.screens.kulup.KulupListesiEkrani
 import com.okulevrak.app.ui.screens.diger.DigerSayfa
 import com.okulevrak.app.ui.screens.diger.NobetEkrani
 import com.okulevrak.app.ui.screens.diger.PaketEkrani
@@ -135,7 +137,17 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                 ) { e ->
                     ProgramDetayEkrani(surumId = e.arguments!!.getLong("id"), onGeri = { nav.popBackStack() })
                 }
-                composable(Sekme.KULUP.rota) { YakindaEkrani("Kulüpler", "Aşama 9") }
+                composable(Sekme.KULUP.rota) { KulupListesiEkrani(onAc = { nav.navigate("kulup/$it") }) }
+                composable("kulup/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                    val id = e.arguments!!.getLong("id")
+                    KulupDetayEkrani(kulupId = id, onGeri = { nav.popBackStack() }, onBelge = { tur -> nav.navigate("kulup/$id/belge/$tur") })
+                }
+                composable(
+                    "kulup/{id}/belge/{tur}",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("tur") { type = NavType.StringType }),
+                ) { e ->
+                    KulupBelgeEkrani(kulupId = e.arguments!!.getLong("id"), tur = e.arguments!!.getString("tur")!!, onGeri = { nav.popBackStack() })
+                }
                 composable(Sekme.DIGER.rota) { DigerEkrani(onAc = { nav.navigate(it.rota) }) }
                 composable(DigerSayfa.PROFIL.rota) { ProfilEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.YIL.rota) { YilEkrani(onGeri = { nav.popBackStack() }) }

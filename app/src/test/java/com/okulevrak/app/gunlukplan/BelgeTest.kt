@@ -58,6 +58,26 @@ class BelgeTest {
     }
 
     @Test
+    fun uzunTabloSayfalaraBolunur() {
+        val tablo = com.okulevrak.app.belge.Oge.Tablo(
+            listOf("SIRA", "TARİH", "ETKİNLİK"), listOf(0.5f, 1f, 4f),
+            (1..120).map { listOf("$it", "01.12.2026", "Etkinlik $it: kulüp çalışması ve değerlendirme") },
+        )
+        val cizici = TuvalCizici(com.okulevrak.app.belge.Belge(listOf(com.okulevrak.app.belge.Oge.AraBaslik("ETKİNLİKLER"), tablo)))
+        assertTrue(cizici.sayfaSayisi >= 3)
+        val sayfalar = cizici.goruntuler(1f)
+        File("build/ekranlar").mkdirs()
+        File("build/ekranlar/tablo-son-sayfa.png").outputStream().use { sayfalar.last().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Word: başlık satırı her sayfada yinelenir
+        val cikis = ByteArrayOutputStream()
+        DocxCizici(com.okulevrak.app.belge.Belge(listOf(tablo))).yaz(cikis)
+        val xml = ZipInputStream(ByteArrayInputStream(cikis.toByteArray())).use { z ->
+            generateSequence { z.nextEntry }.first { it.name == "word/document.xml" }; z.readBytes().toString(Charsets.UTF_8)
+        }
+        assertTrue(xml.contains("<w:tblHeader/>"))
+    }
+
+    @Test
     fun sayfaCizimiTekA4Sayfa() {
         val cizici = TuvalCizici(belge)
         assertEquals(1, cizici.sayfaSayisi)
