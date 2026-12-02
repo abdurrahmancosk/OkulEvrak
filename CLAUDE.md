@@ -21,7 +21,13 @@ Lise matematik öğretmeni için Android uygulaması (Kotlin, Jetpack Compose, R
 Telefondaki uygulama şu sertifikayla imzalıdır:
 `SHA-256 A6:3F:1B:28:FA:7C:E1:04:DB:73:94:D0:0D:56:6B:BE:8E:D5:8E:27:62:57:8A:63:6F:12:0F:A4:0D:22:E0:DB`
 
-Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarla imzalanan APK eski sürümün üzerine kurulamaz ve kullanıcının veri kaybetmesine yol açar. Anahtar dosyası depoda değildir. Göndermeden önce `apksigner verify --print-certs` ile parmak izini doğrulayın. Anahtar yoksa APK göndermeyin, kullanıcıya sorun.
+Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarla imzalanan APK eski sürümün üzerine kurulamaz ve kullanıcının veri kaybetmesine yol açar.
+
+- Anahtar dosyası depoda **değildir**. Kullanıcının Google Drive'ında, kendi izniyle yedeklenmiştir:
+  `OkulEvrak/İmza anahtarı (silmeyin, paylaşmayın)/okulevrak-imza.keystore` (aynı klasördeki "BENİ OKU" dosyası kullanımını anlatır).
+- Yeni oturumda: Google Drive bağlayıcısıyla `okulevrak-imza.keystore` dosyasını bulup indirin, `~/.android/debug.keystore` olarak kopyalayın; `./gradlew assembleRelease` bu anahtarla imzalar.
+- Göndermeden önce `apksigner verify --print-certs` ile parmak izini doğrulayın. Anahtar bulunamazsa APK göndermeyin, kullanıcıya sorun.
+- GitHub Actions secrets bu ortamdan yazılamaz; CI'daki APK'lar yalnızca denemeliktir ve sürüm olarak yayımlanmaz.
 
 ## Veritabanı
 
