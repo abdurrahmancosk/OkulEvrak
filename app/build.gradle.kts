@@ -56,6 +56,8 @@ android {
                 // Ekran görüntüsü testleri için gerçek (donanım) çizim
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.systemProperty("roborazzi.test.record", "true")
+                System.getenv("OKULEVRAK_PAKET")?.let { yol -> it.environment("OKULEVRAK_PAKET", yol) }
+                it.testLogging { showStandardStreams = System.getenv("OKULEVRAK_PAKET") != null }
                 it.maxHeapSize = "2g"
             }
         }
