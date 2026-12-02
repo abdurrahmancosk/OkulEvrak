@@ -1,0 +1,217 @@
+# OkulEvrak — Geliştirme Planı
+
+Lise matematik öğretmenlerinin okulda ihtiyaç duyduğu evraklara tek yerden ulaşması için Android uygulaması.
+
+> Bu belge herkese açık bir depoda durduğu için öğretmen, müdür ve öğrenci adları içermez. Kişisel başlangıç verileri depoya konmaz; uygulamaya "ilk kurulum paketi" olarak cihazda yüklenir (bkz. §7).
+
+---
+
+## 1. Kapsam
+
+| Var | Yok |
+|---|---|
+| Bugün ekranı: ders saatine göre deftere yazılacak öğrenme çıktısı (kod + metin) | Sınav takvimi |
+| Yıllık plan gezgini (hafta / ünite / öğrenme çıktısı) | Play Store dağıtımı (APK GitHub Releases'tan) |
+| Günlük plan (yapay zekâ taslağı + tek sabit şablon, PDF/Word) | e-Okul'a otomatik giriş |
+| Ders programı sürümleri (tarih aralıklı) | Lise matematik dışı branşlar |
+| Ders defteri boşluk takibi | |
+| Nöbet çizelgesi (haftalık dönen yerler + istisna) | |
+| Kulüpler: çok öğretmenli, plan, etkinlik kaydı, öğrenci listesi, aylık/dönemlik/yıllık rapor (PDF/Word) | |
+| Toplantı tutanakları (PDF yükle/görüntüle) | |
+| Belge içe aktarma: PDF/resim/Excel → Gemini → onay ekranı → kayıt | |
+| Profil: okul adı, okul türü, müdür, öğretmen | |
+
+## 2. Teknik mimari
+
+- **Dil / arayüz:** Kotlin, Jetpack Compose, Material 3. minSdk 26.
+- **Veri:** Room (SQLite). Tamamen çevrimdışı çalışır; internet yalnızca Gemini çağrılarında gerekir.
+- **Yapay zekâ:** Gemini API (REST). Kullanıcı kendi API anahtarını girer; anahtar `EncryptedSharedPreferences` ile saklanır. PDF ve resimler doğrudan modele gönderilir, yanıt JSON şemasıyla alınır.
+- **Excel okuma:** Yıllık plan xlsx dosyaları cihazda ayrıştırılır (Gemini'ye gerek yok, birleştirilmiş hücreler desteklenir).
+- **Çıktı:** PDF için Android `PdfDocument`; Word için şablondan `.docx` üretimi.
+- **Bildirim:** WorkManager / AlarmManager (ders başı, nöbet sabahı).
+- **Yedekleme:** Tüm veritabanı + ekler tek `.zip` olarak dışa/içe aktarılır.
+- **Derleme:** GitHub Actions ile imzalı APK, Releases'a yüklenir.
+
+## 3. Veri modeli
+
+```
+Profil(okulAdi, okulTuru[Anadolu|Fen|Sosyal Bilimler→Anadolu planı], mudur, ogretmen, brans)
+EgitimYili(id, ad "2026-2027", baslangic, bitis)
+Tatil(yilId, baslangic, bitis, ad)                      // ara tatil, yarıyıl, resmî tatil
+
+DersSaati(yilId, no 1..8, baslangic, bitis)              // düzenlenebilir
+
+Ders(id, kod MAT|MATHZ|SMU|MTU, ad, mufredat[MAARIF|ESKI], kitapId?)
+Sinif(id, ad "9-C", seviye[HZ|9|10|11|12])
+SinifDers(sinifId, dersId, yillikPlanId, haftalikSaat)
+
+ProgramSurumu(id, yilId, belgeNo "121-2", baslangic, bitis?, tahmini: Bool)
+ProgramHucresi(surumId, gun 1..5, dersSaatiNo, sinifDersId)
+
+YillikPlan(id, dersId, seviye, kaynak, haftalikSaat)
+PlanSatiri(planId, haftaNo, tarihAraligi, saat, unite, konu,
+           ciktiKodu, ciktiMetni, surecBilesenleri, olcme, sdb, degerler,
+           okuryazarlik, belirliGunler, tatilMi)
+
+DersOturumu(id, tarih, dersSaatiNo, sinifDersId, planSatiriId,
+            durum[PLANLI|ISLENDI|ISLENEMEDI], defterYazildi: Bool, not)
+
+GunlukPlan(id, oturumIdleri[], icerikJson, durum[TASLAK|ONAYLI])
+
+NobetDuzeni(yilId, gun, yerler[], baslangicTarihi, baslangicYeri)
+NobetIstisna(tarih, yer? | yok)
+
+Kulup(id, ad, yilId) / KulupOgretmeni(kulupId, ad, sorumlu: Bool)
+KulupOgrencisi(kulupId, okulNo, adSoyad, sinif)
+KulupPlanSatiri(kulupId, ay, etkinlik, hedef, sorumlu)
+KulupEtkinlik(kulupId, tarih, baslik, aciklama, katilimcilar[], fotoUri[])
+
+Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
+```
+
+## 4. Temel kurallar
+
+**4.1 Bugün hangi çıktı?** Plan hafta numarasıyla değil **ders saati sayacıyla** ilerler:
+
+1. Tarihe göre geçerli `ProgramSurumu` bulunur (`tahmini` ise ekranda belirtilir).
+2. O gün ve ders saatindeki `SinifDers` alınır.
+3. Haftanın plan satırları saat sırasıyla dizilir (ör. 9. sınıf 11. hafta: 4 saat 9.2.2 + 2 saat 9.2.3).
+4. O sınıfın o haftadaki kaçıncı dersi olduğu sayılır → ilgili satır gösterilir.
+5. `ISLENEMEDI` işaretlenen ders, planı bir saat kaydırır; tatil haftaları atlanır.
+
+**4.2 Haftalık saati plandan az olan dersler.** Plan haftada 2 saat, sınıf 1 saatse (11-A Matematik Uygulamaları I), plan içe aktarılırken her hafta 1 saate daraltılır; kullanıcı onay ekranında düzenler.
+
+**4.3 Nöbet.** `yer = yerler[(geçen hafta sayısı + başlangıç indeksi) mod n]`; `NobetIstisna` varsa o geçerlidir, döngü bozulmaz.
+
+**4.4 Program sürümleri.** Yeni program eklenince öncekinin bitiş tarihi kendiliğinden dolar. "Kopyala ve düzenle" ile tatil sonrası değişiklikler hızlı girilir.
+
+**4.5 Müfredat etiketi.** `mufredat = ESKI` olan derslerde arayüz "öğrenme çıktısı" yerine "kazanım" yazar (2026-2027'de yalnızca 12. sınıf).
+
+## 5. Ekranlar
+
+1. **Bugün:** Saat saat dersler; şu anki ders vurgulu. Her kartta sınıf, öğrenme çıktısı, kod (kopyala), "defter yazıldı" kutusu, günlük plan düğmesi. Nöbet günüyse en üstte nöbet yeri.
+2. **Takvim:** Herhangi bir güne git → o günün dersleri ve çıktıları.
+3. **Yıllık plan:** Sınıf seç → haftalar listesi → hafta detayı (çıktı, süreç bileşenleri, beceriler, değerler, ölçme).
+4. **Defter boşlukları:** Yazılmamış geçmiş dersler, sınıf sınıf; her satırda çıktı + kod.
+5. **Günlük plan:** Taslak oluştur → düzenle → onayla → PDF/Word.
+6. **Ders programı:** Sürüm listesi, haftalık tablo düzenleyici, ders saatleri.
+7. **Nöbet:** Döngü ayarı, yaklaşan haftalar, istisnalar.
+8. **Kulüpler:** Kulüp detayı → öğretmenler, öğrenciler (e-Okul listesi içe aktar), yıllık plan, etkinlik kayıtları, raporlar.
+9. **Belgeler:** Toplantı tutanakları ve diğer PDF'ler.
+10. **İçe aktar:** Dosya seç → tür seç (yıllık plan / ders programı / kulüp listesi) → çözümle → onay tablosu → kaydet.
+11. **Ayarlar:** Profil, eğitim yılı, tatiller, Gemini anahtarı, yedekle/geri yükle.
+
+## 6. Yapay zekâ kullanımı
+
+| İş | Girdi | Çıktı |
+|---|---|---|
+| Ders programı okuma | PDF / fotoğraf | `ProgramHucresi` listesi + saatler + belge no + başlangıç tarihi |
+| Yıllık plan okuma (PDF) | PDF | `PlanSatiri` listesi |
+| Günlük plan taslağı | Plan satırı + kitap bölümü özeti | Şablon alanları (JSON) |
+| Kulüp raporu metni | Etkinlik kayıtları | Rapor paragrafları |
+
+- Her yapay zekâ sonucu **onay ekranından** geçer, kullanıcı düzeltmeden kaydedilmez.
+- **Öğrenci adları Gemini'ye gönderilmez.** e-Okul listeleri (xls/xlsx) cihazda ayrıştırılır; kulüp raporunda öğrenci adları yerel olarak eklenir.
+
+## 7. Başlangıç verisi (ilk kurulum paketi)
+
+Kişisel veriler depoda değil, cihazda içe aktarılan bir paket dosyasındadır. Paket içeriği:
+
+- Profil: okul, okul türü (Sosyal Bilimler → Anadolu planları), müdür, öğretmen
+- Ders saatleri: 08:20 başlangıç, 40 dk ders / 10 dk teneffüs, 5. dersten sonra öğle arası, 6. ders 13:10, toplam 8 ders
+- Ders programı sürümleri: 121-2 (14–27 Eylül, **tahmini**), 121-2 (28 Eylül–11 Ekim), 121-3 (12 Ekim–22 Kasım), 121-4 (23 Kasım–)
+- Sınıflar: 9-C MAT (6), 12-B MAT (6), HZ-A/B/C MATHZ (3'er), 11-A SMU (1), 12-B MTU (2)
+- Nöbet: Pazartesi; 7 Aralık 2026'dan itibaren Bahçe → Giriş kat → 2. kat → 3. kat sağ → 3. kat sol
+- Kulüp: Medya ve Bilgi Okuryazarlığı Kulübü
+
+Depoya girebilecek (kamuya açık) veriler:
+
+| Ders | Kaynak | Müfredat | Kitap |
+|---|---|---|---|
+| Hazırlık MATHZ | MEB taslak yıllık plan (Anadolu) | Maarif | MEB Hazırlık Matematik |
+| 9 MAT | MEB taslak yıllık plan (Anadolu) | Maarif | MEB 9. sınıf 1. ve 2. kitap |
+| 10 / 11 MAT | MEB taslak yıllık plan (Anadolu) | Maarif | MEB 10 / 11 |
+| 12 MAT | MEB taslak yıllık plan (Anadolu) | Eski (2018) | **Yalnızca 12. Sınıf Matematik (TUTKU)** — Maarif kitabı kullanılmaz |
+| 11 SMU | Matematik Uygulamaları I yıllık planı, haftalık 1 saate daraltılmış | Maarif (`MAT.U.1.x.x`) | — |
+| 12 MTU | Matematik Uygulamaları II yıllık planı | Eski (`2.x.x`) | — |
+
+Fen Lisesi planları ve 11/12 Temel Matematik planları da diğer kullanıcılar için pakete eklenir.
+
+## 8. Günlük plan şablonu (sabit)
+
+Tüm sınıf ve derslerde aynı biçim; A4 tek sayfa.
+
+```
+[OKUL ADI] — GÜNLÜK DERS PLANI
+Ders | Sınıf/Şube | Tarih | Hafta | Ders saati | Süre
+ÜNİTE / TEMA
+KONU (İÇERİK ÇERÇEVESİ)
+ÖĞRENME ÇIKTISI (kod + metin)         ← 12. sınıfta "KAZANIM"
+SÜREÇ BİLEŞENLERİ
+BECERİLER: alan, kavramsal, eğilim, SDB, değerler, okuryazarlık
+KAYNAK: ders kitabı, sayfa aralığı
+ÖĞRENME-ÖĞRETME YAŞANTILARI
+  Ön bilgi / köprü kurma (süre)
+  Giriş — dikkat çekme (süre)
+  Gelişme — işleniş (süre)
+  Sonuç — özet, pekiştirme (süre)
+YÖNTEM-TEKNİK | ARAÇ-GEREÇ
+ÖLÇME VE DEĞERLENDİRME (öğrenme kanıtı)
+FARKLILAŞTIRMA: destekleme / zenginleştirme
+ÖDEV / AÇIKLAMA
+Öğretmen (ad, imza)                    Okul Müdürü (ad, imza)
+```
+
+Ayar: Aynı konudaki ardışık saatler için tek plan ya da her saat için ayrı plan.
+
+## 9. Kulüp şablonları
+
+**9.1 Yıllık çalışma planı**
+
+```
+[OKUL ADI] — [KULÜP ADI] [YIL] YILLIK ÇALIŞMA PLANI
+Danışman öğretmen(ler) | Kulüp başkanı | Üye sayısı
+Kulübün amacı
+Ay | Hafta | Etkinlik | Hedef / kazanım | Yöntem | Sorumlu | Belirli gün ve haftalar
+Toplum hizmeti çalışmaları
+Değerlendirme yöntemi
+Danışman öğretmen(ler) imza | Okul müdürü onay
+```
+
+**9.2 Rapor (aylık / dönemlik / yıllık)**
+
+```
+[OKUL ADI] — [KULÜP ADI] [AY | 1./2. DÖNEM | YIL SONU] FAALİYET RAPORU
+Dönem bilgisi | Danışman öğretmen(ler) | Üye sayısı
+Yapılan etkinlikler: Tarih | Etkinlik | Katılımcı sayısı | Sonuç
+Plana göre gerçekleşme: planlanan / yapılan / yapılamayan (+ neden)
+Toplum hizmeti çalışmaları (yıllık raporda saat dökümü)
+Genel değerlendirme ve öneriler
+Ekler: fotoğraflar, katılım listesi
+Danışman öğretmen(ler) imza | Okul müdürü onay
+```
+
+Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca "genel değerlendirme" paragrafı için taslak yazar.
+
+## 10. Geliştirme sırası
+
+| Aşama | İçerik | Sonuç |
+|---|---|---|
+| 1 | Proje iskeleti, Room şeması, GitHub Actions APK | Kurulabilen boş uygulama |
+| 2 | Profil, eğitim yılı, tatiller, ders saatleri, ders programı sürümleri | Program elle girilebilir |
+| 3 | Yıllık plan xlsx/PDF içe aktarma, ilk kurulum paketi | Planlar yüklü |
+| 4 | **Bugün ekranı**, takvim, yıllık plan gezgini, ders saati sayacı | Asıl ihtiyaç karşılanır |
+| 5 | Defter boşluk takibi, "işlenemedi" kaydırması, bildirimler | |
+| 6 | Nöbet | |
+| 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
+| 8 | Günlük plan: taslak, düzenleme, PDF/Word | |
+| 9 | Kulüpler: öğrenci listesi içe aktarma, plan, etkinlikler, raporlar | |
+| 10 | Toplantı tutanakları, yedekleme, cilalama | |
+
+Her aşama sonunda APK yayımlanır ve telefonda denenir.
+
+## 11. Açık konular
+
+- İlk ders programı (121-1, 14–27 Eylül) bulunamadı; şimdilik 121-2 "tahmini" olarak kullanılıyor.
+- Örnek e-Okul kulüp öğrenci listesi (isimler değiştirilmiş) — 9. aşamadan önce gerekli.
+- 12. sınıf TUTKU kitabı Drive'da; günlük plan içeriği için gerekli bölümler oradan okunacak.
