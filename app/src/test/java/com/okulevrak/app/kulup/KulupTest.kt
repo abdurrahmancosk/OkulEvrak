@@ -24,9 +24,13 @@ class KulupTest {
         assertEquals(KulupPlanUretici.AYLAR, p.map { it.ay })
         assertTrue(p.all { it.kulupId == 7L && it.etkinlik.isNotBlank() && it.hedef.isNotBlank() })
         val eylul = p.first { it.ay == 9 }.etkinlik
-        assertTrue(eylul.contains("yönetim kurulunun") && eylul.contains("Yıllık çalışma planının hazırlanması"))
+        // Yönetmelik: genel kurul / yönetim kurulu yok; üyeler kulüp temsilcisini seçer (Md. 4/e, 17)
+        assertTrue(eylul.contains("Kulüp temsilcisinin üyeler arasından seçilmesi") && eylul.contains("(EK-7/b)") && eylul.contains("sosyal etkinlikler kuruluna"))
+        assertTrue(p.none { "yönetim kurulu" in it.etkinlik.lowercase() || "genel kurul" in it.etkinlik.lowercase() || "yönetim kurulu" in it.sorumlu })
         assertTrue(p.first { it.ay == 1 }.etkinlik.contains("1. dönem çalışmalarının değerlendirilmesi"))
-        assertTrue(p.first { it.ay == 6 }.etkinlik.contains("Yıl sonu faaliyet raporunun hazırlanması"))
+        assertTrue(p.first { it.ay == 6 }.etkinlik.contains("yıl sonu faaliyet raporunun hazırlanması") && p.first { it.ay == 6 }.etkinlik.contains("e-Okul Sosyal Etkinlik Modülüne"))
+        assertTrue(p.first { it.ay == 3 }.belirliGun.contains("Şehitler Günü (18 Mart)")) // EK-8 adı
+        assertTrue(p.first { it.ay == 4 }.belirliGun.contains("Kişisel Verileri Koruma Günü"))
         assertTrue(p.first { it.ay == 1 }.belirliGun.contains("Gazeteciler Günü"))
         assertTrue(p.first { it.ay == 2 }.belirliGun.contains("Güvenli İnternet Günü"))
         assertTrue(p.first { it.ay == 10 }.belirliGun.contains("Cumhuriyet Bayramı"))
@@ -114,9 +118,10 @@ class KulupTest {
         val yilSonu = KulupBelgeleri.rapor(v, RaporTuru.YilSonu, null, LocalDate.of(2027, 6, 20))
         val tablolar = yilSonu.ogeler.filterIsInstance<Oge.Tablo>()
         assertEquals(3, tablolar[0].satirlar.size)            // etkinlikler
-        assertEquals(listOf("Başkan", "Sekreter", "Üye"), tablolar[1].satirlar.map { it[4] }) // öğrenciler, görev sırasıyla
-        val yonetim = yilSonu.ogeler.filterIsInstance<Oge.Satir>().first { it.etiket == "KULÜP YÖNETİM KURULU" }.metin.duzMetin
-        assertTrue(yonetim, yonetim.contains("Başkan: Ayşe YILMAZ (9-A)"))
+        // Eski "Başkan" görevi kulüp temsilcisi sayılır
+        assertEquals(listOf("Kulüp Temsilcisi", "Üye", "Sekreter"), tablolar[1].satirlar.map { it[4] })
+        val temsilci = yilSonu.ogeler.filterIsInstance<Oge.Satir>().first { it.etiket == "KULÜP TEMSİLCİSİ" }.metin.duzMetin
+        assertEquals("Ayşe YILMAZ (9-A)", temsilci)
         val imza = yilSonu.ogeler.last() as Oge.Imza
         assertEquals(3, imza.sutunlar.size) // iki danışman + müdür
         assertEquals("20.06.2027", imza.sutunlar.last()[1])
@@ -127,7 +132,64 @@ class KulupTest {
         assertEquals("31.12.2026", (aylik.ogeler.last() as Oge.Imza).sutunlar.last()[1])
 
         val plan = KulupBelgeleri.plan(v)
-        assertEquals(10, plan.ogeler.filterIsInstance<Oge.Tablo>().single().satirlar.size)
-        assertEquals("Eylül", plan.ogeler.filterIsInstance<Oge.Tablo>().single().satirlar.first()[0])
+        val t = plan.ogeler.filterIsInstance<Oge.Tablo>().single()
+        assertEquals(listOf("TARİH", "AMAÇ", "YAPILACAK ETKİNLİKLER"), t.basliklar) // EK-7/b
+        assertEquals(10, t.satirlar.size)
+        assertEquals("Eylül", t.satirlar.first()[0])
+        assertTrue(t.satirlar[1][2].contains("Belirli gün ve haftalar:\n•") && t.satirlar[1][2].contains("• Cumhuriyet Bayramı (29 Ekim)"))
+        assertEquals("ÖRNEK SOSYAL BİLİMLER LİSESİ MÜDÜRLÜĞÜ", (plan.ogeler.first() as Oge.Baslik).ust)
+        val imzalar = plan.ogeler.filterIsInstance<Oge.Imza>()
+        assertEquals(listOf("Sosyal Etkinlikler Kurul Başkanı", "Danışman Öğretmen", "Danışman Öğretmen", "Öğrenci Kulübü Temsilcisi"),
+            imzalar[0].sutunlar.map { it[0] })
+        assertEquals("Ayşe YILMAZ", imzalar[0].sutunlar.last()[1])
+        assertEquals(listOf("OLUR", "20.10.2026", "Eğitim Kurumu Müdürü", "Okul Müdürü", "İmza - Mühür"), imzalar[1].sutunlar.single())
+    }
+
+    @Test
+    fun yonetmelikBelgeleri() {
+        val v = veri()
+        // Md. 16/a: öğrenci listesi, temsilci başta
+        val liste = KulupBelgeleri.ogrenciListesi(v)
+        assertEquals(listOf("Ayşe YILMAZ", "Zeynep KAYA", "Mehmet DEMİR"), liste.ogeler.filterIsInstance<Oge.Tablo>().single().satirlar.map { it[2] })
+        assertTrue(liste.ogeler.filterIsInstance<Oge.Paragraf>().single().metin.duzMetin.contains("16 ncı maddesinin (a) bendi"))
+
+        // Toplantı tutanakları: etkinliği olan her ay bir toplantı, ilki temsilci seçimi
+        val toplantilar = KulupBelgeleri.toplantilar(v)
+        assertEquals(listOf(10, 12, 2), toplantilar.map { it.ay })
+        assertEquals(LocalDate.of(2026, 10, 20), toplantilar[0].tarih)
+        assertEquals("Ayşe YILMAZ (9-A) kulüp temsilcisi olarak seçilmiştir.", toplantilar[0].kararlar[0])
+        assertTrue(toplantilar[1].gundem.contains("Aralık ayı çalışmalarının planlanması ve görev dağılımı"))
+        assertTrue(toplantilar[1].kararlar.any { it.startsWith("Aralık ayında şu çalışmaların yapılmasına: ") })
+        val tutanak = KulupBelgeleri.tutanaklar(v)
+        assertEquals(3, tutanak.zorunluSayfa)
+        assertEquals(listOf("Danışman Öğretmen", "Danışman Öğretmen", "Kulüp Temsilcisi"), tutanak.ogeler.filterIsInstance<Oge.Imza>().first().sutunlar.map { it[0] })
+
+        // EK-1 / EK-2: öğrenci başına bir sayfa; T.C. kimlik no boş bırakılır
+        val katilim = KulupBelgeleri.belgeler(v, KulupBelgeleri.BelgeTuru.KATILIM, v.ogrenciler)
+        assertEquals(3, katilim.zorunluSayfa)
+        val metin = katilim.ogeler.filterIsInstance<Oge.Paragraf>().joinToString("\n") { it.metin.duzMetin }
+        assertTrue(metin.contains("SOSYAL ETKİNLİK KATILIM BELGESİ") && metin.contains("T.C. Kimlik No : ……"))
+        assertTrue(metin.contains("2026-2027 eğitim-öğretim yılında Medya ve Bilgi Okuryazarlığı Kulübü çalışmalarına katılımından dolayı bu belge verilmiştir."))
+        assertTrue(metin.contains("Tarihi : 25.06.2027"))
+        val basari = KulupBelgeleri.belgeler(v, KulupBelgeleri.BelgeTuru.BASARI, listOfNotNull(KulupBelgeleri.temsilci(v)))
+        assertEquals(1, basari.zorunluSayfa)
+        assertTrue(basari.ogeler.filterIsInstance<Oge.Paragraf>().any { "alanında gösterdiği başarıdan dolayı" in it.metin.duzMetin })
+
+        // EK-5: sayfada iki belge
+        val veli = KulupBelgeleri.veliIzinleri(v)
+        assertEquals(2, veli.zorunluSayfa)
+        assertTrue(veli.ogeler.filterIsInstance<Oge.Paragraf>().any {
+            it.metin.duzMetin.startsWith("Velisi bulunduğum 9-A sınıfı 1021 numaralı Ayşe YILMAZ isimli öğrencinin 20.10.2026 – 25.06.2027")
+        })
+    }
+
+    @Test
+    fun eskiPlanSatirlariGuncellenir() {
+        val eski = "Kulübün tanıtılması ve öğrencilerin kulübe kaydı\nGenel kurul toplantısı; kulüp yönetim kurulunun (başkan, başkan yardımcısı, sekreter, sayman) seçilmesi\nYıllık çalışma planının hazırlanması ve toplum hizmeti çalışmalarının belirlenmesi"
+        assertEquals(KulupPlanUretici.uret("Spor Kulübü", 1).first { it.ay == 9 }.etkinlik.lines().take(4).joinToString("\n"),
+            KulupPlanUretici.guncelle(eski))
+        assertEquals("Elle yazılmış satır", KulupPlanUretici.guncelle("Elle yazılmış satır"))
+        assertEquals(KulupBelgeleri.TEMSILCI, KulupBelgeleri.gorevDuzelt("Başkan"))
+        assertEquals(null, KulupBelgeleri.gorevDuzelt("Üye"))
     }
 }

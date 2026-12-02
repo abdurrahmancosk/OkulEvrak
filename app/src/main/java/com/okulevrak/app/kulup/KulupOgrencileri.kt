@@ -12,7 +12,7 @@ object KulupOgrencileri {
         val yeni = ogrenciler.filter { b -> mevcut.none { o -> (b.okulNo.isNotEmpty() && o.okulNo == b.okulNo) || o.adSoyad == b.adSoyad } }
         if (yeni.isNotEmpty()) {
             db.kulupDao().ogrencileriEkle(yeni.map {
-                KulupOgrencisi(kulupId = kulupId, okulNo = it.okulNo, adSoyad = it.adSoyad, sinif = OgrenciListesi.sinifDuzelt(it.sinif), gorev = it.gorev)
+                KulupOgrencisi(kulupId = kulupId, okulNo = it.okulNo, adSoyad = it.adSoyad, sinif = OgrenciListesi.sinifDuzelt(it.sinif), gorev = KulupBelgeleri.gorevDuzelt(it.gorev))
             })
         }
         return yeni.size

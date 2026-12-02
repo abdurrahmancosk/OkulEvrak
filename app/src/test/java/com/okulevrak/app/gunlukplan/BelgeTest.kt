@@ -58,6 +58,37 @@ class BelgeTest {
     }
 
     @Test
+    fun logoluWordVePdf() {
+        fun logo(renk: Int): com.okulevrak.app.belge.Logo {
+            val b = Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(b).drawColor(renk)
+            return com.okulevrak.app.belge.Logo(ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray(), 80, 60)
+        }
+        val logolu = belge.copy(logolar = com.okulevrak.app.belge.Logolar(logo(0xFFFF0000.toInt()), logo(0xFF0000FF.toInt())))
+        val cikis = ByteArrayOutputStream()
+        DocxCizici(logolu).yaz(cikis)
+        val dosyalar = mutableMapOf<String, ByteArray>()
+        ZipInputStream(ByteArrayInputStream(cikis.toByteArray())).use { z ->
+            while (true) { val e = z.nextEntry ?: break; dosyalar[e.name] = z.readBytes() }
+        }
+        assertTrue(dosyalar.keys.containsAll(listOf("word/media/logo1.png", "word/media/logo2.png")))
+        val fabrika = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        dosyalar.filterKeys { it.endsWith(".xml") || it.endsWith(".rels") }.values.forEach { fabrika.newDocumentBuilder().parse(ByteArrayInputStream(it)) }
+        val xml = String(dosyalar.getValue("word/document.xml"))
+        assertTrue(xml.contains("r:embed=\"rId10\"") && xml.contains("r:embed=\"rId11\""))
+        assertTrue(String(dosyalar.getValue("word/_rels/document.xml.rels")).contains("media/logo2.png"))
+        File("build/ekranlar/gunluk-plan-logolu.docx").writeBytes(cikis.toByteArray())
+        // PDF: logo başlığın solunda (kırmızı) ve sağında (mavi), sayfa tek
+        val cizici = TuvalCizici.sigdir(logolu)
+        assertEquals(1, cizici.sayfaSayisi)
+        val g = cizici.goruntuler(1f).single()
+        val y = (TuvalCizici.KENAR + 20).toInt()
+        assertEquals(0xFFFF0000.toInt(), g.getPixel((TuvalCizici.KENAR + 27).toInt(), y))
+        assertEquals(0xFF0000FF.toInt(), g.getPixel((TuvalCizici.GEN - TuvalCizici.KENAR - 27).toInt(), y))
+        File("build/ekranlar/gunluk-plan-logolu.png").outputStream().use { cizici.goruntuler(2f).single().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
     fun uzunTabloSayfalaraBolunur() {
         val tablo = com.okulevrak.app.belge.Oge.Tablo(
             listOf("SIRA", "TARİH", "ETKİNLİK"), listOf(0.5f, 1f, 4f),

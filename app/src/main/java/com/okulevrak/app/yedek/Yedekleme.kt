@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import com.okulevrak.app.BuildConfig
 import com.okulevrak.app.MainActivity
+import com.okulevrak.app.belge.BelgeLogolari
 import com.okulevrak.app.belge.Tutanaklar
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import org.json.JSONObject
@@ -18,7 +19,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Bütün verilerin tek dosyalık yedeği (.zip): veritabanı, yüklenen tutanaklar ve uygulama tercihleri.
+ * Bütün verilerin tek dosyalık yedeği (.zip): veritabanı, yüklenen tutanaklar, belge logoları ve uygulama tercihleri.
  * Geri yüklemede mevcut veriler yedektekilerle değiştirilir ve uygulama yeniden başlatılır.
  */
 object Yedekleme {
@@ -39,11 +40,12 @@ object Yedekleme {
         val vt = context.getDatabasePath(VT_ADI)
         val belgeler = Tutanaklar.klasor(context).listFiles().orEmpty().filter { it.isFile }
         val tercihler = File(context.applicationInfo.dataDir, "shared_prefs/$TERCIHLER")
+        val logolar = BelgeLogolari.klasor(context).listFiles().orEmpty().filter { it.isFile }
         yaz(cikis, Bilgi(LocalDateTime.now().withNano(0).toString(), BuildConfig.VERSION_NAME, db.openHelper.readableDatabase.version,
-            belgeler.size), vt, belgeler, tercihler.takeIf { it.exists() })
+            belgeler.size), vt, belgeler, tercihler.takeIf { it.exists() }, logolar)
     }
 
-    internal fun yaz(cikis: OutputStream, bilgi: Bilgi, vt: File, belgeler: List<File>, tercihler: File?) {
+    internal fun yaz(cikis: OutputStream, bilgi: Bilgi, vt: File, belgeler: List<File>, tercihler: File?, logolar: List<File> = emptyList()) {
         ZipOutputStream(cikis).use { z ->
             fun ekle(ad: String, f: File) {
                 z.putNextEntry(ZipEntry(ad)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
@@ -54,6 +56,7 @@ object Yedekleme {
             z.closeEntry()
             ekle(VT_ADI, vt)
             belgeler.forEach { ekle("${Tutanaklar.KLASOR}/${it.name}", it) }
+            logolar.forEach { ekle("${BelgeLogolari.KLASOR}/${it.name}", it) }
             tercihler?.let { ekle(TERCIHLER, it) }
         }
     }
@@ -98,6 +101,9 @@ object Yedekleme {
         val belgeler = Tutanaklar.klasor(context)
         belgeler.deleteRecursively(); belgeler.mkdirs()
         File(gecici, Tutanaklar.KLASOR).listFiles()?.forEach { it.copyTo(File(belgeler, it.name), overwrite = true) }
+        val logolar = BelgeLogolari.klasor(context)
+        logolar.deleteRecursively()
+        File(gecici, BelgeLogolari.KLASOR).listFiles()?.let { l -> logolar.mkdirs(); l.forEach { it.copyTo(File(logolar, it.name), overwrite = true) } }
         File(gecici, TERCIHLER).takeIf { it.exists() }?.copyTo(File(context.applicationInfo.dataDir, "shared_prefs/$TERCIHLER"), overwrite = true)
         gecici.deleteRecursively()
         // Uygulama kısa süre sonra yeniden açılır; süreç yeni verilerle baştan başlar

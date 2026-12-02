@@ -1,6 +1,8 @@
 package com.okulevrak.app.belge
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.RectF
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -34,6 +36,12 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
 
     private val genislik = GEN - 2 * KENAR
 
+    private val logolar = belge.logolar?.takeIf { !it.bos }
+    private val solLogo: Bitmap? by lazy { logolar?.sol?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) } }
+    private val sagLogo: Bitmap? by lazy { logolar?.sag?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size) } }
+    /** Logolar varsa başlık metni iki yandaki logo alanları arasında kalır. */
+    private val baslikGenisligi = if (logolar != null) genislik - 2 * (LOGO + 8f) else genislik
+
     /**
      * Sayfaya yerleşen parça: bütün bir öğe, uzun bir satırın [ilk, son) metin satırları ya da bir tablonun
      * [ilk, son) satırları.
@@ -47,6 +55,10 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
         val sinir = YUK - 2 * KENAR - ALT_BOSLUK
         fun yeniSayfa() { sonuc += mutableListOf<Dilim>(); y = 0f }
         for (o in belge.ogeler) {
+            if (o is Oge.SayfaSonu) {
+                if (sonuc.last().isNotEmpty()) yeniSayfa()
+                continue
+            }
             if (o is Oge.Tablo) {
                 val bas = tabloBasligi(o)
                 val yukseklikler = tabloSatirlari(o)
@@ -132,7 +144,7 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
                 y += olc(o) + aralik(o)
             }
         }
-        if (sayfalar.size > 1) {
+        if (sayfalar.size > 1 && belge.zorunluSayfa == 1) {
             val l = duzen("${no + 1} / ${sayfalar.size}", kucuk, genislik, Layout.Alignment.ALIGN_CENTER)
             c.save(); c.translate(KENAR, YUK - KENAR + 6f); l.draw(c); c.restore()
         }
@@ -141,7 +153,7 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
     // ---------------------------------------------------------------- ölçme
 
     private fun olc(o: Oge): Float = when (o) {
-        is Oge.Baslik -> baslikDuzenleri(o).sumOf { it.height.toDouble() }.toFloat() + 4f
+        is Oge.Baslik -> maxOf(baslikMetniYuksekligi(o), if (logolar != null) LOGO else 0f) + 4f
         is Oge.Izgara -> izgaraSatirlari(o).sumOf { it.toDouble() }.toFloat()
         is Oge.Satir -> dilimYuksekligi(o, 0, icerikDuzeni(o).lineCount, false)
         is Oge.Ikili -> {
@@ -154,6 +166,23 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
         is Oge.Tablo -> tabloBasligi(o) + tabloSatirlari(o).sum()
         is Oge.AraBaslik -> duzen(o.metin, etiketYazi, genislik).height + 6f
         is Oge.Imza -> (o.sutunlar.maxOfOrNull { it.size } ?: 0) * 13f + 26f
+        is Oge.Paragraf -> o.ustBosluk + paragrafDuzeni(o).height
+        Oge.SayfaSonu -> 0f
+    }
+
+    private fun paragrafDuzeni(o: Oge.Paragraf): StaticLayout {
+        val boya = TextPaint(yazi).apply { textSize = yazi.textSize * o.boyut }
+        val hiza = when (o.hiza) {
+            Hiza.ORTA -> Layout.Alignment.ALIGN_CENTER
+            Hiza.SAG -> Layout.Alignment.ALIGN_OPPOSITE
+            else -> Layout.Alignment.ALIGN_NORMAL
+        }
+        return StaticLayout.Builder.obtain(bicimli(o.metin), 0, bicimli(o.metin).length, boya, genislik.toInt())
+            .setAlignment(hiza)
+            .setLineSpacing(0f, 1.3f)
+            .setIncludePad(false)
+            .apply { if (o.hiza == Hiza.IKI_YANA && android.os.Build.VERSION.SDK_INT >= 26) setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD) }
+            .build()
     }
 
     private fun sutunGenislikleri(o: Oge.Tablo): List<Float> {
@@ -196,14 +225,26 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
         is Oge.Baslik, is Oge.Izgara, is Oge.Tablo -> 6f
         is Oge.AraBaslik -> 0f
         is Oge.Imza -> 0f
+        is Oge.Paragraf -> 4f
+        Oge.SayfaSonu -> 0f
         else -> -0.6f // komşu satırların çizgileri üst üste gelir
     }
 
     private fun baslikDuzenleri(o: Oge.Baslik) = listOfNotNull(
-        o.ust.takeIf { it.isNotBlank() }?.let { duzen(it, baslikUst, genislik, Layout.Alignment.ALIGN_CENTER) },
-        duzen(o.ana, baslikAna, genislik, Layout.Alignment.ALIGN_CENTER),
-        o.alt.takeIf { it.isNotBlank() }?.let { duzen(it, yazi, genislik, Layout.Alignment.ALIGN_CENTER) },
+        o.ust.takeIf { it.isNotBlank() }?.let { duzen(it, baslikUst, baslikGenisligi, Layout.Alignment.ALIGN_CENTER) },
+        duzen(o.ana, baslikAna, baslikGenisligi, Layout.Alignment.ALIGN_CENTER),
+        o.alt.takeIf { it.isNotBlank() }?.let { duzen(it, yazi, baslikGenisligi, Layout.Alignment.ALIGN_CENTER) },
     )
+
+    private fun baslikMetniYuksekligi(o: Oge.Baslik) = baslikDuzenleri(o).sumOf { it.height.toDouble() }.toFloat()
+
+    /** Logoyu [x, y] köşeli LOGO×LOGO kutuya oranını koruyarak ortalar. */
+    private fun logoCiz(c: Canvas, b: Bitmap, x: Float, y: Float) {
+        val o = minOf(LOGO / b.width, LOGO / b.height)
+        val w = b.width * o; val h = b.height * o
+        val l = x + (LOGO - w) / 2; val t = y + (LOGO - h) / 2
+        c.drawBitmap(b, null, RectF(l, t, l + w, t + h), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    }
 
     private fun izgaraSatirlari(o: Oge.Izgara): List<Float> {
         val sutunGen = genislik / o.sutun
@@ -227,9 +268,16 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
     private fun ciz(c: Canvas, o: Oge, x: Float, y: Float) {
         when (o) {
             is Oge.Baslik -> {
-                var yy = y
+                val metin = baslikMetniYuksekligi(o)
+                if (logolar != null) {
+                    val ly = y + maxOf(0f, (metin - LOGO) / 2)
+                    solLogo?.let { logoCiz(c, it, x, ly) }
+                    sagLogo?.let { logoCiz(c, it, x + genislik - LOGO, ly) }
+                }
+                var yy = y + if (logolar != null) maxOf(0f, (LOGO - metin) / 2) else 0f
+                val xx = x + (genislik - baslikGenisligi) / 2
                 for (l in baslikDuzenleri(o)) {
-                    c.save(); c.translate(x, yy); l.draw(c); c.restore()
+                    c.save(); c.translate(xx, yy); l.draw(c); c.restore()
                     yy += l.height
                 }
             }
@@ -272,6 +320,10 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
             is Oge.AraBaslik -> {
                 c.save(); c.translate(x, y + 4f); duzen(o.metin, etiketYazi, genislik).draw(c); c.restore()
             }
+            is Oge.Paragraf -> {
+                c.save(); c.translate(x, y + o.ustBosluk); paragrafDuzeni(o).draw(c); c.restore()
+            }
+            Oge.SayfaSonu -> Unit
         }
     }
 
@@ -332,16 +384,18 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
         fun sigdir(belge: Belge): TuvalCizici {
             var son = TuvalCizici(belge)
             for (olcek in listOf(0.94f, 0.88f, 0.84f, 0.8f).filter { it >= belge.enKucukYazi - 1e-4f }) {
-                if (son.sayfaSayisi == 1) return son
+                if (son.sayfaSayisi <= belge.zorunluSayfa) return son
                 son = TuvalCizici(belge, olcek)
             }
-            return if (son.sayfaSayisi == 1) son else TuvalCizici(belge, maxOf(0.9f, belge.enKucukYazi))
+            return if (son.sayfaSayisi <= belge.zorunluSayfa) son else TuvalCizici(belge, maxOf(0.9f, belge.enKucukYazi))
         }
 
         /** A4, punto. */
         const val GEN = 595f
         const val YUK = 842f
         const val KENAR = 34f
+        /** Başlık logolarının kutusu (punto). */
+        const val LOGO = 54f
         private const val ETIKET = 112f
         private const val IC = 4f
         private const val ALT_BOSLUK = 10f

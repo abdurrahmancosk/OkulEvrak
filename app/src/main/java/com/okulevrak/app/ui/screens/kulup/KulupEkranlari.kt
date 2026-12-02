@@ -149,7 +149,7 @@ fun KulupListesiEkrani(onAc: (Long) -> Unit) {
 
 private val SEKMELER = listOf("Genel", "Öğrenciler", "Yıllık plan", "Etkinlikler", "Raporlar")
 
-/** Kulüp belgesi türü (rota parametresi): "plan", "ay-2026-12", "donem1", "donem2", "yil". */
+/** Kulüp belgesi türü (rota parametresi): "plan", "liste", "tutanak", "veli", "katilim", "basari", "ay-2026-12", "donem1", "donem2", "yil". */
 @Composable
 fun KulupDetayEkrani(kulupId: Long, onGeri: () -> Unit, onBelge: (String) -> Unit, ilkSekme: Int = 0) {
     val depo = LocalDepo.current
@@ -420,7 +420,14 @@ private fun RaporlarSekmesi(v: KulupVerisi, onBelge: (String) -> Unit) {
             Text("Belgeler önce uygulamada görüntülenir; isterseniz PDF ya da Word olarak indirilir. Raporlar etkinlik kayıtlarından hazırlanır.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        item { BelgeKarti("Yıllık çalışma planı", "Aylık çalışmalar, amaçlar, belirli gün ve haftalar") { onBelge("plan") } }
+        item { Text("Yönetmelik belgeleri", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
+        item { BelgeKarti("Yıllık çalışma planı (EK-7/b)", "Müdür onayına sunulan plan: tarih, amaç, yapılacak etkinlikler") { onBelge("plan") } }
+        item { BelgeKarti("Öğrenci listesi", "Kulüp ve toplum hizmetine katılan öğrenciler; sosyal etkinlikler kuruluna verilir") { onBelge("liste") } }
+        item { BelgeKarti("Toplantı tutanakları (karar defteri)", "Her ayın ilk kulüp toplantısı; temsilci seçimi, gündem ve kararlar") { onBelge("tutanak") } }
+        item { BelgeKarti("Veli izin belgeleri (EK-5)", "Her öğrenci için hazır; sayfada iki belge") { onBelge("veli") } }
+        item { BelgeKarti("Katılım belgeleri (EK-1)", "Bütün kulüp öğrencilerine, müdür imzalı") { onBelge("katilim") } }
+        item { BelgeKarti("Başarı belgeleri (EK-2)", "Üstün gayret gösteren öğrencilere; öğrencileri siz seçersiniz") { onBelge("basari") } }
+        item { Text("Faaliyet raporları", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp)) }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -434,7 +441,7 @@ private fun RaporlarSekmesi(v: KulupVerisi, onBelge: (String) -> Unit) {
         }
         item { BelgeKarti("1. dönem faaliyet raporu", "Eylül – Ocak") { onBelge("donem1") } }
         item { BelgeKarti("2. dönem faaliyet raporu", "Şubat – Haziran") { onBelge("donem2") } }
-        item { BelgeKarti("Yıl sonu faaliyet raporu", "Bütün yıl, yönetim kurulu ve öğrenci listesiyle") { onBelge("yil") } }
+        item { BelgeKarti("Yıl sonu faaliyet raporu", "Bütün yıl, kulüp temsilcisi ve öğrenci listesiyle") { onBelge("yil") } }
     }
 }
 

@@ -1,6 +1,23 @@
 package com.okulevrak.app.ui.screens.diger
 
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import com.okulevrak.app.belge.BelgeLogolari
+import com.okulevrak.app.ui.BilgiKarti
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -89,6 +106,41 @@ fun ProfilEkrani(onGeri: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Kaydet") }
+            LogoKarti(snackbar)
+        }
+    }
+}
+
+/** Belge başlıklarının solundaki MEB ve sağındaki okul logosu. */
+@Composable
+private fun LogoKarti(snackbar: SnackbarHostState) {
+    val baglam = LocalContext.current
+    val kapsam = rememberCoroutineScope()
+    val surum by BelgeLogolari.surum.collectAsState()
+    var secilen by remember { mutableStateOf(BelgeLogolari.Taraf.MEB) }
+    val resimSec = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) kapsam.launch {
+            runCatching {
+                withContext(Dispatchers.IO) { baglam.contentResolver.openInputStream(uri)!!.use { BelgeLogolari.kaydet(baglam, secilen, it) } }
+            }.onSuccess { snackbar.showSnackbar("Logo kaydedildi") }.onFailure { snackbar.showSnackbar("Resim okunamadı") }
+        }
+    }
+    BilgiKarti {
+        Text("Belge logoları", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Günlük plan, kulüp planı, raporlar, öğrenci listesi ve tutanakların başlığında solda MEB, sağda okul logosu yer alır.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        BelgeLogolari.Taraf.entries.forEach { t ->
+            val logo = remember(surum, t) { BelgeLogolari.oku(baglam, t) }
+            val resim = remember(logo) { logo?.let { BitmapFactory.decodeByteArray(it.png, 0, it.png.size)?.asImageBitmap() } }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                    if (resim != null) Image(resim, contentDescription = t.ad, modifier = Modifier.size(52.dp))
+                    else Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(t.ad, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                TextButton(onClick = { secilen = t; resimSec.launch("image/*") }) { Text(if (resim == null) "Seç" else "Değiştir") }
+                if (resim != null) TextButton(onClick = { BelgeLogolari.kaldir(baglam, t) }) { Text("Kaldır") }
+            }
         }
     }
 }

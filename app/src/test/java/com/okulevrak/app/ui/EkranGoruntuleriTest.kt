@@ -364,7 +364,7 @@ class EkranGoruntuleriTest {
         bekle("doğrulama atölyesi")
         kaydet("44-kulup-etkinlikler")
         compose.onNodeWithText("Raporlar").performClick()
-        bekle("Yıl sonu faaliyet raporu")
+        bekle("Toplantı tutanakları (karar defteri)")
         kaydet("45-kulup-raporlar")
         git("kulup/$kulupId/belge/donem1", "PDF indir")
         compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Belge sayfası 1")).fetchSemanticsNodes().isNotEmpty() }
@@ -372,9 +372,22 @@ class EkranGoruntuleriTest {
         // Belge sayfaları (görsel kontrol)
         val depo = Depo(db, testKatalogu)
         val v = runBlocking { depo.kulupVerisi(kulupId).first()!! }
+        // Uydurma logolar (gerçek okul logosu depoya konmaz)
+        fun logo(renk: Int): com.okulevrak.app.belge.Logo {
+            val b = android.graphics.Bitmap.createBitmap(120, 120, android.graphics.Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(b).drawCircle(60f, 60f, 58f, android.graphics.Paint().apply { color = renk })
+            val png = java.io.ByteArrayOutputStream().also { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            return com.okulevrak.app.belge.Logo(png, 120, 120)
+        }
+        val logolar = com.okulevrak.app.belge.Logolar(logo(0xFFD32F2F.toInt()), logo(0xFF1A237E.toInt()))
+        val kb = com.okulevrak.app.kulup.KulupBelgeleri
         listOf(
-            "47-kulup-plan-sayfa" to com.okulevrak.app.kulup.KulupBelgeleri.plan(v),
-            "48-kulup-donem-raporu" to com.okulevrak.app.kulup.KulupBelgeleri.rapor(v, com.okulevrak.app.kulup.RaporTuru.BirinciDonem, null, LocalDate.of(2027, 1, 22)),
+            "47-kulup-plan-sayfa" to kb.plan(v).copy(logolar = logolar),
+            "48-kulup-donem-raporu" to kb.rapor(v, com.okulevrak.app.kulup.RaporTuru.BirinciDonem, null, LocalDate.of(2027, 1, 22)).copy(logolar = logolar),
+            "48a-kulup-ogrenci-listesi" to kb.ogrenciListesi(v).copy(logolar = logolar),
+            "48b-kulup-tutanak" to kb.tutanaklar(v).copy(logolar = logolar),
+            "48c-kulup-katilim-belgesi" to kb.belgeler(v, com.okulevrak.app.kulup.KulupBelgeleri.BelgeTuru.KATILIM, v.ogrenciler.take(1)),
+            "48d-kulup-veli-izin" to kb.veliIzinleri(v),
         ).forEach { (ad, belge) ->
             val cizici = TuvalCizici.sigdir(belge)
             cizici.goruntuler(2f).forEachIndexed { i, b ->

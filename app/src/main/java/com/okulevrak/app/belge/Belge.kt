@@ -50,10 +50,35 @@ sealed interface Oge {
 
     /** Çerçevesiz imza alanı: her sütun ayrı bir imza (ör. danışman öğretmenler ve okul müdürü). */
     data class Imza(val sutunlar: List<List<String>>) : Oge
+
+    /**
+     * Çerçevesiz serbest metin (belge, dilekçe gövdesi). [boyut] yazı büyüklüğü katsayısı, [ustBosluk] punto
+     * cinsinden üst boşluktur.
+     */
+    data class Paragraf(val metin: Metin, val hiza: Hiza = Hiza.IKI_YANA, val boyut: Float = 1f, val ustBosluk: Float = 0f) : Oge
+
+    /** Sonraki öğeler yeni sayfadan başlar (ör. her öğrenciye ayrı belge). */
+    data object SayfaSonu : Oge
 }
+
+enum class Hiza { SOL, ORTA, SAG, IKI_YANA }
 
 /**
  * [enKucukYazi]: tek sayfaya sığdırmak için yazının en çok ne kadar küçültülebileceği. Tek sayfa zorunlu belgelerde
  * (günlük plan) 0,8; uzun tablolu belgelerde 0,94 (gerekirse ikinci sayfaya geçilir).
  */
-data class Belge(val ogeler: List<Oge>, val enKucukYazi: Float = 0.94f)
+data class Belge(val ogeler: List<Oge>, val enKucukYazi: Float = 0.94f, val logolar: Logolar? = null) {
+    /** Zorunlu sayfa sonlarıyla oluşan en az sayfa sayısı. */
+    val zorunluSayfa: Int get() = 1 + ogeler.count { it is Oge.SayfaSonu }
+}
+
+/** PNG biçiminde logo ve piksel boyutları. */
+class Logo(val png: ByteArray, val gen: Int, val yuk: Int) {
+    override fun equals(other: Any?) = other is Logo && other.png.contentEquals(png)
+    override fun hashCode() = png.contentHashCode()
+}
+
+/** Başlıkların solunda (MEB) ve sağında (okul) yer alan logolar. */
+data class Logolar(val sol: Logo?, val sag: Logo?) {
+    val bos: Boolean get() = sol == null && sag == null
+}

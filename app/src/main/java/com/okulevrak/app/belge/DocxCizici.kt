@@ -19,18 +19,59 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
         }
         dosya("[Content_Types].xml", TURLER)
         dosya("_rels/.rels", ILISKILER)
-        dosya("word/_rels/document.xml.rels", BELGE_ILISKILERI)
+        dosya("word/_rels/document.xml.rels", belgeIliskileri())
+        listOfNotNull(logolar?.sol?.let { "logo1.png" to it }, logolar?.sag?.let { "logo2.png" to it }).forEach { (ad, l) ->
+            zip.putNextEntry(ZipEntry("word/media/$ad")); zip.write(l.png); zip.closeEntry()
+        }
         dosya("word/styles.xml", BICEMLER)
         dosya("word/document.xml", govde())
         zip.finish()
     }
 
+    private val logolar = belge.logolar?.takeIf { !it.bos }
+    private var resimNo = 0
+
+    private fun belgeIliskileri(): String = BELGE_ILISKILERI.replace("</Relationships>", buildString {
+        if (logolar?.sol != null) append("""<Relationship Id="rId10" Type="$RESIM" Target="media/logo1.png"/>""")
+        if (logolar?.sag != null) append("""<Relationship Id="rId11" Type="$RESIM" Target="media/logo2.png"/>""")
+        append("</Relationships>")
+    })
+
+    /** Satır içi resim; EMU cinsinden (1 punto = 12700 EMU), LOGO kutusuna oranı korunarak sığdırılır. */
+    private fun resim(l: Logo, rid: String): String {
+        val o = minOf(TuvalCizici.LOGO / l.gen, TuvalCizici.LOGO / l.yuk)
+        val cx = (l.gen * o * 12700).toLong(); val cy = (l.yuk * o * 12700).toLong()
+        val n = ++resimNo
+        return """<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">""" +
+            """<wp:extent cx="$cx" cy="$cy"/><wp:docPr id="$n" name="Logo $n"/>""" +
+            """<a:graphic xmlns:a="$A"><a:graphicData uri="$PIC"><pic:pic xmlns:pic="$PIC">""" +
+            """<pic:nvPicPr><pic:cNvPr id="$n" name="logo$n.png"/><pic:cNvPicPr/></pic:nvPicPr>""" +
+            """<pic:blipFill><a:blip r:embed="$rid"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>""" +
+            """<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="$cx" cy="$cy"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>""" +
+            """</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"""
+    }
+
+    private fun baslikMetni(o: Oge.Baslik): String = buildString {
+        if (o.ust.isNotBlank()) append(paragraf(listOf(Parca(o.ust, true)), ortali = true, punto = 21))
+        append(paragraf(listOf(Parca(o.ana, true)), ortali = true, punto = 25))
+        if (o.alt.isNotBlank()) append(paragraf(listOf(Parca(o.alt)), ortali = true))
+    }
+
     internal fun govde(): String = buildString {
         append("""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>""")
-        append("""<w:document xmlns:w="$W"><w:body>""")
+        append("""<w:document xmlns:w="$W" xmlns:r="$R" xmlns:wp="$WP"><w:body>""")
         for (o in belge.ogeler) {
             when (o) {
-                is Oge.Baslik -> {
+                is Oge.Baslik -> if (logolar != null) {
+                    val l = ((TuvalCizici.LOGO + 8f) * 20).toInt()
+                    append(tabloBasi(listOf(l, ICERIK - 2 * l, l), kenarlik = false))
+                    append("<w:tr>")
+                    append(hucre(l, listOfNotNull(logolar.sol?.let { resim(it, "rId10") })))
+                    append(hucre(ICERIK - 2 * l, listOf(baslikMetni(o))).replace("</w:tcPr>", """<w:vAlign w:val="center"/></w:tcPr>"""))
+                    append(hucre(l, listOfNotNull(logolar.sag?.let { resim(it, "rId11") })))
+                    append("</w:tr></w:tbl>")
+                    append(paragraf(emptyList(), punto = 8))
+                } else {
                     if (o.ust.isNotBlank()) append(paragraf(listOf(Parca(o.ust, true)), ortali = true, punto = 21))
                     append(paragraf(listOf(Parca(o.ana, true)), ortali = true, punto = 25))
                     if (o.alt.isNotBlank()) append(paragraf(listOf(Parca(o.alt)), ortali = true))
@@ -99,6 +140,14 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
                     }
                     append("</w:tr></w:tbl>")
                 }
+                is Oge.Paragraf -> {
+                    val jc = when (o.hiza) { Hiza.ORTA -> "center"; Hiza.SAG -> "right"; Hiza.IKI_YANA -> "both"; Hiza.SOL -> "left" }
+                    o.metin.paragraflar.forEachIndexed { i, p ->
+                        val once = if (i == 0) (o.ustBosluk * 20).toInt() else 0
+                        append(paragraf(p, punto = boy(Math.round(17 * o.boyut)), hiza = jc, onceBosluk = once, satirAraligi = 312))
+                    }
+                }
+                Oge.SayfaSonu -> append("""<w:p><w:r><w:br w:type="page"/></w:r></w:p>""")
             }
         }
         append(paragraf(emptyList(), punto = 2)) // Word belgenin tabloyla bitmesini sevmez
@@ -136,9 +185,23 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
 
     private fun paragraflar(m: Metin): List<String> = m.paragraflar.map { paragraf(it, punto = boy(17)) }
 
-    private fun paragraf(parcalar: List<Parca>, ortali: Boolean = false, punto: Int? = null, renk: String? = null): String = buildString {
+    private fun paragraf(
+        parcalar: List<Parca>, ortali: Boolean = false, punto: Int? = null, renk: String? = null,
+        hiza: String? = null, onceBosluk: Int = 0, satirAraligi: Int? = null,
+    ): String = buildString {
         append("<w:p>")
-        if (ortali) append("""<w:pPr><w:jc w:val="center"/></w:pPr>""")
+        val jc = hiza ?: if (ortali) "center" else null
+        if (jc != null || onceBosluk > 0 || satirAraligi != null) {
+            append("<w:pPr>")
+            if (onceBosluk > 0 || satirAraligi != null) {
+                append("<w:spacing")
+                if (onceBosluk > 0) append(""" w:before="$onceBosluk"""")
+                satirAraligi?.let { append(""" w:line="$it" w:lineRule="auto"""") }
+                append("/>")
+            }
+            jc?.let { append("""<w:jc w:val="$it"/>""") }
+            append("</w:pPr>")
+        }
         for (p in parcalar) {
             append("<w:r>")
             if (p.kalin || punto != null || renk != null) {
@@ -155,6 +218,11 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
 
     companion object {
         private const val W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        private const val R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        private const val WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+        private const val A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+        private const val PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture"
+        private const val RESIM = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
         /** Kenar boşluğu ve genişlikler twip cinsinden (1 punto = 20 twip); PDF'teki ölçülerle aynı. */
         private const val KENAR = 680
         private const val ICERIK = 11906 - 2 * KENAR
@@ -175,6 +243,7 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 </Types>"""

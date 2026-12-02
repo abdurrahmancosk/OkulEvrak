@@ -36,6 +36,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.okulevrak.app.belge.Belge
 import com.okulevrak.app.belge.BelgeKaydedici
 import com.okulevrak.app.belge.DocxCizici
+import com.okulevrak.app.belge.BelgeLogolari
 import com.okulevrak.app.belge.TuvalCizici
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,8 +65,12 @@ import java.io.OutputStream
 /** Belgenin uygulama içi önizlemesi: indirilecek PDF'in aynı çizimi; yakınlaştırılabilir. */
 @Composable
 fun BelgeOnizleme(belge: Belge, yakin: Boolean, modifier: Modifier = Modifier) {
-    val sayfalar by produceState<List<ImageBitmap>?>(null, belge) {
-        value = withContext(Dispatchers.Default) { TuvalCizici.sigdir(belge).goruntuler(2.5f).map { it.asImageBitmap() } }
+    val baglam = LocalContext.current
+    val logoSurumu by BelgeLogolari.surum.collectAsState()
+    val sayfalar by produceState<List<ImageBitmap>?>(null, belge, logoSurumu) {
+        value = withContext(Dispatchers.Default) {
+            TuvalCizici.sigdir(belge.logolu(baglam)).goruntuler(2.5f).map { it.asImageBitmap() }
+        }
     }
     BoxWithConstraints(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
         val s = sayfalar
@@ -89,6 +95,10 @@ fun BelgeOnizleme(belge: Belge, yakin: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
+/** Başlıklı belgelere (plan, rapor, liste, tutanak) MEB ve okul logolarını ekler. */
+fun Belge.logolu(baglam: android.content.Context): Belge =
+    if (logolar != null || ogeler.none { it is com.okulevrak.app.belge.Oge.Baslik }) this else copy(logolar = BelgeLogolari.getir(baglam))
+
 /** Belgeyi PDF/Word olarak İndirilenler'e kaydetme ve paylaşma. */
 class BelgeIslemleri internal constructor(
     private val baglam: android.content.Context,
@@ -96,7 +106,8 @@ class BelgeIslemleri internal constructor(
     private val snackbar: SnackbarHostState,
     private val dosyaSec: (word: Boolean, ad: String, yaz: (OutputStream) -> Unit) -> Unit,
 ) {
-    fun yazici(belge: Belge, word: Boolean): (OutputStream) -> Unit = { out ->
+    fun yazici(belge0: Belge, word: Boolean): (OutputStream) -> Unit = { out ->
+        val belge = belge0.logolu(baglam)
         val cizici = TuvalCizici.sigdir(belge)
         if (word) DocxCizici(belge, cizici.yaziOlcegi).yaz(out) else cizici.pdf(out)
     }

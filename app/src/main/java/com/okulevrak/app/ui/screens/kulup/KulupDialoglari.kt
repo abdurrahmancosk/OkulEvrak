@@ -62,7 +62,7 @@ internal fun OgrenciDialog(mevcut: KulupOgrencisi?, onKaydet: (KulupOgrencisi) -
     var no by remember { mutableStateOf(mevcut?.okulNo.orEmpty()) }
     var ad by remember { mutableStateOf(mevcut?.adSoyad.orEmpty()) }
     var sinif by remember { mutableStateOf(mevcut?.sinif.orEmpty()) }
-    var gorev by remember { mutableStateOf(mevcut?.gorev) }
+    var gorev by remember { mutableStateOf(KulupBelgeleri.gorevDuzelt(mevcut?.gorev)) }
     AlertDialog(
         onDismissRequest = onKapat,
         title = { Text(if (mevcut == null) "Öğrenci ekle" else "Öğrenci") },
@@ -73,7 +73,9 @@ internal fun OgrenciDialog(mevcut: KulupOgrencisi?, onKaydet: (KulupOgrencisi) -
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(sinif, { sinif = it }, label = { Text("Sınıfı (ör. 10-B)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 SecimAlani("Kulüpteki görevi", gorev ?: "Üye",
-                    listOf("Üye" to null) + KulupBelgeleri.GOREVLER.map { it to it }, onSec = { gorev = it })
+                    listOf("Üye" to null) + (KulupBelgeleri.GOREVLER + listOfNotNull(gorev)).distinct().map { it to it }, onSec = { gorev = it })
+                if (gorev == KulupBelgeleri.TEMSILCI) Text("Kulüp temsilcisi üyeler arasından seçilir; görev dağılımını bildirir, karar defterini tutar.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (mevcut != null) TextButton(onClick = { onSil(); onKapat() }) { Text("Öğrenciyi sil", color = MaterialTheme.colorScheme.error) }
             }
         },

@@ -52,8 +52,13 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 ## Kulüpler
 
 - `kulup/`: `KulupPlanUretici` (Medya ve Bilgi Okuryazarlığı, Matematik ve genel şablon; `BelirliGunler`), `KulupBelgeleri` (yıllık plan, aylık/dönem/yıl sonu raporu), `OgrenciListesi` (e-Okul "Kulüp Öğrenci Listesi" ikili .xls raporu `XlsOkuyucu` ile, xlsx, HTML tablolu .xls, yapıştırılan metin). Fikstürler `tools/eokul-ornek/` ile uydurma adlardan.
+- Mevzuat: MEB Eğitim Kurumları Sosyal Etkinlikler Yönetmeliği (son değişiklik 18/1/2023). Genel kurul / yönetim kurulu yoktur; öğrenci görevi yalnız **kulüp temsilcisi**dir (eski "Başkan" kayıtları `gorevDuzelt` ile temsilciye çevrilir). Belgeler: EK-7/b yıllık plan (TARİH/AMAÇ/YAPILACAK ETKİNLİKLER, kurul başkanı-danışman-temsilci imzası, müdür OLUR), kurula öğrenci listesi (Md.16/a), aylık toplantı tutanakları/karar defteri (Md.17, 20), EK-1/EK-2 belgeleri (T.C. kimlik no ve belge no boş), EK-5 veli izin belgesi. Belirli günler EK-8 adlarıyla.
 - Kurulum paketi yeniden yüklenince kulüpler silinmez, yeni yıla taşınır. Öğrenci adları yalnızca telefonda tutulur.
 - Kullanıcı etkinlikleri elle doldurmak istemiyor: etkinlik kayıtları yıllık plandan kendiliğinden üretilir (`KulupEtkinlikUretici`, `KulupDoldurucu`; kulüp günü ayarlanabilir), raporlar hazır gelir. Kullanıcının öğrenci listesi kişisel pakette (`kulupler[].ogrenciler`).
+
+## Belge logoları
+
+Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/BelgeLogolari.kt`, `Belge.logolar`; önizleme ve indirmede `Belge.logolu` ile eklenir). Telefonda `files/logolar/` (yedeğe girer), Profil ekranından değiştirilir. Kişisel APK'da `assets/kisisel/logo-meb.png`, `logo-okul.png` gömülüdür; okul logosu kişisel veridir, **depoya konmaz**. Testler uydurma logolar kullanır.
 
 ## Tutanaklar ve yedekleme
 

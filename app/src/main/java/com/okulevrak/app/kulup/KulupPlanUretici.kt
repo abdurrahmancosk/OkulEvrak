@@ -11,7 +11,7 @@ import com.okulevrak.app.data.pansiyon.TrMetin
 object KulupPlanUretici {
     /** Eylül'den Haziran'a. */
     val AYLAR = listOf(9, 10, 11, 12, 1, 2, 3, 4, 5, 6)
-    const val SORUMLU = "Danışman öğretmen(ler), kulüp yönetim kurulu"
+    const val SORUMLU = "Danışman öğretmen(ler), kulüp temsilcisi ve kulüp üyeleri"
 
     private data class Ay(val calismalar: List<String>, val amac: String)
     private class Sablon(val alanlar: Set<String>, val aylar: Map<Int, Ay>)
@@ -47,21 +47,46 @@ object KulupPlanUretici {
         }
     }
 
-    /** Her kulüpte yapılan yönetsel çalışmalar. */
+    /**
+     * Her kulüpte yapılan, Sosyal Etkinlikler Yönetmeliğinin istediği yönetsel çalışmalar: kulüp temsilcisinin
+     * seçimi (Md. 4, 17), EK-7/b yıllık planın müdür onayına sunulması ve öğrenci listesinin kurula verilmesi
+     * (Md. 16), belgeler (Md. 7, EK-1/EK-2) ve e-Okul Sosyal Etkinlik Modülüne işleme (Md. 8, 9, 16).
+     */
     private val BASLANGIC = mapOf(
         9 to listOf(
             "Kulübün tanıtılması ve öğrencilerin kulübe kaydı",
-            "Genel kurul toplantısı; kulüp yönetim kurulunun (başkan, başkan yardımcısı, sekreter, sayman) seçilmesi",
-            "Yıllık çalışma planının hazırlanması ve toplum hizmeti çalışmalarının belirlenmesi",
+            TEMSILCI_SECIMI,
+            "Yıllık çalışma planının (EK-7/b) öğrencilerle birlikte hazırlanması ve okul müdürünün onayına sunulması",
+            "Kulüp ve toplum hizmetine katılan öğrenci listesinin sosyal etkinlikler kuruluna verilmesi; toplum hizmeti çalışmalarının belirlenmesi",
         ),
     )
     private val BITIS = mapOf(
         1 to listOf("1. dönem çalışmalarının değerlendirilmesi ve dönem faaliyet raporunun hazırlanması"),
         6 to listOf(
-            "Yıl sonu genel kurul toplantısı ve çalışmaların değerlendirilmesi",
-            "Yıl sonu faaliyet raporunun hazırlanması; toplum hizmeti çalışmalarının e-Okul'a işlenmesi",
+            "Yıl sonu kulüp toplantısı; yıl içindeki çalışmaların değerlendirilmesi",
+            "Katılım ve başarı belgelerinin (EK-1, EK-2) düzenlenmesi; yıl sonu faaliyet raporunun hazırlanması",
+            "Sosyal etkinliklerin ve verilen belgelerin e-Okul Sosyal Etkinlik Modülüne işlenmesi",
         ),
     )
+
+    const val TEMSILCI_SECIMI = "Kulüp temsilcisinin üyeler arasından seçilmesi ve görev dağılımının yapılması"
+
+    /**
+     * Yönetmelikte artık bulunmayan genel kurul / yönetim kurulu ifadelerini içeren eski plan satırlarının
+     * güncel karşılıkları (önceki sürümlerle oluşturulmuş planlar için).
+     */
+    val ESKI_SATIRLAR: Map<String, List<String>> = mapOf(
+        "Genel kurul toplantısı; kulüp yönetim kurulunun (başkan, başkan yardımcısı, sekreter, sayman) seçilmesi" to listOf(TEMSILCI_SECIMI),
+        "Yıllık çalışma planının hazırlanması ve toplum hizmeti çalışmalarının belirlenmesi" to BASLANGIC.getValue(9).drop(2),
+        "Yıl sonu genel kurul toplantısı ve çalışmaların değerlendirilmesi" to BITIS.getValue(6).take(1),
+        "Yıl sonu faaliyet raporunun hazırlanması; toplum hizmeti çalışmalarının e-Okul'a işlenmesi" to BITIS.getValue(6).drop(1),
+    )
+    const val ESKI_SORUMLU = "Danışman öğretmen(ler), kulüp yönetim kurulu"
+
+    /** Eski satırları günceller; değişiklik yoksa aynı metni döner. */
+    fun guncelle(etkinlik: String): String = etkinlik.lines().flatMap { l ->
+        ESKI_SATIRLAR[l.trim().removePrefix("•").trim()] ?: listOf(l)
+    }.joinToString("\n")
 
     private val MEDYA = Sablon(
         alanlar = setOf("medya", "bilisim", "sosyal"),
