@@ -1,5 +1,6 @@
 package com.okulevrak.app.kulup
 
+import com.okulevrak.app.belge.AdBicimi
 import com.okulevrak.app.belge.Belge
 import com.okulevrak.app.belge.Hiza
 import com.okulevrak.app.belge.Metin
@@ -90,11 +91,11 @@ object KulupBelgeleri {
                 satirlar.ifEmpty { listOf(listOf("—", "", "Plan henüz hazırlanmadı")) },
             ),
             Oge.Imza(
-                listOf(listOf("Sosyal Etkinlikler Kurul Başkanı", " ", "İmza")) +
-                    ogretmenler(v).map { listOf("Danışman Öğretmen", it.adSoyad.ifBlank { " " }, "İmza") } +
-                    listOf(listOf("Öğrenci Kulübü Temsilcisi", t?.adSoyad ?: " ", "İmza")),
+                listOf(Oge.Imza.blok("Sosyal Etkinlikler Kurul Başkanı", null)) +
+                    ogretmenler(v).map { Oge.Imza.blok("Danışman Öğretmen", it.adSoyad) } +
+                    listOf(Oge.Imza.blok("Öğrenci Kulübü Temsilcisi", t?.adSoyad)),
             ),
-            Oge.Imza(listOf(listOf("OLUR", onayTarihi(v).format(KISA), "Eğitim Kurumu Müdürü", v.profil?.mudur.orEmpty().ifBlank { " " }, "İmza - Mühür"))),
+            Oge.Imza(listOf(Oge.Imza.blok("Okul Müdürü", v.profil?.mudur, listOf("OLUR", onayTarihi(v).format(KISA))))),
         ))
     }
 
@@ -174,7 +175,7 @@ object KulupBelgeleri {
             val planlanan = v.plan.filter { it.ay == tur.ay.monthValue }.joinToString("\n") { it.etkinlik }
             ogeler += Oge.Satir("PLANLANAN ÇALIŞMALAR", Metin.duz(madde(planlanan)))
         } else {
-            ogeler += Oge.Satir("KULÜP TEMSİLCİSİ", Metin.duz(temsilci(v)?.let { "${it.adSoyad} (${it.sinif})" } ?: "—"))
+            ogeler += Oge.Satir("KULÜP TEMSİLCİSİ", Metin.duz(temsilci(v)?.let { "${ad(it.adSoyad)} (${it.sinif})" } ?: "—"))
         }
         ogeler += Oge.AraBaslik("GERÇEKLEŞTİRİLEN ETKİNLİKLER")
         ogeler += Oge.Tablo(
@@ -190,7 +191,7 @@ object KulupBelgeleri {
             ogeler += Oge.Tablo(
                 listOf("SIRA", "OKUL NO", "ADI SOYADI", "SINIFI", "GÖREVİ"),
                 listOf(0.5f, 0.9f, 3f, 1f, 1.6f),
-                siraliOgrenciler(v).mapIndexed { i, o -> listOf("${i + 1}", o.okulNo, o.adSoyad, o.sinif, gorevDuzelt(o.gorev) ?: "Üye") },
+                siraliOgrenciler(v).mapIndexed { i, o -> listOf("${i + 1}", o.okulNo, ad(o.adSoyad), o.sinif, gorevDuzelt(o.gorev) ?: "Üye") },
             )
         }
         ogeler += Oge.Satir(if (tur is RaporTuru.Aylik) "DEĞERLENDİRME" else "DEĞERLENDİRME VE ÖNERİLER",
@@ -213,13 +214,13 @@ object KulupBelgeleri {
             Oge.Tablo(
                 listOf("SIRA", "OKUL NO", "ADI SOYADI", "SINIFI", "KULÜPTEKİ GÖREVİ"),
                 listOf(0.5f, 0.9f, 3f, 1f, 1.6f),
-                siraliOgrenciler(v).mapIndexed { i, o -> listOf("${i + 1}", o.okulNo, o.adSoyad, o.sinif, gorevDuzelt(o.gorev) ?: "Üye") }
+                siraliOgrenciler(v).mapIndexed { i, o -> listOf("${i + 1}", o.okulNo, ad(o.adSoyad), o.sinif, gorevDuzelt(o.gorev) ?: "Üye") }
                     .ifEmpty { listOf(listOf("", "", "Öğrenci eklenmedi", "", "")) },
             ),
             Oge.Paragraf(Metin.duz("Yukarıda adı geçen öğrenciler ${v.yil.ad} eğitim-öğretim yılında ${v.kulup.ad} çalışmalarına ve " +
                 "kulübün toplum hizmeti çalışmalarına katılacaktır. Millî Eğitim Bakanlığı Eğitim Kurumları Sosyal Etkinlikler " +
                 "Yönetmeliğinin 16 ncı maddesinin (a) bendi gereğince sosyal etkinlikler kuruluna sunulur."), ustBosluk = 4f),
-            Oge.Imza(ogretmenler(v).map { listOf(tarih.format(KISA), "Danışman Öğretmen", it.adSoyad.ifBlank { " " }, "İmza") }),
+            Oge.Imza(ogretmenler(v).map { Oge.Imza.blok("Danışman Öğretmen", it.adSoyad, listOf(tarih.format(KISA))) }),
         ))
     }
 
@@ -230,7 +231,7 @@ object KulupBelgeleri {
 
     fun toplantilar(v: KulupVerisi): List<Toplanti> {
         val t = temsilci(v)
-        val tAd = t?.let { "${it.adSoyad} (${it.sinif})" } ?: BOS
+        val tAd = t?.let { "${ad(it.adSoyad)} (${it.sinif})" } ?: BOS
         val plan = v.plan.groupBy { it.ay }
         val sonuc = mutableListOf<Toplanti>()
         for (ay in KulupPlanUretici.AYLAR) {
@@ -252,7 +253,7 @@ object KulupBelgeleri {
                     "Yıllık çalışma planının (EK-7/b) ve toplum hizmeti çalışmalarının görüşülmesi",
                 )
                 gorusmeler = "Danışman öğretmen kulübün amacını, çalışma esaslarını ve kulüp temsilcisinin görevlerini açıkladı. " +
-                    "Temsilcilik için aday olan öğrenciler belirlendi; yapılan gizli oylama sonucunda $tAd kulüp temsilcisi seçildi. " +
+                    "Temsilcilik için aday olan öğrenciler belirlendi; kulüp üyelerinin katılımıyla yapılan seçim sonucunda $tAd kulüp temsilcisi seçildi. " +
                     "Yıllık çalışma planı, sosyal etkinlikler kurulunca kulübe verilen belirli gün ve haftalar ile toplum hizmeti " +
                     "çalışmaları öğrencilerle birlikte görüşüldü."
                 kararlar += "$tAd kulüp temsilcisi olarak seçilmiştir."
@@ -262,7 +263,7 @@ object KulupBelgeleri {
             } else {
                 gundem += "Önceki ayın çalışmalarının değerlendirilmesi"
                 gundem += "$ayAd ayı çalışmalarının planlanması ve görev dağılımı"
-                gorusmeler = "Kulüp temsilcisi ${t?.adSoyad ?: ""} toplantıyı açtı.".replace("  ", " ") +
+                gorusmeler = (if (t != null) "Kulüp temsilcisi ${ad(t.adSoyad)} toplantıyı açtı." else "Toplantı danışman öğretmen tarafından açıldı.") +
                     " Bir önceki ayda yapılan çalışmalar değerlendirildi. $ayAd ayında yıllık çalışma planında yer alan çalışmalar " +
                     "görüşüldü; görev alacak öğrenciler belirlenerek görev dağılımı danışman öğretmene bildirildi."
             }
@@ -291,8 +292,8 @@ object KulupBelgeleri {
             ogeler += Oge.Satir("GÖRÜŞMELER", Metin.duz(x.gorusmeler))
             ogeler += Oge.Satir("KARARLAR", Metin.duz(x.kararlar.mapIndexed { n, k -> "${n + 1}. $k" }.joinToString("\n")))
             ogeler += Oge.Imza(
-                ogretmenler(v).map { listOf("Danışman Öğretmen", it.adSoyad.ifBlank { " " }, "İmza") } +
-                    listOf(listOf("Kulüp Temsilcisi", t?.adSoyad ?: " ", "İmza")),
+                ogretmenler(v).map { Oge.Imza.blok("Danışman Öğretmen", it.adSoyad) } +
+                    listOf(Oge.Imza.blok("Kulüp Temsilcisi", t?.adSoyad)),
             )
         }
         if (liste.isEmpty()) {
@@ -320,7 +321,7 @@ object KulupBelgeleri {
                 ogeler += Oge.Paragraf(Metin(listOf(listOf(Parca("Belge No : $BOS")), listOf(Parca("Tarihi : $tarih")))), Hiza.SAG, ustBosluk = 30f)
                 ogeler += Oge.Paragraf(Metin(listOf(listOf(Parca(tur.baslik, kalin = true)))), Hiza.ORTA, boyut = 2f, ustBosluk = 40f)
                 ogeler += Oge.Paragraf(Metin(listOf(
-                    "T.C. Kimlik No" to BOS, "Adı ve Soyadı" to o.adSoyad, "Okulun Adı" to okulAdi, "Sınıfı" to o.sinif, "Okul No" to o.okulNo,
+                    "T.C. Kimlik No" to BOS, "Adı ve Soyadı" to ad(o.adSoyad), "Okulun Adı" to okulAdi, "Sınıfı" to o.sinif, "Okul No" to o.okulNo,
                 ).map { (e, d) -> listOf(Parca("$e : ", kalin = true), Parca(d.ifBlank { BOS })) }), Hiza.SOL, boyut = 1.25f, ustBosluk = 40f)
                 val neden = when (tur) {
                     BelgeTuru.KATILIM -> "${v.yil.ad} eğitim-öğretim yılında ${v.kulup.ad} çalışmalarına katılımından dolayı"
@@ -328,7 +329,7 @@ object KulupBelgeleri {
                 }
                 ogeler += Oge.Paragraf(Metin.duz("Millî Eğitim Bakanlığı Sosyal Etkinlikler Yönetmeliğinin ilgili hükümlerince $neden bu belge verilmiştir."),
                     Hiza.IKI_YANA, boyut = 1.25f, ustBosluk = 30f)
-                ogeler += Oge.Imza(listOf(listOf(" "), listOf(" "), listOf(v.profil?.mudur.orEmpty().ifBlank { " " }, "Okul Müdürü", "İmza - Mühür")))
+                ogeler += Oge.Imza(listOf(listOf(""), listOf(""), Oge.Imza.blok("Okul Müdürü", v.profil?.mudur)))
             }
         if (ogeler.isEmpty()) ogeler += Oge.Paragraf(Metin.duz("Belge verilecek öğrenci seçilmedi."))
         return Belge(ogeler)
@@ -347,10 +348,10 @@ object KulupBelgeleri {
                 if (i % 2 == 1) ogeler += Oge.Paragraf(Metin.duz("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -"),
                     Hiza.ORTA, ustBosluk = 12f)
                 ogeler += Oge.Paragraf(Metin(listOf(listOf(Parca("VELİ İZİN BELGESİ", kalin = true)))), Hiza.ORTA, boyut = 1.5f, ustBosluk = if (i % 2 == 0) 10f else 14f)
-                ogeler += Oge.Paragraf(Metin.duz("Velisi bulunduğum ${o.sinif.ifBlank { "……" }} sınıfı ${o.okulNo.ifBlank { "……" }} numaralı ${o.adSoyad} isimli " +
+                ogeler += Oge.Paragraf(Metin.duz("Velisi bulunduğum ${o.sinif.ifBlank { "……" }} sınıfı ${o.okulNo.ifBlank { "……" }} numaralı ${ad(o.adSoyad)} isimli " +
                     "öğrencinin $bas – $bit tarihleri arasında planlanan ${v.kulup.ad} çalışmalarına ve toplum hizmetine katılmasında " +
                     "herhangi bir sakınca görmediğimi bildiririm.        …… / …… / 20……"), Hiza.IKI_YANA, boyut = 1.1f, ustBosluk = 10f)
-                ogeler += Oge.Imza(listOf(listOf(" "), listOf("(İmza)", "Veli", "Adı Soyadı: ……………………………")))
+                ogeler += Oge.Imza(listOf(listOf(""), Oge.Imza.blok("Veli", null)))
                 ogeler += Oge.Paragraf(Metin(listOf("Adres", "Tel", "e-Posta").map { listOf(Parca("$it : ", kalin = true), Parca("……………………………………………………………………")) }),
                     Hiza.SOL, boyut = 1.05f, ustBosluk = 4f)
             }
@@ -368,7 +369,10 @@ object KulupBelgeleri {
 
     private fun okul(v: KulupVerisi) = v.profil?.okulAdi.orEmpty().uppercase(TR)
 
-    private fun danismanlar(v: KulupVerisi) = v.ogretmenler.joinToString(", ") { it.adSoyad }
+    private fun danismanlar(v: KulupVerisi) = v.ogretmenler.joinToString(", ") { ad(it.adSoyad) }
+
+    /** Belgelerde ad yazımı: "Ayşe YILMAZ". */
+    private fun ad(s: String) = AdBicimi.duzelt(s)
 
     private fun madde(metin: String) = metin.lines().map { it.trim() }.filter { it.isNotEmpty() }
         .joinToString("\n") { if (it.startsWith("•")) it else "• $it" }
@@ -399,8 +403,8 @@ object KulupBelgeleri {
 
     private fun imza(v: KulupVerisi, tarih: LocalDate): Oge.Imza {
         return Oge.Imza(
-            ogretmenler(v).map { listOf("Danışman Öğretmen", it.adSoyad.ifBlank { " " }, "İmza") } +
-                listOf(listOf("Uygundur", tarih.format(KISA), "Okul Müdürü", v.profil?.mudur.orEmpty().ifBlank { " " }, "İmza")),
+            ogretmenler(v).map { Oge.Imza.blok("Danışman Öğretmen", it.adSoyad) } +
+                listOf(Oge.Imza.blok("Okul Müdürü", v.profil?.mudur, listOf("UYGUNDUR", tarih.format(KISA)))),
         )
     }
 }

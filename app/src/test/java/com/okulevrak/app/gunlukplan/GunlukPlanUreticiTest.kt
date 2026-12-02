@@ -19,7 +19,7 @@ import java.time.LocalTime
 class GunlukPlanUreticiTest {
     private val kitaplar = KitapKaynaklari.ayristir(File("src/main/assets/planlar/kitaplar.json").readText())
     private val tarih = LocalDate.of(2026, 12, 2)
-    private val profil = Profil(okulAdi = "Örnek Sosyal Bilimler Lisesi", mudur = "Okul Müdürü", ogretmen = "Matematik Öğretmeni")
+    private val profil = Profil(okulAdi = "Örnek Sosyal Bilimler Lisesi", mudur = "kemal arıkan", ogretmen = "Deniz Aksoy")
 
     private fun sd(id: Long, sinif: String, seviye: Seviye, mufredat: Mufredat = Mufredat.MAARIF, planId: Long = 1) =
         SinifDersAyrinti(id, 1, id, sinif, seviye, 1, "MAT", "Matematik", mufredat, "Ders kitabı", 6, planId)

@@ -141,7 +141,7 @@ fun KulupBelgeEkrani(kulupId: Long, tur: String, onGeri: () -> Unit) {
                         Row(Modifier.fillMaxWidth().clickable { if (o.id in secili) secili.remove(o.id) else secili.add(o.id) },
                             verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = o.id in secili, onCheckedChange = null, modifier = Modifier.padding(8.dp))
-                            Text("${o.adSoyad} · ${o.sinif}", style = MaterialTheme.typography.bodyMedium)
+                            Text("${com.okulevrak.app.belge.AdBicimi.duzelt(o.adSoyad)} · ${o.sinif}", style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

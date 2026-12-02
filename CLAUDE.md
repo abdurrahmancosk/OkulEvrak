@@ -56,6 +56,10 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - Kurulum paketi yeniden yüklenince kulüpler silinmez, yeni yıla taşınır. Öğrenci adları yalnızca telefonda tutulur.
 - Kullanıcı etkinlikleri elle doldurmak istemiyor: etkinlik kayıtları yıllık plandan kendiliğinden üretilir (`KulupEtkinlikUretici`, `KulupDoldurucu`; kulüp günü ayarlanabilir), raporlar hazır gelir. Kullanıcının öğrenci listesi kişisel pakette (`kulupler[].ogrenciler`).
 
+## İmza ve ad yazımı
+
+Belgelerde adlar `AdBicimi.duzelt` ile "Ad SOYAD" yazılır. İmza sütunları `Oge.Imza.blok(unvan, ad, ust)` ile kurulur: (UYGUNDUR/OLUR, tarih) → imza boşluğu → Ad SOYAD → unvan (ör. Okul Müdürü); sütunlar alttan hizalanır. Ad bilinmiyorsa noktalı yer bırakılır.
+
 ## Belge logoları
 
 Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/BelgeLogolari.kt`, `Belge.logolar`; önizleme ve indirmede `Belge.logolu` ile eklenir). Telefonda `files/logolar/` (yedeğe girer), Profil ekranından değiştirilir. Kişisel APK'da `assets/kisisel/logo-meb.png`, `logo-okul.png` gömülüdür; okul logosu kişisel veridir, **depoya konmaz**. Testler uydurma logolar kullanır.

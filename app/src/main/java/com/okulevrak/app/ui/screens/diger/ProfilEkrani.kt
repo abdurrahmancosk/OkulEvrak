@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import com.okulevrak.app.belge.AdBicimi
 import com.okulevrak.app.belge.BelgeLogolari
 import com.okulevrak.app.ui.BilgiKarti
 import kotlinx.coroutines.Dispatchers
@@ -99,8 +100,10 @@ fun ProfilEkrani(onGeri: () -> Unit) {
             Button(
                 onClick = {
                     kapsam.launch {
-                        dao.kaydet(Profil(okulAdi = okulAdi.trim(), okulTuru = okulTuru, mudur = mudur.trim(),
-                            ogretmen = ogretmen.trim(), brans = brans.trim()))
+                        // Resmî yazım: "Ad SOYAD"
+                        mudur = AdBicimi.duzelt(mudur); ogretmen = AdBicimi.duzelt(ogretmen)
+                        dao.kaydet(Profil(okulAdi = okulAdi.trim(), okulTuru = okulTuru, mudur = mudur,
+                            ogretmen = ogretmen, brans = brans.trim()))
                         snackbar.showSnackbar("Kaydedildi")
                     }
                 },

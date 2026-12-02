@@ -132,10 +132,11 @@ class DocxCizici(private val belge: Belge, private val yaziOlcegi: Float = 1f) {
                     val sutun = ICERIK / o.sutunlar.size.coerceAtLeast(1)
                     append(tabloBasi(List(o.sutunlar.size) { sutun }, kenarlik = false))
                     append("<w:tr>")
+                    val enCok = o.sutunlar.maxOfOrNull { it.size } ?: 0
                     o.sutunlar.forEach { satirlar ->
-                        append(hucre(sutun, satirlar.mapIndexed { i, s ->
-                            paragraf(listOf(Parca(s)), ortali = true, punto = if (i == satirlar.lastIndex) boy(14) else boy(17),
-                                renk = if (i == satirlar.lastIndex) "555555" else null)
+                        // Alttan hizalama: eksik satırlar üstte boş paragrafla doldurulur
+                        append(hucre(sutun, List(enCok - satirlar.size) { "" }.plus(satirlar).map { s ->
+                            paragraf(listOf(Parca(s)), ortali = true, punto = boy(17))
                         }))
                     }
                     append("</w:tr></w:tbl>")

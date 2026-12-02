@@ -86,7 +86,7 @@ class KulupTest {
         val k = Kulup(5, 1, "Medya ve Bilgi Okuryazarlığı Kulübü")
         return KulupVerisi(
             kulup = k,
-            ogretmenler = listOf(KulupOgretmeni(1, 5, "Matematik Öğretmeni", ben = true), KulupOgretmeni(2, 5, "Türkçe Öğretmeni")),
+            ogretmenler = listOf(KulupOgretmeni(1, 5, "Deniz Aksoy", ben = true), KulupOgretmeni(2, 5, "selin er")),
             ogrenciler = listOf(
                 KulupOgrencisi(1, 5, "1021", "Ayşe YILMAZ", "9-A", "Başkan"),
                 KulupOgrencisi(2, 5, "1187", "Mehmet DEMİR", "10-B", "Sekreter"),
@@ -98,7 +98,7 @@ class KulupTest {
                 KulupEtkinlik(2, 5, LocalDate.of(2026, 12, 8), "Teyit atölyesi", "", 15, 2),
                 KulupEtkinlik(3, 5, LocalDate.of(2027, 2, 9), "Güvenli internet", "", 20, 3),
             ),
-            profil = Profil(okulAdi = "Örnek Sosyal Bilimler Lisesi", mudur = "Okul Müdürü", ogretmen = "Matematik Öğretmeni"),
+            profil = Profil(okulAdi = "Örnek Sosyal Bilimler Lisesi", mudur = "kemal arıkan", ogretmen = "Deniz Aksoy"),
             yil = yil,
         )
     }
@@ -124,7 +124,8 @@ class KulupTest {
         assertEquals("Ayşe YILMAZ (9-A)", temsilci)
         val imza = yilSonu.ogeler.last() as Oge.Imza
         assertEquals(3, imza.sutunlar.size) // iki danışman + müdür
-        assertEquals("20.06.2027", imza.sutunlar.last()[1])
+        assertEquals(listOf("UYGUNDUR", "20.06.2027", "", "", "Kemal ARIKAN", "Okul Müdürü"), imza.sutunlar.last()) // ad üstte, unvan altta
+        assertEquals(listOf("", "", "Selin ER", "Danışman Öğretmen"), imza.sutunlar[1])
 
         val aylik = KulupBelgeleri.rapor(v, RaporTuru.Aylik(YearMonth.of(2026, 12)), "Elle yazılan değerlendirme", LocalDate.of(2027, 1, 5))
         assertTrue(aylik.ogeler.filterIsInstance<Oge.Satir>().any { it.etiket == "PLANLANAN ÇALIŞMALAR" && it.metin.duzMetin.contains("• Dezenformasyon") })
@@ -140,9 +141,10 @@ class KulupTest {
         assertEquals("ÖRNEK SOSYAL BİLİMLER LİSESİ MÜDÜRLÜĞÜ", (plan.ogeler.first() as Oge.Baslik).ust)
         val imzalar = plan.ogeler.filterIsInstance<Oge.Imza>()
         assertEquals(listOf("Sosyal Etkinlikler Kurul Başkanı", "Danışman Öğretmen", "Danışman Öğretmen", "Öğrenci Kulübü Temsilcisi"),
-            imzalar[0].sutunlar.map { it[0] })
-        assertEquals("Ayşe YILMAZ", imzalar[0].sutunlar.last()[1])
-        assertEquals(listOf("OLUR", "20.10.2026", "Eğitim Kurumu Müdürü", "Okul Müdürü", "İmza - Mühür"), imzalar[1].sutunlar.single())
+            imzalar[0].sutunlar.map { it.last() })
+        assertEquals(listOf("", "", Oge.Imza.BOS_AD, "Sosyal Etkinlikler Kurul Başkanı"), imzalar[0].sutunlar.first()) // ad elle yazılır
+        assertEquals("Ayşe YILMAZ", imzalar[0].sutunlar.last()[2])
+        assertEquals(listOf("OLUR", "20.10.2026", "", "", "Kemal ARIKAN", "Okul Müdürü"), imzalar[1].sutunlar.single())
     }
 
     @Test
@@ -162,7 +164,7 @@ class KulupTest {
         assertTrue(toplantilar[1].kararlar.any { it.startsWith("Aralık ayında şu çalışmaların yapılmasına: ") })
         val tutanak = KulupBelgeleri.tutanaklar(v)
         assertEquals(3, tutanak.zorunluSayfa)
-        assertEquals(listOf("Danışman Öğretmen", "Danışman Öğretmen", "Kulüp Temsilcisi"), tutanak.ogeler.filterIsInstance<Oge.Imza>().first().sutunlar.map { it[0] })
+        assertEquals(listOf("Danışman Öğretmen", "Danışman Öğretmen", "Kulüp Temsilcisi"), tutanak.ogeler.filterIsInstance<Oge.Imza>().first().sutunlar.map { it.last() })
 
         // EK-1 / EK-2: öğrenci başına bir sayfa; T.C. kimlik no boş bırakılır
         val katilim = KulupBelgeleri.belgeler(v, KulupBelgeleri.BelgeTuru.KATILIM, v.ogrenciler)
@@ -181,6 +183,19 @@ class KulupTest {
         assertTrue(veli.ogeler.filterIsInstance<Oge.Paragraf>().any {
             it.metin.duzMetin.startsWith("Velisi bulunduğum 9-A sınıfı 1021 numaralı Ayşe YILMAZ isimli öğrencinin 20.10.2026 – 25.06.2027")
         })
+    }
+
+    @Test
+    fun adlarResmiYazilir() {
+        val a = com.okulevrak.app.belge.AdBicimi::duzelt
+        assertEquals("Ayşe Nur YILMAZ", a("AYŞE NUR YILMAZ"))
+        assertEquals("İsmail IŞIK", a("ismail ışık"))
+        assertEquals("Ilgın ÇİFTÇİ", a("ILGIN Çiftçi"))
+        assertEquals("Ali Rıza KARA-DENİZ", a("ali rıza kara-deniz"))
+        assertEquals("", a("  "))
+        // Belgelerde öğrenci adları da aynı biçimde
+        val v = veri().let { it.copy(ogrenciler = it.ogrenciler.map { o -> o.copy(adSoyad = o.adSoyad.uppercase(java.util.Locale.forLanguageTag("tr"))) }) }
+        assertEquals("Ayşe YILMAZ", KulupBelgeleri.ogrenciListesi(v).ogeler.filterIsInstance<Oge.Tablo>().single().satirlar[0][2])
     }
 
     @Test

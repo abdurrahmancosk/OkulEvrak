@@ -165,7 +165,7 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
         }
         is Oge.Tablo -> tabloBasligi(o) + tabloSatirlari(o).sum()
         is Oge.AraBaslik -> duzen(o.metin, etiketYazi, genislik).height + 6f
-        is Oge.Imza -> (o.sutunlar.maxOfOrNull { it.size } ?: 0) * 13f + 26f
+        is Oge.Imza -> (o.sutunlar.maxOfOrNull { it.size } ?: 0) * 13f + 20f
         is Oge.Paragraf -> o.ustBosluk + paragrafDuzeni(o).height
         Oge.SayfaSonu -> 0f
     }
@@ -306,11 +306,12 @@ class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
             }
             is Oge.Imza -> {
                 val sutun = genislik / o.sutunlar.size.coerceAtLeast(1)
+                val enCok = o.sutunlar.maxOfOrNull { it.size } ?: 0
                 o.sutunlar.forEachIndexed { n, satirlar ->
-                    var yy = y + 14f
+                    // Alttan hizalama: ad ve unvan satırları bütün sütunlarda aynı yükseklikte
+                    var yy = y + 14f + (enCok - satirlar.size) * 13f
                     satirlar.forEachIndexed { i, s ->
-                        val boya = if (i == satirlar.lastIndex) kucuk else yazi
-                        val l = duzen(s, boya, sutun, Layout.Alignment.ALIGN_CENTER)
+                        val l = duzen(s.ifEmpty { " " }, yazi, sutun, Layout.Alignment.ALIGN_CENTER)
                         c.save(); c.translate(x + n * sutun, yy); l.draw(c); c.restore()
                         yy += 13f
                     }

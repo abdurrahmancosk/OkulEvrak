@@ -121,7 +121,7 @@ internal fun IceAktarmaDialog(liste: List<OgrenciListesi.Ogrenci>, yeniSayisi: I
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
                 liste.forEach { o ->
-                    Text("${o.adSoyad}  ·  ${o.sinif.ifEmpty { "sınıf yok" }}${o.okulNo.takeIf { it.isNotEmpty() }?.let { "  ·  No $it" }.orEmpty()}",
+                    Text("${com.okulevrak.app.belge.AdBicimi.duzelt(o.adSoyad)}  ·  ${o.sinif.ifEmpty { "sınıf yok" }}${o.okulNo.takeIf { it.isNotEmpty() }?.let { "  ·  No $it" }.orEmpty()}",
                         style = MaterialTheme.typography.bodyMedium)
                 }
             }

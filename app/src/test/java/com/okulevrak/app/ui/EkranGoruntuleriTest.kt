@@ -333,7 +333,7 @@ class EkranGoruntuleriTest {
             val yil = db.yilDao().aktifYilGetir()!!
             val k = db.kulupDao().yilinKulupleri(yil.id).single()
             val dao = db.kulupDao()
-            dao.ogretmenEkle(com.okulevrak.app.data.model.KulupOgretmeni(kulupId = k.id, adSoyad = "Türkçe Öğretmeni"))
+            dao.ogretmenEkle(com.okulevrak.app.data.model.KulupOgretmeni(kulupId = k.id, adSoyad = "selin er"))
             listOf(
                 Triple("1021", "Ayşe YILMAZ", "9-C") to "Başkan", Triple("1187", "Mehmet DEMİR", "HZ-B") to "Sekreter",
                 Triple("1203", "Zeynep KAYA", "HZ-A") to null, Triple("1250", "Elif ARSLAN", "11-A") to null,

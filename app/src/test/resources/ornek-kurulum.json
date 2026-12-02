@@ -4,8 +4,8 @@
   "profil": {
     "okulAdi": "Örnek Sosyal Bilimler Lisesi",
     "okulTuru": "SOSYAL_BILIMLER",
-    "mudur": "Okul Müdürü",
-    "ogretmen": "Matematik Öğretmeni",
+    "mudur": "Kemal Arıkan",
+    "ogretmen": "Deniz Aksoy",
     "brans": "Matematik"
   },
   "egitimYili": {
@@ -414,7 +414,7 @@
       "ad": "Medya ve Bilgi Okuryazarlığı Kulübü",
       "ogretmenler": [
         {
-          "adSoyad": "Matematik Öğretmeni",
+          "adSoyad": "Deniz Aksoy",
           "ben": true
         }
       ]

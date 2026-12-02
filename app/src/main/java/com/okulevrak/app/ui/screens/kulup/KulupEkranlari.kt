@@ -120,7 +120,7 @@ fun KulupListesiEkrani(onAc: (Long) -> Unit) {
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(k.ad, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text(ogretmenler.filter { it.kulupId == k.id }.joinToString(", ") { it.adSoyad }.ifEmpty { "Danışman öğretmen eklenmedi" },
+                                Text(ogretmenler.filter { it.kulupId == k.id }.joinToString(", ") { com.okulevrak.app.belge.AdBicimi.duzelt(it.adSoyad) }.ifEmpty { "Danışman öğretmen eklenmedi" },
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text("${ogrenciler.count { it.kulupId == k.id }} öğrenci · ${e.size} etkinlik · ${e.sumOf { it.toplumHizmetiSaati }} saat toplum hizmeti",
                                     style = MaterialTheme.typography.bodySmall)
@@ -195,7 +195,7 @@ private fun GenelSekmesi(v: KulupVerisi, onSilindi: () -> Unit) {
         items(v.ogretmenler, key = { it.id }) { o ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(o.adSoyad, style = MaterialTheme.typography.bodyLarge)
+                    Text(com.okulevrak.app.belge.AdBicimi.duzelt(o.adSoyad), style = MaterialTheme.typography.bodyLarge)
                     if (o.ben) Text("Siz", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
                 IconButton(onClick = { kapsam.launch { dao.ogretmenSil(o.id) } }) {
@@ -267,7 +267,7 @@ private fun OgrencilerSekmesi(v: KulupVerisi, snackbar: SnackbarHostState) {
         items(v.ogrenciler.sortedWith(compareBy({ OgrenciListesi.sinifSirasi(it.sinif) }, { it.adSoyad })), key = { it.id }) { o ->
             Row(Modifier.fillMaxWidth().clickable { duzenlenen = o }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(o.adSoyad, style = MaterialTheme.typography.bodyLarge)
+                    Text(com.okulevrak.app.belge.AdBicimi.duzelt(o.adSoyad), style = MaterialTheme.typography.bodyLarge)
                     Text(listOf(o.sinif, o.okulNo.takeIf { it.isNotBlank() }?.let { "No $it" }).filterNotNull().joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

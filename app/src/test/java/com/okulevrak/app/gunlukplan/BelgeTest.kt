@@ -34,7 +34,7 @@ class BelgeTest {
         gelismeSure = 55, sonuc = "Çıkış kartı uygulanır.", sonucSure = 15,
         yontem = "Doğrudan öğretim, soru-cevap", aracGerec = "Ders kitabı, akıllı tahta",
         olcme = "Çıkış kartı ve gözlem.", farklilastirma = "Destekleme: Çözümlü örnekler.\nZenginleştirme: Çok adımlı problem.",
-        odev = "Ders kitabındaki bölüm sonu alıştırmaları (s. 135).", ogretmen = "Matematik Öğretmeni", mudur = "Okul Müdürü", onayTarihi = "02.12.2026",
+        odev = "Ders kitabındaki bölüm sonu alıştırmaları (s. 135).", ogretmen = "Deniz Aksoy", mudur = "kemal arıkan", onayTarihi = "02.12.2026",
     )
     private val belge = GunlukPlanBelgesi.belge(icerik)
 
@@ -52,7 +52,7 @@ class BelgeTest {
         val belgeXml = fabrika.newDocumentBuilder().parse(ByteArrayInputStream(dosyalar.getValue("word/document.xml")))
         val metin = belgeXml.documentElement.textContent
         listOf("ÖRNEK SOSYAL BİLİMLER LİSESİ", "GÜNLÜK DERS PLANI", "ÖĞRENME ÇIKTISI", "9.2.2", "& tartışır <sınıf içi>",
-            "Gelişme (işleniş) (55 dk): ", "Zenginleştirme: ", "Okul Müdürü").forEach { assertTrue(it, metin.contains(it)) }
+            "Gelişme (işleniş) (55 dk): ", "Zenginleştirme: ", "Kemal ARIKAN", "Okul Müdürü", "UYGUNDUR").forEach { assertTrue(it, metin.contains(it)) }
         File("build/ekranlar").mkdirs()
         File("build/ekranlar/gunluk-plan-ornek.docx").writeBytes(cikis.toByteArray())
     }

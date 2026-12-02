@@ -38,8 +38,8 @@ object GunlukPlanBelgesi {
         Oge.Satir("FARKLILAŞTIRMA", Metin.duz(i.farklilastirma, etiketleriKalin = true)),
         Oge.Satir("ÖDEV / AÇIKLAMA", Metin.duz(i.odev)),
         Oge.Imza(listOf(
-            listOf("Ders Öğretmeni", i.ogretmen.ifBlank { " " }, "İmza"),
-            listOf("Uygundur", i.onayTarihi, "Okul Müdürü", i.mudur.ifBlank { " " }, "İmza"),
+            Oge.Imza.blok("Ders Öğretmeni", i.ogretmen),
+            Oge.Imza.blok("Okul Müdürü", i.mudur, listOf("UYGUNDUR", i.onayTarihi)),
         )),
     ), enKucukYazi = 0.8f)
 

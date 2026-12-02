@@ -48,8 +48,23 @@ sealed interface Oge {
         init { require(basliklar.size == oranlar.size && satirlar.all { it.size == basliklar.size }) }
     }
 
-    /** Çerçevesiz imza alanı: her sütun ayrı bir imza (ör. danışman öğretmenler ve okul müdürü). */
-    data class Imza(val sutunlar: List<List<String>>) : Oge
+    /**
+     * Çerçevesiz imza alanı: her sütun ayrı bir imza (ör. danışman öğretmenler ve okul müdürü). Sütunlar alttan
+     * hizalanır; böylece adlar ve unvanlar aynı satıra gelir. Sütunları [Imza.blok] ile kurun.
+     */
+    data class Imza(val sutunlar: List<List<String>>) : Oge {
+        companion object {
+            /** İmza için boş bırakılan ad yeri. */
+            const val BOS_AD = "……………………………"
+
+            /**
+             * Resmî yazışma düzeni: [ust] satırları (ör. "UYGUNDUR", tarih), imza boşluğu, "Ad SOYAD", unvan.
+             * Ad boşsa elle yazılacak noktalı yer bırakılır.
+             */
+            fun blok(unvan: String, ad: String?, ust: List<String> = emptyList()): List<String> =
+                ust + listOf("", "", AdBicimi.duzelt(ad).ifBlank { BOS_AD }, unvan)
+        }
+    }
 
     /**
      * Çerçevesiz serbest metin (belge, dilekçe gövdesi). [boyut] yazı büyüklüğü katsayısı, [ustBosluk] punto
