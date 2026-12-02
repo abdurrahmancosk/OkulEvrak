@@ -1,0 +1,190 @@
+package com.okulevrak.app.ui
+
+import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.okulevrak.app.data.Depo
+import com.okulevrak.app.data.db.OkulEvrakDatabase
+import com.okulevrak.app.data.paket.KurulumPaketi
+import com.okulevrak.app.data.paket.PaketYukleyici
+import com.okulevrak.app.ui.screens.diger.PaketOnizleme
+import com.okulevrak.app.ui.theme.OkulEvrakTheme
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/**
+ * Ekranları örnek kurulum paketiyle çizip PNG olarak kaydeder (app/build/ekranlar/).
+ * Aynı zamanda ekranların ve diyalogların çökmeden açıldığını doğrular.
+ */
+@OptIn(ExperimentalTestApi::class, ExperimentalRoborazziApi::class)
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "tr-w400dp-h860dp-xxhdpi")
+class EkranGoruntuleriTest {
+    @get:Rule val compose = createComposeRule()
+
+    private lateinit var db: OkulEvrakDatabase
+    private lateinit var nav: NavHostController
+    private val paket by lazy { KurulumPaketi.ayristir(javaClass.getResource("/ornek-kurulum.json")!!.readText()) }
+    private val klasor = File("build/ekranlar").apply { mkdirs() }
+
+    @Before
+    fun kur() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), OkulEvrakDatabase::class.java).build()
+        runBlocking { PaketYukleyici(db).yukle(paket) }
+    }
+
+    @After
+    fun kapat() = db.close()
+
+    private fun baslat(an: LocalDateTime) {
+        val bolge = ZoneId.of("Europe/Istanbul")
+        val zaman = Clock.fixed(an.atZone(bolge).toInstant(), bolge)
+        compose.setContent {
+            CompositionLocalProvider(LocalZaman provides zaman) {
+                OkulEvrakTheme {
+                    nav = rememberNavController()
+                    OkulEvrakUygulamasi(Depo(db), nav)
+                }
+            }
+        }
+    }
+
+    private fun bekle(metin: String) = compose.waitUntilAtLeastOneExists(hasText(metin, substring = true), 10_000)
+
+    private fun git(rota: String, bekleMetin: String) {
+        compose.runOnUiThread { nav.navigate(rota) }
+        bekle(bekleMetin)
+    }
+
+    private fun kaydet(ad: String) {
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage(File(klasor, "$ad.png").path)
+    }
+
+    /** Diyaloglar ayrı pencerede açıldığı için bütün ekranı yakalar. */
+    private fun ekraniKaydet(ad: String) {
+        compose.waitForIdle()
+        captureScreenRoboImage(File(klasor, "$ad.png").path)
+    }
+
+    @Test
+    fun anaEkranlar() {
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("HZ-B")
+        kaydet("01-bugun")
+        git("program", "121-4")
+        kaydet("02-program-listesi")
+        git("program/4", "Haftalık saat kontrolü")
+        kaydet("03-program-detay")
+        git("diger", "Kurulum paketi")
+        kaydet("04-diger")
+        git("diger/yil", "Cumhuriyet")
+        kaydet("05-yil-tatiller")
+        git("diger/saatler", "13:10")
+        kaydet("06-ders-saatleri")
+        git("diger/siniflar", "HZ-A")
+        kaydet("07-siniflar")
+        git("diger/profil", "Örnek Sosyal")
+        kaydet("08-profil")
+        git("diger/paket", "Dosya seç")
+        kaydet("09-paket")
+    }
+
+    @Test
+    fun nobetGunu() {
+        baslat(LocalDateTime.of(2026, 12, 7, 8, 5))
+        bekle("Bahçe")
+        kaydet("10-bugun-nobet")
+    }
+
+    @Test
+    fun yarimGunTatil() {
+        baslat(LocalDateTime.of(2026, 10, 28, 9, 0))
+        bekle("Cumhuriyet Bayramı arifesi")
+        kaydet("11-bugun-yarim-gun")
+    }
+
+    @Test
+    fun araTatil() {
+        baslat(LocalDateTime.of(2026, 11, 18, 9, 0))
+        bekle("ara tatili")
+        kaydet("12-bugun-ara-tatil")
+    }
+
+    @Test
+    fun diyaloglar() {
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("HZ-B")
+        git("program/4", "Haftalık saat kontrolü")
+        compose.onNodeWithText("1. ders").performClick()
+        bekle("Boş")
+        ekraniKaydet("13-hucre-sec")
+        compose.onNodeWithText("Kapat").performClick()
+
+        diyalogAc("program", "121-4", "Yeni sürüm", "14-yeni-surum")
+        diyalogAc("diger/siniflar", "HZ-A", "Ekle", "15-sinif-ekle")
+        diyalogAc("diger/yil", "Cumhuriyet", "Tatil ekle", "16-tatil-ekle")
+    }
+
+    /**
+     * Metin alanı olan diyaloglarda imleç yanıp sönme animasyonu sürekli kare istediği için
+     * test saati elle ilerletilir.
+     */
+    private fun diyalogAc(rota: String, bekleMetin: String, dugme: String, ad: String) {
+        compose.mainClock.autoAdvance = true
+        git(rota, bekleMetin)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText(dugme, useUnmergedTree = true).performClick()
+        compose.mainClock.advanceTimeBy(1_500)
+        captureScreenRoboImage(File(klasor, "$ad.png").path)
+        compose.onNodeWithText("Vazgeç").performClick()
+        compose.mainClock.advanceTimeBy(1_500)
+    }
+
+    @Test
+    fun paketOnizleme() {
+        compose.setContent {
+            OkulEvrakTheme {
+                Surface(Modifier.fillMaxSize()) {
+                    Box(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                        PaketOnizleme(paket, yilVar = true, calisiyor = false, onVazgec = {}, onIceAktar = {})
+                    }
+                }
+            }
+        }
+        bekle("Paketin içeriği")
+        kaydet("17-paket-onizleme")
+    }
+}

@@ -1,0 +1,417 @@
+{
+  "tur": "okulevrak-kurulum",
+  "surum": 1,
+  "profil": {
+    "okulAdi": "Örnek Sosyal Bilimler Lisesi",
+    "okulTuru": "SOSYAL_BILIMLER",
+    "mudur": "Okul Müdürü",
+    "ogretmen": "Matematik Öğretmeni",
+    "brans": "Matematik"
+  },
+  "egitimYili": {
+    "ad": "2026-2027",
+    "baslangic": "2026-09-14",
+    "bitis": "2027-06-25"
+  },
+  "tatiller": [
+    {
+      "ad": "Cumhuriyet Bayramı arifesi (yarım gün)",
+      "baslangic": "2026-10-28",
+      "bitis": "2026-10-28",
+      "ilkDersNo": 6
+    },
+    {
+      "ad": "Cumhuriyet Bayramı",
+      "baslangic": "2026-10-29",
+      "bitis": "2026-10-29"
+    },
+    {
+      "ad": "1. dönem ara tatili",
+      "baslangic": "2026-11-16",
+      "bitis": "2026-11-20"
+    },
+    {
+      "ad": "Yılbaşı",
+      "baslangic": "2027-01-01",
+      "bitis": "2027-01-01"
+    },
+    {
+      "ad": "Yarıyıl tatili",
+      "baslangic": "2027-01-25",
+      "bitis": "2027-02-05"
+    },
+    {
+      "ad": "2. dönem ara tatili (Ramazan Bayramı)",
+      "baslangic": "2027-03-08",
+      "bitis": "2027-03-12"
+    },
+    {
+      "ad": "Ulusal Egemenlik ve Çocuk Bayramı",
+      "baslangic": "2027-04-23",
+      "bitis": "2027-04-23"
+    },
+    {
+      "ad": "Kurban Bayramı",
+      "baslangic": "2027-05-17",
+      "bitis": "2027-05-19"
+    }
+  ],
+  "dersSaatleri": [
+    {
+      "no": 1,
+      "baslangic": "08:20",
+      "bitis": "09:00"
+    },
+    {
+      "no": 2,
+      "baslangic": "09:10",
+      "bitis": "09:50"
+    },
+    {
+      "no": 3,
+      "baslangic": "10:00",
+      "bitis": "10:40"
+    },
+    {
+      "no": 4,
+      "baslangic": "10:50",
+      "bitis": "11:30"
+    },
+    {
+      "no": 5,
+      "baslangic": "11:40",
+      "bitis": "12:20"
+    },
+    {
+      "no": 6,
+      "baslangic": "13:10",
+      "bitis": "13:50"
+    },
+    {
+      "no": 7,
+      "baslangic": "14:00",
+      "bitis": "14:40"
+    },
+    {
+      "no": 8,
+      "baslangic": "14:50",
+      "bitis": "15:30"
+    }
+  ],
+  "dersler": [
+    {
+      "anahtar": "MAT9",
+      "kod": "MAT",
+      "ad": "Matematik",
+      "mufredat": "MAARIF",
+      "kitap": "Matematik 9. Sınıf Ders Kitabı (MEB, 1. ve 2. kitap)"
+    },
+    {
+      "anahtar": "MAT12",
+      "kod": "MAT",
+      "ad": "Matematik",
+      "mufredat": "ESKI",
+      "kitap": "12. Sınıf Matematik Ders Kitabı (TUTKU)"
+    },
+    {
+      "anahtar": "MATHZ",
+      "kod": "MATHZ",
+      "ad": "Matematik (Hazırlık)",
+      "mufredat": "MAARIF",
+      "kitap": "Matematik Hazırlık Sınıfı Ders Kitabı (MEB)"
+    },
+    {
+      "anahtar": "SMU",
+      "kod": "SMU",
+      "ad": "Matematik Uygulamaları I",
+      "mufredat": "MAARIF"
+    },
+    {
+      "anahtar": "MTU",
+      "kod": "MTU",
+      "ad": "Matematik Uygulamaları II",
+      "mufredat": "ESKI"
+    }
+  ],
+  "siniflar": [
+    {
+      "ad": "HZ-A",
+      "seviye": "HZ"
+    },
+    {
+      "ad": "HZ-B",
+      "seviye": "HZ"
+    },
+    {
+      "ad": "HZ-C",
+      "seviye": "HZ"
+    },
+    {
+      "ad": "9-C",
+      "seviye": "S9"
+    },
+    {
+      "ad": "11-A",
+      "seviye": "S11"
+    },
+    {
+      "ad": "12-B",
+      "seviye": "S12"
+    }
+  ],
+  "sinifDersleri": [
+    {
+      "anahtar": "9C",
+      "sinif": "9-C",
+      "ders": "MAT9",
+      "haftalikSaat": 6
+    },
+    {
+      "anahtar": "12B",
+      "sinif": "12-B",
+      "ders": "MAT12",
+      "haftalikSaat": 6
+    },
+    {
+      "anahtar": "HZA",
+      "sinif": "HZ-A",
+      "ders": "MATHZ",
+      "haftalikSaat": 3
+    },
+    {
+      "anahtar": "HZB",
+      "sinif": "HZ-B",
+      "ders": "MATHZ",
+      "haftalikSaat": 3
+    },
+    {
+      "anahtar": "HZC",
+      "sinif": "HZ-C",
+      "ders": "MATHZ",
+      "haftalikSaat": 3
+    },
+    {
+      "anahtar": "11A-SMU",
+      "sinif": "11-A",
+      "ders": "SMU",
+      "haftalikSaat": 1
+    },
+    {
+      "anahtar": "12B-MTU",
+      "sinif": "12-B",
+      "ders": "MTU",
+      "haftalikSaat": 2
+    }
+  ],
+  "programlar": [
+    {
+      "belgeNo": "121-2",
+      "baslangic": "2026-09-14",
+      "tahmini": true,
+      "not": "İlk program (121-1) bulunamadı; 121-2 varsayıldı.",
+      "gunler": {
+        "1": [
+          "9C",
+          "9C",
+          null,
+          null,
+          "11A-SMU",
+          "12B",
+          "12B",
+          "HZC"
+        ],
+        "3": [
+          null,
+          "HZC",
+          "HZC",
+          "9C",
+          "9C",
+          null,
+          "12B",
+          "12B"
+        ],
+        "4": [
+          null,
+          null,
+          "HZB",
+          "HZB",
+          "12B-MTU",
+          "12B-MTU",
+          "HZA",
+          "HZA"
+        ],
+        "5": [
+          null,
+          null,
+          "12B",
+          "12B",
+          "HZA",
+          "HZB",
+          "9C",
+          "9C"
+        ]
+      }
+    },
+    {
+      "belgeNo": "121-2",
+      "baslangic": "2026-09-28",
+      "gunler": {
+        "1": [
+          "9C",
+          "9C",
+          null,
+          null,
+          "11A-SMU",
+          "12B",
+          "12B",
+          "HZC"
+        ],
+        "3": [
+          null,
+          "HZC",
+          "HZC",
+          "9C",
+          "9C",
+          null,
+          "12B",
+          "12B"
+        ],
+        "4": [
+          null,
+          null,
+          "HZB",
+          "HZB",
+          "12B-MTU",
+          "12B-MTU",
+          "HZA",
+          "HZA"
+        ],
+        "5": [
+          null,
+          null,
+          "12B",
+          "12B",
+          "HZA",
+          "HZB",
+          "9C",
+          "9C"
+        ]
+      }
+    },
+    {
+      "belgeNo": "121-3",
+      "baslangic": "2026-10-12",
+      "gunler": {
+        "1": [
+          "9C",
+          "9C",
+          null,
+          null,
+          "11A-SMU",
+          "12B",
+          "12B",
+          "HZC"
+        ],
+        "3": [
+          null,
+          null,
+          "HZA",
+          "HZA",
+          "HZB",
+          "HZB",
+          "12B",
+          "12B"
+        ],
+        "4": [
+          null,
+          null,
+          "9C",
+          "9C",
+          "12B-MTU",
+          "12B-MTU",
+          "HZC",
+          "HZC"
+        ],
+        "5": [
+          null,
+          null,
+          "12B",
+          "12B",
+          "HZA",
+          "HZB",
+          "9C",
+          "9C"
+        ]
+      }
+    },
+    {
+      "belgeNo": "121-4",
+      "baslangic": "2026-11-23",
+      "gunler": {
+        "1": [
+          "9C",
+          "9C",
+          null,
+          null,
+          "12B",
+          "12B",
+          null,
+          "HZC"
+        ],
+        "3": [
+          null,
+          "11A-SMU",
+          "HZA",
+          "HZA",
+          "HZB",
+          "HZB",
+          "12B",
+          "12B"
+        ],
+        "4": [
+          null,
+          null,
+          "12B-MTU",
+          "12B-MTU",
+          "9C",
+          "9C",
+          "HZC",
+          "HZC"
+        ],
+        "5": [
+          null,
+          null,
+          "HZB",
+          "9C",
+          "9C",
+          "HZA",
+          "12B",
+          "12B"
+        ]
+      }
+    }
+  ],
+  "nobet": {
+    "gun": 1,
+    "yerler": [
+      "Bahçe",
+      "Giriş kat",
+      "2. kat",
+      "3. kat sağ",
+      "3. kat sol"
+    ],
+    "baslangicTarihi": "2026-12-07",
+    "baslangicYerIndeksi": 0
+  },
+  "kulupler": [
+    {
+      "ad": "Medya ve Bilgi Okuryazarlığı Kulübü",
+      "ogretmenler": [
+        {
+          "adSoyad": "Matematik Öğretmeni",
+          "ben": true
+        }
+      ]
+    }
+  ]
+}

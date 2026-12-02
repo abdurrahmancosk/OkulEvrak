@@ -23,8 +23,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Testler
+      - name: Testler (ekran görüntüleri dahil)
         run: ./gradlew testDebugUnitTest
+
+      - name: Ekran görüntülerini yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ekran-goruntuleri
+          path: app/build/ekranlar/*.png
+          if-no-files-found: ignore
 
       - name: İmza anahtarını hazırla
         env:

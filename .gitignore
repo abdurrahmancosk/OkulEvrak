@@ -12,3 +12,4 @@ captures/
 # Kişisel başlangıç verileri depoya konmaz
 kurulum-paketi/
 *.okulevrak
+.kotlin/

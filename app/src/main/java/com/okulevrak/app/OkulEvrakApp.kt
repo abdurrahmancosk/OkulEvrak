@@ -1,6 +1,7 @@
 package com.okulevrak.app
 
 import android.app.Application
+import com.okulevrak.app.data.Depo
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
@@ -15,6 +16,7 @@ class OkulEvrakApp : Application() {
 
     val uygulamaKapsami = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val veritabani: OkulEvrakDatabase by lazy { OkulEvrakDatabase.olustur(this) }
+    val depo: Depo by lazy { Depo(veritabani) }
 
     override fun onCreate() {
         super.onCreate()

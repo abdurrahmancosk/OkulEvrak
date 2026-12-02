@@ -204,8 +204,8 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 
 | Aşama | İçerik | Sonuç |
 |---|---|---|
-| 1 | Proje iskeleti, Room şeması, GitHub Actions APK | Kurulabilen boş uygulama |
-| 2 | Profil, eğitim yılı, tatiller, ders saatleri, ders programı sürümleri | Program elle girilebilir |
+| 1 ✅ | Proje iskeleti, Room şeması, GitHub Actions APK | Kurulabilen boş uygulama |
+| 2 ✅ | Profil, eğitim yılı, tatiller, ders saatleri, ders programı sürümleri, kurulum paketi, Bugün ekranında günün dersleri ve nöbet | Program elle girilebilir |
 | 3 | Yıllık plan xlsx/PDF içe aktarma, ilk kurulum paketi | Planlar yüklü |
 | 4 | **Bugün ekranı**, takvim, yıllık plan gezgini, ders saati sayacı | Asıl ihtiyaç karşılanır |
 | 5 | Defter boşluk takibi, "işlenemedi" kaydırması, bildirimler | |

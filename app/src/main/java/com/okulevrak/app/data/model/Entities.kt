@@ -43,6 +43,11 @@ data class Tatil(
     val ad: String,
     val baslangic: LocalDate,
     val bitis: LocalDate,
+    /**
+     * Doluysa tatil yalnızca bu ders saatinden itibaren geçerlidir (ör. 28 Ekim yarım gün → 6).
+     * Boşsa günün tamamı tatildir.
+     */
+    val ilkDersNo: Int? = null,
 )
 
 @Entity(
@@ -75,7 +80,7 @@ data class Ders(
     val kitap: String? = null,
 )
 
-@Entity
+@Entity(indices = [Index(value = ["ad"], unique = true)])
 data class Sinif(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val ad: String,
@@ -98,7 +103,10 @@ data class YillikPlan(
         ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE),
         ForeignKey(Ders::class, ["id"], ["dersId"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("sinifId"), Index("dersId"), Index("yillikPlanId")],
+    indices = [
+        Index("sinifId"), Index("dersId"), Index("yillikPlanId"),
+        Index(value = ["yilId", "sinifId", "dersId"], unique = true),
+    ],
 )
 data class SinifDers(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -109,18 +117,19 @@ data class SinifDers(
     val haftalikSaat: Int,
 )
 
-@Entity
+/**
+ * Bir ders programı sürümü. Bitiş tarihi saklanmaz: her sürüm, bir sonraki sürümün
+ * başlangıcına kadar geçerlidir (bkz. ProgramZamani).
+ */
+@Entity(indices = [Index("yilId")])
 data class ProgramSurumu(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val yilId: Long,
     /** Belge sayısının son kısmı, ör. "121-2". */
     val belgeNo: String,
     val baslangic: LocalDate,
-    /** Null ise hâlâ geçerli. */
-    val bitis: LocalDate?,
     /** Asıl belge yoksa başka bir sürümden varsayılmış program. */
     val tahmini: Boolean = false,
-    val nobetGunu: Int? = null,
     val not: String? = null,
 )
 
@@ -203,7 +212,7 @@ data class GunlukPlan(
 // Nöbet
 // ---------------------------------------------------------------------------
 
-@Entity
+@Entity(indices = [Index(value = ["yilId"], unique = true)])
 data class NobetDuzeni(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val yilId: Long,
@@ -227,7 +236,7 @@ data class NobetIstisna(
 // Kulüpler
 // ---------------------------------------------------------------------------
 
-@Entity
+@Entity(indices = [Index("yilId")])
 data class Kulup(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val yilId: Long,

@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         val app = application as OkulEvrakApp
         setContent {
             OkulEvrakTheme {
-                OkulEvrakUygulamasi(app.veritabani)
+                OkulEvrakUygulamasi(app.depo)
             }
         }
     }
