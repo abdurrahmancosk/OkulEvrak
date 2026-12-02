@@ -83,11 +83,6 @@ fun BildirimEkrani(onGeri: () -> Unit) {
                 SaatAlaniBildirim("Saat", Bicim.saat(a.nobetSaati)) { t -> Bicim.saatOku(t)?.let { kaydet(a.copy(nobetSaati = it)) } }
             }
             HorizontalDivider()
-            Satir("Gün sonu defter", "O gün deftere yazılmamış ders kaldıysa hatırlatır", a.defter) { kaydet(a.copy(defter = it)) }
-            if (a.defter) {
-                SaatAlaniBildirim("Saat", Bicim.saat(a.defterSaati)) { t -> Bicim.saatOku(t)?.let { kaydet(a.copy(defterSaati = it)) } }
-            }
-            HorizontalDivider()
             OutlinedButton(
                 onClick = { Bildirimler.goster(baglam, 9999, Bildirimler.KANAL_DERS, "6. ders · HZ-B · 13:10", "H.2.1 Mantıksal çıkarım gerektiren problemleri çözebilme (deneme bildirimi)") },
                 enabled = izin,

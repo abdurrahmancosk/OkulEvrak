@@ -35,7 +35,6 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun nobetDao(): NobetDao
     abstract fun kulupDao(): KulupDao
     abstract fun planDao(): PlanDao
-    abstract fun oturumDao(): OturumDao
     abstract fun ayarDao(): AyarDao
 
     companion object {

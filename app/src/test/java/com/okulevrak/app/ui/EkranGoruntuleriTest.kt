@@ -35,7 +35,6 @@ import com.okulevrak.app.data.paket.KurulumPaketi
 import com.okulevrak.app.data.paket.PaketYukleyici
 import com.okulevrak.app.ui.screens.diger.PaketOnizleme
 import com.okulevrak.app.ui.theme.OkulEvrakTheme
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -220,26 +219,13 @@ class EkranGoruntuleriTest {
     }
 
     @Test
-    fun defterVeNobetEkranlari() {
-        val gun = java.time.LocalDate.of(2026, 12, 2)
-        runBlocking {
-            val depo = Depo(db, testKatalogu)
-            val dersler = depo.gunProgrami(gun).first().dersler
-            depo.defterYazildi(gun, dersler.single { it.saat.no == 2 }, true)
-            depo.islenemedi(gun, dersler.single { it.saat.no == 3 }, true, "Deneme sınavı")
-            depo.defterTamamTarihiAyarla(java.time.LocalDate.of(2026, 11, 27))
-        }
+    fun bildirimVeNobetEkranlari() {
         baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
         bekle("HZ-B")
-        kaydet("24-bugun-defter")
-        git("defter", "deftere yazılmamış")
-        kaydet("25-defter")
-        git("ders/2026-12-02/3", "Bu ders işlenemedi")
-        kaydet("26-islenemedi")
         git("diger/bildirim", "Ders öncesi")
-        kaydet("27-bildirimler")
+        kaydet("24-bildirimler")
         git("diger/nobet", "Yaklaşan nöbetler")
-        kaydet("28-nobet")
+        kaydet("25-nobet")
     }
 
     @Test

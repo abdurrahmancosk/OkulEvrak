@@ -32,7 +32,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
 
         if (ayar.dersOncesi && g.durum == GunProgrami.Durum.NORMAL) {
             for (d in g.dersler) {
-                if (d.tatil != null || d.islenemedi) continue
+                if (d.tatil != null) continue
                 val zaman = bugun.atTime(d.saat.baslangic).minusMinutes(ayar.dersDakika.toLong())
                 if (!zaman.isAfter(simdi)) continue
                 val p = d.planSatiri
@@ -52,16 +52,12 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
                 kur(KOD_NOBET, zaman, TUR_NOBET, Bildirimler.KANAL_NOBET, "Bugün nöbetçisiniz", yer)
             }
         }
-        if (ayar.defter && g.durum == GunProgrami.Durum.NORMAL && g.dersler.any { it.tatil == null }) {
-            val zaman = bugun.atTime(ayar.defterSaati)
-            if (zaman.isAfter(simdi)) kur(KOD_DEFTER, zaman, TUR_DEFTER, Bildirimler.KANAL_DEFTER, "", "")
-        }
         // Ertesi gün için yeniden planla
         kur(KOD_YENIDEN, bugun.plusDays(1).atTime(0, 10), TUR_YENIDEN, "", "", "")
     }
 
     fun hepsiniIptal() {
-        (listOf(KOD_NOBET, KOD_DEFTER, KOD_YENIDEN) + (1..15).map { KOD_DERS + it }).forEach { kod ->
+        (listOf(KOD_NOBET, KOD_ESKI_DEFTER, KOD_YENIDEN) + (1..15).map { KOD_DERS + it }).forEach { kod ->
             alarm?.cancel(bekleyen(kod, Intent(context, HatirlatmaAlici::class.java)))
         }
     }
@@ -84,11 +80,11 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         const val EK_KOD = "kod"
         const val TUR_DERS = "ders"
         const val TUR_NOBET = "nobet"
-        const val TUR_DEFTER = "defter"
         const val TUR_YENIDEN = "yeniden"
         const val KOD_DERS = 1000
         const val KOD_NOBET = 2000
-        const val KOD_DEFTER = 3000
+        /** Eski sürümlerdeki gün sonu defter hatırlatması; kurulu kalmışsa iptal edilir. */
+        private const val KOD_ESKI_DEFTER = 3000
         const val KOD_YENIDEN = 4000
         private const val PENCERE_MS = 60_000L
 
@@ -102,7 +98,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
     }
 }
 
-/** Alarm geldiğinde bildirimi gösterir; gün sonu defter hatırlatmasında yazılmamış dersleri sayar. */
+/** Alarm geldiğinde bildirimi gösterir ya da ertesi günün hatırlatmalarını kurar. */
 class HatirlatmaAlici : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val tur = intent.getStringExtra(HatirlatmaPlanlayici.EK_TUR)
@@ -112,22 +108,6 @@ class HatirlatmaAlici : BroadcastReceiver() {
                 context, kod, intent.getStringExtra(HatirlatmaPlanlayici.EK_KANAL).orEmpty(),
                 intent.getStringExtra(HatirlatmaPlanlayici.EK_BASLIK).orEmpty(), intent.getStringExtra(HatirlatmaPlanlayici.EK_METIN).orEmpty(),
             )
-            HatirlatmaPlanlayici.TUR_DEFTER -> {
-                val app = context.applicationContext as? OkulEvrakApp ?: return
-                val sonuc = goAsync()
-                CoroutineScope(Dispatchers.Default).launch {
-                    try {
-                        val simdi = LocalDateTime.now()
-                        val bugun = app.depo.defterBosluklari { simdi }.first().count { it.tarih == simdi.toLocalDate() }
-                        if (bugun > 0) {
-                            Bildirimler.goster(app, kod, Bildirimler.KANAL_DEFTER, "Ders defteri",
-                                "Bugün $bugun dersin defteri yazılmadı. Öğrenme çıktıları uygulamada hazır.")
-                        }
-                    } finally {
-                        sonuc.finish()
-                    }
-                }
-            }
             HatirlatmaPlanlayici.TUR_YENIDEN -> {
                 val sonuc = goAsync()
                 HatirlatmaPlanlayici.arkaPlandaPlanla(context) { sonuc.finish() }

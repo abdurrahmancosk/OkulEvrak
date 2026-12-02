@@ -186,6 +186,10 @@ data class PlanSatiri(
     val ozelSatir: Boolean get() = ciktiKodu.isBlank()
 }
 
+/**
+ * Kullanılmıyor: ders bazında "yazıldı / işlenemedi" işaretleme kullanıcı isteğiyle kaldırıldı (tatil dışındaki
+ * her ders işlenmiş sayılır). Tablo, veritabanı şemasını değiştirmemek için duruyor.
+ */
 enum class OturumDurumu { PLANLI, ISLENDI, ISLENEMEDI }
 
 @Entity(

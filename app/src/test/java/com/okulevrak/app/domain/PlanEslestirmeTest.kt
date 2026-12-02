@@ -6,8 +6,8 @@ import org.junit.Test
 import java.time.LocalDate
 
 class PlanEslestirmeTest {
-    private fun kod(tarih: LocalDate, no: Int, islenemeyenler: Set<PlanEslestirme.Ders> = emptySet()) =
-        TestVerisi.gunProgrami(tarih, islenemeyenler).dersler.single { it.saat.no == no }.planSatiri?.ciktiKodu
+    private fun kod(tarih: LocalDate, no: Int) =
+        TestVerisi.gunProgrami(tarih).dersler.single { it.saat.no == no }.planSatiri?.ciktiKodu
 
     private val pzt30Kas = LocalDate.of(2026, 11, 30)
 
@@ -39,15 +39,6 @@ class PlanEslestirmeTest {
         assertEquals("9.2.1", kod(pzt.plusDays(4), 7)) // Perşembe tatil olduğundan cuma dersleri bir sonraki konuya geçer
         assertEquals(GunProgrami.Durum.TATIL, TestVerisi.gunProgrami(pzt.plusDays(3)).durum)
         assertEquals("9.2.1", kod(pzt.plusDays(4), 8))
-    }
-
-    @Test
-    fun islenemeyenDersKaydirir() {
-        val isl = setOf(PlanEslestirme.Ders(pzt30Kas, 1))
-        // Pazartesi 1. ders işlenemedi → 2. ders ilk yuvayı alır, cuma 4. ders hâlâ 9.2.2 olur
-        assertEquals("9.2.2", kod(pzt30Kas, 2, isl))
-        assertEquals("9.2.2", kod(pzt30Kas.plusDays(4), 4, isl))
-        assertEquals("9.2.3", kod(pzt30Kas.plusDays(4), 5, isl))
     }
 
     @Test

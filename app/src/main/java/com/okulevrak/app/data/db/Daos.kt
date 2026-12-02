@@ -9,7 +9,6 @@ import androidx.room.Update
 import androidx.room.Upsert
 import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.data.model.Ders
-import com.okulevrak.app.data.model.DersOturumu
 import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
 import com.okulevrak.app.data.model.Kulup
@@ -299,27 +298,6 @@ interface PlanDao {
            AND id NOT IN (SELECT yillikPlanId FROM SinifDers WHERE yillikPlanId IS NOT NULL)"""
     )
     suspend fun sahipsizleriSil(yilId: Long)
-}
-
-@Dao
-interface OturumDao {
-    @Query("SELECT * FROM DersOturumu WHERE tarih BETWEEN :bas AND :bit ORDER BY tarih, dersSaatiNo")
-    fun aralik(bas: java.time.LocalDate, bit: java.time.LocalDate): Flow<List<DersOturumu>>
-
-    @Query("SELECT * FROM DersOturumu WHERE tarih BETWEEN :bas AND :bit ORDER BY tarih, dersSaatiNo")
-    suspend fun araligiGetir(bas: java.time.LocalDate, bit: java.time.LocalDate): List<DersOturumu>
-
-    @Query("SELECT * FROM DersOturumu WHERE tarih = :tarih AND dersSaatiNo = :no LIMIT 1")
-    suspend fun getir(tarih: java.time.LocalDate, no: Int): DersOturumu?
-
-    @Insert
-    suspend fun ekle(o: DersOturumu): Long
-
-    @Update
-    suspend fun guncelle(o: DersOturumu)
-
-    @Query("DELETE FROM DersOturumu WHERE id = :id")
-    suspend fun sil(id: Long)
 }
 
 @Dao

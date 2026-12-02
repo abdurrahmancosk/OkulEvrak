@@ -80,6 +80,6 @@ object TestVerisi {
         satir(30, 11, "MAT.U.1.2.2", 1),
     ).groupBy { it.planId }
 
-    fun gunProgrami(tarih: LocalDate, islenemeyenler: Set<PlanEslestirme.Ders> = emptySet()) =
-        GunProgramiHesap.hesapla(tarih, yil, saatler, surumler, tatiller, sinifDersler, hucreler, planSatirlari, islenemeyenler = islenemeyenler)
+    fun gunProgrami(tarih: LocalDate) =
+        GunProgramiHesap.hesapla(tarih, yil, saatler, surumler, tatiller, sinifDersler, hucreler, planSatirlari)
 }

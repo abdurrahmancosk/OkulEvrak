@@ -52,23 +52,22 @@ class HatirlatmaTest {
     fun gunBasindaButunDerslerKurulur() = runBlocking {
         planlayici.planla(LocalDateTime.of(2026, 12, 2, 8, 0))
         val zamanlar = alarm.scheduledAlarms.map { it.triggerAtTime }.sorted()
-        // 7 ders (2-8) + gün sonu defter + ertesi gün yeniden planlama
-        assertEquals(9, zamanlar.size)
+        // 7 ders (2-8) + ertesi gün yeniden planlama
+        assertEquals(8, zamanlar.size)
         assertEquals(ms(LocalDateTime.of(2026, 12, 2, 9, 5)), zamanlar.first())
         assertTrue(ms(LocalDateTime.of(2026, 12, 2, 13, 5)) in zamanlar)  // 6. ders
-        assertTrue(ms(LocalDateTime.of(2026, 12, 2, 16, 0)) in zamanlar)  // defter
         assertEquals(ms(LocalDateTime.of(2026, 12, 3, 0, 10)), zamanlar.last())
     }
 
     @Test
     fun gecmisDerslerKurulmazNobetGunuEklenir() = runBlocking {
         planlayici.planla(LocalDateTime.of(2026, 12, 2, 13, 20))
-        assertEquals(4, alarm.scheduledAlarms.size) // 7. ve 8. ders + defter + yeniden
+        assertEquals(3, alarm.scheduledAlarms.size) // 7. ve 8. ders + yeniden
         planlayici.hepsiniIptal()
         planlayici.planla(LocalDateTime.of(2026, 12, 7, 7, 0))
         val zamanlar = alarm.scheduledAlarms.map { it.triggerAtTime }
         assertTrue(ms(LocalDateTime.of(2026, 12, 7, 7, 30)) in zamanlar) // nöbet: Bahçe
-        assertEquals(5 + 3, zamanlar.size) // Pazartesi 5 ders + nöbet + defter + yeniden
+        assertEquals(5 + 2, zamanlar.size) // Pazartesi 5 ders + nöbet + yeniden
     }
 
     @Test

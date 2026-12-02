@@ -28,7 +28,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.ui.screens.BugunEkrani
-import com.okulevrak.app.ui.screens.DefterEkrani
 import com.okulevrak.app.ui.screens.DersAyrintiEkrani
 import com.okulevrak.app.ui.screens.plan.PlanDetayEkrani
 import com.okulevrak.app.ui.screens.plan.PlanListesiEkrani
@@ -67,7 +66,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                     Sekme.entries.forEach { s ->
                         NavigationBarItem(
                             selected = aktifRota == s.rota || aktifRota.startsWith(s.rota + "/") ||
-                                (s == Sekme.BUGUN && (aktifRota.startsWith("ders/") || aktifRota == "defter")),
+                                (s == Sekme.BUGUN && aktifRota.startsWith("ders/")),
                             onClick = {
                                 nav.navigate(s.rota) {
                                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -83,12 +82,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
             },
         ) { ic ->
             NavHost(nav, startDestination = baslangic, modifier = Modifier.padding(ic)) {
-                composable(Sekme.BUGUN.rota) {
-                    BugunEkrani(onDersAc = { t, no -> nav.navigate("ders/$t/$no") }, onDefterAc = { nav.navigate("defter") })
-                }
-                composable("defter") {
-                    DefterEkrani(onGeri = { nav.popBackStack() }, onDersAc = { t, no -> nav.navigate("ders/$t/$no") })
-                }
+                composable(Sekme.BUGUN.rota) { BugunEkrani(onDersAc = { t, no -> nav.navigate("ders/$t/$no") }) }
                 composable(
                     "ders/{tarih}/{no}",
                     arguments = listOf(navArgument("tarih") { type = NavType.StringType }, navArgument("no") { type = NavType.IntType }),

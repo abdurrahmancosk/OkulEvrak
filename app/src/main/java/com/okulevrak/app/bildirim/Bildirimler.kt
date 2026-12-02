@@ -18,7 +18,6 @@ import com.okulevrak.app.R
 object Bildirimler {
     const val KANAL_DERS = "dersler"
     const val KANAL_NOBET = "nobet"
-    const val KANAL_DEFTER = "defter"
 
     fun kanallariOlustur(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -28,8 +27,6 @@ object Bildirimler {
                 .apply { description = "Dersten önce sınıf ve deftere yazılacak öğrenme çıktısı" },
             NotificationChannel(KANAL_NOBET, "Nöbet", NotificationManager.IMPORTANCE_DEFAULT)
                 .apply { description = "Nöbet günü sabahı nöbet yeri" },
-            NotificationChannel(KANAL_DEFTER, "Ders defteri", NotificationManager.IMPORTANCE_LOW)
-                .apply { description = "Gün sonunda deftere yazılmamış dersler" },
         ))
     }
 

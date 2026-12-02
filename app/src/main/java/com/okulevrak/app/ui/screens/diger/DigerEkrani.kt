@@ -30,7 +30,7 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
     SAATLER("diger/saatler", "Ders saatleri", "Derslerin başlangıç ve bitiş saatleri", Icons.Outlined.Schedule),
     SINIFLAR("diger/siniflar", "Sınıflar ve dersler", "Girdiğiniz sınıflar, dersler, haftalık saatler", Icons.Outlined.Groups),
     NOBET("diger/nobet", "Nöbet", "Nöbet günü, yer sırası ve haftalık değişiklikler", Icons.Outlined.Shield),
-    BILDIRIM("diger/bildirim", "Bildirimler", "Ders öncesi, nöbet ve defter hatırlatmaları", Icons.Outlined.Notifications),
+    BILDIRIM("diger/bildirim", "Bildirimler", "Ders öncesi ve nöbet hatırlatmaları", Icons.Outlined.Notifications),
     PAKET("diger/paket", "Kurulum paketi içe aktar", "Hazır verileri tek dosyadan yükleyin", Icons.Outlined.FileOpen),
 }
 

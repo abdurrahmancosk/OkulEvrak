@@ -11,7 +11,7 @@ import java.time.LocalDate
  * Derslere yıllık plan satırı atar. Plan haftaya bağlıdır: bir sınıfın o okul haftasındaki dersleri
  * sırayla sayılır ve haftanın plan satırları ders saatlerine göre dağıtılır.
  *
- * - Tatile denk gelen ve "işlenemedi" işaretli dersler sayılmaz; sonraki ders o saatin konusunu alır.
+ * - Tatile denk gelen dersler sayılmaz; sonraki ders o saatin konusunu alır.
  * - Sınıfın o hafta plandakinden fazla dersi varsa fazla dersler haftanın son satırını alır.
  * - Plandakinden az dersi varsa (ör. haftada 1 saatlik ders, 2 saatlik plan) ilk satırlar kullanılır.
  */
@@ -28,7 +28,6 @@ object PlanEslestirme {
         tatiller: List<Tatil>,
         surumler: List<ProgramSurumu>,
         hucreler: List<YilHucresi>,
-        islenemeyenler: Set<Ders> = emptySet(),
     ): Map<Ders, PlanSatiri> {
         val hafta = OkulTakvimi.okulHaftasi(yil, tatiller, herhangiGun) ?: return emptyMap()
         val yuvalar = planSatirlari.filter { it.haftaNo == hafta }.sortedBy { it.sira }
@@ -43,7 +42,7 @@ object PlanEslestirme {
                 hucreler.filter { it.surumId == surum.id && it.gun == gun.dayOfWeek.value && it.sinifDersId == sinifDersId }
                     .sortedBy { it.dersSaatiNo }
                     .map { Ders(gun, it.dersSaatiNo) }
-                    .filter { OkulTakvimi.dersTatilde(tatiller, gun, it.no) == null && it !in islenemeyenler }
+                    .filter { OkulTakvimi.dersTatilde(tatiller, gun, it.no) == null }
             }
         return dersler.mapIndexed { i, d -> d to (yuvalar.getOrNull(i) ?: yuvalar.last()) }.toMap()
     }

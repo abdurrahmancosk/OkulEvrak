@@ -15,14 +15,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Today
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -36,7 +31,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,13 +54,11 @@ import com.okulevrak.app.ui.TarihSecDialog
 import com.okulevrak.app.ui.ciktiEtiketi
 import com.okulevrak.app.ui.rememberKopyalayici
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 
 @Composable
-fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onDefterAc: () -> Unit = {}) {
+fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
     val depo = LocalDepo.current
     val zaman = LocalZaman.current
     val bugun = { LocalDate.now(zaman) }
@@ -77,9 +69,6 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onDefterAc: ()
     val nobet by remember(tarih) { depo.nobetYeri(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val snackbar = remember { SnackbarHostState() }
     val kopyala = rememberKopyalayici(snackbar)
-    val kapsam = rememberCoroutineScope()
-    val bosluklar by remember { depo.defterBosluklari { LocalDateTime.now(zaman) } }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
 
     var simdi by remember { mutableStateOf(saat()) }
     LaunchedEffect(Unit) {
@@ -103,11 +92,6 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onDefterAc: ()
         eylemler = {
             if (!bugunMu) {
                 IconButton(onClick = { tarih = bugun() }) { Icon(Icons.Outlined.Today, contentDescription = "Bugüne dön") }
-            }
-            IconButton(onClick = onDefterAc) {
-                BadgedBox(badge = { if (bosluklar.isNotEmpty()) Badge { Text(if (bosluklar.size > 99) "99+" else "${bosluklar.size}") } }) {
-                    Icon(Icons.Outlined.EditNote, contentDescription = "Deftere yazılmamış dersler")
-                }
             }
         },
     ) { ic ->
@@ -161,7 +145,6 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onDefterAc: ()
                             d, suAn = suAn, siradaki = d == siradaki,
                             onTikla = { onDersAc(tarih, d.saat.no) },
                             onKopyala = { metin -> kopyala(metin, "${ciktiEtiketi(d.sinifDers.mufredat)} kopyalandı") },
-                            onYazildi = { kapsam.launch { depo.defterYazildi(tarih, d, !d.yazildi) } },
                         )
                     }
                 }
@@ -219,14 +202,7 @@ private fun DurumMesaji(g: GunProgrami) {
 }
 
 @Composable
-private fun DersKarti(
-    d: GunDersi,
-    suAn: Boolean,
-    siradaki: Boolean,
-    onTikla: () -> Unit,
-    onKopyala: (String) -> Unit,
-    onYazildi: () -> Unit,
-) {
+private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean, onTikla: () -> Unit, onKopyala: (String) -> Unit) {
     val tatilde = d.tatil != null
     val renkler = when {
         suAn -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
@@ -259,7 +235,7 @@ private fun DersKarti(
         }
         if (!tatilde) {
             HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            CiktiAlani(d, onKopyala, onYazildi)
+            CiktiAlani(d, onKopyala)
         } else {
             Spacer(Modifier.padding(bottom = 16.dp))
         }
@@ -267,17 +243,11 @@ private fun DersKarti(
 }
 
 @Composable
-private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit, onYazildi: () -> Unit) {
+private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit) {
     val p = d.planSatiri
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             when {
-                d.islenemedi -> {
-                    Text("İşlenemedi" + (d.oturum?.not?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
-                    Text("Bu dersin konusu sonraki derse kaydırıldı.", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
                 p == null && d.sinifDers.yillikPlanId == null -> Text(
                     "Yıllık plan bağlı değil · Plan sekmesinden seçebilirsiniz",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,20 +261,9 @@ private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit, onYazildi: () -
                 }
             }
         }
-        if (!d.islenemedi) {
-            if (p != null && !p.ozelSatir) {
-                IconButton(onClick = { onKopyala(p.ciktiMetni) }) {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = "${ciktiEtiketi(d.sinifDers.mufredat)} metnini kopyala")
-                }
-            }
-            IconButton(onClick = onYazildi) {
-                if (d.yazildi) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = "Deftere yazıldı (geri almak için dokunun)",
-                        tint = MaterialTheme.colorScheme.primary)
-                } else {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = "Deftere yazıldı olarak işaretle",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+        if (p != null && !p.ozelSatir) {
+            IconButton(onClick = { onKopyala(p.ciktiMetni) }) {
+                Icon(Icons.Outlined.ContentCopy, contentDescription = "${ciktiEtiketi(d.sinifDers.mufredat)} metnini kopyala")
             }
         }
     }

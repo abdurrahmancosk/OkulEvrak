@@ -14,7 +14,7 @@ Lise matematik öğretmenlerinin okulda ihtiyaç duyduğu evraklara tek yerden u
 | Yıllık plan gezgini (hafta / ünite / öğrenme çıktısı) | Play Store dağıtımı (APK GitHub Releases'tan) |
 | Günlük plan (yapay zekâ taslağı + tek sabit şablon, PDF/Word) | e-Okul'a otomatik giriş |
 | Ders programı sürümleri (tarih aralıklı) | Lise matematik dışı branşlar |
-| Ders defteri boşluk takibi | |
+| | Ders bazında "yazıldı / işlenemedi" işaretleme (kullanıcı isteğiyle yok: tatil dışındaki her ders işlenmiş sayılır; geçmiş günlere Bugün ekranından bakılır) |
 | Nöbet çizelgesi (haftalık dönen yerler + istisna) | |
 | Kulüpler: çok öğretmenli, plan, etkinlik kaydı, öğrenci listesi, aylık/dönemlik/yıllık rapor (PDF/Word) | |
 | Toplantı tutanakları (PDF yükle/görüntüle) | |
@@ -54,7 +54,7 @@ PlanSatiri(planId, haftaNo, tarihAraligi, saat, unite, konu,
            okuryazarlik, belirliGunler, tatilMi)
 
 DersOturumu(id, tarih, dersSaatiNo, sinifDersId, planSatiriId,
-            durum[PLANLI|ISLENDI|ISLENEMEDI], defterYazildi: Bool, not)
+            durum[PLANLI|ISLENDI|ISLENEMEDI], defterYazildi: Bool, not)   // kullanılmıyor, şemada duruyor
 
 GunlukPlan(id, oturumIdleri[], icerikJson, durum[TASLAK|ONAYLI])
 
@@ -77,7 +77,7 @@ Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
 2. O gün ve ders saatindeki `SinifDers` alınır.
 3. Haftanın plan satırları saat sırasıyla dizilir (ör. 9. sınıf 11. hafta: 4 saat 9.2.2 + 2 saat 9.2.3).
 4. O sınıfın o haftadaki kaçıncı dersi olduğu sayılır → ilgili satır gösterilir.
-5. `ISLENEMEDI` işaretlenen ders, planı bir saat kaydırır; tatil haftaları atlanır.
+5. Tatile denk gelen ders sayılmaz (sonraki ders o konuyu alır); tamamı tatil olan haftalar atlanır. Bir dersin yapılmadığı durum Tatil ekranından (gerekirse "belirli dersten itibaren") girilir.
 
 **4.2 Haftalık saati plandan az olan dersler.** Plan haftada 2 saat, sınıf 1 saatse (11-A Matematik Uygulamaları I), plan içe aktarılırken her hafta 1 saate daraltılır; kullanıcı onay ekranında düzenler.
 
@@ -96,10 +96,10 @@ Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
 
 ## 5. Ekranlar
 
-1. **Bugün:** Saat saat dersler; şu anki ders vurgulu. Her kartta sınıf, öğrenme çıktısı, kod (kopyala), "defter yazıldı" kutusu, günlük plan düğmesi. Nöbet günüyse en üstte nöbet yeri.
+1. **Bugün:** Saat saat dersler; şu anki ders vurgulu. Her kartta sınıf, öğrenme çıktısı, kod (kopyala), günlük plan düğmesi. Nöbet günüyse en üstte nöbet yeri. Oklarla ya da tarihe dokunarak geçmiş günlerin çıktıları görülür.
 2. **Takvim:** Herhangi bir güne git → o günün dersleri ve çıktıları.
 3. **Yıllık plan:** Sınıf seç → haftalar listesi → hafta detayı (çıktı, süreç bileşenleri, beceriler, değerler, ölçme).
-4. **Defter boşlukları:** Yazılmamış geçmiş dersler, sınıf sınıf; her satırda çıktı + kod.
+4. ~~Defter boşlukları~~ (kullanıcı isteğiyle kaldırıldı)
 5. **Günlük plan:** Gün + sınıf seç → plan uygulama içinde görüntülenir → (isterse) düzenle → **PDF indir / Word indir / Paylaş**.
 6. **Ders programı:** Sürüm listesi, haftalık tablo düzenleyici, ders saatleri.
 7. **Nöbet:** Döngü ayarı, yaklaşan haftalar, istisnalar.
@@ -208,7 +208,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 2 ✅ | Profil, eğitim yılı, tatiller, ders saatleri, ders programı sürümleri, kurulum paketi, Bugün ekranında günün dersleri ve nöbet | Program elle girilebilir |
 | 3 ✅ | Yıllık planlar: MEB Excel planları uygulamaya gömülü (Anadolu, Fen, Temel), okul planları kurulum paketiyle | Planlar yüklü |
 | 4 ✅ | **Bugün ekranında öğrenme çıktısı** (kod + metin, kopyala), ders ayrıntısı, yıllık plan gezgini, haftaya bağlı ders sayacı | Asıl ihtiyaç karşılanır |
-| 5 ✅ | Defter takibi (yazıldı / işlenemedi, konu kaydırması), yazılmamış dersler listesi, bildirimler (ders öncesi, nöbet sabahı, gün sonu defter) | |
+| 5 ✅ | Bildirimler (ders öncesi öğrenme çıktısıyla, nöbet sabahı). Ders bazında işaretleme ve defter boşluk listesi kullanıcı isteğiyle çıkarıldı | |
 | 6 ✅ | Nöbet ekranı: düzen, yaklaşan haftalar, haftalık değişiklikler | |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
 | 8 | Uygulama içi belge görüntüleyici; günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme | |
