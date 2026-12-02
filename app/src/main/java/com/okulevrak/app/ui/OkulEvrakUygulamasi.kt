@@ -28,6 +28,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.ui.screens.BugunEkrani
+import com.okulevrak.app.ui.screens.DersAyrintiEkrani
+import com.okulevrak.app.ui.screens.plan.PlanDetayEkrani
+import com.okulevrak.app.ui.screens.plan.PlanListesiEkrani
 import com.okulevrak.app.ui.screens.YakindaEkrani
 import com.okulevrak.app.ui.screens.diger.DersSaatleriEkrani
 import com.okulevrak.app.ui.screens.diger.DigerEkrani
@@ -38,6 +41,7 @@ import com.okulevrak.app.ui.screens.diger.SiniflarEkrani
 import com.okulevrak.app.ui.screens.diger.YilEkrani
 import com.okulevrak.app.ui.screens.program.ProgramDetayEkrani
 import com.okulevrak.app.ui.screens.program.ProgramListesiEkrani
+import java.time.LocalDate
 
 enum class Sekme(val rota: String, val etiket: String, val ikon: ImageVector) {
     BUGUN("bugun", "Bugün", Icons.Outlined.Today),
@@ -59,7 +63,8 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                 NavigationBar {
                     Sekme.entries.forEach { s ->
                         NavigationBarItem(
-                            selected = aktifRota == s.rota || aktifRota.startsWith(s.rota + "/"),
+                            selected = aktifRota == s.rota || aktifRota.startsWith(s.rota + "/") ||
+                                (s == Sekme.BUGUN && aktifRota.startsWith("ders/")),
                             onClick = {
                                 nav.navigate(s.rota) {
                                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -75,8 +80,34 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
             },
         ) { ic ->
             NavHost(nav, startDestination = baslangic, modifier = Modifier.padding(ic)) {
-                composable(Sekme.BUGUN.rota) { BugunEkrani() }
-                composable(Sekme.PLAN.rota) { YakindaEkrani("Yıllık plan", "Aşama 3–4") }
+                composable(Sekme.BUGUN.rota) { BugunEkrani(onDersAc = { t, no -> nav.navigate("ders/$t/$no") }) }
+                composable(
+                    "ders/{tarih}/{no}",
+                    arguments = listOf(navArgument("tarih") { type = NavType.StringType }, navArgument("no") { type = NavType.IntType }),
+                ) { e ->
+                    DersAyrintiEkrani(
+                        tarih = LocalDate.parse(e.arguments!!.getString("tarih")),
+                        dersNo = e.arguments!!.getInt("no"),
+                        onGeri = { nav.popBackStack() },
+                        onPlanAc = { planId, hafta -> nav.navigate("plan/$planId?hafta=$hafta") },
+                    )
+                }
+                composable(Sekme.PLAN.rota) {
+                    PlanListesiEkrani(onAc = { id, hafta -> nav.navigate("plan/$id" + (hafta?.let { "?hafta=$it" } ?: "")) })
+                }
+                composable(
+                    "plan/{id}?hafta={hafta}",
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.LongType },
+                        navArgument("hafta") { type = NavType.IntType; defaultValue = -1 },
+                    ),
+                ) { e ->
+                    PlanDetayEkrani(
+                        planId = e.arguments!!.getLong("id"),
+                        hafta = e.arguments!!.getInt("hafta").takeIf { it > 0 },
+                        onGeri = { nav.popBackStack() },
+                    )
+                }
                 composable(Sekme.PROGRAM.rota) { ProgramListesiEkrani(onAc = { nav.navigate("program/$it") }) }
                 composable(
                     "program/{id}",

@@ -3,6 +3,7 @@ package com.okulevrak.app.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,13 +15,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,8 +35,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.okulevrak.app.domain.GunDersi
@@ -41,15 +47,18 @@ import com.okulevrak.app.ui.BilgiKarti
 import com.okulevrak.app.ui.Bicim
 import com.okulevrak.app.ui.BosDurum
 import com.okulevrak.app.ui.EkranIskeleti
+import com.okulevrak.app.ui.KodEtiketi
 import com.okulevrak.app.ui.LocalDepo
 import com.okulevrak.app.ui.LocalZaman
 import com.okulevrak.app.ui.TarihSecDialog
+import com.okulevrak.app.ui.ciktiEtiketi
+import com.okulevrak.app.ui.rememberKopyalayici
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
 
 @Composable
-fun BugunEkrani() {
+fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
     val depo = LocalDepo.current
     val zaman = LocalZaman.current
     val bugun = { LocalDate.now(zaman) }
@@ -58,6 +67,8 @@ fun BugunEkrani() {
     var tarihSec by remember { mutableStateOf(false) }
     val gp by remember(tarih) { depo.gunProgrami(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val nobet by remember(tarih) { depo.nobetYeri(tarih) }.collectAsStateWithLifecycle(initialValue = null)
+    val snackbar = remember { SnackbarHostState() }
+    val kopyala = rememberKopyalayici(snackbar)
 
     var simdi by remember { mutableStateOf(saat()) }
     LaunchedEffect(Unit) {
@@ -77,6 +88,7 @@ fun BugunEkrani() {
 
     EkranIskeleti(
         baslik = baslik,
+        snackbar = snackbar,
         eylemler = {
             if (!bugunMu) {
                 IconButton(onClick = { tarih = bugun() }) { Icon(Icons.Outlined.Today, contentDescription = "Bugüne dön") }
@@ -85,7 +97,7 @@ fun BugunEkrani() {
     ) { ic ->
         LazyColumn(
             Modifier.fillMaxSize().padding(ic),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
@@ -129,14 +141,10 @@ fun BugunEkrani() {
                     val siradaki = if (bugunMu) g.dersler.firstOrNull { simdi < it.saat.baslangic && it.tatil == null } else null
                     items(g.dersler, key = { it.saat.no }) { d ->
                         val suAn = bugunMu && simdi >= d.saat.baslangic && simdi < d.saat.bitis
-                        DersKarti(d, suAn = suAn, siradaki = d == siradaki)
-                    }
-                    item {
-                        Text(
-                            "Öğrenme çıktıları, yıllık planlar yüklendiğinde her dersin altında görünecek.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 4.dp),
+                        DersKarti(
+                            d, suAn = suAn, siradaki = d == siradaki,
+                            onTikla = { onDersAc(tarih, d.saat.no) },
+                            onKopyala = { metin -> kopyala(metin, "${ciktiEtiketi(d.sinifDers.mufredat)} kopyalandı") },
                         )
                     }
                 }
@@ -194,15 +202,15 @@ private fun DurumMesaji(g: GunProgrami) {
 }
 
 @Composable
-private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean) {
+private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean, onTikla: () -> Unit, onKopyala: (String) -> Unit) {
     val tatilde = d.tatil != null
     val renkler = when {
         suAn -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         tatilde -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
         else -> CardDefaults.cardColors()
     }
-    Card(Modifier.fillMaxWidth(), colors = renkler) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onTikla), colors = renkler) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.width(72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${d.saat.no}. ders", style = MaterialTheme.typography.labelLarge)
                 Text(Bicim.saat(d.saat.baslangic), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -223,6 +231,39 @@ private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean) {
                     Text("Tatil: ${d.tatil!!.ad}", style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error)
                 }
+            }
+        }
+        if (!tatilde) {
+            HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            CiktiAlani(d, onKopyala)
+        } else {
+            Spacer(Modifier.padding(bottom = 16.dp))
+        }
+    }
+}
+
+@Composable
+private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit) {
+    val p = d.planSatiri
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            when {
+                p == null && d.sinifDers.yillikPlanId == null -> Text(
+                    "Yıllık plan bağlı değil · Plan sekmesinden seçebilirsiniz",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                p == null -> Text("Bu hafta için planda kayıt yok", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                p.ozelSatir -> Text(p.ciktiMetni, style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
+                else -> {
+                    KodEtiketi(p.ciktiKodu)
+                    Text(p.ciktiMetni, style = MaterialTheme.typography.bodyLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        if (p != null && !p.ozelSatir) {
+            IconButton(onClick = { onKopyala(p.ciktiMetni) }) {
+                Icon(Icons.Outlined.ContentCopy, contentDescription = "${ciktiEtiketi(d.sinifDers.mufredat)} metnini kopyala")
             }
         }
     }

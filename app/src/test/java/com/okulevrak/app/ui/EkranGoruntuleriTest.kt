@@ -1,5 +1,6 @@
 package com.okulevrak.app.ui
 
+import com.okulevrak.app.testKatalogu
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +11,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -62,7 +67,7 @@ class EkranGoruntuleriTest {
     @Before
     fun kur() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), OkulEvrakDatabase::class.java).build()
-        runBlocking { PaketYukleyici(db).yukle(paket) }
+        runBlocking { PaketYukleyici(db, testKatalogu).yukle(paket) }
     }
 
     @After
@@ -75,13 +80,19 @@ class EkranGoruntuleriTest {
             CompositionLocalProvider(LocalZaman provides zaman) {
                 OkulEvrakTheme {
                     nav = rememberNavController()
-                    OkulEvrakUygulamasi(Depo(db), nav)
+                    OkulEvrakUygulamasi(Depo(db, testKatalogu), nav)
                 }
             }
         }
     }
 
     private fun bekle(metin: String) = compose.waitUntilAtLeastOneExists(hasText(metin, substring = true), 10_000)
+
+    /** Kaydırılabilir listede metni içeren öğeye kaydırır. */
+    private fun kaydir(metin: String) {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(metin, substring = true))
+        compose.waitForIdle()
+    }
 
     private fun git(rota: String, bekleMetin: String) {
         compose.runOnUiThread { nav.navigate(rota) }
@@ -132,7 +143,8 @@ class EkranGoruntuleriTest {
     @Test
     fun yarimGunTatil() {
         baslat(LocalDateTime.of(2026, 10, 28, 9, 0))
-        bekle("Cumhuriyet Bayramı arifesi")
+        bekle("HZ-A")
+        kaydir("Cumhuriyet Bayramı arifesi")
         kaydet("11-bugun-yarim-gun")
     }
 
@@ -171,6 +183,39 @@ class EkranGoruntuleriTest {
         captureScreenRoboImage(File(klasor, "$ad.png").path)
         compose.onNodeWithText("Vazgeç").performClick()
         compose.mainClock.advanceTimeBy(1_500)
+    }
+
+    @Test
+    fun planEkranlari() {
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("Mantıksal çıkarım")
+        git("ders/2026-12-02/6", "Deftere yazılacak")
+        kaydet("18-ders-ayrintisi")
+        git("plan", "Bu hafta okulun")
+        kaydet("19-plan-listesi")
+        val hz = runBlocking {
+            val yil = db.yilDao().aktifYilGetir()!!
+            db.planDao().kaynakIleGetir(yil.id, "katalog:anadolu-hz")!!
+        }
+        git("plan/${hz.id}?hafta=11", "11. hafta")
+        kaydet("20-plan-detay")
+        git("plan", "Bu hafta okulun")
+        kaydir("Plan seç")
+        compose.onNodeWithText("Plan seç").performClick()
+        bekle("MEB planları")
+        ekraniKaydet("21-plan-sec")
+    }
+
+    @Test
+    fun bugunAltinciDersAyrinti() {
+        // 12-B (eski müfredat) dersinde "Kazanım" etiketi
+        baslat(LocalDateTime.of(2026, 12, 2, 14, 10))
+        bekle("HZ-B")
+        kaydir("12.3.1.1")
+        compose.onAllNodesWithText("12.3.1.1").onFirst().assertExists()
+        kaydet("23-bugun-12b")
+        git("ders/2026-12-02/7", "Deftere yazılacak kazanım")
+        kaydet("22-ders-ayrintisi-kazanim")
     }
 
     @Test

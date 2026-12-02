@@ -51,6 +51,9 @@ import com.okulevrak.app.ui.EkranIskeleti
 import com.okulevrak.app.ui.LocalDepo
 import com.okulevrak.app.ui.SecimAlani
 import com.okulevrak.app.ui.sirala
+import com.okulevrak.app.ui.screens.plan.PlanSecDialog
+import com.okulevrak.app.data.model.OkulTuru
+import com.okulevrak.app.data.plan.PlanAtayici
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -96,6 +99,10 @@ fun SiniflarEkrani(onGeri: () -> Unit) {
         depo.aktifYil.flatMapLatest { y -> y?.let { depo.db.sinifDersDao().ayrintilar(it.id) } ?: flowOf(emptyList()) }
     }.collectAsStateWithLifecycle(initialValue = emptyList())
     val dersler by depo.db.dersDao().tumu().collectAsStateWithLifecycle(initialValue = emptyList())
+    val planlar by remember {
+        depo.aktifYil.flatMapLatest { y -> y?.let { depo.db.planDao().planlar(it.id) } ?: flowOf(emptyList()) }
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    var planSec by remember { mutableStateOf<SinifDersAyrinti?>(null) }
     var ekle by remember { mutableStateOf(false) }
     var duzenle by remember { mutableStateOf<SinifDersAyrinti?>(null) }
 
@@ -124,6 +131,8 @@ fun SiniflarEkrani(onGeri: () -> Unit) {
                         Text(sd.etiket, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("${sd.seviye.etiket} · haftada ${sd.haftalikSaat} saat · ${sd.dersKod}")
                         Text(sd.mufredat.etiket, style = MaterialTheme.typography.bodySmall)
+                        Text("Yıllık plan: " + (planlar.firstOrNull { it.id == sd.yillikPlanId }?.baslik ?: "yok"),
+                            style = MaterialTheme.typography.bodySmall)
                         sd.kitap?.let { Text("Kitap: $it", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
@@ -145,6 +154,10 @@ fun SiniflarEkrani(onGeri: () -> Unit) {
                         depo.db.sinifDersDao().ekle(SinifDers(yilId = y.id, sinifId = sinifId, dersId = dersId,
                             yillikPlanId = null, haftalikSaat = saat))
                     }
+                }.mapCatching { sdId ->
+                    // Uygun MEB planı varsa hemen bağla (bulunamazsa sessizce geç)
+                    val okulTuru = depo.db.profilDao().getir()?.okulTuru ?: OkulTuru.ANADOLU
+                    runCatching { PlanAtayici(depo.db, depo.katalog).varsayilaniBagla(sdId, y.id, okulTuru) }
                 }.exceptionOrNull()?.let { e ->
                     if (e is SQLiteConstraintException) "Bu sınıfa bu ders zaten eklenmiş." else (e.message ?: "Kaydedilemedi.")
                 }
@@ -152,9 +165,12 @@ fun SiniflarEkrani(onGeri: () -> Unit) {
             onKapat = { ekle = false },
         )
     }
+    planSec?.let { sd -> PlanSecDialog(sd, planlar, onKapat = { planSec = null }) }
     duzenle?.let { sd ->
         DuzenleDialog(
             sd = sd,
+            planAdi = planlar.firstOrNull { it.id == sd.yillikPlanId }?.baslik,
+            onPlanDegistir = { planSec = sd; duzenle = null },
             onKaydet = { saat, kitap ->
                 kapsam.launch {
                     depo.db.sinifDersDao().getir(sd.id)?.let { depo.db.sinifDersDao().guncelle(it.copy(haftalikSaat = saat)) }
@@ -241,7 +257,14 @@ private fun EkleDialog(
 }
 
 @Composable
-private fun DuzenleDialog(sd: SinifDersAyrinti, onKaydet: (Int, String) -> Unit, onSil: () -> Unit, onKapat: () -> Unit) {
+private fun DuzenleDialog(
+    sd: SinifDersAyrinti,
+    planAdi: String?,
+    onPlanDegistir: () -> Unit,
+    onKaydet: (Int, String) -> Unit,
+    onSil: () -> Unit,
+    onKapat: () -> Unit,
+) {
     val depo = LocalDepo.current
     var saat by remember { mutableStateOf(sd.haftalikSaat.toString()) }
     var kitap by remember { mutableStateOf(sd.kitap.orEmpty()) }
@@ -260,6 +283,10 @@ private fun DuzenleDialog(sd: SinifDersAyrinti, onKaydet: (Int, String) -> Unit,
                 OutlinedTextField(kitap, { kitap = it }, label = { Text("Ders kitabı") }, modifier = Modifier.fillMaxWidth())
                 Text("Kitap bilgisi bu dersi alan bütün sınıflar için ortaktır.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Yıllık plan: ${planAdi ?: "yok"}", style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.OutlinedButton(onClick = onPlanDegistir, modifier = Modifier.fillMaxWidth()) {
+                    Text("Yıllık planı değiştir")
+                }
                 if (!silOnay) {
                     TextButton(onClick = { silOnay = true }) { Text("Bu kaydı sil", color = MaterialTheme.colorScheme.error) }
                 } else {

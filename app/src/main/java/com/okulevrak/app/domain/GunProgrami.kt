@@ -2,6 +2,7 @@ package com.okulevrak.app.domain
 
 import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
+import com.okulevrak.app.data.model.PlanSatiri
 import com.okulevrak.app.data.model.ProgramSurumu
 import com.okulevrak.app.data.model.SinifDersAyrinti
 import com.okulevrak.app.data.model.Tatil
@@ -25,6 +26,8 @@ data class GunDersi(
     val sinifDers: SinifDersAyrinti,
     /** Doluysa bu ders tatile denk geliyor (yarım gün tatil gibi). */
     val tatil: Tatil?,
+    /** Bu derste işlenecek yıllık plan satırı (plan bağlı değilse ya da hafta planda yoksa null). */
+    val planSatiri: PlanSatiri? = null,
 )
 
 object GunProgramiHesap {
@@ -37,6 +40,8 @@ object GunProgramiHesap {
         tatiller: List<Tatil>,
         sinifDersler: List<SinifDersAyrinti>,
         hucreler: List<YilHucresi>,
+        planSatirlari: Map<Long, List<PlanSatiri>> = emptyMap(),
+        islenemeyenler: Set<PlanEslestirme.Ders> = emptySet(),
     ): GunProgrami {
         fun bos(durum: GunProgrami.Durum, surum: ProgramSurumu? = null, tatil: Tatil? = null, hafta: Int? = null) =
             GunProgrami(tarih, durum, hafta, surum, tatil, emptyList())
@@ -53,13 +58,20 @@ object GunProgramiHesap {
         val gun = tarih.dayOfWeek.value
         val sdMap = sinifDersler.associateBy { it.id }
         val saatMap = saatler.associateBy { it.no }
+        val atamalar = mutableMapOf<Long, Map<PlanEslestirme.Ders, PlanSatiri>>()
+        fun atama(sd: SinifDersAyrinti): Map<PlanEslestirme.Ders, PlanSatiri> = atamalar.getOrPut(sd.id) {
+            val satirlar = sd.yillikPlanId?.let { planSatirlari[it] } ?: return@getOrPut emptyMap()
+            PlanEslestirme.haftalikAtama(sd.id, satirlar, tarih, yil, tatiller, surumler, hucreler, islenemeyenler)
+        }
         val dersler = hucreler
             .filter { it.surumId == surum.id && it.gun == gun }
             .sortedBy { it.dersSaatiNo }
             .mapNotNull { h ->
                 val sd = sdMap[h.sinifDersId] ?: return@mapNotNull null
                 val saat = saatMap[h.dersSaatiNo] ?: return@mapNotNull null
-                GunDersi(saat, sd, OkulTakvimi.dersTatilde(tatiller, tarih, h.dersSaatiNo))
+                val tatil = OkulTakvimi.dersTatilde(tatiller, tarih, h.dersSaatiNo)
+                val planSatiri = if (tatil == null) atama(sd)[PlanEslestirme.Ders(tarih, h.dersSaatiNo)] else null
+                GunDersi(saat, sd, tatil, planSatiri)
             }
         val kismiTatil = OkulTakvimi.tatil(tatiller, tarih)
         return GunProgrami(tarih, GunProgrami.Durum.NORMAL, hafta, surum, kismiTatil, dersler)

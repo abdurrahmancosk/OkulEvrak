@@ -13,14 +13,18 @@ import com.okulevrak.app.data.model.ProgramHucresi
 import com.okulevrak.app.data.model.ProgramSurumu
 import com.okulevrak.app.data.model.Sinif
 import com.okulevrak.app.data.model.SinifDers
+import com.okulevrak.app.data.model.PlanSatiri
 import com.okulevrak.app.data.model.Tatil
+import com.okulevrak.app.data.model.YillikPlan
+import com.okulevrak.app.data.plan.PlanAtayici
+import com.okulevrak.app.data.plan.PlanKatalogu
 import com.okulevrak.app.util.DersSaatiUretici
 
 /**
  * Kurulum paketini veritabanına yazar. Aynı adlı eğitim yılı varsa o yılın verileri
  * (tatiller, ders saatleri, sınıf-ders atamaları, programlar, nöbet, kulüpler) tamamen yenilenir.
  */
-class PaketYukleyici(private val db: OkulEvrakDatabase) {
+class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: PlanKatalogu) {
 
     suspend fun yukle(paket: KurulumPaketi): Long = db.withTransaction {
         paket.profil?.let {
@@ -62,6 +66,24 @@ class PaketYukleyici(private val db: OkulEvrakDatabase) {
             sd.anahtar to db.sinifDersDao().ekle(SinifDers(yilId = yilId, sinifId = sinifIdleri.getValue(sd.sinif),
                 dersId = dersIdleri.getValue(sd.ders), yillikPlanId = null, haftalikSaat = sd.haftalikSaat))
         }
+        // Yıllık planlar: paketteki planlar bir kez kaydedilir, katalog planları gerektiğinde Excel'den okunur
+        val atayici = PlanAtayici(db, katalog)
+        val paketPlanlari = mutableMapOf<String, Long>()
+        for (sd in paket.sinifDersleri) {
+            val sdId = sdIdleri.getValue(sd.anahtar)
+            val dersId = dersIdleri.getValue(sd.ders)
+            val plan = sd.plan
+            when {
+                plan == null -> Unit
+                plan.startsWith("katalog:") -> katalog.bul(plan.removePrefix("katalog:"))
+                    ?.let { atayici.katalogPlaniniBagla(sdId, yilId, dersId, it) }
+                else -> {
+                    val planId = paketPlanlari.getOrPut(plan) { paketPlaniniKaydet(yilId, dersId, paket.yillikPlanlar.first { it.anahtar == plan }) }
+                    db.planDao().sinifDerseBagla(sdId, planId)
+                }
+            }
+        }
+        paket.profil?.let { atayici.otomatikAta(yilId, it.okulTuru) }
         for (p in paket.programlar) {
             val surumId = db.programDao().surumEkle(ProgramSurumu(yilId = yilId, belgeNo = p.belgeNo,
                 baslangic = p.baslangic, tahmini = p.tahmini, not = p.not))
@@ -80,7 +102,20 @@ class PaketYukleyici(private val db: OkulEvrakDatabase) {
         yilId
     }
 
+    private suspend fun paketPlaniniKaydet(yilId: Long, dersId: Long, p: KurulumPaketi.PlanBilgisi): Long {
+        val planId = db.planDao().planEkle(YillikPlan(yilId = yilId, dersId = dersId, seviye = p.seviye, baslik = p.baslik,
+            kaynak = "paket:${p.anahtar}", haftalikSaat = p.haftalikSaat))
+        db.planDao().satirlariEkle(p.satirlar.mapIndexed { i, r ->
+            PlanSatiri(planId = planId, sira = i, haftaNo = r.hafta, tarihAraligi = r.tarih, saat = r.saat, unite = r.unite,
+                konu = r.konu, ciktiKodu = r.kod, ciktiMetni = r.metin, surecBilesenleri = r.surec, olcme = r.olcme,
+                sdb = r.sdb, degerler = r.degerler, okuryazarlik = r.okuryazarlik, belirliGunler = r.belirli,
+                yontem = r.yontem, aracGerec = r.arac, farklilastirma = r.farklilastirma)
+        })
+        return planId
+    }
+
     private suspend fun yiliTemizle(yilId: Long) {
+        db.planDao().yiliSil(yilId)
         db.programDao().yiliSil(yilId)
         db.sinifDersDao().yiliSil(yilId)
         db.nobetDao().yiliSil(yilId)

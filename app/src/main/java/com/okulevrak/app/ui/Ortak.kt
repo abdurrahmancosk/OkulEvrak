@@ -46,7 +46,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.okulevrak.app.data.Depo
+import com.okulevrak.app.data.model.Mufredat
 import com.okulevrak.app.data.model.SinifDersAyrinti
+import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -211,6 +213,40 @@ fun <T> SecimAlani(
         DropdownMenu(expanded = acik, onDismissRequest = { acik = false }) {
             secenekler.forEach { (ad, deger) ->
                 DropdownMenuItem(text = { Text(ad) }, onClick = { onSec(deger); acik = false })
+            }
+        }
+    }
+}
+
+/** Maarif Modeli için "Öğrenme çıktısı", eski müfredat için "Kazanım". */
+fun ciktiEtiketi(m: Mufredat): String = if (m == Mufredat.ESKI) "Kazanım" else "Öğrenme çıktısı"
+
+/** Öğrenme çıktısı / kazanım kodu için küçük etiket. */
+@Composable
+fun KodEtiketi(kod: String, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Surface(
+        modifier = modifier,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Text(kod, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
+/**
+ * Panoya kopyalayan bir işlev döner. Android 13 ve sonrası kendi bildirimini gösterdiği için
+ * yalnızca eski sürümlerde ayrıca kısa bir bildirim gösterilir.
+ */
+@Composable
+fun rememberKopyalayici(snackbar: SnackbarHostState?): (metin: String, bildirim: String) -> Unit {
+    val pano = androidx.compose.ui.platform.LocalClipboardManager.current
+    val kapsam = androidx.compose.runtime.rememberCoroutineScope()
+    return remember(pano, snackbar) {
+        { metin, bildirim ->
+            pano.setText(androidx.compose.ui.text.AnnotatedString(metin))
+            if (snackbar != null && android.os.Build.VERSION.SDK_INT < 33) {
+                kapsam.launch { snackbar.showSnackbar(bildirim) }
             }
         }
     }

@@ -14,6 +14,7 @@ import com.okulevrak.app.data.model.Kulup
 import com.okulevrak.app.data.model.KulupOgretmeni
 import com.okulevrak.app.data.model.NobetDuzeni
 import com.okulevrak.app.data.model.NobetIstisna
+import com.okulevrak.app.data.model.PlanSatiri
 import com.okulevrak.app.data.model.Profil
 import com.okulevrak.app.data.model.ProgramHucresi
 import com.okulevrak.app.data.model.ProgramSurumu
@@ -22,6 +23,7 @@ import com.okulevrak.app.data.model.SinifDers
 import com.okulevrak.app.data.model.SinifDersAyrinti
 import com.okulevrak.app.data.model.Tatil
 import com.okulevrak.app.data.model.YilHucresi
+import com.okulevrak.app.data.model.YillikPlan
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -251,4 +253,45 @@ interface KulupDao {
 
     @Query("DELETE FROM Kulup WHERE yilId = :yilId")
     suspend fun yiliSil(yilId: Long)
+}
+
+@Dao
+interface PlanDao {
+    @Query("SELECT * FROM YillikPlan WHERE yilId = :yilId ORDER BY seviye, baslik")
+    fun planlar(yilId: Long): Flow<List<YillikPlan>>
+
+    @Query("SELECT * FROM YillikPlan WHERE id = :id")
+    fun plan(id: Long): Flow<YillikPlan?>
+
+    @Query("SELECT * FROM YillikPlan WHERE yilId = :yilId AND kaynak = :kaynak LIMIT 1")
+    suspend fun kaynakIleGetir(yilId: Long, kaynak: String): YillikPlan?
+
+    @Insert
+    suspend fun planEkle(plan: YillikPlan): Long
+
+    @Insert
+    suspend fun satirlariEkle(satirlar: List<PlanSatiri>)
+
+    @Query("DELETE FROM YillikPlan WHERE yilId = :yilId")
+    suspend fun yiliSil(yilId: Long)
+
+    /** Yıla bağlı bütün planların satırları (Bugün ekranındaki eşleştirme için). */
+    @Query(
+        """SELECT s.* FROM PlanSatiri s JOIN YillikPlan p ON p.id = s.planId
+           WHERE p.yilId = :yilId ORDER BY s.planId, s.sira"""
+    )
+    fun yilSatirlari(yilId: Long): Flow<List<PlanSatiri>>
+
+    @Query("SELECT * FROM PlanSatiri WHERE planId = :planId ORDER BY sira")
+    fun satirlar(planId: Long): Flow<List<PlanSatiri>>
+
+    @Query("UPDATE SinifDers SET yillikPlanId = :planId WHERE id = :sinifDersId")
+    suspend fun sinifDerseBagla(sinifDersId: Long, planId: Long?)
+
+    /** Hiçbir sınıfa bağlı olmayan planları siler (satırlar CASCADE ile gider). */
+    @Query(
+        """DELETE FROM YillikPlan WHERE yilId = :yilId
+           AND id NOT IN (SELECT yillikPlanId FROM SinifDers WHERE yillikPlanId IS NOT NULL)"""
+    )
+    suspend fun sahipsizleriSil(yilId: Long)
 }

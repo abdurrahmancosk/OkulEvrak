@@ -1,0 +1,18 @@
+{
+  "aciklama": "MEB 2026-2027 taslak yıllık (çerçeve) planları. Kaynak: tymm.meb.gov.tr Taslak Çerçeve Planları.",
+  "egitimYili": "2026-2027",
+  "planlar": [
+    {"id": "anadolu-hz", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "Hazırlık Sınıfı", "baslik": "Hazırlık Sınıfı Matematik", "seviye": "HZ", "ders": "MATHZ", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
+    {"id": "anadolu-9", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "9. SINIF", "baslik": "9. Sınıf Matematik", "seviye": "S9", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
+    {"id": "anadolu-10", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "10. SINIF", "baslik": "10. Sınıf Matematik", "seviye": "S10", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
+    {"id": "anadolu-11", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "11. SINIF", "baslik": "11. Sınıf Matematik", "seviye": "S11", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
+    {"id": "anadolu-12", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "12. SINIF", "baslik": "12. Sınıf Matematik", "seviye": "S12", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
+    {"id": "fen-hz", "dosya": "fen-2026-2027.xlsx", "sayfa": "Hazırlık Sınıfı(FL)", "baslik": "Hazırlık Sınıfı Matematik (Fen Lisesi)", "seviye": "HZ", "ders": "MATHZ", "okulTurleri": ["FEN"]},
+    {"id": "fen-9", "dosya": "fen-2026-2027.xlsx", "sayfa": "9. SINIF(FL)", "baslik": "9. Sınıf Matematik (Fen Lisesi)", "seviye": "S9", "ders": "MAT", "okulTurleri": ["FEN"]},
+    {"id": "fen-10", "dosya": "fen-2026-2027.xlsx", "sayfa": "10. SINIF(FL)", "baslik": "10. Sınıf Matematik (Fen Lisesi)", "seviye": "S10", "ders": "MAT", "okulTurleri": ["FEN"]},
+    {"id": "fen-11", "dosya": "fen-2026-2027.xlsx", "sayfa": "11. SINIF(FL)", "baslik": "11. Sınıf Matematik (Fen Lisesi)", "seviye": "S11", "ders": "MAT", "okulTurleri": ["FEN"]},
+    {"id": "fen-12", "dosya": "fen-2026-2027.xlsx", "sayfa": "12. SINIF(FL)", "baslik": "12. Sınıf Matematik (Fen Lisesi)", "seviye": "S12", "ders": "MAT", "okulTurleri": ["FEN"]},
+    {"id": "temel-11", "dosya": "temel-2026-2027.xlsx", "sayfa": "11. SINIF", "baslik": "11. Sınıf Temel Matematik", "seviye": "S11", "ders": "TMAT", "okulTurleri": ["ANADOLU", "FEN", "SOSYAL_BILIMLER"]},
+    {"id": "temel-12", "dosya": "temel-2026-2027.xlsx", "sayfa": "12. SINIF(TD)", "baslik": "12. Sınıf Temel Düzey Matematik", "seviye": "S12", "ders": "TMAT", "okulTurleri": ["ANADOLU", "FEN", "SOSYAL_BILIMLER"]}
+  ]
+}

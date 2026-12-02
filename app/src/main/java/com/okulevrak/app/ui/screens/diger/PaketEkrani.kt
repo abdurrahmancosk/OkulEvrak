@@ -110,7 +110,7 @@ fun PaketEkrani(onGeri: () -> Unit, onTamam: () -> Unit) {
                         calisiyor = true
                         kapsam.launch {
                             try {
-                                PaketYukleyici(depo.db).yukle(p)
+                                PaketYukleyici(depo.db, depo.katalog).yukle(p)
                                 onTamam()
                             } catch (e: Exception) {
                                 hata = "İçe aktarılamadı: ${e.message}"

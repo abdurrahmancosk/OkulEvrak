@@ -1,5 +1,6 @@
 package com.okulevrak.app.data.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -87,7 +88,7 @@ data class Sinif(
     val seviye: Seviye,
 )
 
-@Entity
+@Entity(indices = [Index("yilId")])
 data class YillikPlan(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val yilId: Long,
@@ -176,7 +177,14 @@ data class PlanSatiri(
     val okuryazarlik: String = "",
     val belirliGunler: String = "",
     val tatilMi: Boolean = false,
-)
+    /** Eski müfredat planlarındaki "Yöntem ve teknikler". */
+    @ColumnInfo(defaultValue = "") val yontem: String = "",
+    @ColumnInfo(defaultValue = "") val aracGerec: String = "",
+    @ColumnInfo(defaultValue = "") val farklilastirma: String = "",
+) {
+    /** Okul temelli planlama, sosyal etkinlik gibi öğrenme çıktısı olmayan satırlar. */
+    val ozelSatir: Boolean get() = ciktiKodu.isBlank()
+}
 
 enum class OturumDurumu { PLANLI, ISLENDI, ISLENEMEDI }
 

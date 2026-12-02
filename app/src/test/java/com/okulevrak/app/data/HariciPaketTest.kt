@@ -1,5 +1,6 @@
 package com.okulevrak.app.data
 
+import com.okulevrak.app.testKatalogu
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -33,11 +34,11 @@ class HariciPaketTest {
         val paket = KurulumPaketi.ayristir(File(yol!!).readText())
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), OkulEvrakDatabase::class.java).build()
         try {
-            PaketYukleyici(db).yukle(paket)
+            PaketYukleyici(db, testKatalogu).yukle(paket)
             paket.ozet().forEach { (k, v) -> println("$k: $v") }
-            val g = Depo(db).gunProgrami(LocalDate.of(2026, 12, 2)).first()
+            val g = Depo(db, testKatalogu).gunProgrami(LocalDate.of(2026, 12, 2)).first()
             assertEquals(GunProgrami.Durum.NORMAL, g.durum)
-            println("2 Aralık 2026: " + g.dersler.joinToString { "${it.saat.no}.${it.sinifDers.sinifAd}" })
+            println("2 Aralık 2026: " + g.dersler.joinToString { "${it.saat.no}.${it.sinifDers.sinifAd}=${it.planSatiri?.ciktiKodu ?: "-"}" })
         } finally {
             db.close()
         }

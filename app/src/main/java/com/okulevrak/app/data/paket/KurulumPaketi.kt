@@ -31,6 +31,7 @@ data class KurulumPaketi(
     val programlar: List<ProgramBilgisi>,
     val nobet: NobetBilgisi?,
     val kulupler: List<KulupBilgisi>,
+    val yillikPlanlar: List<PlanBilgisi> = emptyList(),
 ) {
     data class ProfilBilgisi(val okulAdi: String, val okulTuru: OkulTuru, val mudur: String, val ogretmen: String, val brans: String)
     data class YilBilgisi(val ad: String, val baslangic: LocalDate, val bitis: LocalDate)
@@ -38,7 +39,15 @@ data class KurulumPaketi(
     data class SaatBilgisi(val no: Int, val baslangic: LocalTime, val bitis: LocalTime)
     data class DersBilgisi(val anahtar: String, val kod: String, val ad: String, val mufredat: Mufredat, val kitap: String?)
     data class SinifBilgisi(val ad: String, val seviye: Seviye)
-    data class SinifDersBilgisi(val anahtar: String, val sinif: String, val ders: String, val haftalikSaat: Int)
+    /** [plan]: "katalog:<id>" (uygulamadaki MEB planı) ya da [yillikPlanlar] içindeki bir anahtar. */
+    data class SinifDersBilgisi(val anahtar: String, val sinif: String, val ders: String, val haftalikSaat: Int, val plan: String? = null)
+    data class PlanBilgisi(val anahtar: String, val baslik: String, val seviye: Seviye, val haftalikSaat: Int, val satirlar: List<PlanSatirBilgisi>)
+    data class PlanSatirBilgisi(
+        val hafta: Int, val tarih: String, val saat: Int, val unite: String, val konu: String,
+        val kod: String, val metin: String, val surec: String, val olcme: String, val sdb: String,
+        val degerler: String, val okuryazarlik: String, val belirli: String, val yontem: String,
+        val arac: String, val farklilastirma: String,
+    )
     data class ProgramBilgisi(
         val belgeNo: String,
         val baslangic: LocalDate,
@@ -79,6 +88,14 @@ data class KurulumPaketi(
             satirlar += "Nöbet" to "$gun, ${n.yerler.joinToString(" → ")}"
         }
         if (kulupler.isNotEmpty()) satirlar += "Kulüp" to kulupler.joinToString { it.ad }
+        val planli = sinifDersleri.filter { it.plan != null }
+        if (planli.isNotEmpty()) {
+            satirlar += "Yıllık planlar" to planli.joinToString { sd ->
+                val p = sd.plan!!
+                val ad = if (p.startsWith("katalog:")) "MEB" else yillikPlanlar.firstOrNull { it.anahtar == p }?.baslik ?: p
+                "${sd.sinif} ${dersler.first { it.anahtar == sd.ders }.kod}: $ad"
+            }
+        }
         return satirlar
     }
 
@@ -131,8 +148,30 @@ data class KurulumPaketi(
             tekil(siniflar.map { it.ad }, "sınıf adı")
             val sinifAdlari = siniflar.map { it.ad }.toSet()
             val dersAnahtarlari = dersler.map { it.anahtar }.toSet()
+            val yillikPlanlar = kok.dizi("yillikPlanlar").nesneler().map { p ->
+                PlanBilgisi(
+                    anahtar = p.metin("anahtar"), baslik = p.metin("baslik"),
+                    seviye = enumDegeri(p.metin("seviye"), "seviye"), haftalikSaat = p.optInt("haftalikSaat", 2),
+                    satirlar = p.dizi("satirlar").nesneler().map { r ->
+                        PlanSatirBilgisi(
+                            hafta = r.getInt("hafta"), tarih = r.optString("tarih"), saat = r.optInt("saat", 1).coerceAtLeast(1),
+                            unite = r.optString("unite"), konu = r.optString("konu"), kod = r.optString("kod"),
+                            metin = r.optString("metin"), surec = r.optString("surec"), olcme = r.optString("olcme"),
+                            sdb = r.optString("sdb"), degerler = r.optString("degerler"), okuryazarlik = r.optString("okuryazarlik"),
+                            belirli = r.optString("belirli"), yontem = r.optString("yontem"), arac = r.optString("arac"),
+                            farklilastirma = r.optString("farklilastirma"),
+                        )
+                    },
+                )
+            }
+            tekil(yillikPlanlar.map { it.anahtar }, "plan anahtarı")
+            val planAnahtarlari = yillikPlanlar.map { it.anahtar }.toSet()
             val sinifDersleri = kok.dizi("sinifDersleri").nesneler().map {
-                val sd = SinifDersBilgisi(it.metin("anahtar"), it.metin("sinif"), it.metin("ders"), it.getInt("haftalikSaat"))
+                val plan = it.optString("plan").ifBlank { null }
+                if (plan != null && !plan.startsWith("katalog:") && plan !in planAnahtarlari) {
+                    throw PaketHatasi("Bilinmeyen yıllık plan: $plan")
+                }
+                val sd = SinifDersBilgisi(it.metin("anahtar"), it.metin("sinif"), it.metin("ders"), it.getInt("haftalikSaat"), plan)
                 if (sd.sinif !in sinifAdlari) throw PaketHatasi("Bilinmeyen sınıf: ${sd.sinif}")
                 if (sd.ders !in dersAnahtarlari) throw PaketHatasi("Bilinmeyen ders: ${sd.ders}")
                 sd
@@ -175,7 +214,7 @@ data class KurulumPaketi(
                 })
             }
             return KurulumPaketi(surum, profil, yil, tatiller, saatler, dersler, siniflar, sinifDersleri,
-                programlar, nobet, kulupler)
+                programlar, nobet, kulupler, yillikPlanlar)
         }
 
         private fun JSONObject.metin(ad: String): String {

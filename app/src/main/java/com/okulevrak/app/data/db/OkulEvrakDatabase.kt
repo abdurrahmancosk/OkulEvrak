@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.okulevrak.app.data.model.*
 
 @Database(
@@ -18,7 +20,7 @@ import com.okulevrak.app.data.model.*
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -32,12 +34,26 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun programDao(): ProgramDao
     abstract fun nobetDao(): NobetDao
     abstract fun kulupDao(): KulupDao
+    abstract fun planDao(): PlanDao
 
     companion object {
+        /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
+        val GOC_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE PlanSatiri ADD COLUMN yontem TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE PlanSatiri ADD COLUMN aracGerec TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE PlanSatiri ADD COLUMN farklilastirma TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_YillikPlan_yilId ON YillikPlan (yilId)")
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3)
+
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")
+                .addMigrations(*GOCLER)
                 // Sürüm 1 yalnızca ilk deneme APK'sındaydı ve kullanıcı verisi içermiyordu.
-                // Bundan sonraki şema değişiklikleri gerçek Migration ile yapılmalıdır.
+                // Bundan sonraki her şema değişikliği gerçek Migration ile yapılmalıdır.
                 .fallbackToDestructiveMigrationFrom(1)
                 .build()
     }
