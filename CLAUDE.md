@@ -1,0 +1,28 @@
+# OkulEvrak — çalışma notları
+
+Lise matematik öğretmeni için Android uygulaması (Kotlin, Jetpack Compose, Room). Kullanıcıyla Türkçe konuşulur; kullanıcı geliştirici değildir.
+
+- Plan ve aşamalar: `docs/PLAN.md` (her aşama sonunda APK telefonda denenir).
+- Kurulum paketi biçimi: `docs/KURULUM-PAKETI.md`. Kullanıcının kişisel paketi (okul, müdür, öğretmen adı) **depoya konmaz**; depo herkese açıktır.
+
+## Derleme ve test
+
+```bash
+./gradlew testDebugUnitTest      # alan mantığı, paket, Room (Robolectric), ekran görüntüleri
+./gradlew assembleRelease        # app/build/outputs/apk/release/app-release.apk
+```
+
+- Ekran görüntüsü testleri (Robolectric + Roborazzi) PNG'leri `app/build/ekranlar/` altına yazar; arayüz değişikliklerinden sonra bunlara bakın.
+- Bulut ortamında Maven Central 429 verirse yalnızca yerel bir Gradle init betiğiyle Google yansısı (`maven-central.storage-download.googleapis.com`) kullanılır; Robolectric için `robolectric.dependency.repo.url` aynı yansıya verilir. Bunlar depoya eklenmez.
+- Kişisel paketi doğrulamak için: `OKULEVRAK_PAKET=/yol/paket.json ./gradlew testDebugUnitTest --tests '*HariciPaketTest*'`.
+
+## APK imzası (önemli)
+
+Telefondaki uygulama şu sertifikayla imzalıdır:
+`SHA-256 A6:3F:1B:28:FA:7C:E1:04:DB:73:94:D0:0D:56:6B:BE:8E:D5:8E:27:62:57:8A:63:6F:12:0F:A4:0D:22:E0:DB`
+
+Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarla imzalanan APK eski sürümün üzerine kurulamaz ve kullanıcının veri kaybetmesine yol açar. Anahtar dosyası depoda değildir. Göndermeden önce `apksigner verify --print-certs` ile parmak izini doğrulayın. Anahtar yoksa APK göndermeyin, kullanıcıya sorun.
+
+## Veritabanı
+
+Şema sürümü 2. Bundan sonraki her şema değişikliği gerçek bir `Migration` ile yapılmalı; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.

@@ -41,15 +41,18 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/okulevrak.jks"
             echo "OKULEVRAK_KEYSTORE=$RUNNER_TEMP/okulevrak.jks" >> "$GITHUB_ENV"
+            echo "IMZALI=true" >> "$GITHUB_ENV"
           else
-            echo "::warning::İmza anahtarı tanımlı değil; APK debug anahtarıyla imzalanacak ve eski sürümün üzerine kurulamayabilir."
+            echo "::notice::İmza anahtarı tanımlı değil; bu APK yalnızca denemelik, telefondaki uygulamanın üzerine kurulamaz. Sürüm yayımlanmaz."
           fi
 
       - name: APK derle
         env:
+          # Gerekli olan yalnızca iki secret: OKULEVRAK_KEYSTORE_BASE64 ve OKULEVRAK_KEYSTORE_PASSWORD.
+          # Anahtar parolası ayrıca verilmezse depo parolasıyla aynı kabul edilir; takma ad varsayılanı "okulevrak".
           OKULEVRAK_KEYSTORE_PASSWORD: ${{ secrets.OKULEVRAK_KEYSTORE_PASSWORD }}
-          OKULEVRAK_KEY_ALIAS: ${{ secrets.OKULEVRAK_KEY_ALIAS }}
-          OKULEVRAK_KEY_PASSWORD: ${{ secrets.OKULEVRAK_KEY_PASSWORD }}
+          OKULEVRAK_KEY_ALIAS: ${{ secrets.OKULEVRAK_KEY_ALIAS || 'okulevrak' }}
+          OKULEVRAK_KEY_PASSWORD: ${{ secrets.OKULEVRAK_KEY_PASSWORD || secrets.OKULEVRAK_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleRelease
 
       - name: APK'yı yeniden adlandır
@@ -63,8 +66,8 @@ jobs:
           name: OkulEvrak-apk
           path: dist/*.apk
 
-      - name: Sürüm yayımla (v* etiketi)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Sürüm yayımla (v* etiketi, yalnızca kalıcı anahtarla imzalıysa)
+        if: startsWith(github.ref, 'refs/tags/v') && env.IMZALI == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.apk

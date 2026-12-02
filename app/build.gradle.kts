@@ -13,8 +13,8 @@ android {
         applicationId = "com.okulevrak.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     // Güncellemelerin eski sürümün üzerine kurulabilmesi için tüm sürümler aynı anahtarla imzalanmalı.
@@ -25,8 +25,8 @@ android {
             create("surum") {
                 storeFile = anahtarDosyasi
                 storePassword = System.getenv("OKULEVRAK_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OKULEVRAK_KEY_ALIAS")
-                keyPassword = System.getenv("OKULEVRAK_KEY_PASSWORD")
+                keyAlias = System.getenv("OKULEVRAK_KEY_ALIAS") ?: "okulevrak"
+                keyPassword = System.getenv("OKULEVRAK_KEY_PASSWORD") ?: System.getenv("OKULEVRAK_KEYSTORE_PASSWORD")
             }
         }
     }
