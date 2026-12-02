@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
 import com.okulevrak.app.data.model.Ayar
+import com.okulevrak.app.data.model.GunlukPlan
 import com.okulevrak.app.data.model.Ders
 import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
@@ -311,6 +312,12 @@ interface PlanDao {
     @Query("SELECT * FROM PlanSatiri WHERE planId = :planId ORDER BY sira")
     fun satirlar(planId: Long): Flow<List<PlanSatiri>>
 
+    @Query("SELECT * FROM PlanSatiri WHERE planId = :planId ORDER BY sira")
+    suspend fun satirlariGetir(planId: Long): List<PlanSatiri>
+
+    @Query("SELECT * FROM YillikPlan WHERE id = :id")
+    suspend fun planGetir(id: Long): YillikPlan?
+
     @Query("UPDATE SinifDers SET yillikPlanId = :planId WHERE id = :sinifDersId")
     suspend fun sinifDerseBagla(sinifDersId: Long, planId: Long?)
 
@@ -320,6 +327,18 @@ interface PlanDao {
            AND id NOT IN (SELECT yillikPlanId FROM SinifDers WHERE yillikPlanId IS NOT NULL)"""
     )
     suspend fun sahipsizleriSil(yilId: Long)
+}
+
+@Dao
+interface GunlukPlanDao {
+    @Query("SELECT * FROM GunlukPlan WHERE tarih = :tarih AND sinifDersId = :sinifDersId")
+    suspend fun gunun(tarih: java.time.LocalDate, sinifDersId: Long): List<GunlukPlan>
+
+    @Upsert
+    suspend fun kaydet(plan: GunlukPlan): Long
+
+    @Query("DELETE FROM GunlukPlan WHERE id = :id")
+    suspend fun sil(id: Long)
 }
 
 @Dao

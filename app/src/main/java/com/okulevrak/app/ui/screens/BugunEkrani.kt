@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Bed
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Card
@@ -59,7 +60,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 @Composable
-fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
+fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onGunlukPlan: (LocalDate, Int) -> Unit = { _, _ -> }) {
     val depo = LocalDepo.current
     val zaman = LocalZaman.current
     val bugun = { LocalDate.now(zaman) }
@@ -158,6 +159,7 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
                         DersKarti(
                             d, suAn = suAn, siradaki = d == siradaki,
                             onTikla = { onDersAc(tarih, d.saat.no) },
+                            onGunlukPlan = { onGunlukPlan(tarih, d.saat.no) },
                             onKopyala = { metin -> kopyala(metin, "${ciktiEtiketi(d.sinifDers.mufredat)} kopyalandı") },
                         )
                     }
@@ -231,7 +233,14 @@ private fun DurumMesaji(g: GunProgrami) {
 }
 
 @Composable
-private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean, onTikla: () -> Unit, onKopyala: (String) -> Unit) {
+private fun DersKarti(
+    d: GunDersi,
+    suAn: Boolean,
+    siradaki: Boolean,
+    onTikla: () -> Unit,
+    onKopyala: (String) -> Unit,
+    onGunlukPlan: () -> Unit = {},
+) {
     val tatilde = d.tatil != null
     val renkler = when {
         suAn -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
@@ -264,7 +273,7 @@ private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean, onTikla: ()
         }
         if (!tatilde) {
             HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            CiktiAlani(d, onKopyala)
+            CiktiAlani(d, onKopyala, onGunlukPlan)
         } else {
             Spacer(Modifier.padding(bottom = 16.dp))
         }
@@ -272,7 +281,7 @@ private fun DersKarti(d: GunDersi, suAn: Boolean, siradaki: Boolean, onTikla: ()
 }
 
 @Composable
-private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit) {
+private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit, onGunlukPlan: () -> Unit) {
     val p = d.planSatiri
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -294,6 +303,9 @@ private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit) {
             IconButton(onClick = { onKopyala(p.ciktiMetni) }) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = "${ciktiEtiketi(d.sinifDers.mufredat)} metnini kopyala")
             }
+        }
+        if (d.tatil == null) {
+            IconButton(onClick = onGunlukPlan) { Icon(Icons.Outlined.Description, contentDescription = "Günlük plan") }
         }
     }
 }

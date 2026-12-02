@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
@@ -30,7 +34,13 @@ import java.time.LocalDate
 
 /** Bir dersin ayrıntısı: deftere yazılacak öğrenme çıktısı ve planın o haftaki bütün bilgileri. */
 @Composable
-fun DersAyrintiEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onPlanAc: (planId: Long, hafta: Int) -> Unit) {
+fun DersAyrintiEkrani(
+    tarih: LocalDate,
+    dersNo: Int,
+    onGeri: () -> Unit,
+    onPlanAc: (planId: Long, hafta: Int) -> Unit,
+    onGunlukPlan: () -> Unit = {},
+) {
     val depo = LocalDepo.current
     val gp by remember(tarih) { depo.gunProgrami(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val snackbar = remember { SnackbarHostState() }
@@ -57,6 +67,12 @@ fun DersAyrintiEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onPlanA
                     style = MaterialTheme.typography.bodyMedium)
                 gp?.okulHaftasi?.let {
                     Text("$it. hafta", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (d.tatil == null) {
+                FilledTonalButton(onClick = onGunlukPlan, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.Description, contentDescription = null)
+                    Text("Günlük planı görüntüle", Modifier.padding(start = 8.dp))
                 }
             }
             val p = d.planSatiri

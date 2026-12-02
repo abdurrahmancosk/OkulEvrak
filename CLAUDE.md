@@ -43,6 +43,12 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - Kullanıcının kendi nöbet günleri kişisel pakete (`pansiyonListeleri`) yazılır; gömülü paket her listeyi bir kez uygular.
 - Zil sesleri `tools/zil_sesleri.py` ile sentezlenir (`res/raw/`). Zil, kesin alarm (`setAlarmClock`, `USE_EXACT_ALARM`) ve `ZilServisi` ön plan hizmetiyle çalar.
 
+## Günlük plan
+
+- `gunlukplan/`: `GunlukPlanUretici` (kural tabanlı taslak, ardışık dersleri birleştirme), `GunlukPlanIcerik` (JSON, `GunlukPlan` tablosunda saklanır), `GunlukPlanBelgesi` (sabit şablon → belge öğeleri), `KitapKaynaklari` (`assets/planlar/kitaplar.json`: MEB kitaplarının bölüm sayfaları, kitap PDF'lerinin taranmasıyla çıkarıldı).
+- `belge/`: `TuvalCizici` hem PDF'i hem önizlemeyi aynı kodla çizer (`sigdir` tek sayfaya sığdırır); `DocxCizici` Word dosyasını kütüphanesiz yazar. Word çıktısını kontrol için: `soffice --headless --convert-to pdf`.
+- Belge testleri `app/build/ekranlar/` altına plan sayfalarını (PNG) ve örnek .docx'i yazar.
+
 ## Kullanıcı kararları (geri getirmeyin)
 
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.

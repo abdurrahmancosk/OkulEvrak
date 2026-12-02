@@ -1,5 +1,6 @@
 package com.okulevrak.app.data.plan
 
+import com.okulevrak.app.gunlukplan.KitapKaynaklari
 import com.okulevrak.app.data.model.OkulTuru
 import com.okulevrak.app.data.model.Seviye
 import org.json.JSONObject
@@ -25,6 +26,12 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
         val kaynak: String get() = "katalog:$id"
     }
 
+    /** Ders kitaplarının bölüm sayfaları (günlük planın "Kaynak" satırı için). */
+    val kitaplar: KitapKaynaklari by lazy {
+        runCatching { KitapKaynaklari.ayristir(ac("planlar/kitaplar.json").use { it.readBytes().toString(Charsets.UTF_8) }) }
+            .getOrDefault(KitapKaynaklari.BOS)
+    }
+
     val kayitlar: List<Kayit> by lazy {
         val kok = JSONObject(ac("planlar/katalog.json").use { it.readBytes().toString(Charsets.UTF_8) })
         val dizi = kok.getJSONArray("planlar")
@@ -39,7 +46,7 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
         }
     }
 
-    private val kitaplar = mutableMapOf<String, List<XlsxOkuyucu.Sayfa>>()
+    private val calismaKitaplari = mutableMapOf<String, List<XlsxOkuyucu.Sayfa>>()
 
     fun bul(id: String): Kayit? = kayitlar.firstOrNull { it.id == id }
 
@@ -56,7 +63,7 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
 
     @Synchronized
     fun ayristir(kayit: Kayit): MebPlanAyristirici.Sonuc {
-        val sayfalar = kitaplar.getOrPut(kayit.dosya) { ac("planlar/${kayit.dosya}").use(XlsxOkuyucu::oku) }
+        val sayfalar = calismaKitaplari.getOrPut(kayit.dosya) { ac("planlar/${kayit.dosya}").use(XlsxOkuyucu::oku) }
         val sayfa = sayfalar.firstOrNull { it.ad == kayit.sayfa }
             ?: throw MebPlanAyristirici.PlanBicimHatasi("“${kayit.sayfa}” sayfası bulunamadı.")
         return MebPlanAyristirici.ayristir(sayfa)

@@ -36,6 +36,7 @@ import com.okulevrak.app.ui.screens.diger.BildirimEkrani
 import com.okulevrak.app.ui.screens.diger.DersSaatleriEkrani
 import com.okulevrak.app.ui.screens.diger.DigerEkrani
 import com.okulevrak.app.ui.screens.diger.ZilEkrani
+import com.okulevrak.app.ui.screens.gunlukplan.GunlukPlanEkrani
 import com.okulevrak.app.ui.screens.diger.DigerSayfa
 import com.okulevrak.app.ui.screens.diger.NobetEkrani
 import com.okulevrak.app.ui.screens.diger.PaketEkrani
@@ -83,7 +84,12 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
             },
         ) { ic ->
             NavHost(nav, startDestination = baslangic, modifier = Modifier.padding(ic)) {
-                composable(Sekme.BUGUN.rota) { BugunEkrani(onDersAc = { t, no -> nav.navigate("ders/$t/$no") }) }
+                composable(Sekme.BUGUN.rota) {
+                    BugunEkrani(
+                        onDersAc = { t, no -> nav.navigate("ders/$t/$no") },
+                        onGunlukPlan = { t, no -> nav.navigate("gunlukplan/$t/$no") },
+                    )
+                }
                 composable(
                     "ders/{tarih}/{no}",
                     arguments = listOf(navArgument("tarih") { type = NavType.StringType }, navArgument("no") { type = NavType.IntType }),
@@ -93,6 +99,17 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         dersNo = e.arguments!!.getInt("no"),
                         onGeri = { nav.popBackStack() },
                         onPlanAc = { planId, hafta -> nav.navigate("plan/$planId?hafta=$hafta") },
+                        onGunlukPlan = { nav.navigate("gunlukplan/${e.arguments!!.getString("tarih")}/${e.arguments!!.getInt("no")}") },
+                    )
+                }
+                composable(
+                    "gunlukplan/{tarih}/{no}",
+                    arguments = listOf(navArgument("tarih") { type = NavType.StringType }, navArgument("no") { type = NavType.IntType }),
+                ) { e ->
+                    GunlukPlanEkrani(
+                        tarih = LocalDate.parse(e.arguments!!.getString("tarih")),
+                        dersNo = e.arguments!!.getInt("no"),
+                        onGeri = { nav.popBackStack() },
                     )
                 }
                 composable(Sekme.PLAN.rota) {

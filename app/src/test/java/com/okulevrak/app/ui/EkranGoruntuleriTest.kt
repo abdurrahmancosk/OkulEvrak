@@ -11,7 +11,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -44,6 +46,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.time.LocalDate
+import kotlinx.coroutines.flow.first
+import com.okulevrak.app.belge.TuvalCizici
+import com.okulevrak.app.gunlukplan.GunlukPlanBelgesi
+import com.okulevrak.app.gunlukplan.GunlukPlanHazirlayici
+import com.okulevrak.app.gunlukplan.PlanDurumu
 import com.okulevrak.app.ui.theme.OkulEvrakTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -286,6 +293,38 @@ class EkranGoruntuleriTest {
         compose.runOnUiThread { ad = "Abdullah Koç" }
         bekle("bulamadım")
         kaydet("30-pansiyon-ad-secimi")
+    }
+
+    @Test
+    fun gunlukPlan() {
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("HZ-B")
+        git("ders/2026-12-02/6", "Günlük planı görüntüle")
+        kaydet("32-ders-ayrintisi-gunluk-plan")
+        git("gunlukplan/2026-12-02/6", "PDF indir")
+        compose.waitUntil(30_000) {
+            compose.onAllNodes(hasContentDescription("Günlük plan, sayfa 1")).fetchSemanticsNodes().isNotEmpty()
+        }
+        kaydet("33-gunluk-plan")
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Düzenle").performClick()
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.onRoot().captureRoboImage(File(klasor, "34-gunluk-plan-duzenle.png").path)
+        // Örnek veriden üretilen planın sayfaları (görsel kontrol için)
+        val depo = Depo(db, testKatalogu)
+        listOf(6 to "35-gunluk-plan-hz", 7 to "36-gunluk-plan-12b").forEach { (no, ad) ->
+            val plan = runBlocking {
+                val gp = depo.gunProgrami(LocalDate.of(2026, 12, 2)).first()
+                (GunlukPlanHazirlayici.hazirla(depo, gp, no, birlesik = true) as PlanDurumu.Var).plan
+            }
+            val cizici = TuvalCizici.sigdir(GunlukPlanBelgesi.belge(plan.icerik))
+            cizici.goruntuler(2f).forEachIndexed { i, b ->
+                File(klasor, "$ad-${i + 1}.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+            File(klasor, "$ad.docx").outputStream().use {
+                com.okulevrak.app.belge.DocxCizici(GunlukPlanBelgesi.belge(plan.icerik), cizici.yaziOlcegi).yaz(it)
+            }
+        }
     }
 
     @Test

@@ -36,6 +36,7 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun kulupDao(): KulupDao
     abstract fun planDao(): PlanDao
     abstract fun ayarDao(): AyarDao
+    abstract fun gunlukPlanDao(): GunlukPlanDao
 
     companion object {
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */

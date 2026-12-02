@@ -175,6 +175,13 @@ FARKLILAŞTIRMA: destekleme / zenginleştirme
 
 Ayar: Aynı konudaki ardışık saatler için tek plan ya da her saat için ayrı plan.
 
+Uygulanış (0.6.0):
+- Taslak kural tabanlıdır: yıllık plan satırı (ünite, konu, öğrenme çıktısı, süreç bileşenleri), temanın ilk haftasındaki ölçme, beceri ve değer bilgileri (sonraki haftalara taşınır), bir önceki konu (ön bilgi) ve MEB ders kitabının bölüm sayfaları (`assets/planlar/kitaplar.json`).
+- Süreler ders saatinden hesaplanır: 40 dk → 5/5/20/10, 80 dk → 5/5/55/15.
+- Eski müfredatta "ÖĞRENME ÇIKTISI" yerine "KAZANIM", "SÜREÇ BİLEŞENLERİ" yerine "KAZANIM AÇIKLAMASI" yazılır.
+- Önizleme ile PDF aynı çizimdir; içerik taşarsa yazı %80'e kadar küçültülerek tek sayfaya sığdırılır, yine sığmazsa satır bölünerek ikinci sayfaya geçilir. Word dosyası aynı düzende üretilir.
+- Öğretmenin düzenlediği plan kaydedilir; "Taslağa dön" ile ilk taslağa dönülür. Dosyalar İndirilenler/OkulEvrak klasörüne kaydedilir ya da paylaşılır.
+
 ## 9. Kulüp şablonları
 
 **9.1 Yıllık çalışma planı**
@@ -216,7 +223,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 6 ✅ | Nöbet ekranı: düzen, yaklaşan haftalar, haftalık değişiklikler | |
 | 6b ✅ | Pansiyon nöbeti (liste fotoğraf/PDF/Excel'den cihazda okunur, bir gün önce hatırlatma) ve okul zili | 0.5.0 |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
-| 8 | Uygulama içi belge görüntüleyici; günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme | |
+| 8 ✅ | Günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme ve paylaşma (Gemini ile zenginleştirme 7. aşamada) | 0.6.0 |
 | 9 | Kulüpler: öğrenci listesi içe aktarma, plan, etkinlikler, raporlar | |
 | 10 | Toplantı tutanakları, yedekleme, cilalama | |
 

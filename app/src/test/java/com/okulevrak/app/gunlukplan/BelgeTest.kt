@@ -1,0 +1,76 @@
+package com.okulevrak.app.gunlukplan
+
+import android.graphics.Bitmap
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.okulevrak.app.belge.DocxCizici
+import com.okulevrak.app.belge.TuvalCizici
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipInputStream
+import javax.xml.parsers.DocumentBuilderFactory
+
+/** Günlük plan belgesi: Word dosyasının geçerliliği ve sayfa çizimi (PNG olarak app/build/ekranlar/ altına). */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class BelgeTest {
+    private val icerik = GunlukPlanIcerik(
+        okul = "Örnek Sosyal Bilimler Lisesi", egitimYili = "2026-2027", ders = "Matematik", sinif = "9-C",
+        tarih = "2 Aralık 2026, Çarşamba", hafta = "11. hafta (30 Kasım-4 Aralık)", dersSaati = "1–2. ders (08:20–09:50)",
+        sure = "2 ders saati (80 dakika)", unite = "NİCELİKLER VE DEĞİŞİMLER", konu = "Mutlak Değer Fonksiyonu ve Nitel Özellikleri",
+        ciktiKodu = "9.2.2", ciktiMetni = "Gerçek sayılarda m(x) = ± |ax ± b| ± c şeklinde tanımlı mutlak değer fonksiyonu ile ilgili çıkarım yapabilme",
+        surecBilesenleri = "a) Doğrusal referans fonksiyon ile mutlak değer fonksiyonunun grafiklerini karşılaştırır.\nb) Grafik üzerinde dönüşümleri yorumlar.\nc) Çıkarımlarını matematiksel dille ifade eder.",
+        beceriler = "Sosyal-duygusal öğrenme becerileri: SDB2.1. İletişim, SDB2.2. İş Birliği\nDeğerler: D14. Saygı, D16. Sorumluluk\nOkuryazarlık becerileri: OB1. Bilgi Okuryazarlığı",
+        kaynak = "Matematik 9. Sınıf Ders Kitabı, 1. Kitap (MEB), 2.2. bölüm, s. 120–135",
+        onBilgi = "Bir önceki derste işlenen doğrusal fonksiyonlar iki-üç soruyla hatırlatılır.", giris = "Dersin öğrenme çıktısı paylaşılır.",
+        gelisme = "Ders kitabının 2.2. bölümündeki örnekler üzerinden çalışmalar adım adım yürütülür. Öğrenciler ikili çalışır & tartışır <sınıf içi>.",
+        gelismeSure = 55, sonuc = "Çıkış kartı uygulanır.", sonucSure = 15,
+        yontem = "Doğrudan öğretim, soru-cevap", aracGerec = "Ders kitabı, akıllı tahta",
+        olcme = "Çıkış kartı ve gözlem.", farklilastirma = "Destekleme: Çözümlü örnekler.\nZenginleştirme: Çok adımlı problem.",
+        odev = "Ders kitabındaki bölüm sonu alıştırmaları (s. 135).", ogretmen = "Matematik Öğretmeni", mudur = "Okul Müdürü", onayTarihi = "02.12.2026",
+    )
+    private val belge = GunlukPlanBelgesi.belge(icerik)
+
+    @Test
+    fun wordDosyasiGecerliVeIcerigiTam() {
+        val cikis = ByteArrayOutputStream()
+        DocxCizici(belge).yaz(cikis)
+        val dosyalar = mutableMapOf<String, ByteArray>()
+        ZipInputStream(ByteArrayInputStream(cikis.toByteArray())).use { z ->
+            while (true) { val e = z.nextEntry ?: break; dosyalar[e.name] = z.readBytes() }
+        }
+        assertEquals(setOf("[Content_Types].xml", "_rels/.rels", "word/_rels/document.xml.rels", "word/styles.xml", "word/document.xml"), dosyalar.keys)
+        val fabrika = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        dosyalar.values.forEach { fabrika.newDocumentBuilder().parse(ByteArrayInputStream(it)) } // hepsi geçerli XML
+        val belgeXml = fabrika.newDocumentBuilder().parse(ByteArrayInputStream(dosyalar.getValue("word/document.xml")))
+        val metin = belgeXml.documentElement.textContent
+        listOf("ÖRNEK SOSYAL BİLİMLER LİSESİ", "GÜNLÜK DERS PLANI", "ÖĞRENME ÇIKTISI", "9.2.2", "& tartışır <sınıf içi>",
+            "Gelişme (işleniş) (55 dk): ", "Zenginleştirme: ", "Okul Müdürü").forEach { assertTrue(it, metin.contains(it)) }
+        File("build/ekranlar").mkdirs()
+        File("build/ekranlar/gunluk-plan-ornek.docx").writeBytes(cikis.toByteArray())
+    }
+
+    @Test
+    fun sayfaCizimiTekA4Sayfa() {
+        val cizici = TuvalCizici(belge)
+        assertEquals(1, cizici.sayfaSayisi)
+        val g = cizici.goruntuler(2f).single()
+        assertEquals(1190, g.width)
+        assertEquals(1684, g.height)
+        File("build/ekranlar").mkdirs()
+        File("build/ekranlar/31-gunluk-plan-sayfa.png").outputStream().use { g.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Uzun içerik ikinci sayfaya geçer
+        val uzun = TuvalCizici(GunlukPlanBelgesi.belge(icerik.copy(gelisme = List(60) { icerik.gelisme }.joinToString(" "))))
+        assertEquals(2, uzun.sayfaSayisi)
+        uzun.goruntuler(1f).forEachIndexed { i, b ->
+            File("build/ekranlar/gunluk-plan-uzun-${i + 1}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+}

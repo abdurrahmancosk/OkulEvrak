@@ -1,0 +1,283 @@
+package com.okulevrak.app.belge
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.style.StyleSpan
+import java.io.OutputStream
+
+/**
+ * Belgeyi A4 sayfalara çizer. Aynı çizim hem PDF'e (PdfDocument, 1 birim = 1 punto) hem de uygulama içi
+ * önizlemeye (ölçeklenmiş bitmap) yapılır; böylece önizlemede görülen, indirilen dosyanın aynısıdır.
+ */
+class TuvalCizici(private val belge: Belge, val yaziOlcegi: Float = 1f) {
+
+    private val yazi = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 8.4f * yaziOlcegi; color = Color.BLACK; typeface = Typeface.SANS_SERIF
+    }
+    private val etiketYazi = TextPaint(yazi).apply {
+        textSize = 7.4f * yaziOlcegi; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    }
+    private val kucuk = TextPaint(yazi).apply { textSize = 6.8f * yaziOlcegi; color = 0xFF555555.toInt() }
+    private val baslikUst = TextPaint(yazi).apply { textSize = 10.5f; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+    private val baslikAna = TextPaint(baslikUst).apply { textSize = 12.5f }
+    private val cizgi = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 0.6f; color = Color.BLACK }
+    private val dolgu = Paint().apply { style = Paint.Style.FILL; color = 0xFFEDEDED.toInt() }
+
+    private val genislik = GEN - 2 * KENAR
+
+    /** Sayfaya yerleşen parça: bütün bir öğe ya da uzun bir satırın [ilk, son) metin satırları. */
+    private class Dilim(val oge: Oge, val ilk: Int = 0, val son: Int = 0, val devam: Boolean = false)
+
+    /** Öğelerin sayfalara dağılımı. Sayfaya sığmayan uzun satırlar metin satırlarından bölünür. */
+    private val sayfalar: List<List<Dilim>> by lazy {
+        val sonuc = mutableListOf<MutableList<Dilim>>(mutableListOf())
+        var y = 0f
+        val sinir = YUK - 2 * KENAR - ALT_BOSLUK
+        fun yeniSayfa() { sonuc += mutableListOf<Dilim>(); y = 0f }
+        for (o in belge.ogeler) {
+            if (o !is Oge.Satir) {
+                val h = olc(o)
+                if (y + h > sinir && sonuc.last().isNotEmpty()) yeniSayfa()
+                sonuc.last() += Dilim(o)
+                y += h + aralik(o)
+                continue
+            }
+            val l = icerikDuzeni(o)
+            var ilk = 0
+            while (ilk < l.lineCount) {
+                var son = ilk
+                while (son < l.lineCount && dilimYuksekligi(o, ilk, son + 1, ilk > 0) <= sinir - y) son++
+                // Sayfa sonunda birkaç satırlık kırıntı bırakılmaz
+                val kalanHepsi = son == l.lineCount
+                if (son == ilk || (!kalanHepsi && son - ilk < 3)) {
+                    if (sonuc.last().isNotEmpty()) { yeniSayfa(); continue }
+                    son = maxOf(son, ilk + 1)
+                }
+                sonuc.last() += Dilim(o, ilk, son, devam = ilk > 0)
+                y += dilimYuksekligi(o, ilk, son, ilk > 0) + aralik(o)
+                ilk = son
+                if (ilk < l.lineCount) yeniSayfa()
+            }
+        }
+        sonuc
+    }
+
+    val sayfaSayisi: Int get() = sayfalar.size
+
+    fun pdf(cikis: OutputStream) {
+        val pdf = PdfDocument()
+        try {
+            sayfalar.forEachIndexed { i, ogeler ->
+                val sayfa = pdf.startPage(PdfDocument.PageInfo.Builder(GEN.toInt(), YUK.toInt(), i + 1).create())
+                sayfaCiz(sayfa.canvas, ogeler, i)
+                pdf.finishPage(sayfa)
+            }
+            pdf.writeTo(cikis)
+        } finally {
+            pdf.close()
+        }
+    }
+
+    /** Önizleme: her sayfa için [olcek] kat büyütülmüş beyaz zeminli görüntü. */
+    fun goruntuler(olcek: Float): List<Bitmap> = sayfalar.mapIndexed { i, ogeler ->
+        val b = Bitmap.createBitmap((GEN * olcek).toInt(), (YUK * olcek).toInt(), Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        c.drawColor(Color.WHITE)
+        c.scale(olcek, olcek)
+        sayfaCiz(c, ogeler, i)
+        b
+    }
+
+    private fun sayfaCiz(c: Canvas, dilimler: List<Dilim>, no: Int) {
+        var y = KENAR
+        for (d in dilimler) {
+            val o = d.oge
+            if (o is Oge.Satir) {
+                satirDilimiCiz(c, o, d, KENAR, y)
+                y += dilimYuksekligi(o, d.ilk, d.son, d.devam) + aralik(o)
+            } else {
+                ciz(c, o, KENAR, y)
+                y += olc(o) + aralik(o)
+            }
+        }
+        if (sayfalar.size > 1) {
+            val l = duzen("${no + 1} / ${sayfalar.size}", kucuk, genislik, Layout.Alignment.ALIGN_CENTER)
+            c.save(); c.translate(KENAR, YUK - KENAR + 6f); l.draw(c); c.restore()
+        }
+    }
+
+    // ---------------------------------------------------------------- ölçme
+
+    private fun olc(o: Oge): Float = when (o) {
+        is Oge.Baslik -> baslikDuzenleri(o).sumOf { it.height.toDouble() }.toFloat() + 4f
+        is Oge.Izgara -> izgaraSatirlari(o).sumOf { it.toDouble() }.toFloat()
+        is Oge.Satir -> dilimYuksekligi(o, 0, icerikDuzeni(o).lineCount, false)
+        is Oge.Ikili -> {
+            val (e1, c1, e2, c2) = ikiliGenislikler()
+            listOf(
+                duzen(o.etiket1, etiketYazi, e1 - 2 * IC).height, duzen(bicimli(o.metin1), yazi, c1 - 2 * IC).height,
+                duzen(o.etiket2, etiketYazi, e2 - 2 * IC).height, duzen(bicimli(o.metin2), yazi, c2 - 2 * IC).height,
+            ).max() + 2 * IC
+        }
+        is Oge.Imza -> maxOf(o.sol.size, o.sag.size) * 13f + 26f
+    }
+
+    private fun aralik(o: Oge): Float = when (o) {
+        is Oge.Baslik, is Oge.Izgara -> 6f
+        is Oge.Imza -> 0f
+        else -> -0.6f // komşu satırların çizgileri üst üste gelir
+    }
+
+    private fun baslikDuzenleri(o: Oge.Baslik) = listOfNotNull(
+        o.ust.takeIf { it.isNotBlank() }?.let { duzen(it, baslikUst, genislik, Layout.Alignment.ALIGN_CENTER) },
+        duzen(o.ana, baslikAna, genislik, Layout.Alignment.ALIGN_CENTER),
+        o.alt.takeIf { it.isNotBlank() }?.let { duzen(it, yazi, genislik, Layout.Alignment.ALIGN_CENTER) },
+    )
+
+    private fun izgaraSatirlari(o: Oge.Izgara): List<Float> {
+        val sutunGen = genislik / o.sutun
+        return o.hucreler.chunked(o.sutun).map { satir ->
+            satir.maxOf { (e, d) ->
+                duzen(e, kucuk, sutunGen - 2 * IC).height + duzen(d.ifBlank { "—" }, yazi, sutunGen - 2 * IC).height + 1f
+            } + 2 * IC
+        }
+    }
+
+    private data class Dortlu(val e1: Float, val c1: Float, val e2: Float, val c2: Float)
+
+    private fun ikiliGenislikler(): Dortlu {
+        val e2 = 78f
+        val c = (genislik - ETIKET - e2) / 2
+        return Dortlu(ETIKET, c, e2, c)
+    }
+
+    // ---------------------------------------------------------------- çizim
+
+    private fun ciz(c: Canvas, o: Oge, x: Float, y: Float) {
+        when (o) {
+            is Oge.Baslik -> {
+                var yy = y
+                for (l in baslikDuzenleri(o)) {
+                    c.save(); c.translate(x, yy); l.draw(c); c.restore()
+                    yy += l.height
+                }
+            }
+            is Oge.Izgara -> {
+                val sutunGen = genislik / o.sutun
+                var yy = y
+                o.hucreler.chunked(o.sutun).zip(izgaraSatirlari(o)).forEach { (satir, h) ->
+                    satir.forEachIndexed { i, (e, d) ->
+                        val xx = x + i * sutunGen
+                        c.drawRect(xx, yy, xx + sutunGen, yy + h, cizgi)
+                        val el = duzen(e, kucuk, sutunGen - 2 * IC)
+                        c.save(); c.translate(xx + IC, yy + IC); el.draw(c); c.translate(0f, el.height + 1f)
+                        duzen(d.ifBlank { "—" }, yazi, sutunGen - 2 * IC).draw(c); c.restore()
+                    }
+                    yy += h
+                }
+            }
+            is Oge.Satir -> satirDilimiCiz(c, o, Dilim(o, 0, icerikDuzeni(o).lineCount), x, y)
+            is Oge.Ikili -> {
+                val h = olc(o)
+                val (e1, c1, e2, c2) = ikiliGenislikler()
+                hucre(c, x, y, e1, h, duzen(o.etiket1, etiketYazi, e1 - 2 * IC), gri = true)
+                hucre(c, x + e1, y, c1, h, duzen(bicimli(o.metin1), yazi, c1 - 2 * IC), gri = false)
+                hucre(c, x + e1 + c1, y, e2, h, duzen(o.etiket2, etiketYazi, e2 - 2 * IC), gri = true)
+                hucre(c, x + e1 + c1 + e2, y, c2, h, duzen(bicimli(o.metin2), yazi, c2 - 2 * IC), gri = false)
+            }
+            is Oge.Imza -> {
+                val yarim = genislik / 2
+                listOf(o.sol to x, o.sag to x + yarim).forEach { (satirlar, xx) ->
+                    var yy = y + 14f
+                    satirlar.forEachIndexed { i, s ->
+                        val boya = if (i == satirlar.lastIndex) kucuk else yazi
+                        val l = duzen(s, boya, yarim, Layout.Alignment.ALIGN_CENTER)
+                        c.save(); c.translate(xx, yy); l.draw(c); c.restore()
+                        yy += 13f
+                    }
+                }
+            }
+        }
+    }
+
+    private fun icerikDuzeni(o: Oge.Satir): StaticLayout = duzen(bicimli(o.metin), yazi, genislik - ETIKET - 2 * IC)
+
+    private fun etiketDuzeni(o: Oge.Satir, devam: Boolean): StaticLayout =
+        duzen(if (devam) "${o.etiket} (devam)" else o.etiket, etiketYazi, ETIKET - 2 * IC)
+
+    private fun dilimYuksekligi(o: Oge.Satir, ilk: Int, son: Int, devam: Boolean): Float {
+        val l = icerikDuzeni(o)
+        val icerik = if (son <= ilk) 0 else l.getLineBottom(son - 1) - l.getLineTop(ilk)
+        return maxOf(icerik, etiketDuzeni(o, devam).height) + 2 * IC
+    }
+
+    private fun satirDilimiCiz(c: Canvas, o: Oge.Satir, d: Dilim, x: Float, y: Float) {
+        val h = dilimYuksekligi(o, d.ilk, d.son, d.devam)
+        hucre(c, x, y, ETIKET, h, etiketDuzeni(o, d.devam), gri = true)
+        c.drawRect(x + ETIKET, y, x + genislik, y + h, cizgi)
+        val l = icerikDuzeni(o)
+        val ust = l.getLineTop(d.ilk).toFloat()
+        val alt = l.getLineBottom(d.son - 1).toFloat()
+        c.save()
+        c.clipRect(x + ETIKET, y + IC, x + genislik, y + IC + (alt - ust))
+        c.translate(x + ETIKET + IC, y + IC - ust)
+        l.draw(c)
+        c.restore()
+    }
+
+    private fun hucre(c: Canvas, x: Float, y: Float, w: Float, h: Float, icerik: StaticLayout, gri: Boolean) {
+        if (gri) c.drawRect(x, y, x + w, y + h, dolgu)
+        c.drawRect(x, y, x + w, y + h, cizgi)
+        c.save(); c.translate(x + IC, y + IC); icerik.draw(c); c.restore()
+    }
+
+    private fun bicimli(m: Metin): CharSequence = SpannableStringBuilder().apply {
+        m.paragraflar.forEachIndexed { i, p ->
+            if (i > 0) append('\n')
+            for (parca in p) {
+                val bas = length
+                append(parca.metin)
+                if (parca.kalin) setSpan(StyleSpan(Typeface.BOLD), bas, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+    }
+
+    private fun duzen(m: CharSequence, boya: TextPaint, gen: Float, hiza: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL): StaticLayout =
+        StaticLayout.Builder.obtain(m, 0, m.length, boya, gen.toInt().coerceAtLeast(10))
+            .setAlignment(hiza)
+            .setLineSpacing(0f, 1.08f)
+            .setIncludePad(false)
+            .build()
+
+    companion object {
+        /**
+         * Belgeyi mümkünse tek sayfaya sığdıran çizici: içerik taşarsa yazı biraz küçültülür (en çok %80'e).
+         * Yine sığmazsa ikinci sayfaya geçilir.
+         */
+        fun sigdir(belge: Belge): TuvalCizici {
+            var son = TuvalCizici(belge)
+            for (olcek in listOf(0.94f, 0.88f, 0.84f, 0.8f)) {
+                if (son.sayfaSayisi == 1) return son
+                son = TuvalCizici(belge, olcek)
+            }
+            return if (son.sayfaSayisi == 1) son else TuvalCizici(belge, 0.9f)
+        }
+
+        /** A4, punto. */
+        const val GEN = 595f
+        const val YUK = 842f
+        const val KENAR = 34f
+        private const val ETIKET = 112f
+        private const val IC = 4f
+        private const val ALT_BOSLUK = 10f
+    }
+}

@@ -30,6 +30,15 @@
         </activity>
 
         <receiver android:name=".bildirim.HatirlatmaAlici" android:exported="false" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.dosyalar"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/dosya_yollari" />
+        </provider>
         <service
             android:name=".zil.ZilServisi"
             android:exported="false"
