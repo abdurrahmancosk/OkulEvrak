@@ -85,7 +85,14 @@ Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
 
 **4.4 Program sürümleri.** Yeni program eklenince öncekinin bitiş tarihi kendiliğinden dolar. "Kopyala ve düzenle" ile tatil sonrası değişiklikler hızlı girilir.
 
-**4.5 Müfredat etiketi.** `mufredat = ESKI` olan derslerde arayüz "öğrenme çıktısı" yerine "kazanım" yazar (2026-2027'de yalnızca 12. sınıf).
+**4.5 Önce görüntüle, sonra indir.** Uygulamanın ürettiği ya da sakladığı hiçbir belge (günlük plan, kulüp planı ve raporları, yıllık plan, toplantı tutanakları) kendiliğinden telefona indirilmez:
+
+1. Belge uygulamanın **kendi geçici alanında** oluşturulur ve **uygulama içi görüntüleyicide** açılır (PDF sayfaları, yakınlaştırma, sayfa kaydırma).
+2. Görüntüleyicinin altında yalnızca kullanıcı isterse kullanılacak düğmeler bulunur: **Düzenle**, **PDF indir**, **Word indir**, **Paylaş**.
+3. "İndir" denince dosya İndirilenler klasörüne kaydedilir; aksi hâlde geçici dosya uygulama kapanınca silinir. Depolama izni gerekmez.
+4. Word çıktısı da önce aynı şablonun PDF görünümüyle önizlenir; `.docx` yalnızca "Word indir" denince üretilir.
+
+**4.6 Müfredat etiketi.** `mufredat = ESKI` olan derslerde arayüz "öğrenme çıktısı" yerine "kazanım" yazar (2026-2027'de yalnızca 12. sınıf).
 
 ## 5. Ekranlar
 
@@ -93,11 +100,11 @@ Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
 2. **Takvim:** Herhangi bir güne git → o günün dersleri ve çıktıları.
 3. **Yıllık plan:** Sınıf seç → haftalar listesi → hafta detayı (çıktı, süreç bileşenleri, beceriler, değerler, ölçme).
 4. **Defter boşlukları:** Yazılmamış geçmiş dersler, sınıf sınıf; her satırda çıktı + kod.
-5. **Günlük plan:** Taslak oluştur → düzenle → onayla → PDF/Word.
+5. **Günlük plan:** Gün + sınıf seç → plan uygulama içinde görüntülenir → (isterse) düzenle → **PDF indir / Word indir / Paylaş**.
 6. **Ders programı:** Sürüm listesi, haftalık tablo düzenleyici, ders saatleri.
 7. **Nöbet:** Döngü ayarı, yaklaşan haftalar, istisnalar.
 8. **Kulüpler:** Kulüp detayı → öğretmenler, öğrenciler (e-Okul listesi içe aktar), yıllık plan, etkinlik kayıtları, raporlar.
-9. **Belgeler:** Toplantı tutanakları ve diğer PDF'ler.
+9. **Belgeler:** Toplantı tutanakları ve diğer PDF'ler; uygulama içi görüntüleyicide açılır, indirme isteğe bağlı.
 10. **İçe aktar:** Dosya seç → tür seç (yıllık plan / ders programı / kulüp listesi) → çözümle → onay tablosu → kaydet.
 11. **Ayarlar:** Profil, eğitim yılı, tatiller, Gemini anahtarı, yedekle/geri yükle.
 
@@ -204,7 +211,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 5 | Defter boşluk takibi, "işlenemedi" kaydırması, bildirimler | |
 | 6 | Nöbet | |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
-| 8 | Günlük plan: taslak, düzenleme, PDF/Word | |
+| 8 | Uygulama içi belge görüntüleyici; günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme | |
 | 9 | Kulüpler: öğrenci listesi içe aktarma, plan, etkinlikler, raporlar | |
 | 10 | Toplantı tutanakları, yedekleme, cilalama | |
 
