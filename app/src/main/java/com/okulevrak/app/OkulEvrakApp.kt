@@ -5,6 +5,8 @@ import com.okulevrak.app.bildirim.Bildirimler
 import com.okulevrak.app.bildirim.HatirlatmaPlanlayici
 import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.data.pansiyon.PansiyonKayit
+import com.okulevrak.app.kulup.KulupDoldurucu
+import com.okulevrak.app.kulup.KulupOgrencileri
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.DersSaati
@@ -83,6 +85,16 @@ class OkulEvrakApp : Application() {
             PansiyonKayit.listeyiUygula(veritabani, liste)
             tercihler.edit().putBoolean(anahtar, true).apply()
             degisti = true
+        }
+        // Kulüp öğrenci listeleri: aynı adlı kulübe bir kez eklenir
+        val yil = veritabani.yilDao().aktifYilGetir()
+        for (k in paket.kulupler.filter { it.ogrenciler.isNotEmpty() }) {
+            val anahtar = "gomuluOgrenci_" + "${k.ad}${k.ogrenciler}".hashCode().toUInt().toString(16)
+            if (yil == null || tercihler.getBoolean(anahtar, false)) continue
+            val kulup = veritabani.kulupDao().yilinKulupleri(yil.id).firstOrNull { it.ad == k.ad } ?: continue
+            KulupOgrencileri.ekle(veritabani, kulup.id, k.ogrenciler)
+            KulupDoldurucu.doldur(veritabani, kulup.id) // plan ve etkinlikler öğrenci sayısıyla hazırlanır
+            tercihler.edit().putBoolean(anahtar, true).apply()
         }
         for ((ad, deger) in paket.ayarlar) {
             val anahtar = "gomuluAyar_" + "$ad=$deger".hashCode().toUInt().toString(16)

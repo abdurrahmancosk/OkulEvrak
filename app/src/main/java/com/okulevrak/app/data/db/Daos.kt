@@ -344,6 +344,25 @@ interface KulupDao {
 
     @Query("DELETE FROM KulupEtkinlik WHERE id = :id")
     suspend fun etkinlikSil(id: Long)
+
+    /** Plandan üretilmiş etkinlikler (öğretmenin elle girdikleri kalır). */
+    @Query("DELETE FROM KulupEtkinlik WHERE kulupId = :kulupId AND planSatiriId IS NOT NULL")
+    suspend fun planEtkinlikleriniSil(kulupId: Long)
+
+    @Insert
+    suspend fun etkinlikleriEkle(etkinlikler: List<KulupEtkinlik>)
+
+    @Query("SELECT * FROM KulupPlanSatiri WHERE kulupId = :kulupId")
+    suspend fun planSatirlariGetir(kulupId: Long): List<KulupPlanSatiri>
+
+    @Query("SELECT COUNT(*) FROM KulupOgrencisi WHERE kulupId = :kulupId")
+    suspend fun ogrenciSayisi(kulupId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM KulupEtkinlik WHERE kulupId = :kulupId")
+    suspend fun etkinlikSayisi(kulupId: Long): Int
+
+    @Query("SELECT * FROM Kulup WHERE id = :id")
+    suspend fun kulupGetir(id: Long): Kulup?
 }
 
 @Dao

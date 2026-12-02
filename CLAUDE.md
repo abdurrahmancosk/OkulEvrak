@@ -51,8 +51,9 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 ## Kulüpler
 
-- `kulup/`: `KulupPlanUretici` (Medya ve Bilgi Okuryazarlığı, Matematik ve genel şablon; `BelirliGunler`), `KulupBelgeleri` (yıllık plan, aylık/dönem/yıl sonu raporu), `OgrenciListesi` (xlsx, HTML tablolu .xls, yapıştırılan metin; eski ikili .xls desteklenmez).
+- `kulup/`: `KulupPlanUretici` (Medya ve Bilgi Okuryazarlığı, Matematik ve genel şablon; `BelirliGunler`), `KulupBelgeleri` (yıllık plan, aylık/dönem/yıl sonu raporu), `OgrenciListesi` (e-Okul "Kulüp Öğrenci Listesi" ikili .xls raporu `XlsOkuyucu` ile, xlsx, HTML tablolu .xls, yapıştırılan metin). Fikstürler `tools/eokul-ornek/` ile uydurma adlardan.
 - Kurulum paketi yeniden yüklenince kulüpler silinmez, yeni yıla taşınır. Öğrenci adları yalnızca telefonda tutulur.
+- Kullanıcı etkinlikleri elle doldurmak istemiyor: etkinlik kayıtları yıllık plandan kendiliğinden üretilir (`KulupEtkinlikUretici`, `KulupDoldurucu`; kulüp günü ayarlanabilir), raporlar hazır gelir. Kullanıcının öğrenci listesi kişisel pakette (`kulupler[].ogrenciler`).
 
 ## Kullanıcı kararları (geri getirmeyin)
 

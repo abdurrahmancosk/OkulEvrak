@@ -8,6 +8,7 @@ import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
 import com.okulevrak.app.data.model.Kulup
 import com.okulevrak.app.data.model.KulupOgretmeni
+import com.okulevrak.app.kulup.KulupOgrencileri
 import com.okulevrak.app.data.model.NobetDuzeni
 import com.okulevrak.app.data.model.Profil
 import com.okulevrak.app.data.model.ProgramHucresi
@@ -104,6 +105,7 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
         for (k in paket.kulupler.filter { it.ad !in mevcutKulupler }) {
             val kulupId = db.kulupDao().ekle(Kulup(yilId = yilId, ad = k.ad))
             k.ogretmenler.forEach { db.kulupDao().ogretmenEkle(KulupOgretmeni(kulupId = kulupId, adSoyad = it.adSoyad, ben = it.ben)) }
+            KulupOgrencileri.ekle(db, kulupId, k.ogrenciler)
         }
         paket.pansiyonListeleri.forEach { PansiyonKayit.listeyiUygula(db, it) }
         paket.ayarlar.forEach { (anahtar, deger) -> db.ayarDao().kaydet(Ayar(anahtar, deger)) }

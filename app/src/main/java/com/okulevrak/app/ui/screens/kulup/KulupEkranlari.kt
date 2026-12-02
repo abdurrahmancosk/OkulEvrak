@@ -35,6 +35,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,7 @@ import com.okulevrak.app.data.model.KulupOgrencisi
 import com.okulevrak.app.data.model.KulupOgretmeni
 import com.okulevrak.app.data.model.KulupPlanSatiri
 import com.okulevrak.app.kulup.KulupBelgeleri
+import com.okulevrak.app.kulup.KulupDoldurucu
 import com.okulevrak.app.kulup.KulupPlanUretici
 import com.okulevrak.app.kulup.KulupVerisi
 import com.okulevrak.app.kulup.OgrenciListesi
@@ -71,6 +73,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -153,6 +156,8 @@ fun KulupDetayEkrani(kulupId: Long, onGeri: () -> Unit, onBelge: (String) -> Uni
     val v by remember(kulupId) { depo.kulupVerisi(kulupId) }.collectAsStateWithLifecycle(initialValue = null)
     var sekme by rememberSaveable { mutableIntStateOf(ilkSekme) }
     val snackbar = remember { SnackbarHostState() }
+    // İlk açılışta plan ve etkinlik kayıtları kendiliğinden hazırlanır
+    LaunchedEffect(kulupId) { KulupDoldurucu.bosaDoldur(depo.db, kulupId) }
 
     EkranIskeleti(baslik = v?.kulup?.ad ?: "Kulüp", geri = onGeri, snackbar = snackbar) { ic ->
         val veri = v ?: return@EkranIskeleti
@@ -274,8 +279,8 @@ private fun OgrencilerSekmesi(v: KulupVerisi, snackbar: SnackbarHostState) {
 
     if (yeni || duzenlenen != null) OgrenciDialog(
         mevcut = duzenlenen,
-        onKaydet = { o -> kapsam.launch { dao.ogrenciKaydet(o.copy(kulupId = v.kulup.id)) } },
-        onSil = { duzenlenen?.let { o -> kapsam.launch { dao.ogrenciSil(o.id) } } },
+        onKaydet = { o -> kapsam.launch { dao.ogrenciKaydet(o.copy(kulupId = v.kulup.id)); KulupDoldurucu.doldur(depo.db, v.kulup.id) } },
+        onSil = { duzenlenen?.let { o -> kapsam.launch { dao.ogrenciSil(o.id); KulupDoldurucu.doldur(depo.db, v.kulup.id) } } },
         onKapat = { yeni = false; duzenlenen = null },
     )
     if (yapistir) YapistirDialog(onOku = { metin ->
@@ -287,6 +292,7 @@ private fun OgrencilerSekmesi(v: KulupVerisi, snackbar: SnackbarHostState) {
         IceAktarmaDialog(liste, yeniler.size, onEkle = {
             kapsam.launch {
                 dao.ogrencileriEkle(yeniler.map { KulupOgrencisi(kulupId = v.kulup.id, okulNo = it.okulNo, adSoyad = it.adSoyad, sinif = it.sinif) })
+                KulupDoldurucu.doldur(depo.db, v.kulup.id) // katılımcı sayıları güncellenir
                 snackbar.showSnackbar("${yeniler.size} öğrenci eklendi")
             }
         }, onKapat = { bulunan = null })
@@ -300,10 +306,8 @@ private fun PlanSekmesi(v: KulupVerisi, onBelge: (String) -> Unit) {
     val kapsam = rememberCoroutineScope()
     var duzenlenen by remember { mutableStateOf<KulupPlanSatiri?>(null) }
     var yeniden by remember { mutableStateOf(false) }
-    fun olustur() = kapsam.launch {
-        dao.planiSil(v.kulup.id)
-        dao.planSatirlariEkle(KulupPlanUretici.uret(v.kulup.ad, v.kulup.id))
-    }
+    val db = LocalDepo.current.db
+    fun olustur() = kapsam.launch { KulupDoldurucu.doldur(db, v.kulup.id, planiYenile = true) }
     val plan = v.plan.sortedBy { KulupBelgeleri.ayinSirasi(it.ay) * 10 + (it.hafta ?: 0) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (plan.isEmpty()) {
@@ -343,27 +347,40 @@ private fun PlanSekmesi(v: KulupVerisi, onBelge: (String) -> Unit) {
         }
     }
     duzenlenen?.let { s ->
-        PlanAyiDialog(s, onKaydet = { kapsam.launch { dao.planSatiriKaydet(it) } }, onKapat = { duzenlenen = null })
+        PlanAyiDialog(s, onKaydet = { kapsam.launch { dao.planSatiriKaydet(it); KulupDoldurucu.doldur(db, v.kulup.id) } }, onKapat = { duzenlenen = null })
     }
-    if (yeniden) OnayDialog("Planı yeniden oluştur", "Yaptığınız değişiklikler silinip plan yeniden hazırlanacak.", onayMetni = "Oluştur",
+    if (yeniden) OnayDialog("Planı yeniden oluştur", "Plandaki değişiklikleriniz silinecek; plan ve plandan hazırlanan etkinlikler yeniden oluşturulacak.", onayMetni = "Oluştur",
         onOnay = { olustur() }, onKapat = { yeniden = false })
 }
 
 @Composable
 private fun EtkinliklerSekmesi(v: KulupVerisi) {
-    val dao = LocalDepo.current.db.kulupDao()
+    val db = LocalDepo.current.db
+    val dao = db.kulupDao()
     val kapsam = rememberCoroutineScope()
     val bugun = LocalDate.now(LocalZaman.current)
     var duzenlenen by remember { mutableStateOf<KulupEtkinlik?>(null) }
     var yeni by remember { mutableStateOf(false) }
+    var yeniden by remember { mutableStateOf(false) }
+    val gun by remember(v.kulup.id) { db.ayarDao().izle(KulupDoldurucu.gunAnahtari(v.kulup.id)) }.collectAsStateWithLifecycle(initialValue = null)
+    val kulupGunu = gun?.toIntOrNull()?.coerceIn(1, 5) ?: DayOfWeek.THURSDAY.value
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Button(onClick = { yeni = true }) {
-                Icon(Icons.Outlined.Add, contentDescription = null)
-                Text("Etkinlik ekle", Modifier.padding(start = 8.dp))
+            BilgiKarti {
+                Text("Etkinlikler yıllık plandan hazırlandı", fontWeight = FontWeight.SemiBold)
+                Text("Her ayın çalışmaları o ayın kulüp günlerine yerleştirildi; tatiller atlandı. Raporlar bu kayıtlardan oluşur. " +
+                    "İsterseniz bir etkinliğe dokunup düzeltebilir ya da yeni ekleyebilirsiniz.", style = MaterialTheme.typography.bodySmall)
+                SecimAlani("Kulüp günü", Bicim.GUN_UZUN[kulupGunu - 1], (1..5).map { Bicim.GUN_UZUN[it - 1] to it }, onSec = { g ->
+                    kapsam.launch {
+                        KulupDoldurucu.kulupGunuKaydet(db, v.kulup.id, DayOfWeek.of(g))
+                        KulupDoldurucu.doldur(db, v.kulup.id)
+                    }
+                })
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    OutlinedButton(onClick = { yeniden = true }) { Text("Plandan yeniden oluştur") }
+                    OutlinedButton(onClick = { yeni = true }) { Text("Ekle") }
+                }
             }
-            Text("Raporlar bu kayıtlardan hazırlanır.", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         }
         if (v.etkinlikler.isEmpty()) item { BosDurum("Henüz etkinlik kaydı yok") }
         items(v.etkinlikler, key = { it.id }) { e ->
@@ -380,6 +397,8 @@ private fun EtkinliklerSekmesi(v: KulupVerisi) {
             }
         }
     }
+    if (yeniden) OnayDialog("Etkinlikleri yeniden oluştur", "Plandan hazırlanan etkinlikler plana göre yeniden oluşturulacak; elle eklediğiniz etkinlikler kalır.",
+        onayMetni = "Oluştur", onOnay = { kapsam.launch { KulupDoldurucu.doldur(db, v.kulup.id) } }, onKapat = { yeniden = false })
     if (yeni || duzenlenen != null) EtkinlikDialog(
         mevcut = duzenlenen,
         varsayilanTarih = bugun,

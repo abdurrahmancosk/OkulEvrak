@@ -1,6 +1,7 @@
 package com.okulevrak.app.kulup
 
 import com.okulevrak.app.data.pansiyon.TrMetin
+import com.okulevrak.app.data.plan.XlsOkuyucu
 import com.okulevrak.app.data.plan.XlsxOkuyucu
 import java.io.ByteArrayInputStream
 
@@ -22,10 +23,9 @@ object OgrenciListesi {
                 XlsxOkuyucu.oku(ByteArrayInputStream(veri)).asSequence()
                     .map { s -> satirlardan((1..s.satirSayisi).map { r -> (1..s.sutunSayisi).map { c -> s.ham(r, c) } }) }
                     .firstOrNull { it.isNotEmpty() }.orEmpty()
-            bas.take(4) == listOf(0xD0, 0xCF, 0x11, 0xE0) -> throw Hata(
-                "Bu eski biçimli bir Excel dosyası (.xls). Dosyayı Excel'de açıp .xlsx olarak kaydedin ya da listeyi " +
-                    "e-Okul ekranından kopyalayıp \"Yapıştır\" ile ekleyin."
-            )
+            XlsOkuyucu.xlsMi(veri) -> // e-Okul raporları (eski .xls)
+                runCatching { XlsOkuyucu.oku(veri) }.getOrElse { throw Hata("Excel dosyası okunamadı: ${it.message}") }
+                    .asSequence().map { satirlardan(it) }.firstOrNull { it.isNotEmpty() }.orEmpty()
             else -> {
                 val metin = metinCoz(veri)
                 if ("<table" in metin.lowercase() || kucukAd.endsWith(".html") || kucukAd.endsWith(".htm")) satirlardan(htmlTablolari(metin))
@@ -71,7 +71,11 @@ object OgrenciListesi {
     }
 
     private fun basliklaOku(satirlar: List<List<String>>, bi: Int): List<Ogrenci> {
-        val b = satirlar[bi].map { TrMetin.sade(it) }
+        // e-Okul raporlarında başlık iki satıra bölünür ("Okul Numarası" üstte, "Adı Soyadı" altta)
+        val ust = satirlar.getOrNull(bi - 1).orEmpty()
+        val b = (0 until maxOf(satirlar[bi].size, ust.size)).map { c ->
+            TrMetin.sade(satirlar[bi].getOrNull(c)?.takeIf { it.isNotBlank() } ?: ust.getOrNull(c).orEmpty())
+        }
         fun bul(vararg kosul: (String) -> Boolean) = kosul.firstNotNullOfOrNull { k -> b.indexOfFirst(k).takeIf { it >= 0 } }
         val no = bul({ it.contains("OKUL NO") || it.contains("OGRENCI NO") || it.contains("NUMARA") || it == "OGR NO" },
             { it == "NO" || it == "NO SU" })
@@ -83,7 +87,7 @@ object OgrenciListesi {
             fun h(i: Int?) = i?.let { r.getOrNull(it) }.orEmpty()
             val isim = if (adSoyad != null) h(adSoyad) else listOf(h(ad), h(soyad)).filter { it.isNotEmpty() }.joinToString(" ")
             if (isim.count { it.isLetter() } < 3 || adSutunuMu(isim)) null
-            else Ogrenci(h(no).filter(Char::isDigit), isim, sinifDuzelt(h(sinif)))
+            else Ogrenci(h(no).removeSuffix(".0").filter(Char::isDigit), isim, sinifDuzelt(h(sinif)))
         }.distinctBy { it.okulNo.ifEmpty { it.adSoyad } }
     }
 
@@ -100,7 +104,9 @@ object OgrenciListesi {
 
     /** "9. Sınıf / A Şubesi", "9/A", "9 A" → "9-A"; "Hazırlık / B" → "HZ-B". */
     fun sinifDuzelt(s: String): String {
-        val m = SINIF.matchEntire(s.trim()) ?: return s.trim()
+        // "SBL - 9. Sınıf / A Şubesi": baştaki okul türü kısaltması atılır
+        val t = s.trim().replace(Regex("""^[A-ZÇĞİÖŞÜ]{2,6}\s*-\s*"""), "")
+        val m = SINIF.matchEntire(t) ?: return s.trim()
         val seviye = m.groupValues[1].uppercase(TrMetin.TR).let { if (it.startsWith("HAZ") || it == "HZ") "HZ" else it }
         return "$seviye-${m.groupValues[3].uppercase(TrMetin.TR)}"
     }

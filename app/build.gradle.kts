@@ -13,8 +13,8 @@ android {
         applicationId = "com.okulevrak.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.7.0"
+        versionCode = 10
+        versionName = "0.7.1"
         // Metin tanıma (ML Kit) mimariye özel yerel kütüphane içerir; telefonlar ARM kullanır.
         // x86 yalnızca bilgisayar öykünücüleri içindir ve APK'yı ~22 MB büyütür.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -60,7 +60,8 @@ android {
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
                 it.systemProperty("roborazzi.test.record", "true")
                 System.getenv("OKULEVRAK_PAKET")?.let { yol -> it.environment("OKULEVRAK_PAKET", yol) }
-                it.testLogging { showStandardStreams = System.getenv("OKULEVRAK_PAKET") != null }
+                System.getenv("OKULEVRAK_EOKUL")?.let { yol -> it.environment("OKULEVRAK_EOKUL", yol) }
+                it.testLogging { showStandardStreams = System.getenv("OKULEVRAK_PAKET") != null || System.getenv("OKULEVRAK_EOKUL") != null }
                 it.maxHeapSize = "2g"
             }
         }

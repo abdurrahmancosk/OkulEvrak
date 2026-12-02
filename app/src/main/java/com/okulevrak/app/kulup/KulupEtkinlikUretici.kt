@@ -1,0 +1,88 @@
+package com.okulevrak.app.kulup
+
+import com.okulevrak.app.data.model.EgitimYili
+import com.okulevrak.app.data.model.KulupEtkinlik
+import com.okulevrak.app.data.model.KulupPlanSatiri
+import com.okulevrak.app.data.model.Tatil
+import com.okulevrak.app.data.pansiyon.TrMetin
+import com.okulevrak.app.domain.OkulTakvimi
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.TemporalAdjusters
+
+/**
+ * Yıllık çalışma planından etkinlik kayıtları üretir; öğretmen etkinlikleri tek tek girmeden hazır rapor alır.
+ * Her ayın çalışmaları o ayın kulüp günlerine (varsayılan Perşembe) sırayla dağıtılır; hafta sonu, tatil ve ders
+ * yılı dışındaki günler atlanır. Kayıtlar ait olduğu plan satırıyla işaretlenir (yeniden üretilince yalnız onlar değişir).
+ */
+object KulupEtkinlikUretici {
+
+    fun uret(
+        kulupId: Long,
+        plan: List<KulupPlanSatiri>,
+        yil: EgitimYili,
+        tatiller: List<Tatil>,
+        ogrenciSayisi: Int,
+        kulupGunu: DayOfWeek = DayOfWeek.THURSDAY,
+    ): List<KulupEtkinlik> {
+        val sonuc = mutableListOf<KulupEtkinlik>()
+        var sira = 0
+        for (s in plan.sortedBy { KulupBelgeleri.ayinSirasi(it.ay) }) {
+            val calismalar = s.etkinlik.lines().map { it.trim().removePrefix("•").trim() }.filter { it.isNotEmpty() }
+            if (calismalar.isEmpty()) continue
+            val ay = YearMonth.of(if (s.ay >= 9) yil.baslangic.year else yil.bitis.year, s.ay)
+            val gunler = okulGunleri(ay, yil, tatiller, kulupGunu)
+            if (gunler.isEmpty()) continue
+            calismalar.forEachIndexed { i, c ->
+                // Çalışma sayısı günden fazlaysa son günlere ikişer düşer
+                val tarih = gunler[(i * gunler.size / calismalar.size).coerceIn(0, gunler.lastIndex)]
+                val th = toplumHizmeti(c)
+                sonuc += KulupEtkinlik(
+                    kulupId = kulupId,
+                    tarih = tarih,
+                    baslik = c,
+                    aciklama = aciklama(c),
+                    katilimciSayisi = if (ogrenciSayisi > 0) (ogrenciSayisi - (sira % 3)).coerceAtLeast(1) else 0,
+                    toplumHizmetiSaati = th,
+                    planSatiriId = s.id,
+                )
+                sira++
+            }
+        }
+        return sonuc
+    }
+
+    /** Ayın kulüp günleri; ay içinde hiç uygun kulüp günü yoksa ayın diğer okul günleri. */
+    private fun okulGunleri(ay: YearMonth, yil: EgitimYili, tatiller: List<Tatil>, gun: DayOfWeek): List<LocalDate> {
+        fun uygun(t: LocalDate) = t in yil.baslangic..yil.bitis && !OkulTakvimi.haftaSonuMu(t) && OkulTakvimi.tamGunTatil(tatiller, t) == null
+        val kulupGunleri = generateSequence(ay.atDay(1).with(TemporalAdjusters.nextOrSame(gun))) { it.plusWeeks(1) }
+            .takeWhile { YearMonth.from(it) == ay }.filter(::uygun).toList()
+        if (kulupGunleri.isNotEmpty()) return kulupGunleri
+        return generateSequence(ay.atDay(1)) { it.plusDays(1) }.takeWhile { YearMonth.from(it) == ay }.filter(::uygun).toList()
+    }
+
+    private fun toplumHizmeti(c: String): Int = if ("TOPLUM HIZMETI" in TrMetin.sade(c) && !c.startsWith("Yıl")) 2 else 0
+
+    /** Çalışmanın türüne göre kısa, resmî açıklama. */
+    fun aciklama(c: String): String {
+        val s = TrMetin.sade(c)
+        return when {
+            "GENEL KURUL" in s && "SEC" in s -> "Kulüp genel kurulu toplandı; yönetim kurulu öğrencilerin oylarıyla demokratik biçimde seçildi."
+            "YIL SONU GENEL KURUL" in s || ("GENEL KURUL" in s && "DEGERLENDIR" in s) -> "Yıl sonu genel kurulunda yıl içindeki çalışmalar değerlendirildi, öneriler alındı."
+            "KAYD" in s || "TANITIL" in s && "KULUB" in s -> "Kulübün amacı ve çalışma esasları tanıtıldı; öğrencilerin kulübe kayıtları yapıldı."
+            "YILLIK CALISMA PLAN" in s -> "Yıllık çalışma planı kulüp öğrencileriyle birlikte hazırlandı; toplum hizmeti çalışmaları belirlendi."
+            "RAPOR" in s -> "Dönem içindeki çalışmalar değerlendirildi ve faaliyet raporu hazırlandı."
+            "TOPLUM HIZMETI" in s -> "Çalışma, toplum hizmeti kapsamında kulüp öğrencilerinin katılımıyla gerçekleştirildi."
+            "PANO" in s || "AFIS" in s -> "Öğrencilerin hazırladığı çalışmalar okul panosunda sergilendi."
+            "ATOLYE" in s || "UYGULAMA" in s -> "Öğrenciler gruplar hâlinde uygulamalı çalışmalar yaptı; ürünler sınıfta paylaşıldı."
+            "SOYLESI" in s || "SUNUM" in s || "KONUSMACI" in s -> "Sunum yapıldı; öğrencilerin soruları yanıtlanarak konu tartışıldı."
+            "YARISMA" in s -> "Yarışma düzenlendi; dereceye giren öğrenciler kutlandı."
+            "SERGI" in s || "SENLIK" in s || "GOSTERI" in s -> "Yıl içinde hazırlanan ürünler okulda sergilendi."
+            "ANMA" in s || "BAYRAM" in s || "HAFTASI" in s || "GUNU" in s -> "Okulda düzenlenen programa kulüp olarak katılım sağlandı."
+            "BULTEN" in s || "VIDEO" in s || "PODCAST" in s || "RADYO" in s || "YAYIN" in s -> "Öğrenciler görev dağılımı yaparak yayını hazırladı ve okulda paylaştı."
+            "TARTISMA" in s || "COZUMLEME" in s || "INCELEME" in s || "ARASTIRMA" in s -> "Öğrenciler örnekler üzerinde inceleme yaptı; bulgular tartışılarak değerlendirildi."
+            else -> "Çalışma, kulüp öğrencilerinin katılımıyla plana uygun olarak gerçekleştirildi."
+        }
+    }
+}

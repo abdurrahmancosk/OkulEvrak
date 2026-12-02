@@ -65,7 +65,8 @@ data class KurulumPaketi(
         val toplamSaat: Int get() = hucreler.values.sumOf { it.size }
     }
     data class NobetBilgisi(val gun: Int, val yerler: List<String>, val baslangicTarihi: LocalDate, val baslangicYerIndeksi: Int)
-    data class KulupBilgisi(val ad: String, val ogretmenler: List<OgretmenBilgisi>)
+    data class KulupBilgisi(val ad: String, val ogretmenler: List<OgretmenBilgisi>, val ogrenciler: List<OgrenciBilgisi> = emptyList())
+    data class OgrenciBilgisi(val okulNo: String, val adSoyad: String, val sinif: String, val gorev: String?)
     data class OgretmenBilgisi(val adSoyad: String, val ben: Boolean)
 
     /** İçe aktarmadan önce kullanıcıya gösterilecek özet. */
@@ -225,6 +226,9 @@ data class KurulumPaketi(
             val kulupler = kok.dizi("kulupler").nesneler().map { k ->
                 KulupBilgisi(k.metin("ad"), k.dizi("ogretmenler").nesneler().map {
                     OgretmenBilgisi(it.metin("adSoyad"), it.optBoolean("ben", false))
+                }, k.dizi("ogrenciler").nesneler().map {
+                    OgrenciBilgisi(it.optString("okulNo").trim(), it.metin("adSoyad"), it.optString("sinif").trim(),
+                        it.optString("gorev").trim().ifEmpty { null })
                 })
             }
             val pansiyonListeleri = kok.dizi("pansiyonListeleri").nesneler().map { l ->
