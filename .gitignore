@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+# Kişisel başlangıç verileri depoya konmaz
+kurulum-paketi/
+*.okulevrak

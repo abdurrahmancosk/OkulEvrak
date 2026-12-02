@@ -1,0 +1,62 @@
+name: Android
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Testler
+        run: ./gradlew testDebugUnitTest
+
+      - name: İmza anahtarını hazırla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OKULEVRAK_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/okulevrak.jks"
+            echo "OKULEVRAK_KEYSTORE=$RUNNER_TEMP/okulevrak.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::İmza anahtarı tanımlı değil; APK debug anahtarıyla imzalanacak ve eski sürümün üzerine kurulamayabilir."
+          fi
+
+      - name: APK derle
+        env:
+          OKULEVRAK_KEYSTORE_PASSWORD: ${{ secrets.OKULEVRAK_KEYSTORE_PASSWORD }}
+          OKULEVRAK_KEY_ALIAS: ${{ secrets.OKULEVRAK_KEY_ALIAS }}
+          OKULEVRAK_KEY_PASSWORD: ${{ secrets.OKULEVRAK_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: APK'yı yeniden adlandır
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/OkulEvrak-${GITHUB_REF_NAME//\//-}.apk"
+
+      - name: APK'yı iş çıktısı olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: OkulEvrak-apk
+          path: dist/*.apk
+
+      - name: Sürüm yayımla (v* etiketi)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk

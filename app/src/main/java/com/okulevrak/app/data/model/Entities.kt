@@ -1,0 +1,307 @@
+package com.okulevrak.app.data.model
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import java.time.LocalDate
+import java.time.LocalTime
+
+// ---------------------------------------------------------------------------
+// Profil ve eğitim yılı
+// ---------------------------------------------------------------------------
+
+enum class OkulTuru { ANADOLU, FEN, SOSYAL_BILIMLER }
+
+/** Tek satırlık tablo (id = 1). */
+@Entity
+data class Profil(
+    @PrimaryKey val id: Int = 1,
+    val okulAdi: String = "",
+    val okulTuru: OkulTuru = OkulTuru.ANADOLU,
+    val mudur: String = "",
+    val ogretmen: String = "",
+    val brans: String = "Matematik",
+)
+
+@Entity
+data class EgitimYili(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val ad: String,
+    val baslangic: LocalDate,
+    val bitis: LocalDate,
+    val aktif: Boolean = true,
+)
+
+@Entity(
+    foreignKeys = [ForeignKey(EgitimYili::class, ["id"], ["yilId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("yilId")],
+)
+data class Tatil(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val ad: String,
+    val baslangic: LocalDate,
+    val bitis: LocalDate,
+)
+
+@Entity(
+    primaryKeys = ["yilId", "no"],
+    foreignKeys = [ForeignKey(EgitimYili::class, ["id"], ["yilId"], onDelete = ForeignKey.CASCADE)],
+)
+data class DersSaati(
+    val yilId: Long,
+    val no: Int,
+    val baslangic: LocalTime,
+    val bitis: LocalTime,
+)
+
+// ---------------------------------------------------------------------------
+// Dersler, sınıflar ve ders programı
+// ---------------------------------------------------------------------------
+
+enum class Mufredat { MAARIF, ESKI }
+
+enum class Seviye { HZ, S9, S10, S11, S12 }
+
+@Entity
+data class Ders(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Programdaki kısa kod: MAT, MATHZ, SMU, MTU ... */
+    val kod: String,
+    val ad: String,
+    val mufredat: Mufredat,
+    /** Kaynak ders kitabının adı (ör. "12. Sınıf Matematik Ders Kitabı (TUTKU)"). */
+    val kitap: String? = null,
+)
+
+@Entity
+data class Sinif(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val ad: String,
+    val seviye: Seviye,
+)
+
+@Entity
+data class YillikPlan(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val dersId: Long,
+    val seviye: Seviye,
+    val baslik: String,
+    val kaynak: String,
+    val haftalikSaat: Int,
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(Ders::class, ["id"], ["dersId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("sinifId"), Index("dersId"), Index("yillikPlanId")],
+)
+data class SinifDers(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val sinifId: Long,
+    val dersId: Long,
+    val yillikPlanId: Long?,
+    val haftalikSaat: Int,
+)
+
+@Entity
+data class ProgramSurumu(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    /** Belge sayısının son kısmı, ör. "121-2". */
+    val belgeNo: String,
+    val baslangic: LocalDate,
+    /** Null ise hâlâ geçerli. */
+    val bitis: LocalDate?,
+    /** Asıl belge yoksa başka bir sürümden varsayılmış program. */
+    val tahmini: Boolean = false,
+    val nobetGunu: Int? = null,
+    val not: String? = null,
+)
+
+@Entity(
+    primaryKeys = ["surumId", "gun", "dersSaatiNo"],
+    foreignKeys = [
+        ForeignKey(ProgramSurumu::class, ["id"], ["surumId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifDers::class, ["id"], ["sinifDersId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("sinifDersId")],
+)
+data class ProgramHucresi(
+    val surumId: Long,
+    /** 1 = Pazartesi ... 5 = Cuma (java.time.DayOfWeek değeri). */
+    val gun: Int,
+    val dersSaatiNo: Int,
+    val sinifDersId: Long,
+)
+
+// ---------------------------------------------------------------------------
+// Yıllık plan satırları ve ders oturumları
+// ---------------------------------------------------------------------------
+
+@Entity(
+    foreignKeys = [ForeignKey(YillikPlan::class, ["id"], ["planId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("planId")],
+)
+data class PlanSatiri(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val planId: Long,
+    /** Planın kendi içindeki sırası (aynı haftada birden çok satır olabilir). */
+    val sira: Int,
+    val haftaNo: Int,
+    val tarihAraligi: String,
+    val saat: Int,
+    val unite: String,
+    val konu: String,
+    val ciktiKodu: String,
+    val ciktiMetni: String,
+    val surecBilesenleri: String = "",
+    val olcme: String = "",
+    val sdb: String = "",
+    val degerler: String = "",
+    val okuryazarlik: String = "",
+    val belirliGunler: String = "",
+    val tatilMi: Boolean = false,
+)
+
+enum class OturumDurumu { PLANLI, ISLENDI, ISLENEMEDI }
+
+@Entity(
+    indices = [Index(value = ["tarih", "dersSaatiNo"], unique = true), Index("sinifDersId")],
+)
+data class DersOturumu(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tarih: LocalDate,
+    val dersSaatiNo: Int,
+    val sinifDersId: Long,
+    val planSatiriId: Long?,
+    val durum: OturumDurumu = OturumDurumu.PLANLI,
+    val defterYazildi: Boolean = false,
+    val not: String? = null,
+)
+
+enum class TaslakDurumu { TASLAK, ONAYLI }
+
+@Entity
+data class GunlukPlan(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tarih: LocalDate,
+    val sinifDersId: Long,
+    /** Planın kapsadığı ders saatleri. */
+    val dersSaatleri: List<Int>,
+    /** Şablon alanları (JSON). */
+    val icerikJson: String,
+    val durum: TaslakDurumu = TaslakDurumu.TASLAK,
+)
+
+// ---------------------------------------------------------------------------
+// Nöbet
+// ---------------------------------------------------------------------------
+
+@Entity
+data class NobetDuzeni(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    /** java.time.DayOfWeek değeri. */
+    val gun: Int,
+    /** Sırasıyla dönen nöbet yerleri. */
+    val yerler: List<String>,
+    /** Döngünün bilinen bir noktası: bu tarihin haftasında [baslangicYerIndeksi] yeri. */
+    val baslangicTarihi: LocalDate,
+    val baslangicYerIndeksi: Int,
+)
+
+@Entity
+data class NobetIstisna(
+    @PrimaryKey val tarih: LocalDate,
+    /** Null ise o hafta nöbet yok. */
+    val yer: String?,
+)
+
+// ---------------------------------------------------------------------------
+// Kulüpler
+// ---------------------------------------------------------------------------
+
+@Entity
+data class Kulup(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val ad: String,
+)
+
+@Entity(
+    foreignKeys = [ForeignKey(Kulup::class, ["id"], ["kulupId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("kulupId")],
+)
+data class KulupOgretmeni(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kulupId: Long,
+    val adSoyad: String,
+    val ben: Boolean = false,
+)
+
+@Entity(
+    foreignKeys = [ForeignKey(Kulup::class, ["id"], ["kulupId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("kulupId")],
+)
+data class KulupOgrencisi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kulupId: Long,
+    val okulNo: String,
+    val adSoyad: String,
+    val sinif: String,
+    val gorev: String? = null,
+)
+
+@Entity(
+    foreignKeys = [ForeignKey(Kulup::class, ["id"], ["kulupId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("kulupId")],
+)
+data class KulupPlanSatiri(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kulupId: Long,
+    val ay: Int,
+    val hafta: Int?,
+    val etkinlik: String,
+    val hedef: String = "",
+    val yontem: String = "",
+    val sorumlu: String = "",
+    val belirliGun: String = "",
+)
+
+@Entity(
+    foreignKeys = [ForeignKey(Kulup::class, ["id"], ["kulupId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("kulupId")],
+)
+data class KulupEtkinlik(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kulupId: Long,
+    val tarih: LocalDate,
+    val baslik: String,
+    val aciklama: String = "",
+    val katilimciSayisi: Int = 0,
+    val toplumHizmetiSaati: Int = 0,
+    val fotoUriler: List<String> = emptyList(),
+    val planSatiriId: Long? = null,
+)
+
+// ---------------------------------------------------------------------------
+// Belgeler (toplantı tutanakları vb.)
+// ---------------------------------------------------------------------------
+
+enum class BelgeTuru { ZUMRE, SUBE_OGRETMENLER_KURULU, OGRETMENLER_KURULU, DIGER }
+
+@Entity
+data class Belge(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tur: BelgeTuru,
+    val baslik: String,
+    val tarih: LocalDate,
+    /** Uygulamanın kendi alanına kopyalanmış dosyanın adı. */
+    val dosyaAdi: String,
+)
