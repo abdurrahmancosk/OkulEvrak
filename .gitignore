@@ -13,3 +13,5 @@ captures/
 kurulum-paketi/
 *.okulevrak
 .kotlin/
+# Kişiye özel derlemelerde APK'ya gömülen veriler (depoya konmaz)
+app/src/main/assets/kisisel/

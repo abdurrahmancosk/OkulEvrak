@@ -29,6 +29,10 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - Göndermeden önce `apksigner verify --print-certs` ile parmak izini doğrulayın. Anahtar bulunamazsa APK göndermeyin, kullanıcıya sorun.
 - GitHub Actions secrets bu ortamdan yazılamaz; CI'daki APK'lar yalnızca denemeliktir ve sürüm olarak yayımlanmaz.
 
+## Kişiye özel APK verileri
+
+`app/src/main/assets/kisisel/kurulum.json` (gitignore'da) varsa APK'ya gömülür; uygulama açılışta içindeki yıllık planları, planı olmayan sınıflara bir kez ekler (`PlanBirlestirici`, diğer verilere dokunmaz). Kullanıcının okul planları (Matematik Uygulamaları I/II, üçüncü taraf PDF'lerden) bu yolla gelir; herkese açık depoya **konmaz**. Kullanıcının kurulum paketi elinizde değilse bu klasörü boş bırakın: bir kez uygulanan planlar telefondaki veritabanında kalır.
+
 ## Veritabanı
 
 Şema sürümü 2. Bundan sonraki her şema değişikliği gerçek bir `Migration` ile yapılmalı; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.

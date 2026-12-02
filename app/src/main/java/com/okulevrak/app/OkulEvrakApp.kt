@@ -6,6 +6,8 @@ import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
 import com.okulevrak.app.data.model.OkulTuru
+import com.okulevrak.app.data.paket.KurulumPaketi
+import com.okulevrak.app.data.paket.PlanBirlestirici
 import com.okulevrak.app.data.plan.PlanAtayici
 import com.okulevrak.app.data.plan.PlanKatalogu
 import com.okulevrak.app.util.DersSaatiUretici
@@ -26,6 +28,7 @@ class OkulEvrakApp : Application() {
         super.onCreate()
         uygulamaKapsami.launch {
             ilkAcilisHazirla()
+            gomuluPlanlariUygula()
             planlariBirKezOtomatikAta()
         }
     }
@@ -43,8 +46,25 @@ class OkulEvrakApp : Application() {
             .onSuccess { tercihler.edit().putBoolean(OTOMATIK_PLAN_ANAHTARI, true).apply() }
     }
 
+    /**
+     * Kişiye özel derlenen APK'larda `assets/kisisel/kurulum.json` bulunabilir (depoya konmaz).
+     * İçindeki yıllık planlar, planı olmayan sınıflara bir kez eklenir; diğer veriler değişmez.
+     */
+    private suspend fun gomuluPlanlariUygula() {
+        val metin = runCatching { assets.open(GOMULU_PAKET).use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull() ?: return
+        val tercihler = getSharedPreferences("okulevrak", MODE_PRIVATE)
+        val anahtar = "gomuluPaket_" + metin.hashCode().toUInt().toString(16)
+        if (tercihler.getBoolean(anahtar, false)) return
+        // Paketteki sınıflar veritabanında bulunduysa "uygulandı" say (planları zaten varsa da). Sınıflar henüz
+        // yoksa (paket içe aktarılmadıysa) sonraki açılışta yeniden denenir. Böylece kullanıcının sonradan
+        // verdiği "plan yok" kararı bir daha ezilmez.
+        runCatching { PlanBirlestirici(veritabani, katalog).birlestir(KurulumPaketi.ayristir(metin)) }
+            .onSuccess { if (it.eslesen > 0) tercihler.edit().putBoolean(anahtar, true).apply() }
+    }
+
     private companion object {
         const val OTOMATIK_PLAN_ANAHTARI = "otomatikPlanAtama_v1"
+        const val GOMULU_PAKET = "kisisel/kurulum.json"
     }
 
     /** İlk açılışta eğitim yılını ve varsayılan ders saatlerini oluşturur. */
