@@ -35,6 +35,26 @@ class KurulumPaketiTest {
     }
 
     @Test
+    fun pansiyonListeleriVeAyarlarOkunur() {
+        val ek = ornek.trimEnd().removeSuffix("}") + """,
+          "pansiyonListeleri": [{"ad": "Aralık listesi", "baslangic": "2026-12-01", "bitis": "2026-12-31",
+            "nobetler": [{"tarih": "2026-12-03", "gorev": "Belletmen (Erkek)", "birlikte": "Ali VELİ"},
+                         {"tarih": "2026-12-05"}]}],
+          "ayarlar": {"zil.acik": "true", "baska.anahtar": "x"}
+        }"""
+        val p = KurulumPaketi.ayristir(ek)
+        val l = p.pansiyonListeleri.single()
+        assertEquals(LocalDate.of(2026, 12, 1), l.baslangic)
+        assertEquals(listOf("Belletmen (Erkek)", "Pansiyon nöbeti"), l.nobetler.map { it.gorev })
+        assertEquals("Ali VELİ", l.nobetler.first().birlikte)
+        assertEquals(mapOf("zil.acik" to "true"), p.ayarlar)
+        assertTrue(p.ozet().toMap().getValue("Pansiyon nöbeti").startsWith("Aralık listesi: 2 gün"))
+
+        val disarida = ek.replace("\"2026-12-05\"", "\"2027-01-05\"")
+        assertThrows(PaketHatasi::class.java) { KurulumPaketi.ayristir(disarida) }
+    }
+
+    @Test
     fun hataliPaketlerAnlasilirMesajVerir() {
         val e1 = assertThrows(PaketHatasi::class.java) { KurulumPaketi.ayristir("""{"tur":"baska"}""") }
         assertTrue(e1.message!!.contains("kurulum paketi değil"))

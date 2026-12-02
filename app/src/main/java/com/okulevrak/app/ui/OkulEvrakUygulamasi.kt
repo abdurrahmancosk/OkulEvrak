@@ -35,6 +35,7 @@ import com.okulevrak.app.ui.screens.YakindaEkrani
 import com.okulevrak.app.ui.screens.diger.BildirimEkrani
 import com.okulevrak.app.ui.screens.diger.DersSaatleriEkrani
 import com.okulevrak.app.ui.screens.diger.DigerEkrani
+import com.okulevrak.app.ui.screens.diger.ZilEkrani
 import com.okulevrak.app.ui.screens.diger.DigerSayfa
 import com.okulevrak.app.ui.screens.diger.NobetEkrani
 import com.okulevrak.app.ui.screens.diger.PaketEkrani
@@ -125,6 +126,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                 composable(DigerSayfa.SINIFLAR.rota) { SiniflarEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.BILDIRIM.rota) { BildirimEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.NOBET.rota) { NobetEkrani(onGeri = { nav.popBackStack() }) }
+                composable(DigerSayfa.ZIL.rota) { ZilEkrani(onGeri = { nav.popBackStack() }) }
                 composable(DigerSayfa.PAKET.rota) {
                     PaketEkrani(
                         onGeri = { nav.popBackStack() },

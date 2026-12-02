@@ -13,8 +13,11 @@ android {
         applicationId = "com.okulevrak.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.0"
+        versionCode = 7
+        versionName = "0.5.0"
+        // Metin tanıma (ML Kit) mimariye özel yerel kütüphane içerir; telefonlar ARM kullanır.
+        // x86 yalnızca bilgisayar öykünücüleri içindir ve APK'yı ~22 MB büyütür.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // Güncellemelerin eski sürümün üzerine kurulabilmesi için tüm sürümler aynı anahtarla imzalanmalı.
@@ -86,6 +89,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // Pansiyon listelerini fotoğraftan/PDF'ten okumak için cihaz üzerinde metin tanıma (internet gerekmez)
+    implementation(libs.mlkit.text.recognition)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     testImplementation(libs.junit)

@@ -15,6 +15,7 @@ import com.okulevrak.app.data.model.Kulup
 import com.okulevrak.app.data.model.KulupOgretmeni
 import com.okulevrak.app.data.model.NobetDuzeni
 import com.okulevrak.app.data.model.NobetIstisna
+import com.okulevrak.app.data.model.PansiyonNobeti
 import com.okulevrak.app.data.model.PlanSatiri
 import com.okulevrak.app.data.model.Profil
 import com.okulevrak.app.data.model.ProgramHucresi
@@ -242,6 +243,27 @@ interface NobetDao {
 
     @Query("DELETE FROM NobetIstisna WHERE tarih = :tarih")
     suspend fun istisnaSil(tarih: java.time.LocalDate)
+
+    @Query("SELECT * FROM PansiyonNobeti ORDER BY tarih")
+    fun pansiyonNobetleri(): Flow<List<PansiyonNobeti>>
+
+    @Query("SELECT * FROM PansiyonNobeti WHERE tarih = :tarih")
+    fun pansiyonNobeti(tarih: java.time.LocalDate): Flow<PansiyonNobeti?>
+
+    @Query("SELECT * FROM PansiyonNobeti WHERE tarih = :tarih")
+    suspend fun pansiyonNobetiGetir(tarih: java.time.LocalDate): PansiyonNobeti?
+
+    @Upsert
+    suspend fun pansiyonKaydet(nobet: PansiyonNobeti)
+
+    @Upsert
+    suspend fun pansiyonlariKaydet(nobetler: List<PansiyonNobeti>)
+
+    @Query("DELETE FROM PansiyonNobeti WHERE tarih = :tarih")
+    suspend fun pansiyonSil(tarih: java.time.LocalDate)
+
+    @Query("DELETE FROM PansiyonNobeti WHERE tarih BETWEEN :bas AND :bit")
+    suspend fun pansiyonAraligiSil(bas: java.time.LocalDate, bit: java.time.LocalDate)
 }
 
 @Dao

@@ -16,6 +16,8 @@ Lise matematik öğretmenlerinin okulda ihtiyaç duyduğu evraklara tek yerden u
 | Ders programı sürümleri (tarih aralıklı) | Lise matematik dışı branşlar |
 | | Ders bazında "yazıldı / işlenemedi" işaretleme (kullanıcı isteğiyle yok: tatil dışındaki her ders işlenmiş sayılır; geçmiş günlere Bugün ekranından bakılır) |
 | Nöbet çizelgesi (haftalık dönen yerler + istisna) | |
+| Pansiyon (belletmen) nöbeti: okulun aylık listesi fotoğraf/PDF/Excel olarak yüklenir, öğretmenin günleri cihazda okunur; bir gün önce 17:00'de hatırlatma | |
+| Okul zili: ders başlangıç ve bitişlerinde, uygulama kapalıyken de zil (klasik, melodili ya da telefondaki bir ses) | |
 | Kulüpler: çok öğretmenli, plan, etkinlik kaydı, öğrenci listesi, aylık/dönemlik/yıllık rapor (PDF/Word) | |
 | Toplantı tutanakları (PDF yükle/görüntüle) | |
 | Belge içe aktarma: PDF/resim/Excel → Gemini → onay ekranı → kayıt | |
@@ -28,7 +30,8 @@ Lise matematik öğretmenlerinin okulda ihtiyaç duyduğu evraklara tek yerden u
 - **Yapay zekâ:** Gemini API (REST). Kullanıcı kendi API anahtarını girer; anahtar `EncryptedSharedPreferences` ile saklanır. PDF ve resimler doğrudan modele gönderilir, yanıt JSON şemasıyla alınır.
 - **Excel okuma:** Yıllık plan xlsx dosyaları cihazda ayrıştırılır (Gemini'ye gerek yok, birleştirilmiş hücreler desteklenir).
 - **Çıktı:** PDF için Android `PdfDocument`; Word için şablondan `.docx` üretimi.
-- **Bildirim:** WorkManager / AlarmManager (ders başı, nöbet sabahı).
+- **Bildirim:** AlarmManager (ders öncesi, nöbet sabahı, pansiyon nöbetinden bir gün önce). Okul zili tam zamanında çalsın diye kesin alarm (alarm saati) ve kısa süreli ön plan hizmeti kullanır.
+- **Metin tanıma:** Pansiyon listeleri ML Kit ile telefonda okunur (model uygulamanın içinde, internet gerekmez); listedeki adlar hiçbir yere gönderilmez.
 - **Yedekleme:** Tüm veritabanı + ekler tek `.zip` olarak dışa/içe aktarılır.
 - **Derleme:** GitHub Actions ile imzalı APK, Releases'a yüklenir.
 
@@ -102,11 +105,12 @@ Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
 4. ~~Defter boşlukları~~ (kullanıcı isteğiyle kaldırıldı)
 5. **Günlük plan:** Gün + sınıf seç → plan uygulama içinde görüntülenir → (isterse) düzenle → **PDF indir / Word indir / Paylaş**.
 6. **Ders programı:** Sürüm listesi, haftalık tablo düzenleyici, ders saatleri.
-7. **Nöbet:** Döngü ayarı, yaklaşan haftalar, istisnalar.
+7. **Nöbet:** Okul nöbeti döngüsü ve istisnalar; pansiyon nöbetleri (liste yükle → önizleme → kaydet, elle ekle/düzelt); ikisi tarih sırasıyla "Yaklaşan nöbetler"de.
 8. **Kulüpler:** Kulüp detayı → öğretmenler, öğrenciler (e-Okul listesi içe aktar), yıllık plan, etkinlik kayıtları, raporlar.
 9. **Belgeler:** Toplantı tutanakları ve diğer PDF'ler; uygulama içi görüntüleyicide açılır, indirme isteğe bağlı.
 10. **İçe aktar:** Dosya seç → tür seç (yıllık plan / ders programı / kulüp listesi) → çözümle → onay tablosu → kaydet.
 11. **Ayarlar:** Profil, eğitim yılı, tatiller, Gemini anahtarı, yedekle/geri yükle.
+12. **Okul zili:** Aç/kapat, başlangıç/bitiş, bütün ders saatleri ya da yalnızca kendi dersleri, zil sesi, ses düzeyi, sessizde çalma, deneme; bugünkü zil saatleri.
 
 ## 6. Yapay zekâ kullanımı
 
@@ -210,6 +214,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 4 ✅ | **Bugün ekranında öğrenme çıktısı** (kod + metin, kopyala), ders ayrıntısı, yıllık plan gezgini, haftaya bağlı ders sayacı | Asıl ihtiyaç karşılanır |
 | 5 ✅ | Bildirimler (ders öncesi öğrenme çıktısıyla, nöbet sabahı). Ders bazında işaretleme ve defter boşluk listesi kullanıcı isteğiyle çıkarıldı | |
 | 6 ✅ | Nöbet ekranı: düzen, yaklaşan haftalar, haftalık değişiklikler | |
+| 6b ✅ | Pansiyon nöbeti (liste fotoğraf/PDF/Excel'den cihazda okunur, bir gün önce hatırlatma) ve okul zili | 0.5.0 |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
 | 8 | Uygulama içi belge görüntüleyici; günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme | |
 | 9 | Kulüpler: öğrenci listesi içe aktarma, plan, etkinlikler, raporlar | |

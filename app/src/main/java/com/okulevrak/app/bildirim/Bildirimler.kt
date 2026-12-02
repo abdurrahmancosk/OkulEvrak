@@ -18,6 +18,8 @@ import com.okulevrak.app.R
 object Bildirimler {
     const val KANAL_DERS = "dersler"
     const val KANAL_NOBET = "nobet"
+    const val KANAL_PANSIYON = "pansiyon"
+    const val KANAL_ZIL = "zil"
 
     fun kanallariOlustur(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -27,6 +29,10 @@ object Bildirimler {
                 .apply { description = "Dersten önce sınıf ve deftere yazılacak öğrenme çıktısı" },
             NotificationChannel(KANAL_NOBET, "Nöbet", NotificationManager.IMPORTANCE_DEFAULT)
                 .apply { description = "Nöbet günü sabahı nöbet yeri" },
+            NotificationChannel(KANAL_PANSIYON, "Pansiyon nöbeti", NotificationManager.IMPORTANCE_HIGH)
+                .apply { description = "Pansiyon (belletmen) nöbetinden bir gün önce hatırlatma" },
+            NotificationChannel(KANAL_ZIL, "Okul zili", NotificationManager.IMPORTANCE_LOW)
+                .apply { description = "Zil çalarken görünen ve zili durdurmaya yarayan bildirim"; setSound(null, null) },
         ))
     }
 

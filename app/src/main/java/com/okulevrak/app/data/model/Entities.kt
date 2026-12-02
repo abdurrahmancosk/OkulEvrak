@@ -244,6 +244,18 @@ data class NobetIstisna(
     val yer: String?,
 )
 
+/** Pansiyon (belletmen) nöbeti: okulun aylık listesinden öğretmenin kendi günleri. */
+@Entity
+data class PansiyonNobeti(
+    @PrimaryKey val tarih: LocalDate,
+    /** Listedeki sütun başlığı, ör. "Belletmen (Erkek)". */
+    val gorev: String,
+    /** Aynı gün aynı görevi tutan diğer öğretmen(ler). */
+    val birlikte: String = "",
+    /** Geldiği liste (ör. "2026 Aralık Ayı Belletmen Öğretmen Listesi"); elle eklenenlerde boş. */
+    val kaynak: String = "",
+)
+
 // ---------------------------------------------------------------------------
 // Kulüpler
 // ---------------------------------------------------------------------------

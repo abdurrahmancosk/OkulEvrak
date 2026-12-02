@@ -35,10 +35,17 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 ## Veritabanı
 
-Şema sürümü 4. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
+Şema sürümü 5. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
+
+## Pansiyon listeleri ve okul zili
+
+- Pansiyon (belletmen) listeleri telefonda ML Kit ile okunur (`data/pansiyon/`): kelime kutularından tablo kurulur (`OcrTablo`), tarih sütunu ve öğretmenin adı aranır (`BelletmenListesi`, `AdEslestirici`). Listelerdeki öğretmen adları kişisel veridir; gerçek listeler ve adlar **depoya konmaz**. Test fikstürleri `tools/ocr-ornek/` ile uydurma adlardan üretilmiştir.
+- Kullanıcının kendi nöbet günleri kişisel pakete (`pansiyonListeleri`) yazılır; gömülü paket her listeyi bir kez uygular.
+- Zil sesleri `tools/zil_sesleri.py` ile sentezlenir (`res/raw/`). Zil, kesin alarm (`setAlarmClock`, `USE_EXACT_ALARM`) ve `ZilServisi` ön plan hizmetiyle çalar.
 
 ## Kullanıcı kararları (geri getirmeyin)
 
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.
 - 12. sınıfta yalnızca "12. Sınıf Matematik Ders Kitabı (TUTKU)" kullanılır, Maarif kitabı kullanılmaz.
 - Günlük plan için okul örneği yok; tek ve sabit bir biçim kullanılır (`docs/PLAN.md` §8). Belgeler önce uygulama içinde görüntülenir, indirme isteğe bağlıdır.
+- Pansiyon nöbeti bir gün önce saat 17:00'de hatırlatılır (saat Bildirimler'den değişebilir). Okul zili uygulama kapalıyken de ders başlangıç ve bitişlerinde çalar; kullanıcının kişisel paketinde açık gelir.

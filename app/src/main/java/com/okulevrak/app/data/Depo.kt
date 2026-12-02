@@ -2,6 +2,7 @@ package com.okulevrak.app.data
 
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.EgitimYili
+import com.okulevrak.app.data.model.PansiyonNobeti
 import com.okulevrak.app.data.plan.PlanKatalogu
 import com.okulevrak.app.domain.GunProgrami
 import com.okulevrak.app.domain.GunProgramiHesap
@@ -49,6 +50,9 @@ class Depo(val db: OkulEvrakDatabase, val katalog: PlanKatalogu) {
             GunProgramiHesap.hesapla(tarih, v.yil, v.saatler, v.surumler, v.tatiller, v.sinifDersler, v.hucreler, v.planlar)
         }
     }
+
+    /** Tarihteki pansiyon nöbeti (yoksa null). */
+    fun pansiyonNobeti(tarih: LocalDate): Flow<PansiyonNobeti?> = db.nobetDao().pansiyonNobeti(tarih)
 
     /** Tarihteki nöbet yeri (yoksa null). */
     fun nobetYeri(tarih: LocalDate): Flow<String?> = aktifYil.flatMapLatest { yil ->

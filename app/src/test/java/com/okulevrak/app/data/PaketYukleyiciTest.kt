@@ -8,6 +8,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.paket.KurulumPaketi
 import com.okulevrak.app.data.paket.PaketYukleyici
+import com.okulevrak.app.data.model.PansiyonNobeti
+import com.okulevrak.app.data.pansiyon.PansiyonGunu
+import com.okulevrak.app.data.pansiyon.PansiyonListesi
 import com.okulevrak.app.domain.GunProgrami
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -62,6 +65,20 @@ class PaketYukleyiciTest {
         assertEquals("Bahçe", depo.nobetYeri(LocalDate.of(2026, 12, 7)).first())
         assertEquals("Giriş kat", depo.nobetYeri(LocalDate.of(2026, 12, 14)).first())
         assertEquals("Örnek Sosyal Bilimler Lisesi", db.profilDao().getir()!!.okulAdi)
+    }
+
+    @Test
+    fun pansiyonListesiKendiAraligindakiEskiKayitlarinYerineGecer() = runBlocking {
+        val dao = db.nobetDao()
+        dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 9), "Eski", "", "eski liste"))
+        dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2027, 1, 4), "Ocak", "", "ocak listesi"))
+        val liste = PansiyonListesi("Aralık", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
+            listOf(PansiyonGunu(LocalDate.of(2026, 12, 3), "Belletmen (Erkek)", "Ali VELİ")))
+        PaketYukleyici(db, testKatalogu).yukle(paket.copy(pansiyonListeleri = listOf(liste), ayarlar = mapOf("zil.acik" to "true")))
+        val hepsi = dao.pansiyonNobetleri().first()
+        assertEquals(listOf(LocalDate.of(2026, 12, 3), LocalDate.of(2027, 1, 4)), hepsi.map { it.tarih })
+        assertEquals("Aralık", hepsi.first().kaynak)
+        assertEquals("true", db.ayarDao().getir("zil.acik"))
     }
 
     @Test

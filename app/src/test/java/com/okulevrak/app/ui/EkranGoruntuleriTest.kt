@@ -34,6 +34,16 @@ import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.paket.KurulumPaketi
 import com.okulevrak.app.data.paket.PaketYukleyici
 import com.okulevrak.app.ui.screens.diger.PaketOnizleme
+import com.okulevrak.app.ui.screens.diger.PansiyonOnizleme
+import com.okulevrak.app.data.model.PansiyonNobeti
+import com.okulevrak.app.data.pansiyon.BelletmenListesi
+import com.okulevrak.app.data.pansiyon.OkunanListe
+import com.okulevrak.app.zil.ZilAyarlari
+import org.robolectric.shadows.ShadowAlarmManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.time.LocalDate
 import com.okulevrak.app.ui.theme.OkulEvrakTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -219,13 +229,63 @@ class EkranGoruntuleriTest {
     }
 
     @Test
-    fun bildirimVeNobetEkranlari() {
+    fun nobetEkrani() {
         baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
         bekle("HZ-B")
-        git("diger/bildirim", "Ders öncesi")
-        kaydet("24-bildirimler")
         git("diger/nobet", "Yaklaşan nöbetler")
         kaydet("25-nobet")
+    }
+
+    @Test
+    fun pansiyonVeZil() {
+        val kaynak = "2026 Aralık Ayı Belletmen Öğretmen Listesi"
+        runBlocking {
+            val dao = db.nobetDao()
+            dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 3), "Belletmen (Erkek)", "Kemal AKSU", kaynak))
+            dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 5), "Belletmen (Erkek)", "Mehmet KARA", kaynak))
+            dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 16), "Belletmen (Erkek)", "Abdulkadir KOÇAK", kaynak))
+            ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true))
+        }
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
+        bekle("Yarın pansiyon")
+        kaydet("26-bugun-pansiyon-yarin")
+        git("diger/nobet", "Liste yükle")
+        kaydet("27-nobet-pansiyon")
+        git("diger/zil", "Bugünkü ziller")
+        kaydet("28-zil")
+        git("diger/bildirim", "Pansiyon nöbeti")
+        kaydet("24-bildirimler")
+    }
+
+    @Test
+    fun pansiyonListesiOnizleme() {
+        val satirlar = listOf(
+            listOf("2026 Aralık Ayı Belletmen Öğretmen Listesi"),
+            listOf("Tarih", "Belletmen(KIZ)", "Belletmen(KIZ)", "Belletmen(ERKEK)", "Belletmen(ERKEK)"),
+        ) + (1..31).map { g ->
+            val erkek = when (g) {
+                3 -> listOf("Kemal AKSU", "Abdullah KOÇAK")
+                5 -> listOf("Abdullah KOÇAK", "Mehmet KARA")
+                16 -> listOf("Abdullah KOÇAK", "Abdulkadir KOÇAK")
+                else -> listOf("Hasan TUNÇ", "Yusuf ŞEN")
+            }
+            listOf("$g.12.2026", "Elif ARSLAN", "Zeynep KAYA") + erkek
+        }
+        val liste = OkunanListe(listOf(BelletmenListesi.tablo(satirlar, 2026)!!))
+        var ad by mutableStateOf("Abdullah Koçak")
+        compose.setContent {
+            OkulEvrakTheme {
+                Surface(Modifier.fillMaxSize()) {
+                    Box(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) { PansiyonOnizleme(liste, ad) { ad = it } }
+                }
+            }
+        }
+        bekle("Nöbetleriniz (3)")
+        kaydet("29-pansiyon-onizleme")
+        compose.runOnUiThread { ad = "Abdullah Koç" }
+        bekle("bulamadım")
+        kaydet("30-pansiyon-ad-secimi")
     }
 
     @Test

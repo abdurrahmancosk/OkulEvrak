@@ -20,8 +20,12 @@ Paket kişisel bilgiler (okul, müdür, öğretmen adı) içerdiği için **depo
 | `programlar[]` | `belgeNo`, `baslangic`, `tahmini`, `not`, `gunler`: `"1"` (Pazartesi) … `"5"` (Cuma) → ders saati sırasıyla sınıf-ders anahtarı ya da `null` |
 | `nobet` | `gun` (1 = Pazartesi), `yerler[]` (sırayla dönen yerler), `baslangicTarihi`, `baslangicYerIndeksi` |
 | `kulupler[]` | `ad`, `ogretmenler[]` (`adSoyad`, `ben`) |
+| `pansiyonListeleri[]` | Öğretmenin pansiyon (belletmen) nöbetleri: `ad` (liste adı), `baslangic`, `bitis` (listenin kapsadığı tarihler), `nobetler[]` (`tarih`, `gorev`, isteğe bağlı `birlikte`) |
+| `ayarlar` | Uygulama ayarları, anahtar → değer. Yalnızca `zil.` ve `bildirim.` ile başlayanlar kabul edilir (ör. `"zil.acik": "true"`) |
 
 Her program sürümü, bir sonraki sürümün başladığı güne kadar geçerlidir; bitiş tarihi yazılmaz.
+
+Bir pansiyon listesi yüklendiğinde `baslangic`–`bitis` aralığındaki eski pansiyon nöbetleri silinir ve listedekiler yazılır; aralığın dışındaki nöbetlere dokunulmaz. Kişiye özel APK'ya gömülü paketteki her liste ve her ayar yalnızca bir kez uygulanır, kullanıcının sonradan yaptığı değişiklikler ezilmez.
 
 ## Yıllık planlar ve öğrenme çıktısı eşleştirmesi
 

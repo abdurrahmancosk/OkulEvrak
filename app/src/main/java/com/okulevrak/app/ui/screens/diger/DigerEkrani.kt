@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.HorizontalDivider
@@ -29,8 +30,9 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
     YIL("diger/yil", "Eğitim yılı ve tatiller", "Ders yılı tarihleri, ara tatiller, bayramlar", Icons.Outlined.DateRange),
     SAATLER("diger/saatler", "Ders saatleri", "Derslerin başlangıç ve bitiş saatleri", Icons.Outlined.Schedule),
     SINIFLAR("diger/siniflar", "Sınıflar ve dersler", "Girdiğiniz sınıflar, dersler, haftalık saatler", Icons.Outlined.Groups),
-    NOBET("diger/nobet", "Nöbet", "Nöbet günü, yer sırası ve haftalık değişiklikler", Icons.Outlined.Shield),
-    BILDIRIM("diger/bildirim", "Bildirimler", "Ders öncesi ve nöbet hatırlatmaları", Icons.Outlined.Notifications),
+    NOBET("diger/nobet", "Nöbet", "Okul ve pansiyon nöbetleri, nöbet listesi yükleme", Icons.Outlined.Shield),
+    BILDIRIM("diger/bildirim", "Bildirimler", "Ders öncesi, nöbet ve pansiyon hatırlatmaları", Icons.Outlined.Notifications),
+    ZIL("diger/zil", "Okul zili", "Ders başlangıç ve bitişlerinde zil", Icons.Outlined.NotificationsActive),
     PAKET("diger/paket", "Kurulum paketi içe aktar", "Hazır verileri tek dosyadan yükleyin", Icons.Outlined.FileOpen),
 }
 

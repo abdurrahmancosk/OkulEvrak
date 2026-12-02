@@ -2,6 +2,9 @@ package com.okulevrak.app
 
 import android.app.Application
 import com.okulevrak.app.bildirim.Bildirimler
+import com.okulevrak.app.bildirim.HatirlatmaPlanlayici
+import com.okulevrak.app.data.model.Ayar
+import com.okulevrak.app.data.pansiyon.PansiyonKayit
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.DersSaati
@@ -32,6 +35,7 @@ class OkulEvrakApp : Application() {
             ilkAcilisHazirla()
             gomuluPlanlariUygula()
             planlariBirKezOtomatikAta()
+            gomuluEkleriUygula()
         }
     }
 
@@ -62,6 +66,32 @@ class OkulEvrakApp : Application() {
         // verdiği "plan yok" kararı bir daha ezilmez.
         runCatching { PlanBirlestirici(veritabani, katalog).birlestir(KurulumPaketi.ayristir(metin)) }
             .onSuccess { if (it.eslesen > 0) tercihler.edit().putBoolean(anahtar, true).apply() }
+    }
+
+    /**
+     * Gömülü paketteki pansiyon listeleri ve ayarlar (ör. okul zili açık). Her liste ve her ayar yalnızca bir kez
+     * uygulanır; kullanıcının sonradan yaptığı değişiklikler ezilmez.
+     */
+    private suspend fun gomuluEkleriUygula() {
+        val metin = runCatching { assets.open(GOMULU_PAKET).use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull() ?: return
+        val paket = runCatching { KurulumPaketi.ayristir(metin) }.getOrNull() ?: return
+        val tercihler = getSharedPreferences("okulevrak", MODE_PRIVATE)
+        var degisti = false
+        for (liste in paket.pansiyonListeleri) {
+            val anahtar = "gomuluPansiyon_" + liste.hashCode().toUInt().toString(16)
+            if (tercihler.getBoolean(anahtar, false)) continue
+            PansiyonKayit.listeyiUygula(veritabani, liste)
+            tercihler.edit().putBoolean(anahtar, true).apply()
+            degisti = true
+        }
+        for ((ad, deger) in paket.ayarlar) {
+            val anahtar = "gomuluAyar_" + "$ad=$deger".hashCode().toUInt().toString(16)
+            if (tercihler.getBoolean(anahtar, false)) continue
+            veritabani.ayarDao().kaydet(Ayar(ad, deger))
+            tercihler.edit().putBoolean(anahtar, true).apply()
+            degisti = true
+        }
+        if (degisti) HatirlatmaPlanlayici(this, depo).planla()
     }
 
     private companion object {

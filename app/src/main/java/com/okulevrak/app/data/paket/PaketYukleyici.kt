@@ -2,6 +2,7 @@ package com.okulevrak.app.data.paket
 
 import androidx.room.withTransaction
 import com.okulevrak.app.data.db.OkulEvrakDatabase
+import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.data.model.Ders
 import com.okulevrak.app.data.model.DersSaati
 import com.okulevrak.app.data.model.EgitimYili
@@ -16,6 +17,7 @@ import com.okulevrak.app.data.model.SinifDers
 import com.okulevrak.app.data.model.PlanSatiri
 import com.okulevrak.app.data.model.Tatil
 import com.okulevrak.app.data.model.YillikPlan
+import com.okulevrak.app.data.pansiyon.PansiyonKayit
 import com.okulevrak.app.data.plan.PlanAtayici
 import com.okulevrak.app.data.plan.PlanKatalogu
 import com.okulevrak.app.util.DersSaatiUretici
@@ -99,6 +101,8 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
             val kulupId = db.kulupDao().ekle(Kulup(yilId = yilId, ad = k.ad))
             k.ogretmenler.forEach { db.kulupDao().ogretmenEkle(KulupOgretmeni(kulupId = kulupId, adSoyad = it.adSoyad, ben = it.ben)) }
         }
+        paket.pansiyonListeleri.forEach { PansiyonKayit.listeyiUygula(db, it) }
+        paket.ayarlar.forEach { (anahtar, deger) -> db.ayarDao().kaydet(Ayar(anahtar, deger)) }
         yilId
     }
 

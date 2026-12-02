@@ -15,12 +15,12 @@ import com.okulevrak.app.data.model.*
         Ders::class, Sinif::class, YillikPlan::class, SinifDers::class,
         ProgramSurumu::class, ProgramHucresi::class,
         PlanSatiri::class, DersOturumu::class, GunlukPlan::class,
-        NobetDuzeni::class, NobetIstisna::class,
+        NobetDuzeni::class, NobetIstisna::class, PansiyonNobeti::class,
         Kulup::class, KulupOgretmeni::class, KulupOgrencisi::class,
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -55,7 +55,17 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3, GOC_3_4)
+        /** 4 → 5: pansiyon (belletmen) nöbetleri. */
+        val GOC_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `PansiyonNobeti` (`tarih` INTEGER NOT NULL, `gorev` TEXT NOT NULL, " +
+                        "`birlikte` TEXT NOT NULL, `kaynak` TEXT NOT NULL, PRIMARY KEY(`tarih`))"
+                )
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

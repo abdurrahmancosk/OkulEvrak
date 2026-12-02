@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Card
@@ -67,6 +68,8 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
     var tarihSec by remember { mutableStateOf(false) }
     val gp by remember(tarih) { depo.gunProgrami(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val nobet by remember(tarih) { depo.nobetYeri(tarih) }.collectAsStateWithLifecycle(initialValue = null)
+    val pansiyon by remember(tarih) { depo.pansiyonNobeti(tarih) }.collectAsStateWithLifecycle(initialValue = null)
+    val yarinPansiyon by remember(tarih) { depo.pansiyonNobeti(tarih.plusDays(1)) }.collectAsStateWithLifecycle(initialValue = null)
     val snackbar = remember { SnackbarHostState() }
     val kopyala = rememberKopyalayici(snackbar)
 
@@ -133,6 +136,17 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
                     }
                 }
             }
+            pansiyon?.let { n ->
+                item {
+                    PansiyonKarti(if (bugunMu) "Bugün pansiyon nöbetiniz var" else "Pansiyon nöbeti", n.gorev, n.birlikte,
+                        MaterialTheme.colorScheme.tertiaryContainer)
+                }
+            }
+            yarinPansiyon?.takeIf { bugunMu }?.let { n ->
+                item {
+                    PansiyonKarti("Yarın pansiyon nöbetiniz var", n.gorev, n.birlikte, MaterialTheme.colorScheme.secondaryContainer)
+                }
+            }
             when {
                 g == null -> Unit
                 g.durum != GunProgrami.Durum.NORMAL -> item { DurumMesaji(g) }
@@ -154,6 +168,21 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }) {
 
     if (tarihSec) {
         TarihSecDialog(ilk = tarih, onSec = { tarih = it }, onKapat = { tarihSec = false })
+    }
+}
+
+@Composable
+private fun PansiyonKarti(baslik: String, gorev: String, birlikte: String, renk: androidx.compose.ui.graphics.Color) {
+    BilgiKarti(renk = renk) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Bed, contentDescription = null)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(baslik, fontWeight = FontWeight.SemiBold)
+                Text(gorev, style = MaterialTheme.typography.titleMedium)
+                if (birlikte.isNotBlank()) Text("$birlikte ile", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }
 

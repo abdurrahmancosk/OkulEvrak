@@ -1,5 +1,7 @@
 package com.okulevrak.app.data.paket
 
+import com.okulevrak.app.data.pansiyon.PansiyonGunu
+import com.okulevrak.app.data.pansiyon.PansiyonListesi
 import com.okulevrak.app.data.model.Mufredat
 import com.okulevrak.app.data.model.OkulTuru
 import com.okulevrak.app.data.model.Seviye
@@ -32,6 +34,10 @@ data class KurulumPaketi(
     val nobet: NobetBilgisi?,
     val kulupler: List<KulupBilgisi>,
     val yillikPlanlar: List<PlanBilgisi> = emptyList(),
+    /** Okulun pansiyon (belletmen) listelerinden öğretmenin kendi nöbetleri. */
+    val pansiyonListeleri: List<PansiyonListesi> = emptyList(),
+    /** Uygulama ayarları (yalnızca [AYAR_ONEKLERI] ile başlayan anahtarlar), ör. "zil.acik" = "true". */
+    val ayarlar: Map<String, String> = emptyMap(),
 ) {
     data class ProfilBilgisi(val okulAdi: String, val okulTuru: OkulTuru, val mudur: String, val ogretmen: String, val brans: String)
     data class YilBilgisi(val ad: String, val baslangic: LocalDate, val bitis: LocalDate)
@@ -88,6 +94,12 @@ data class KurulumPaketi(
             satirlar += "Nöbet" to "$gun, ${n.yerler.joinToString(" → ")}"
         }
         if (kulupler.isNotEmpty()) satirlar += "Kulüp" to kulupler.joinToString { it.ad }
+        if (pansiyonListeleri.isNotEmpty()) {
+            satirlar += "Pansiyon nöbeti" to pansiyonListeleri.joinToString { l ->
+                "${l.ad.ifEmpty { "liste" }}: ${l.nobetler.size} gün (${l.baslangic.format(t)} – ${l.bitis.format(t)})"
+            }
+        }
+        if (ayarlar["zil.acik"] == "true") satirlar += "Okul zili" to "Açık"
         val planli = sinifDersleri.filter { it.plan != null }
         if (planli.isNotEmpty()) {
             satirlar += "Yıllık planlar" to planli.joinToString { sd ->
@@ -102,6 +114,8 @@ data class KurulumPaketi(
     companion object {
         const val TUR = "okulevrak-kurulum"
         const val SURUM = 1
+        /** Paketle değiştirilebilecek ayar grupları. */
+        val AYAR_ONEKLERI = listOf("zil.", "bildirim.")
 
         fun ayristir(metin: String): KurulumPaketi {
             val kok = try {
@@ -213,8 +227,25 @@ data class KurulumPaketi(
                     OgretmenBilgisi(it.metin("adSoyad"), it.optBoolean("ben", false))
                 })
             }
+            val pansiyonListeleri = kok.dizi("pansiyonListeleri").nesneler().map { l ->
+                val bas = l.tarih("baslangic")
+                val bit = l.tarih("bitis")
+                if (bit.isBefore(bas)) throw PaketHatasi("Pansiyon listesinin bitişi başlangıcından önce: $bas – $bit")
+                val nobetler = l.dizi("nobetler").nesneler().map {
+                    val gun = it.tarih("tarih")
+                    if (gun.isBefore(bas) || gun.isAfter(bit)) throw PaketHatasi("Pansiyon nöbeti liste aralığının dışında: $gun")
+                    PansiyonGunu(gun, it.optString("gorev").trim().ifEmpty { "Pansiyon nöbeti" }, it.optString("birlikte").trim())
+                }
+                tekil(nobetler.map { it.tarih.toString() }, "pansiyon nöbeti tarihi")
+                PansiyonListesi(l.optString("ad").trim(), bas, bit, nobetler)
+            }
+            val ayarlar = kok.optJSONObject("ayarlar")?.let { a ->
+                a.keys().asSequence()
+                    .filter { k -> AYAR_ONEKLERI.any { k.startsWith(it) } }
+                    .associateWith { a.get(it).toString() }
+            } ?: emptyMap()
             return KurulumPaketi(surum, profil, yil, tatiller, saatler, dersler, siniflar, sinifDersleri,
-                programlar, nobet, kulupler, yillikPlanlar)
+                programlar, nobet, kulupler, yillikPlanlar, pansiyonListeleri, ayarlar)
         }
 
         private fun JSONObject.metin(ad: String): String {

@@ -71,16 +71,23 @@ fun BildirimEkrani(onGeri: () -> Unit) {
                     }
                 }
             }
-            Satir("Ders öncesi", "Dersten önce sınıf ve deftere yazılacak öğrenme çıktısı", a.dersOncesi) {
+            AyarSatiri("Ders öncesi", "Dersten önce sınıf ve deftere yazılacak öğrenme çıktısı", a.dersOncesi) {
                 kaydet(a.copy(dersOncesi = it))
             }
             if (a.dersOncesi) {
                 SayiAlani("Kaç dakika önce", a.dersDakika.toString()) { v -> v.toIntOrNull()?.takeIf { it in 0..60 }?.let { kaydet(a.copy(dersDakika = it)) } }
             }
             HorizontalDivider()
-            Satir("Nöbet sabahı", "Nöbet günü nöbet yeriniz", a.nobet) { kaydet(a.copy(nobet = it)) }
+            AyarSatiri("Nöbet sabahı", "Nöbet günü nöbet yeriniz", a.nobet) { kaydet(a.copy(nobet = it)) }
             if (a.nobet) {
                 SaatAlaniBildirim("Saat", Bicim.saat(a.nobetSaati)) { t -> Bicim.saatOku(t)?.let { kaydet(a.copy(nobetSaati = it)) } }
+            }
+            HorizontalDivider()
+            AyarSatiri("Pansiyon nöbeti", "Pansiyon nöbetinizden bir gün önce hatırlatma", a.pansiyon) { kaydet(a.copy(pansiyon = it)) }
+            if (a.pansiyon) {
+                SaatAlaniBildirim("Bir gün önce saat", Bicim.saat(a.pansiyonSaati)) { t ->
+                    Bicim.saatOku(t)?.let { kaydet(a.copy(pansiyonSaati = it)) }
+                }
             }
             HorizontalDivider()
             OutlinedButton(
@@ -95,7 +102,7 @@ fun BildirimEkrani(onGeri: () -> Unit) {
 }
 
 @Composable
-private fun Satir(baslik: String, aciklama: String, acik: Boolean, onDegis: (Boolean) -> Unit) {
+internal fun AyarSatiri(baslik: String, aciklama: String, acik: Boolean, onDegis: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(baslik, style = MaterialTheme.typography.titleMedium)
