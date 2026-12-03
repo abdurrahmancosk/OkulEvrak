@@ -72,7 +72,10 @@ class KulupEtkinlikUreticiTest {
         val bekleyen = EokulIslemleri.bekleyenler(b, emptySet(), bugun)
         assertTrue(bekleyen.none { it.anahtar == "katilim" } && bekleyen.any { it.anahtar == "ogrenciler" })
         assertTrue(bekleyen.all { it.tarih == null || it.tarih!! <= bugun })
-        val ilk = b[1].maddeler.first()
+        assertTrue(bekleyen.none { it.anahtar == EokulIslemleri.etkinlikAnahtari(LocalDate.of(2026, 9, 17), b[1].maddeler.first().baslik.substringAfter(" · ")) })
+        assertTrue(b[1].maddeler.first { !it.zorunlu }.alanlar.isEmpty())
+        val ilk = b[1].maddeler.first { it.zorunlu }
+        assertEquals("Okul Etkinliği", ilk.alanlar.first().deger)
         assertEquals(bekleyen.size - 1, EokulIslemleri.bekleyenler(b, setOf(ilk.anahtar), bugun).size)
     }
 }

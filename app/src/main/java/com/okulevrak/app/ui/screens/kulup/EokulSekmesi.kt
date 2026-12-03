@@ -1,6 +1,17 @@
 package com.okulevrak.app.ui.screens.kulup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.okulevrak.app.kulup.EokulRehberi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -58,8 +69,21 @@ internal fun EokulSekmesi(v: KulupVerisi) {
         item {
             BilgiKarti {
                 Text("e-Okul'a işlenecekler", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("e-Okul › Sosyal Etkinlik Modülü. Tarihi gelen her maddeyi işleyip yanındaki kutuyu işaretleyebilirsiniz; " +
-                    "\"Kopyala\" ile metni e-Okul'a yapıştırabilirsiniz.", style = MaterialTheme.typography.bodySmall)
+                Text("Tarihi gelen her maddeyi işleyip yanındaki kutuyu işaretleyebilirsiniz. Her kartta \"Nasıl işlenir?\" " +
+                    "bölümü, e-Okul ekranındaki alanlara ne seçeceğinizi kulübünüze göre gösterir.", style = MaterialTheme.typography.bodySmall)
+                var genelAcik by rememberSaveable { mutableStateOf(false) }
+                TextButton(onClick = { genelAcik = !genelAcik }, contentPadding = PaddingValues(0.dp)) {
+                    Text(if (genelAcik) "Genel tarifi gizle" else "e-Okul'da nereden, nasıl işlenir?")
+                }
+                if (genelAcik) {
+                    EokulRehberi.GENEL.forEachIndexed { i, t ->
+                        Row(Modifier.padding(vertical = 2.dp)) {
+                            Text("${i + 1}.", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.width(20.dp))
+                            Text(t, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
                 Text(if (bekleyen.isEmpty()) "Şu an işlenecek bekleyen bir şey yok." else "Bekleyen: ${bekleyen.size} madde",
                     style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                     color = if (bekleyen.isEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
@@ -75,7 +99,7 @@ internal fun EokulSekmesi(v: KulupVerisi) {
             }
             if (b.maddeler.isEmpty()) item(key = "bos-${b.baslik}") { Text("Kayıt yok.", style = MaterialTheme.typography.bodyMedium) }
             items(b.maddeler, key = { it.anahtar }) { m ->
-                val isaretlenebilir = m.anahtar != "danisman" && m.anahtar != "temsilci"
+                val isaretlenebilir = m.zorunlu && m.anahtar != "danisman" && m.anahtar != "temsilci"
                 val ileride = m.tarih != null && m.tarih > bugun
                 val islendi = m.anahtar in islenen
                 Card(
@@ -91,16 +115,51 @@ internal fun EokulSekmesi(v: KulupVerisi) {
                             if (m.ayrinti.isNotBlank()) Text(m.ayrinti, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(when {
+                                !m.zorunlu -> "Kulüp içi çalışma · karar defterine yazılır, e-Okul'a işlenmesi gerekmez"
                                 islendi -> "İşlendi"
                                 ileride -> "Tarihi gelince işlenecek"
                                 isaretlenebilir -> "İşlenecek"
                                 else -> "Kontrol edin"
                             }, style = MaterialTheme.typography.labelMedium,
                                 color = if (!islendi && !ileride && isaretlenebilir) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                            if (m.kopya.isNotBlank()) TextButton(onClick = { pano.setText(AnnotatedString(m.kopya)) },
-                                contentPadding = PaddingValues(0.dp)) { Text("Kopyala") }
+                            var acik by rememberSaveable(m.anahtar) { mutableStateOf(false) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                if (m.alanlar.isNotEmpty()) TextButton(onClick = { acik = !acik }, contentPadding = PaddingValues(0.dp)) {
+                                    Text(if (acik) "Tarifi gizle" else "Nasıl işlenir?")
+                                }
+                                if (m.kopya.isNotBlank() && m.zorunlu) TextButton(onClick = { pano.setText(AnnotatedString(m.kopya)) },
+                                    contentPadding = PaddingValues(0.dp)) { Text(if (m.anahtar.startsWith("e|")) "Açıklamayı kopyala" else "Kopyala") }
+                            }
+                            if (acik) AlanTablosu(m.alanlar) { pano.setText(AnnotatedString(it)) }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** e-Okul ekranındaki alanlar ve seçilecek değerler; etkinlik adı kopyalanabilir. */
+@Composable
+private fun AlanTablosu(alanlar: List<EokulRehberi.Alan>, kopyala: (String) -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            alanlar.forEach { a ->
+                Column {
+                    Text(a.ad, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(a.deger, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                        if (a.ad == "Etkinlik Adı") {
+                            IconButton(onClick = { kopyala(a.deger) }, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Outlined.ContentCopy, contentDescription = "Etkinlik adını kopyala", modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                    a.not?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
         }

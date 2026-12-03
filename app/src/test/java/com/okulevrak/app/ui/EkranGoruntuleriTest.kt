@@ -369,6 +369,21 @@ class EkranGoruntuleriTest {
         compose.onNodeWithText("e-Okul").performClick()
         bekle("e-Okul'a işlenecekler")
         kaydet("45a-kulup-eokul")
+        compose.onNodeWithText("e-Okul'da nereden, nasıl işlenir?").performClick()
+        bekle("Sosyal Etkinlik Tamamlama")
+        kaydet("45b-kulup-eokul-genel")
+        compose.onNodeWithText("Genel tarifi gizle").performClick()
+        // Bir çalışmanın tarifi: başlığın altındaki "Nasıl işlenir?" düğmesi
+        val liste = compose.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).onFirst()
+        liste.performScrollToNode(hasText("Dezenformasyon", substring = true))
+        compose.waitForIdle()
+        val ust = compose.onNode(hasText("Dezenformasyon", substring = true)).fetchSemanticsNode().boundsInRoot.top
+        val dugmeler = compose.onAllNodes(hasText("Nasıl işlenir?"))
+        val i = dugmeler.fetchSemanticsNodes().withIndex().filter { it.value.boundsInRoot.top > ust }.minBy { it.value.boundsInRoot.top }.index
+        dugmeler[i].performClick()
+        bekle("Alt Hedef")
+        liste.performScrollToNode(hasText("Etkinlik Düzeyi"))
+        kaydet("45c-kulup-eokul-tarif")
         git("kulup/$kulupId/belge/donem1", "PDF indir")
         compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Belge sayfası 1")).fetchSemanticsNodes().isNotEmpty() }
         kaydet("46-kulup-rapor-onizleme")
