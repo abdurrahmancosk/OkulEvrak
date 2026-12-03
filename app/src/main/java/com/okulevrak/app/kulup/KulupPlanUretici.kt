@@ -83,6 +83,10 @@ object KulupPlanUretici {
     )
     const val ESKI_SORUMLU = "Danışman öğretmen(ler), kulüp yönetim kurulu"
 
+    /** Şablondaki toplum hizmeti çalışmaları (ay → satırlar); eski planlara eklemek için. */
+    fun toplumHizmetiSatirlari(kulupAdi: String): Map<Int, List<String>> =
+        sablon(kulupAdi).aylar.mapValues { (_, a) -> a.calismalar.filter { it.startsWith("Toplum hizmeti") } }.filterValues { it.isNotEmpty() }
+
     /** Eski satırları günceller; değişiklik yoksa aynı metni döner. */
     fun guncelle(etkinlik: String): String = etkinlik.lines().flatMap { l ->
         ESKI_SATIRLAR[l.trim().removePrefix("•").trim()] ?: listOf(l)
@@ -108,6 +112,7 @@ object KulupPlanUretici {
                 "Dezenformasyon ve yalan haber: doğrulama (teyit) yöntemleri atölyesi",
                 "Görsel doğrulama: tersine görsel arama ve fotoğraf manipülasyonu örnekleri",
                 "İnsan Hakları ve Demokrasi Haftası: ifade özgürlüğü ve sorumlu paylaşım panosu",
+                "Toplum hizmeti: aile büyüklerine sahte haber ve internet dolandırıcılığına karşı bilgilendirme çalışması",
             ), "Yanlış ve yanıltıcı bilgiyi tanımak; doğrulama araçlarını kullanmak"),
             1 to Ay(listOf(
                 "Çalışan Gazeteciler Günü: bir gazeteciyle söyleşi ya da röportaj çalışması",
@@ -123,6 +128,7 @@ object KulupPlanUretici {
                 "Bilim ve Teknoloji Haftası: bilim haberlerinde veri ve grafik okuryazarlığı",
                 "12 Mart ve 18 Mart için pano ve okulun sosyal medya içerikleri",
                 "Kütüphaneler Haftası: kütüphanede bilgi arama ve kaynak gösterme çalışması",
+                "Toplum hizmeti: Kütüphaneler Haftası'nda okul kütüphanesi için kitap bağışı kampanyası",
             ), "Medya iletilerindeki amaç ve ikna tekniklerini fark etmek; veriyi doğru yorumlamak"),
             4 to Ay(listOf(
                 "Sosyal medya ve algoritmalar: yankı odası ve filtre balonu üzerine tartışma",
@@ -156,6 +162,7 @@ object KulupPlanUretici {
             12 to Ay(listOf(
                 "Sınıflar arası matematik bulmacaları yarışması",
                 "Tutum, Yatırım ve Türk Malları Haftası: yüzde, faiz ve bütçe hesapları etkinliği",
+                "Toplum hizmeti: ihtiyaç sahibi bir okul için matematik ve zekâ oyunu materyali hazırlanıp bağışlanması",
             ), "Matematiksel düşünmeyi yarışma ortamında kullanmak; finansal okuryazarlık geliştirmek"),
             1 to Ay(listOf("Dinamik geometri yazılımı (GeoGebra) tanıtımı ve uygulaması"),
                 "Teknolojiyi matematik öğrenmede kullanmak"),
@@ -167,6 +174,7 @@ object KulupPlanUretici {
                 "Pi Günü etkinlikleri (π ezberleme yarışması, pano)",
                 "Bilim ve Teknoloji Haftası: matematik ve teknoloji sunumu",
                 "12 Mart ve 18 Mart için pano hazırlanması",
+                "Toplum hizmeti: akran desteği; 9. sınıf öğrencilerine matematik çalışma grubu",
             ), "Matematiğin bilim ve teknolojideki yerini kavramak"),
             4 to Ay(listOf(
                 "Olasılık deneyleri; veri toplama ve analiz projesi",
@@ -198,6 +206,7 @@ object KulupPlanUretici {
             12 to Ay(listOf(
                 "Belirli gün ve haftalarla ilgili pano çalışması",
                 "Kulüp çalışmalarının okul panosunda paylaşılması",
+                "Toplum hizmeti: okul çevresinde yardımlaşma ve dayanışma kampanyası",
             ), "Yapılan çalışmaları okulla paylaşmak"),
             1 to Ay(listOf("Dönem içinde yapılan çalışmaların derlenmesi"), "Dönem çalışmalarını değerlendirmek"),
             2 to Ay(listOf(

@@ -27,10 +27,52 @@ class KulupEtkinlikUreticiTest {
         // Eylül çalışmaları 14 Eylül sonrası Perşembelere sırayla
         assertEquals(LocalDate.of(2026, 9, 17), e.first().tarih)
         assertTrue(e.first().aciklama.contains("kayıtları"))
-        assertTrue(e.any { it.toplumHizmetiSaati == 2 && "Toplum hizmeti" in it.baslik })
+        // Toplum hizmeti: yılda toplam 10 saat, plandaki üç çalışmaya dağıtılır; yönetsel satırlara saat yazılmaz
+        val th = e.filter { it.toplumHizmetiSaati > 0 }
+        assertEquals(10, e.sumOf { it.toplumHizmetiSaati })
+        assertEquals(listOf(3, 3, 4), th.map { it.toplumHizmetiSaati })
+        assertTrue(th.all { it.baslik.startsWith("Toplum hizmeti:") })
         // Ay sırası korunur
         assertEquals(e.map { it.tarih }.sorted(), e.map { it.tarih })
         val pazartesi = KulupEtkinlikUretici.uret(3, plan, yil, tatiller, 21, DayOfWeek.MONDAY)
         assertTrue(pazartesi.all { it.tarih.dayOfWeek == DayOfWeek.MONDAY })
+    }
+
+    @Test
+    fun toplumHizmetiSaatleriDagitilir() {
+        assertEquals(listOf(10), KulupEtkinlikUretici.dagit(1))
+        assertEquals(listOf(5, 5), KulupEtkinlikUretici.dagit(2))
+        assertEquals(listOf(2, 2, 3, 3), KulupEtkinlikUretici.dagit(4))
+        assertEquals(emptyList<Int>(), KulupEtkinlikUretici.dagit(0))
+        listOf("Matematik Kulübü", "Satranç Kulübü").forEach { ad ->
+            val plan = KulupPlanUretici.uret(ad, 3).mapIndexed { i, s -> s.copy(id = i + 1L) }
+            assertEquals(ad, 10, KulupEtkinlikUretici.uret(3, plan, yil, tatiller, 20).sumOf { it.toplumHizmetiSaati })
+        }
+    }
+
+    @Test
+    fun eokulListesi() {
+        val k = com.okulevrak.app.data.model.Kulup(3, 1, "Medya ve Bilgi Okuryazarlığı Kulübü")
+        val plan = KulupPlanUretici.uret(k.ad, 3).mapIndexed { i, s -> s.copy(id = i + 1L) }
+        val ogrenciler = listOf(
+            com.okulevrak.app.data.model.KulupOgrencisi(1, 3, "1203", "ZEYNEP KAYA", "10-A", null),
+            com.okulevrak.app.data.model.KulupOgrencisi(2, 3, "1021", "AYŞE YILMAZ", "9-A", KulupBelgeleri.TEMSILCI),
+        )
+        val v = KulupVerisi(k, emptyList(), ogrenciler, plan, KulupEtkinlikUretici.uret(3, plan, yil, tatiller, 2), null, yil)
+        val b = EokulIslemleri.bolumler(v, EokulIslemleri.basarili(v, null))
+        assertEquals(listOf("Yıl başında", "Kulüp çalışmaları", "Toplum hizmeti çalışmaları", "Belgeler (yıl sonunda)"), b.map { it.baslik })
+        assertEquals("1021 · Ayşe YILMAZ · 9-A\n1203 · Zeynep KAYA · 10-A", b[0].maddeler[0].ayrinti) // sınıf sırasıyla
+        assertEquals(3, b[2].maddeler.size)
+        assertTrue(b[2].aciklama.contains("Yıllık hedef 10 saat; planlanan 10 saat"))
+        assertTrue(b[2].maddeler.last().ayrinti.contains("Süre: 4 saat"))
+        assertEquals(v.etkinlikler.size - 3, b[1].maddeler.size)
+        assertEquals("Başarı belgesi (EK-2): 1 öğrenci", b[3].maddeler[1].baslik) // varsayılan: temsilci
+        // 3 Aralık itibarıyla: öğrenciler + Eylül–Kasım çalışmaları ve Aralık'ın ilk kulüp günü bekler; belgeler yıl sonunda
+        val bugun = LocalDate.of(2026, 12, 3)
+        val bekleyen = EokulIslemleri.bekleyenler(b, emptySet(), bugun)
+        assertTrue(bekleyen.none { it.anahtar == "katilim" } && bekleyen.any { it.anahtar == "ogrenciler" })
+        assertTrue(bekleyen.all { it.tarih == null || it.tarih!! <= bugun })
+        val ilk = b[1].maddeler.first()
+        assertEquals(bekleyen.size - 1, EokulIslemleri.bekleyenler(b, setOf(ilk.anahtar), bugun).size)
     }
 }

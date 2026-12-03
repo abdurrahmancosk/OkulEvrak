@@ -17,6 +17,15 @@ import java.time.temporal.TemporalAdjusters
  * yılı dışındaki günler atlanır. Kayıtlar ait olduğu plan satırıyla işaretlenir (yeniden üretilince yalnız onlar değişir).
  */
 object KulupEtkinlikUretici {
+    /**
+     * Yıllık toplum hizmeti hedefi (saat). Yönetmelikte süre şartı yoktur (Md. 9; süreyi sosyal etkinlikler kurulu
+     * belirler); öğretmenin isteğiyle yılda 10 saat alınır ve plandaki toplum hizmeti çalışmalarına dağıtılır.
+     */
+    const val YILLIK_TOPLUM_HIZMETI = 10
+
+    /** [toplam] saati [n] çalışmaya dağıtır; artan saatler sondaki çalışmalara eklenir (ör. 10/3 → 3, 3, 4). */
+    fun dagit(n: Int, toplam: Int = YILLIK_TOPLUM_HIZMETI): List<Int> =
+        if (n <= 0) emptyList() else List(n) { i -> toplam / n + if (i >= n - toplam % n) 1 else 0 }
 
     fun uret(
         kulupId: Long,
@@ -50,6 +59,9 @@ object KulupEtkinlikUretici {
                 sira++
             }
         }
+        // Toplum hizmeti saatleri yıllık hedefe göre dağıtılır
+        val th = sonuc.indices.filter { sonuc[it].toplumHizmetiSaati > 0 }
+        dagit(th.size).forEachIndexed { k, saat -> sonuc[th[k]] = sonuc[th[k]].copy(toplumHizmetiSaati = saat) }
         return sonuc
     }
 
@@ -63,6 +75,8 @@ object KulupEtkinlikUretici {
     }
 
     /** Toplum hizmeti çalışmasıysa saati (yönetsel satırlar sayılmaz). */
+    fun toplumHizmetiMi(c: String): Boolean = toplumHizmeti(c) > 0
+
     private fun toplumHizmeti(c: String): Int {
         val s = TrMetin.sade(c)
         if ("TOPLUM HIZMETI" !in s) return 0

@@ -80,10 +80,7 @@ fun KulupBelgeEkrani(kulupId: Long, tur: String, onGeri: () -> Unit) {
     }
     val veri = v
     /** Başarı belgesi alacaklar: seçim kaydı yoksa kulüp temsilcisi. */
-    val basarili = veri?.let { x ->
-        basariKayit?.let { k -> k.split(',').mapNotNull { it.toLongOrNull() }.toSet().let { ids -> x.ogrenciler.filter { it.id in ids } } }
-            ?: listOfNotNull(KulupBelgeleri.temsilci(x))
-    }.orEmpty()
+    val basarili = veri?.let { com.okulevrak.app.kulup.EokulIslemleri.basarili(it, basariKayit) }.orEmpty()
     val belge = remember(veri, rapor, kayitli, basarili) {
         veri?.let {
             when {

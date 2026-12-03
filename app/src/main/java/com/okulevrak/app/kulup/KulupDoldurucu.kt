@@ -20,7 +20,30 @@ object KulupDoldurucu {
     suspend fun bosaDoldur(db: OkulEvrakDatabase, kulupId: Long) {
         val dao = db.kulupDao()
         if (dao.etkinlikSayisi(kulupId) == 0) doldur(db, kulupId)
-        else if (mevzuataUyarla(db, kulupId)) doldur(db, kulupId)
+        else if (mevzuataUyarla(db, kulupId) or toplumHizmetiniTamamla(db, kulupId)) doldur(db, kulupId)
+    }
+
+    private fun thAnahtari(kulupId: Long) = "kulup.$kulupId.th10"
+
+    /**
+     * Bir kez: yıllık 10 saatlik toplum hizmeti için eski planlara şablondaki toplum hizmeti çalışmalarını ekler
+     * (planda üçten az varsa) ve etkinliklerin yeniden üretilmesini ister (saatler yeniden dağıtılır).
+     */
+    suspend fun toplumHizmetiniTamamla(db: OkulEvrakDatabase, kulupId: Long): Boolean {
+        if (db.ayarDao().getir(thAnahtari(kulupId)) != null) return false
+        val dao = db.kulupDao()
+        val kulup = dao.kulupGetir(kulupId) ?: return false
+        val plan = dao.planSatirlariGetir(kulupId)
+        val mevcut = plan.sumOf { s -> s.etkinlik.lines().count { KulupEtkinlikUretici.toplumHizmetiMi(it.trim().removePrefix("•").trim()) } }
+        if (mevcut < 3) {
+            for ((ay, satirlar) in KulupPlanUretici.toplumHizmetiSatirlari(kulup.ad)) {
+                val s = plan.firstOrNull { it.ay == ay } ?: continue
+                val eksik = satirlar.filter { it !in s.etkinlik }
+                if (eksik.isNotEmpty()) dao.planSatiriKaydet(s.copy(etkinlik = (listOf(s.etkinlik.trimEnd()) + eksik).filter { it.isNotBlank() }.joinToString("\n")))
+            }
+        }
+        db.ayarDao().kaydet(Ayar(thAnahtari(kulupId), "1"))
+        return true
     }
 
     /**
@@ -51,6 +74,7 @@ object KulupDoldurucu {
         if (planiYenile || dao.planSatirlariGetir(kulupId).isEmpty()) {
             dao.planiSil(kulupId)
             dao.planSatirlariEkle(KulupPlanUretici.uret(kulup.ad, kulupId))
+            db.ayarDao().kaydet(Ayar(thAnahtari(kulupId), "1"))
         }
         val plan = dao.planSatirlariGetir(kulupId)
         val tatiller = db.tatilDao().tatillerGetir(yil.id)

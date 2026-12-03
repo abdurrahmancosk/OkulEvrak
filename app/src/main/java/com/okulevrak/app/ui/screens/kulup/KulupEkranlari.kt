@@ -147,7 +147,7 @@ fun KulupListesiEkrani(onAc: (Long) -> Unit) {
 
 // ===================================================================== kulüp ayrıntısı
 
-private val SEKMELER = listOf("Genel", "Öğrenciler", "Yıllık plan", "Etkinlikler", "Raporlar")
+private val SEKMELER = listOf("Genel", "Öğrenciler", "Yıllık plan", "Etkinlikler", "Raporlar", "e-Okul")
 
 /** Kulüp belgesi türü (rota parametresi): "plan", "liste", "tutanak", "veli", "katilim", "basari", "ay-2026-12", "donem1", "donem2", "yil". */
 @Composable
@@ -170,7 +170,8 @@ fun KulupDetayEkrani(kulupId: Long, onGeri: () -> Unit, onBelge: (String) -> Uni
                 1 -> OgrencilerSekmesi(veri, snackbar)
                 2 -> PlanSekmesi(veri, onBelge)
                 3 -> EtkinliklerSekmesi(veri)
-                else -> RaporlarSekmesi(veri, onBelge)
+                4 -> RaporlarSekmesi(veri, onBelge)
+                else -> EokulSekmesi(veri)
             }
         }
     }
