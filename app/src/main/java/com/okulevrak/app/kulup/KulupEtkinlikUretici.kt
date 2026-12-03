@@ -80,20 +80,26 @@ object KulupEtkinlikUretici {
     private fun toplumHizmeti(c: String): Int {
         val s = TrMetin.sade(c)
         if ("TOPLUM HIZMETI" !in s) return 0
-        val yonetsel = listOf("LISTE", "E OKUL", "BELIRLEN", "RAPOR", "DEGERLENDIR").any { it in s } || c.startsWith("Yıl")
+        val yonetsel = listOf("LISTE", "BELIRLEN", "RAPOR", "DEGERLENDIR").any { it in s } || eOkul(s) || c.startsWith("Yıl")
         return if (yonetsel) 0 else 2
     }
 
-    /** Çalışmanın türüne göre kısa, resmî açıklama. */
+    const val EOKUL_ACIKLAMA = "Yıl içindeki sosyal etkinlikler ve verilen belgeler e-Okul Sosyal Etkinlik Modülüne işlendi."
+
+    /** "e-Okul" kelimesi (sade metinde "E OKUL"); "ve okul" gibi kelime içi eşleşmeler sayılmaz. */
+    fun eOkul(sade: String): Boolean = " E OKUL " in " $sade "
+
+        /** Çalışmanın türüne göre kısa, resmî açıklama. */
     fun aciklama(c: String): String {
         val s = TrMetin.sade(c)
         return when {
+            "PLANA YANSITIL" in s -> "Sosyal etkinlikler kurulunca kulüple ilişkilendirilen etkinlikler ve okul eylem planındaki uygun etkinlikler yıllık çalışma planına eklendi."
             "TEMSILCI" in s && "SEC" in s -> "Kulüp üyeleri toplandı; kulüp temsilcisi üyelerin oylarıyla demokratik biçimde seçildi ve görev dağılımı yapıldı."
             "GENEL KURUL" in s && "SEC" in s -> "Kulüp üyeleri toplandı; kulüp temsilcisi üyelerin oylarıyla demokratik biçimde seçildi."
             "YIL SONU" in s && ("TOPLANTI" in s || "GENEL KURUL" in s) -> "Yıl sonu kulüp toplantısında yıl içindeki çalışmalar değerlendirildi, gelecek yıl için öneriler alındı."
             "OGRENCI LISTESI" in s -> "Kulüp ve toplum hizmetine katılan öğrenci listesi sosyal etkinlikler kuruluna verildi; toplum hizmeti çalışmaları belirlendi."
             "BELGE" in s && ("KATILIM" in s || "BASARI" in s) -> "Çalışmalara katılan öğrencilere katılım belgesi, üstün gayret gösterenlere başarı belgesi düzenlendi; faaliyet raporu hazırlandı."
-            "E OKUL" in s -> "Yıl içindeki sosyal etkinlikler ve verilen belgeler e-Okul Sosyal Etkinlik Modülüne işlendi."
+            eOkul(s) -> EOKUL_ACIKLAMA
             "ONAY" in s && "YILLIK CALISMA PLAN" in s -> "Yıllık çalışma planı kulüp öğrencileriyle birlikte hazırlandı ve okul müdürünün onayına sunuldu."
             "KAYD" in s || "TANITIL" in s && "KULUB" in s -> "Kulübün amacı ve çalışma esasları tanıtıldı; öğrencilerin kulübe kayıtları yapıldı."
             "YILLIK CALISMA PLAN" in s -> "Yıllık çalışma planı kulüp öğrencileriyle birlikte hazırlandı; toplum hizmeti çalışmaları belirlendi."

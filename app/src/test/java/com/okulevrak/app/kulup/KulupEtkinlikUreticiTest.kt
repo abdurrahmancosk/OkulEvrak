@@ -51,6 +51,16 @@ class KulupEtkinlikUreticiTest {
     }
 
     @Test
+    fun aciklamalarKelimeyeGoreSecilir() {
+        // "… hazırlanması ve okul müdürünün …" e-Okul işlemi değildir
+        assertEquals("Yıllık çalışma planı kulüp öğrencileriyle birlikte hazırlandı ve okul müdürünün onayına sunuldu.",
+            KulupEtkinlikUretici.aciklama("Yıllık çalışma planının (EK-7/b) öğrencilerle birlikte hazırlanması ve okul müdürünün onayına sunulması"))
+        assertTrue(KulupEtkinlikUretici.aciklama("Kulüp panosunun ve okul panosu yayın takviminin hazırlanması") != KulupEtkinlikUretici.EOKUL_ACIKLAMA)
+        assertEquals(KulupEtkinlikUretici.EOKUL_ACIKLAMA,
+            KulupEtkinlikUretici.aciklama("Sosyal etkinliklerin ve verilen belgelerin e-Okul Sosyal Etkinlik Modülüne işlenmesi"))
+    }
+
+    @Test
     fun eokulListesi() {
         val k = com.okulevrak.app.data.model.Kulup(3, 1, "Medya ve Bilgi Okuryazarlığı Kulübü")
         val plan = KulupPlanUretici.uret(k.ad, 3).mapIndexed { i, s -> s.copy(id = i + 1L) }

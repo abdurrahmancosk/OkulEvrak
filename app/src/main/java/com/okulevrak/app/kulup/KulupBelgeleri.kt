@@ -67,36 +67,97 @@ object KulupBelgeleri {
 
     // ------------------------------------------------------------------ yıllık plan
 
-    /** EK-7/b Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı; danışman öğretmen müdürün onayına sunar. */
+    /**
+     * EK-7/b Öğrenci Kulübü Sosyal Etkinlikler Yıllık Çalışma Planı; danışman öğretmen müdürün onayına sunar.
+     * Maarif Modeli Okul Temelli Sosyal Etkinlikler Eylem Planı Kılavuzuna göre her ayın tema ve alt hedefleri
+     * (EK 6 örnek planlarındaki gibi) ve her etkinliğin tema, alt hedef, zamanlama, gerekli kaynaklar ve güvenlik
+     * önlemleri de yazılır.
+     */
     fun plan(v: KulupVerisi): Belge {
-        val satirlar = v.plan.sortedBy { ayinSirasi(it.ay) * 10 + (it.hafta ?: 0) }.map { s ->
+        val sirali = v.plan.sortedBy { ayinSirasi(it.ay) * 10 + (it.hafta ?: 0) }
+        val ayrintilar = sirali.associateWith { s -> calismalar(s.etkinlik).filterNot(EokulRehberi::kulupIci).map { EtkinlikAyrintisi.ayrinti(v.kulup.ad, it) } }
+        val satirlar = sirali.map { s ->
             val gunler = s.belirliGun.takeIf { it.isNotBlank() }?.let { "\nBelirli gün ve haftalar:\n" + madde(it) }.orEmpty()
             listOf(
                 ayAdi(s.ay) + (s.hafta?.let { "\n$it. hafta" } ?: ""),
+                temaMetni(ayrintilar.getValue(s)),
                 s.hedef,
                 madde(s.etkinlik) + gunler,
             )
         }
+        val ayrintiSatirlari = sirali.flatMap { s ->
+            ayrintilar.getValue(s).map { a ->
+                listOf(zamanlama(v, s, a.baslik), a.baslik, "${temaAdi(a.tema)}\n${a.altHedef.kod}", a.kaynaklar, a.guvenlik)
+            }
+        }
+        val kullanilan = ayrintilar.values.flatten().map { it.altHedef }.distinct()
+            .sortedWith(compareBy({ h -> EokulRehberi.Tema.entries.indexOfFirst { h in it.altHedefler } }, { it.kod }))
         val t = temsilci(v)
-        return Belge(listOf(
-            Oge.Baslik(mudurluk(v), "ÖĞRENCİ KULÜBÜ SOSYAL ETKİNLİKLER YILLIK ÇALIŞMA PLANI", ""),
-            Oge.Izgara(listOf(
+        return Belge(buildList {
+            add(Oge.Baslik(mudurluk(v), "ÖĞRENCİ KULÜBÜ SOSYAL ETKİNLİKLER YILLIK ÇALIŞMA PLANI", ""))
+            add(Oge.Izgara(listOf(
                 "Kulüp/Etkinlik Adı" to v.kulup.ad,
                 "Öğretim Yılı" to v.yil.ad,
                 "Danışman öğretmen(ler)" to danismanlar(v),
-            )),
-            Oge.Tablo(
-                listOf("TARİH", "AMAÇ", "YAPILACAK ETKİNLİKLER"),
-                listOf(0.8f, 2.1f, 4.9f),
-                satirlar.ifEmpty { listOf(listOf("—", "", "Plan henüz hazırlanmadı")) },
-            ),
-            Oge.Imza(
+                "Kulübün teması" to EokulRehberi.kulupTemasi(v.kulup.ad).ad,
+            )))
+            add(Oge.Tablo(
+                listOf("TARİH", "TEMA / ALT HEDEF", "AMAÇ", "YAPILACAK ETKİNLİKLER"),
+                listOf(0.75f, 1.25f, 1.8f, 4f),
+                satirlar.ifEmpty { listOf(listOf("—", "", "", "Plan henüz hazırlanmadı")) },
+            ))
+            add(Oge.Paragraf(Metin.duz(PROTOKOL, etiketleriKalin = true), boyut = 0.9f, ustBosluk = 0.3f))
+            if (ayrintiSatirlari.isNotEmpty()) {
+                add(Oge.AraBaslik("ETKİNLİKLERİN TEMA, ALT HEDEF, ZAMANLAMA, GEREKLİ KAYNAK VE GÜVENLİK ÖNLEMLERİ"))
+                add(Oge.Tablo(
+                    listOf("ZAMANLAMA", "ETKİNLİK", "TEMA / ALT HEDEF", "GEREKLİ KAYNAKLAR", "GÜVENLİK ÖNLEMLERİ"),
+                    listOf(0.85f, 2f, 1.2f, 1.8f, 2f),
+                    ayrintiSatirlari,
+                ))
+                add(Oge.Paragraf(Metin(kullanilan.map { listOf(Parca(it.kod + " ", kalin = true), Parca(it.metin)) }), boyut = 0.85f, ustBosluk = 0.3f))
+            }
+            add(Oge.Imza(
                 listOf(Oge.Imza.blok("Sosyal Etkinlikler Kurul Başkanı", null)) +
                     ogretmenler(v).map { Oge.Imza.blok("Danışman Öğretmen", it.adSoyad) } +
                     listOf(Oge.Imza.blok("Öğrenci Kulübü Temsilcisi", t?.adSoyad)),
-            ),
-            Oge.Imza(listOf(Oge.Imza.blok("Okul Müdürü", v.profil?.mudur, listOf("OLUR", onayTarihi(v).format(KISA))))),
-        ))
+            ))
+            add(Oge.Imza(listOf(Oge.Imza.blok("Okul Müdürü", v.profil?.mudur, listOf("OLUR", onayTarihi(v).format(KISA))))))
+        })
+    }
+
+    /** EK 6 örnek planlarındaki "Protokol Etkinlikleri" sütununun karşılığı. */
+    const val PROTOKOL = "Protokol etkinlikleri: Sosyal etkinlikler kurulunca kulüple ilişkilendirilen protokol etkinlikleri, " +
+        "belirli gün ve haftalar, millî bayramlar ve okul temelli sosyal etkinlikler eylem planındaki uygun etkinlikler plana eklenir."
+
+    private fun calismalar(metin: String) = metin.lines().map { it.trim().removePrefix("•").trim() }.filter { it.isNotEmpty() }
+
+    /** Dar sütunda "DOĞA-ÇEVRE-TOPLUM" kelime ortasından bölünmesin diye son tireden alt satıra geçilir. */
+    private fun temaAdi(t: EokulRehberi.Tema) = t.ad.uppercase(TR).replace("ÇEVRE-", "ÇEVRE-\n")
+
+    /** Ayın temaları ve alt hedef kodları: "BİLİM\nB.4, B.5". */
+    private fun temaMetni(a: List<EtkinlikAyrintisi.Ayrinti>): String =
+        a.groupBy { it.tema }.entries.sortedBy { it.key.ordinal }.joinToString("\n") { (tema, l) ->
+            temaAdi(tema) + "\n" + l.map { it.altHedef.kod }.distinct().sorted().joinToString(", ")
+        }
+
+    /** Dönem ve yıl sonu değerlendirmesi için: hangi tema ve alt hedefte kaç etkinlik yapıldı (kulüp içi işler hariç). */
+    fun temaDagilimi(kulupAdi: String, e: List<KulupEtkinlik>): Oge.Tablo? {
+        val o = e.filterNot { EokulRehberi.kulupIci(it.baslik) }.map { EokulRehberi.oneri(kulupAdi, it) }
+        if (o.isEmpty()) return null
+        val gruplar = o.groupBy { it.tema to it.altHedef }.entries
+            .sortedWith(compareBy({ it.key.first.ordinal }, { it.key.second.kod }))
+        return Oge.Tablo(
+            listOf("TEMA", "ALT HEDEF", "ETKİNLİK SAYISI"),
+            listOf(1.4f, 5f, 1.1f),
+            gruplar.map { (k, l) -> listOf(k.first.ad, k.second.toString(), l.size.toString()) },
+        )
+    }
+
+    /** Etkinliğin tarihi (plandan üretilen kayıt varsa), yoksa ayı. */
+    private fun zamanlama(v: KulupVerisi, s: KulupPlanSatiri, baslik: String): String {
+        val kayit = v.etkinlikler.firstOrNull { it.baslik.trim() == baslik && (it.planSatiriId == null || it.planSatiriId == s.id) }
+        val yil = if (s.ay >= 9) v.yil.baslangic.year else v.yil.bitis.year
+        return kayit?.tarih?.format(KISA) ?: "${ayAdi(s.ay)} $yil"
     }
 
     // ------------------------------------------------------------------ raporlar
@@ -186,6 +247,9 @@ object KulupBelgeleri {
                     x.toplumHizmetiSaati.takeIf { it > 0 }?.toString().orEmpty())
             }.ifEmpty { listOf(listOf("", "", "Kayıtlı etkinlik yok", "", "", "")) },
         )
+        if (tur !is RaporTuru.Aylik) {
+            temaDagilimi(v.kulup.ad, e)?.let { ogeler += Oge.AraBaslik("TEMA VE ALT HEDEFLERE GÖRE ETKİNLİKLER"); ogeler += it }
+        }
         if (tur == RaporTuru.YilSonu && v.ogrenciler.isNotEmpty()) {
             ogeler += Oge.AraBaslik("KULÜP ÖĞRENCİLERİ")
             ogeler += Oge.Tablo(

@@ -3,6 +3,7 @@ package com.okulevrak.app.kulup
 import androidx.room.withTransaction
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.Ayar
+import com.okulevrak.app.data.pansiyon.TrMetin
 import kotlinx.coroutines.flow.first
 import java.time.DayOfWeek
 
@@ -21,6 +22,21 @@ object KulupDoldurucu {
         val dao = db.kulupDao()
         if (dao.etkinlikSayisi(kulupId) == 0) doldur(db, kulupId)
         else if (mevzuataUyarla(db, kulupId) or toplumHizmetiniTamamla(db, kulupId)) doldur(db, kulupId)
+        else aciklamalariDuzelt(db, kulupId)
+    }
+
+    /**
+     * Bir kez: önceki sürümlerde başlığında "ve okul" geçen çalışmalara yanlışlıkla yazılan "e-Okul'a işlendi"
+     * açıklamasını düzeltir (yalnız plandan üretilen ve açıklaması bu cümle olan kayıtlar; elle yazılanlara dokunmaz).
+     */
+    suspend fun aciklamalariDuzelt(db: OkulEvrakDatabase, kulupId: Long) {
+        val anahtar = "kulup.$kulupId.aciklama2"
+        if (db.ayarDao().getir(anahtar) != null) return
+        val dao = db.kulupDao()
+        dao.etkinlikler(kulupId).first()
+            .filter { it.planSatiriId != null && it.aciklama == KulupEtkinlikUretici.EOKUL_ACIKLAMA && !KulupEtkinlikUretici.eOkul(TrMetin.sade(it.baslik)) }
+            .forEach { dao.etkinlikKaydet(it.copy(aciklama = KulupEtkinlikUretici.aciklama(it.baslik))) }
+        db.ayarDao().kaydet(Ayar(anahtar, "1"))
     }
 
     private fun thAnahtari(kulupId: Long) = "kulup.$kulupId.th10"

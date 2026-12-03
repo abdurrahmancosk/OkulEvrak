@@ -91,7 +91,7 @@ object EokulRehberi {
     fun kulupIci(baslik: String): Boolean {
         val s = TrMetin.sade(baslik)
         return icerir(s, "TEMSILCI", "YILLIK CALISMA PLAN", "OGRENCI LISTESI", "FAALIYET RAPOR", "E OKUL", "CALISMA TAKVIM",
-            "DEGERLENDIRIL", "BELGELERININ") || icerir(s, "KULUBUN TANITIL") && icerir(s, "KAYD")
+            "DEGERLENDIRIL", "BELGELERININ", "PLANA YANSITIL") || icerir(s, "KULUBUN TANITIL") && icerir(s, "KAYD")
     }
 
     data class Alan(val ad: String, val deger: String, val not: String? = null)

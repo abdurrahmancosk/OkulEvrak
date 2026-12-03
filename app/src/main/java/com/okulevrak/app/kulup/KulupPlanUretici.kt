@@ -58,6 +58,7 @@ object KulupPlanUretici {
             TEMSILCI_SECIMI,
             "Yıllık çalışma planının (EK-7/b) öğrencilerle birlikte hazırlanması ve okul müdürünün onayına sunulması",
             "Kulüp ve toplum hizmetine katılan öğrenci listesinin sosyal etkinlikler kuruluna verilmesi; toplum hizmeti çalışmalarının belirlenmesi",
+            KURUL_ETKINLIKLERI,
         ),
     )
     private val BITIS = mapOf(
@@ -69,6 +70,10 @@ object KulupPlanUretici {
         ),
     )
 
+    /** Maarif kılavuzu 9.2 takvimi: eylem planından uygun etkinliklerin kulüp planlarına alınması (15–25 Eylül). */
+    const val KURUL_ETKINLIKLERI = "Sosyal etkinlikler kurulunca kulüple ilişkilendirilen etkinliklerin (protokol, belirli gün ve haftalar, " +
+        "millî bayramlar) ve okul temelli sosyal etkinlikler eylem planındaki uygun etkinliklerin plana yansıtılması"
+
     const val TEMSILCI_SECIMI = "Kulüp temsilcisinin üyeler arasından seçilmesi ve görev dağılımının yapılması"
 
     /**
@@ -77,7 +82,7 @@ object KulupPlanUretici {
      */
     val ESKI_SATIRLAR: Map<String, List<String>> = mapOf(
         "Genel kurul toplantısı; kulüp yönetim kurulunun (başkan, başkan yardımcısı, sekreter, sayman) seçilmesi" to listOf(TEMSILCI_SECIMI),
-        "Yıllık çalışma planının hazırlanması ve toplum hizmeti çalışmalarının belirlenmesi" to BASLANGIC.getValue(9).drop(2),
+        "Yıllık çalışma planının hazırlanması ve toplum hizmeti çalışmalarının belirlenmesi" to BASLANGIC.getValue(9).drop(2).take(2),
         "Yıl sonu genel kurul toplantısı ve çalışmaların değerlendirilmesi" to BITIS.getValue(6).take(1),
         "Yıl sonu faaliyet raporunun hazırlanması; toplum hizmeti çalışmalarının e-Okul'a işlenmesi" to BITIS.getValue(6).drop(1),
     )

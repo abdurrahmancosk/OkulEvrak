@@ -36,6 +36,11 @@ class KulupTest {
         assertTrue(p.first { it.ay == 10 }.belirliGun.contains("Cumhuriyet Bayramı"))
         assertTrue(p.none { "Pi Günü" in it.belirliGun })
         assertEquals("Medya ve Bilgi Okuryazarlığı", KulupPlanUretici.sablonAdi("MEDYA VE BİLGİ OKURYAZARLIĞI KULÜBÜ"))
+        // Maarif kılavuzu 9.2: kurulun ve eylem planının etkinlikleri Eylül'de plana alınır (kulüp içi iş, e-Okul'a işlenmez)
+        assertTrue(eylul.contains(KulupPlanUretici.KURUL_ETKINLIKLERI) && EokulRehberi.kulupIci(KulupPlanUretici.KURUL_ETKINLIKLERI))
+        assertTrue(EtkinlikAyrintisi.kaynaklar("Kısa film / belgesel çözümleme etkinliği").contains("projeksiyon"))
+        assertEquals("Okul içinde, danışman öğretmen gözetiminde yapılır", EtkinlikAyrintisi.guvenlik("Reklamlarda ikna teknikleri çözümleme etkinliği"))
+        assertTrue(EtkinlikAyrintisi.guvenlik("Toplum hizmeti: ortaokul öğrencilerine akıl oyunları atölyesi").contains("EK-5"))
     }
 
     @Test
@@ -118,8 +123,10 @@ class KulupTest {
         val yilSonu = KulupBelgeleri.rapor(v, RaporTuru.YilSonu, null, LocalDate.of(2027, 6, 20))
         val tablolar = yilSonu.ogeler.filterIsInstance<Oge.Tablo>()
         assertEquals(3, tablolar[0].satirlar.size)            // etkinlikler
+        assertEquals(listOf("TEMA", "ALT HEDEF", "ETKİNLİK SAYISI"), tablolar[1].basliklar) // izleme ve değerlendirme
+        assertEquals(3, tablolar[1].satirlar.sumOf { it[2].toInt() })
         // Eski "Başkan" görevi kulüp temsilcisi sayılır
-        assertEquals(listOf("Kulüp Temsilcisi", "Üye", "Sekreter"), tablolar[1].satirlar.map { it[4] })
+        assertEquals(listOf("Kulüp Temsilcisi", "Üye", "Sekreter"), tablolar[2].satirlar.map { it[4] })
         val temsilci = yilSonu.ogeler.filterIsInstance<Oge.Satir>().first { it.etiket == "KULÜP TEMSİLCİSİ" }.metin.duzMetin
         assertEquals("Ayşe YILMAZ (9-A)", temsilci)
         val imza = yilSonu.ogeler.last() as Oge.Imza
@@ -132,12 +139,28 @@ class KulupTest {
         assertTrue(aylik.ogeler.filterIsInstance<Oge.Satir>().any { it.metin.duzMetin == "Elle yazılan değerlendirme" })
         assertEquals("31.12.2026", (aylik.ogeler.last() as Oge.Imza).sutunlar.last()[1])
 
-        val plan = KulupBelgeleri.plan(v)
-        val t = plan.ogeler.filterIsInstance<Oge.Tablo>().single()
-        assertEquals(listOf("TARİH", "AMAÇ", "YAPILACAK ETKİNLİKLER"), t.basliklar) // EK-7/b
+        val dezenformasyon = "Dezenformasyon ve yalan haber: doğrulama (teyit) yöntemleri atölyesi"
+        val plan = KulupBelgeleri.plan(v.copy(etkinlikler = v.etkinlikler + KulupEtkinlik(9, 5, LocalDate.of(2026, 12, 3), dezenformasyon)))
+        val (t, ayrinti) = plan.ogeler.filterIsInstance<Oge.Tablo>()
+        // EK-7/b sütunları + Maarif kılavuzu: tema ve alt hedef (EK 6 örnek planları)
+        assertEquals(listOf("TARİH", "TEMA / ALT HEDEF", "AMAÇ", "YAPILACAK ETKİNLİKLER"), t.basliklar)
         assertEquals(10, t.satirlar.size)
         assertEquals("Eylül", t.satirlar.first()[0])
-        assertTrue(t.satirlar[1][2].contains("Belirli gün ve haftalar:\n•") && t.satirlar[1][2].contains("• Cumhuriyet Bayramı (29 Ekim)"))
+        assertTrue(t.satirlar[1][3].contains("Belirli gün ve haftalar:\n•") && t.satirlar[1][3].contains("• Cumhuriyet Bayramı (29 Ekim)"))
+        assertTrue(t.satirlar[3][1], t.satirlar[3][1].startsWith("BİLİM\nB.")) // Aralık: doğrulama atölyesi
+        // Her etkinlik için tema, alt hedef, zamanlama, gerekli kaynaklar ve güvenlik önlemleri
+        assertEquals(listOf("ZAMANLAMA", "ETKİNLİK", "TEMA / ALT HEDEF", "GEREKLİ KAYNAKLAR", "GÜVENLİK ÖNLEMLERİ"), ayrinti.basliklar)
+        assertTrue(ayrinti.satirlar.all { r -> r.all { it.isNotBlank() } })
+        assertTrue(ayrinti.satirlar.none { "temsilcisinin" in it[1] || "EK-7/b" in it[1] }) // kulüp içi işler ayrıntıya girmez
+        val dez = ayrinti.satirlar.first { it[1].startsWith("Dezenformasyon") }
+        assertEquals("BİLİM\nB.4", dez[2])
+        assertTrue(dez[3].contains("internet bağlantısı") && dez[4].contains("filtreli internet"))
+        assertEquals("03.12.2026", dez[0]) // kayıtlı etkinliğin tarihi
+        val aile = ayrinti.satirlar.first { "aile büyüklerine" in it[1] }
+        assertTrue(aile[2].startsWith("DOĞA-ÇEVRE-\nTOPLUM\nDÇT.1") && aile[4].contains("veli izin belgesi (EK-5)"))
+        assertTrue(ayrinti.satirlar.first { it[1].startsWith("Görsel doğrulama") }[0] == "Aralık 2026")
+        assertTrue(plan.ogeler.filterIsInstance<Oge.Paragraf>().any { p -> p.metin.duzMetin.lines().any { it.startsWith("B.4 Öğrencilerin analitik") } })
+        assertTrue(plan.ogeler.filterIsInstance<Oge.Paragraf>().any { it.metin.duzMetin.startsWith("Protokol etkinlikleri:") })
         assertEquals("ÖRNEK SOSYAL BİLİMLER LİSESİ MÜDÜRLÜĞÜ", (plan.ogeler.first() as Oge.Baslik).ust)
         val imzalar = plan.ogeler.filterIsInstance<Oge.Imza>()
         assertEquals(listOf("Sosyal Etkinlikler Kurul Başkanı", "Danışman Öğretmen", "Danışman Öğretmen", "Öğrenci Kulübü Temsilcisi"),
