@@ -1,0 +1,2222 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 10,
+    "identityHash": "ec0b61674dae5a18604873b291627f97",
+    "entities": [
+      {
+        "tableName": "Profil",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `okulAdi` TEXT NOT NULL, `okulTuru` TEXT NOT NULL, `mudur` TEXT NOT NULL, `ogretmen` TEXT NOT NULL, `brans` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "okulAdi",
+            "columnName": "okulAdi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "okulTuru",
+            "columnName": "okulTuru",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mudur",
+            "columnName": "mudur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogretmen",
+            "columnName": "ogretmen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "brans",
+            "columnName": "brans",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "EgitimYili",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ad` TEXT NOT NULL, `baslangic` INTEGER NOT NULL, `bitis` INTEGER NOT NULL, `aktif` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ad",
+            "columnName": "ad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslangic",
+            "columnName": "baslangic",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bitis",
+            "columnName": "bitis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aktif",
+            "columnName": "aktif",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Tatil",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `ad` TEXT NOT NULL, `baslangic` INTEGER NOT NULL, `bitis` INTEGER NOT NULL, `ilkDersNo` INTEGER, FOREIGN KEY(`yilId`) REFERENCES `EgitimYili`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ad",
+            "columnName": "ad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslangic",
+            "columnName": "baslangic",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bitis",
+            "columnName": "bitis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ilkDersNo",
+            "columnName": "ilkDersNo",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Tatil_yilId",
+            "unique": false,
+            "columnNames": [
+              "yilId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Tatil_yilId` ON `${TABLE_NAME}` (`yilId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "EgitimYili",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "yilId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "DersSaati",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`yilId` INTEGER NOT NULL, `no` INTEGER NOT NULL, `baslangic` INTEGER NOT NULL, `bitis` INTEGER NOT NULL, PRIMARY KEY(`yilId`, `no`), FOREIGN KEY(`yilId`) REFERENCES `EgitimYili`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "no",
+            "columnName": "no",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslangic",
+            "columnName": "baslangic",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bitis",
+            "columnName": "bitis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "yilId",
+            "no"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": [
+          {
+            "table": "EgitimYili",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "yilId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Ders",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kod` TEXT NOT NULL, `ad` TEXT NOT NULL, `mufredat` TEXT NOT NULL, `kitap` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kod",
+            "columnName": "kod",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ad",
+            "columnName": "ad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mufredat",
+            "columnName": "mufredat",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kitap",
+            "columnName": "kitap",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Sinif",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ad` TEXT NOT NULL, `seviye` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ad",
+            "columnName": "ad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seviye",
+            "columnName": "seviye",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Sinif_ad",
+            "unique": true,
+            "columnNames": [
+              "ad"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_Sinif_ad` ON `${TABLE_NAME}` (`ad`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "YillikPlan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `dersId` INTEGER NOT NULL, `seviye` TEXT NOT NULL, `baslik` TEXT NOT NULL, `kaynak` TEXT NOT NULL, `haftalikSaat` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersId",
+            "columnName": "dersId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seviye",
+            "columnName": "seviye",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslik",
+            "columnName": "baslik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kaynak",
+            "columnName": "kaynak",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "haftalikSaat",
+            "columnName": "haftalikSaat",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_YillikPlan_yilId",
+            "unique": false,
+            "columnNames": [
+              "yilId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_YillikPlan_yilId` ON `${TABLE_NAME}` (`yilId`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "SinifDers",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `dersId` INTEGER NOT NULL, `yillikPlanId` INTEGER, `haftalikSaat` INTEGER NOT NULL, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`dersId`) REFERENCES `Ders`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifId",
+            "columnName": "sinifId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersId",
+            "columnName": "dersId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yillikPlanId",
+            "columnName": "yillikPlanId",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "haftalikSaat",
+            "columnName": "haftalikSaat",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_SinifDers_sinifId",
+            "unique": false,
+            "columnNames": [
+              "sinifId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SinifDers_sinifId` ON `${TABLE_NAME}` (`sinifId`)"
+          },
+          {
+            "name": "index_SinifDers_dersId",
+            "unique": false,
+            "columnNames": [
+              "dersId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SinifDers_dersId` ON `${TABLE_NAME}` (`dersId`)"
+          },
+          {
+            "name": "index_SinifDers_yillikPlanId",
+            "unique": false,
+            "columnNames": [
+              "yillikPlanId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SinifDers_yillikPlanId` ON `${TABLE_NAME}` (`yillikPlanId`)"
+          },
+          {
+            "name": "index_SinifDers_yilId_sinifId_dersId",
+            "unique": true,
+            "columnNames": [
+              "yilId",
+              "sinifId",
+              "dersId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_SinifDers_yilId_sinifId_dersId` ON `${TABLE_NAME}` (`yilId`, `sinifId`, `dersId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sinif",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "Ders",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "dersId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ProgramSurumu",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `belgeNo` TEXT NOT NULL, `baslangic` INTEGER NOT NULL, `tahmini` INTEGER NOT NULL, `not` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "belgeNo",
+            "columnName": "belgeNo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslangic",
+            "columnName": "baslangic",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tahmini",
+            "columnName": "tahmini",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "not",
+            "columnName": "not",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ProgramSurumu_yilId",
+            "unique": false,
+            "columnNames": [
+              "yilId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ProgramSurumu_yilId` ON `${TABLE_NAME}` (`yilId`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "ProgramHucresi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`surumId` INTEGER NOT NULL, `gun` INTEGER NOT NULL, `dersSaatiNo` INTEGER NOT NULL, `sinifDersId` INTEGER NOT NULL, PRIMARY KEY(`surumId`, `gun`, `dersSaatiNo`), FOREIGN KEY(`surumId`) REFERENCES `ProgramSurumu`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`sinifDersId`) REFERENCES `SinifDers`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "surumId",
+            "columnName": "surumId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gun",
+            "columnName": "gun",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersSaatiNo",
+            "columnName": "dersSaatiNo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifDersId",
+            "columnName": "sinifDersId",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "surumId",
+            "gun",
+            "dersSaatiNo"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ProgramHucresi_sinifDersId",
+            "unique": false,
+            "columnNames": [
+              "sinifDersId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ProgramHucresi_sinifDersId` ON `${TABLE_NAME}` (`sinifDersId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "ProgramSurumu",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "surumId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifDers",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifDersId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "PlanSatiri",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `planId` INTEGER NOT NULL, `sira` INTEGER NOT NULL, `haftaNo` INTEGER NOT NULL, `tarihAraligi` TEXT NOT NULL, `saat` INTEGER NOT NULL, `unite` TEXT NOT NULL, `konu` TEXT NOT NULL, `ciktiKodu` TEXT NOT NULL, `ciktiMetni` TEXT NOT NULL, `surecBilesenleri` TEXT NOT NULL, `olcme` TEXT NOT NULL, `sdb` TEXT NOT NULL, `degerler` TEXT NOT NULL, `okuryazarlik` TEXT NOT NULL, `belirliGunler` TEXT NOT NULL, `tatilMi` INTEGER NOT NULL, `yontem` TEXT NOT NULL DEFAULT '', `aracGerec` TEXT NOT NULL DEFAULT '', `farklilastirma` TEXT NOT NULL DEFAULT '', FOREIGN KEY(`planId`) REFERENCES `YillikPlan`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planId",
+            "columnName": "planId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sira",
+            "columnName": "sira",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "haftaNo",
+            "columnName": "haftaNo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarihAraligi",
+            "columnName": "tarihAraligi",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "saat",
+            "columnName": "saat",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unite",
+            "columnName": "unite",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "konu",
+            "columnName": "konu",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ciktiKodu",
+            "columnName": "ciktiKodu",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ciktiMetni",
+            "columnName": "ciktiMetni",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "surecBilesenleri",
+            "columnName": "surecBilesenleri",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "olcme",
+            "columnName": "olcme",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sdb",
+            "columnName": "sdb",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "degerler",
+            "columnName": "degerler",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "okuryazarlik",
+            "columnName": "okuryazarlik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "belirliGunler",
+            "columnName": "belirliGunler",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tatilMi",
+            "columnName": "tatilMi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yontem",
+            "columnName": "yontem",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "aracGerec",
+            "columnName": "aracGerec",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "farklilastirma",
+            "columnName": "farklilastirma",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_PlanSatiri_planId",
+            "unique": false,
+            "columnNames": [
+              "planId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_PlanSatiri_planId` ON `${TABLE_NAME}` (`planId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "YillikPlan",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "planId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "DersOturumu",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tarih` INTEGER NOT NULL, `dersSaatiNo` INTEGER NOT NULL, `sinifDersId` INTEGER NOT NULL, `planSatiriId` INTEGER, `durum` TEXT NOT NULL, `defterYazildi` INTEGER NOT NULL, `not` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersSaatiNo",
+            "columnName": "dersSaatiNo",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifDersId",
+            "columnName": "sinifDersId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planSatiriId",
+            "columnName": "planSatiriId",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "durum",
+            "columnName": "durum",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "defterYazildi",
+            "columnName": "defterYazildi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "not",
+            "columnName": "not",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_DersOturumu_tarih_dersSaatiNo",
+            "unique": true,
+            "columnNames": [
+              "tarih",
+              "dersSaatiNo"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_DersOturumu_tarih_dersSaatiNo` ON `${TABLE_NAME}` (`tarih`, `dersSaatiNo`)"
+          },
+          {
+            "name": "index_DersOturumu_sinifDersId",
+            "unique": false,
+            "columnNames": [
+              "sinifDersId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_DersOturumu_sinifDersId` ON `${TABLE_NAME}` (`sinifDersId`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "GunlukPlan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tarih` INTEGER NOT NULL, `sinifDersId` INTEGER NOT NULL, `dersSaatleri` TEXT NOT NULL, `icerikJson` TEXT NOT NULL, `durum` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifDersId",
+            "columnName": "sinifDersId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersSaatleri",
+            "columnName": "dersSaatleri",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "icerikJson",
+            "columnName": "icerikJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durum",
+            "columnName": "durum",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "NobetDuzeni",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `gun` INTEGER NOT NULL, `yerler` TEXT NOT NULL, `baslangicTarihi` INTEGER NOT NULL, `baslangicYerIndeksi` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gun",
+            "columnName": "gun",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yerler",
+            "columnName": "yerler",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslangicTarihi",
+            "columnName": "baslangicTarihi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslangicYerIndeksi",
+            "columnName": "baslangicYerIndeksi",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_NobetDuzeni_yilId",
+            "unique": true,
+            "columnNames": [
+              "yilId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_NobetDuzeni_yilId` ON `${TABLE_NAME}` (`yilId`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "NobetIstisna",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tarih` INTEGER NOT NULL, `yer` TEXT, PRIMARY KEY(`tarih`))",
+        "fields": [
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yer",
+            "columnName": "yer",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tarih"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "PansiyonNobeti",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tarih` INTEGER NOT NULL, `gorev` TEXT NOT NULL, `birlikte` TEXT NOT NULL, `kaynak` TEXT NOT NULL, PRIMARY KEY(`tarih`))",
+        "fields": [
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gorev",
+            "columnName": "gorev",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "birlikte",
+            "columnName": "birlikte",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kaynak",
+            "columnName": "kaynak",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tarih"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Kulup",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `ad` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ad",
+            "columnName": "ad",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Kulup_yilId",
+            "unique": false,
+            "columnNames": [
+              "yilId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Kulup_yilId` ON `${TABLE_NAME}` (`yilId`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "KulupOgretmeni",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kulupId` INTEGER NOT NULL, `adSoyad` TEXT NOT NULL, `ben` INTEGER NOT NULL, FOREIGN KEY(`kulupId`) REFERENCES `Kulup`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kulupId",
+            "columnName": "kulupId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "adSoyad",
+            "columnName": "adSoyad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ben",
+            "columnName": "ben",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_KulupOgretmeni_kulupId",
+            "unique": false,
+            "columnNames": [
+              "kulupId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_KulupOgretmeni_kulupId` ON `${TABLE_NAME}` (`kulupId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Kulup",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "kulupId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "KulupOgrencisi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kulupId` INTEGER NOT NULL, `okulNo` TEXT NOT NULL, `adSoyad` TEXT NOT NULL, `sinif` TEXT NOT NULL, `gorev` TEXT, FOREIGN KEY(`kulupId`) REFERENCES `Kulup`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kulupId",
+            "columnName": "kulupId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "okulNo",
+            "columnName": "okulNo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "adSoyad",
+            "columnName": "adSoyad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinif",
+            "columnName": "sinif",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gorev",
+            "columnName": "gorev",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_KulupOgrencisi_kulupId",
+            "unique": false,
+            "columnNames": [
+              "kulupId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_KulupOgrencisi_kulupId` ON `${TABLE_NAME}` (`kulupId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Kulup",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "kulupId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "KulupPlanSatiri",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kulupId` INTEGER NOT NULL, `ay` INTEGER NOT NULL, `hafta` INTEGER, `etkinlik` TEXT NOT NULL, `hedef` TEXT NOT NULL, `yontem` TEXT NOT NULL, `sorumlu` TEXT NOT NULL, `belirliGun` TEXT NOT NULL, FOREIGN KEY(`kulupId`) REFERENCES `Kulup`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kulupId",
+            "columnName": "kulupId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ay",
+            "columnName": "ay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hafta",
+            "columnName": "hafta",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "etkinlik",
+            "columnName": "etkinlik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hedef",
+            "columnName": "hedef",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yontem",
+            "columnName": "yontem",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sorumlu",
+            "columnName": "sorumlu",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "belirliGun",
+            "columnName": "belirliGun",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_KulupPlanSatiri_kulupId",
+            "unique": false,
+            "columnNames": [
+              "kulupId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_KulupPlanSatiri_kulupId` ON `${TABLE_NAME}` (`kulupId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Kulup",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "kulupId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "KulupEtkinlik",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kulupId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `baslik` TEXT NOT NULL, `aciklama` TEXT NOT NULL, `katilimciSayisi` INTEGER NOT NULL, `toplumHizmetiSaati` INTEGER NOT NULL, `fotoUriler` TEXT NOT NULL, `planSatiriId` INTEGER, FOREIGN KEY(`kulupId`) REFERENCES `Kulup`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kulupId",
+            "columnName": "kulupId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslik",
+            "columnName": "baslik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aciklama",
+            "columnName": "aciklama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "katilimciSayisi",
+            "columnName": "katilimciSayisi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "toplumHizmetiSaati",
+            "columnName": "toplumHizmetiSaati",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotoUriler",
+            "columnName": "fotoUriler",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "planSatiriId",
+            "columnName": "planSatiriId",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_KulupEtkinlik_kulupId",
+            "unique": false,
+            "columnNames": [
+              "kulupId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_KulupEtkinlik_kulupId` ON `${TABLE_NAME}` (`kulupId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Kulup",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "kulupId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Belge",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tur` TEXT NOT NULL, `baslik` TEXT NOT NULL, `tarih` INTEGER NOT NULL, `dosyaAdi` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tur",
+            "columnName": "tur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "baslik",
+            "columnName": "baslik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dosyaAdi",
+            "columnName": "dosyaAdi",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Ayar",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`anahtar` TEXT NOT NULL, `deger` TEXT NOT NULL, PRIMARY KEY(`anahtar`))",
+        "fields": [
+          {
+            "fieldPath": "anahtar",
+            "columnName": "anahtar",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deger",
+            "columnName": "deger",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "anahtar"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "SinifOgrencisi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sinifId` INTEGER NOT NULL, `okulNo` TEXT NOT NULL, `adSoyad` TEXT NOT NULL, `tahtaBaslangic` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifId",
+            "columnName": "sinifId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "okulNo",
+            "columnName": "okulNo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "adSoyad",
+            "columnName": "adSoyad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tahtaBaslangic",
+            "columnName": "tahtaBaslangic",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_SinifOgrencisi_sinifId",
+            "unique": false,
+            "columnNames": [
+              "sinifId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_SinifOgrencisi_sinifId` ON `${TABLE_NAME}` (`sinifId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sinif",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Odev",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `icerik` TEXT NOT NULL, `verilis` INTEGER NOT NULL, `verilisDersNo` INTEGER, `teslim` INTEGER NOT NULL, `teslimDersNo` INTEGER, `tur` TEXT NOT NULL DEFAULT 'EV', FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifId",
+            "columnName": "sinifId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "icerik",
+            "columnName": "icerik",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verilis",
+            "columnName": "verilis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verilisDersNo",
+            "columnName": "verilisDersNo",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "teslim",
+            "columnName": "teslim",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teslimDersNo",
+            "columnName": "teslimDersNo",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tur",
+            "columnName": "tur",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'EV'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_Odev_sinifId",
+            "unique": false,
+            "columnNames": [
+              "sinifId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Odev_sinifId` ON `${TABLE_NAME}` (`sinifId`)"
+          },
+          {
+            "name": "index_Odev_teslim",
+            "unique": false,
+            "columnNames": [
+              "teslim"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_Odev_teslim` ON `${TABLE_NAME}` (`teslim`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sinif",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "OdevKontrolu",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`odevId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `durum` TEXT NOT NULL, PRIMARY KEY(`odevId`, `ogrenciId`), FOREIGN KEY(`odevId`) REFERENCES `Odev`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "odevId",
+            "columnName": "odevId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogrenciId",
+            "columnName": "ogrenciId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durum",
+            "columnName": "durum",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "odevId",
+            "ogrenciId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_OdevKontrolu_ogrenciId",
+            "unique": false,
+            "columnNames": [
+              "ogrenciId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_OdevKontrolu_ogrenciId` ON `${TABLE_NAME}` (`ogrenciId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Odev",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "odevId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifOgrencisi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ogrenciId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "KitapKontrolu",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `dersNo` INTEGER, `not` TEXT NOT NULL, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifId",
+            "columnName": "sinifId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersNo",
+            "columnName": "dersNo",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "not",
+            "columnName": "not",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_KitapKontrolu_sinifId",
+            "unique": false,
+            "columnNames": [
+              "sinifId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_KitapKontrolu_sinifId` ON `${TABLE_NAME}` (`sinifId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sinif",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "KitapKontrolKaydi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kontrolId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `durum` TEXT NOT NULL, PRIMARY KEY(`kontrolId`, `ogrenciId`), FOREIGN KEY(`kontrolId`) REFERENCES `KitapKontrolu`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "kontrolId",
+            "columnName": "kontrolId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogrenciId",
+            "columnName": "ogrenciId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durum",
+            "columnName": "durum",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "kontrolId",
+            "ogrenciId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_KitapKontrolKaydi_ogrenciId",
+            "unique": false,
+            "columnNames": [
+              "ogrenciId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_KitapKontrolKaydi_ogrenciId` ON `${TABLE_NAME}` (`ogrenciId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "KitapKontrolu",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "kontrolId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifOgrencisi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ogrenciId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "DavranisKaydi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `dersNo` INTEGER, `tur` TEXT NOT NULL, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifId",
+            "columnName": "sinifId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogrenciId",
+            "columnName": "ogrenciId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersNo",
+            "columnName": "dersNo",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tur",
+            "columnName": "tur",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_DavranisKaydi_sinifId_tarih",
+            "unique": false,
+            "columnNames": [
+              "sinifId",
+              "tarih"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_DavranisKaydi_sinifId_tarih` ON `${TABLE_NAME}` (`sinifId`, `tarih`)"
+          },
+          {
+            "name": "index_DavranisKaydi_ogrenciId",
+            "unique": false,
+            "columnNames": [
+              "ogrenciId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_DavranisKaydi_ogrenciId` ON `${TABLE_NAME}` (`ogrenciId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sinif",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifOgrencisi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ogrenciId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "OdevAtamasi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`odevId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `konu` TEXT NOT NULL, PRIMARY KEY(`odevId`, `ogrenciId`), FOREIGN KEY(`odevId`) REFERENCES `Odev`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "odevId",
+            "columnName": "odevId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogrenciId",
+            "columnName": "ogrenciId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "konu",
+            "columnName": "konu",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "odevId",
+            "ogrenciId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_OdevAtamasi_ogrenciId",
+            "unique": false,
+            "columnNames": [
+              "ogrenciId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_OdevAtamasi_ogrenciId` ON `${TABLE_NAME}` (`ogrenciId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Odev",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "odevId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifOgrencisi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ogrenciId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "TahtaKaydi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `dersNo` INTEGER, `sonuc` TEXT, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yilId",
+            "columnName": "yilId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sinifId",
+            "columnName": "sinifId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogrenciId",
+            "columnName": "ogrenciId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarih",
+            "columnName": "tarih",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dersNo",
+            "columnName": "dersNo",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "sonuc",
+            "columnName": "sonuc",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_TahtaKaydi_sinifId_tarih",
+            "unique": false,
+            "columnNames": [
+              "sinifId",
+              "tarih"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_TahtaKaydi_sinifId_tarih` ON `${TABLE_NAME}` (`sinifId`, `tarih`)"
+          },
+          {
+            "name": "index_TahtaKaydi_ogrenciId",
+            "unique": false,
+            "columnNames": [
+              "ogrenciId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_TahtaKaydi_ogrenciId` ON `${TABLE_NAME}` (`ogrenciId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Sinif",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sinifId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifOgrencisi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ogrenciId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ProjeKonusu",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `seviye` TEXT NOT NULL, `ad` TEXT NOT NULL, `aciklama` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seviye",
+            "columnName": "seviye",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ad",
+            "columnName": "ad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aciklama",
+            "columnName": "aciklama",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ProjeKonusu_seviye",
+            "unique": false,
+            "columnNames": [
+              "seviye"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ProjeKonusu_seviye` ON `${TABLE_NAME}` (`seviye`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "ProjeDegerlendirmesi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`odevId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `duzeyler` TEXT NOT NULL, `yorum` TEXT NOT NULL, PRIMARY KEY(`odevId`, `ogrenciId`), FOREIGN KEY(`odevId`) REFERENCES `Odev`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "odevId",
+            "columnName": "odevId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ogrenciId",
+            "columnName": "ogrenciId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duzeyler",
+            "columnName": "duzeyler",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "yorum",
+            "columnName": "yorum",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "odevId",
+            "ogrenciId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ProjeDegerlendirmesi_ogrenciId",
+            "unique": false,
+            "columnNames": [
+              "ogrenciId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ProjeDegerlendirmesi_ogrenciId` ON `${TABLE_NAME}` (`ogrenciId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "Odev",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "odevId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "SinifOgrencisi",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ogrenciId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ec0b61674dae5a18604873b291627f97')"
+    ]
+  }
+}

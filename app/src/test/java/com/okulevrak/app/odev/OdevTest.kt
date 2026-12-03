@@ -155,13 +155,14 @@ class OdevTest {
         }
         val ogr = dao.ogrencileriGetir(sinif).sortedBy { it.okulNo }
         val v = depo.yilVerisi.first()!!
-        // Varsayılan teslim: ev ödevi bir sonraki ders, performans ~2 hafta, proje ~4 hafta sonra
+        // Varsayılan teslim: ev ödevi bir sonraki ders, performans ~2 hafta, proje 15 Nisan haftası
         val ev = OdevTakvimi.varsayilanTeslim(v, sinif, carsamba, com.okulevrak.app.data.model.OdevTuru.EV)!!
         val perf = OdevTakvimi.varsayilanTeslim(v, sinif, carsamba, com.okulevrak.app.data.model.OdevTuru.PERFORMANS)!!
         val proje = OdevTakvimi.varsayilanTeslim(v, sinif, carsamba, com.okulevrak.app.data.model.OdevTuru.PROJE)!!
         assertTrue(ev.tarih < perf.tarih && perf.tarih < proje.tarih)
         assertTrue(!perf.tarih.isBefore(carsamba.plusDays(14)))
-        assertTrue(!proje.tarih.isBefore(carsamba.plusDays(28)))
+        // Proje: 15 Nisan 2027'yi (Perşembe) içine alan haftanın (12–18 Nisan) son ders günü
+        assertTrue(proje.tarih in LocalDate.of(2027, 4, 12)..LocalDate.of(2027, 4, 18))
 
         val id = dao.odevKaydet(Odev(yilId = yil.id, sinifId = sinif, icerik = "Enerji projesi", verilis = carsamba, teslim = proje.tarih,
             tur = com.okulevrak.app.data.model.OdevTuru.PROJE))

@@ -128,6 +128,7 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
         }
         paket.pansiyonListeleri.forEach { PansiyonKayit.listeyiUygula(db, it) }
         com.okulevrak.app.domain.SinifOgrencileri.ekle(db, paket.sinifOgrencileri)
+        com.okulevrak.app.domain.ProjeKonulari.ekle(db, paket.projeKonulari)
         paket.ayarlar.forEach { (anahtar, deger) -> db.ayarDao().kaydet(Ayar(anahtar, deger)) }
         yilId
     }

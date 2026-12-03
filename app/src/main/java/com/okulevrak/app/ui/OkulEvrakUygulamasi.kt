@@ -195,7 +195,15 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                 }
                 composable("odev/kontrol/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
                     val id = e.arguments!!.getLong("id")
-                    OdevKontrolEkrani(odevId = id, onGeri = { nav.popBackStack() }, onDuzenle = { sinifId -> nav.navigate("odev/ver/$sinifId?odev=$id") })
+                    OdevKontrolEkrani(odevId = id, onGeri = { nav.popBackStack() }, onDuzenle = { sinifId -> nav.navigate("odev/ver/$sinifId?odev=$id") },
+                        onOlcek = { ogr -> nav.navigate("odev/olcek/$id?ogrenci=${ogr ?: -1L}") })
+                }
+                composable("odev/olcek/{id}?ogrenci={ogrenci}", arguments = listOf(
+                    navArgument("id") { type = NavType.LongType },
+                    navArgument("ogrenci") { type = NavType.LongType; defaultValue = -1L },
+                )) { e ->
+                    com.okulevrak.app.ui.screens.odev.ProjeOlcekBelgeEkrani(e.arguments!!.getLong("id"),
+                        e.arguments!!.getLong("ogrenci").takeIf { it > 0 }, onGeri = { nav.popBackStack() })
                 }
                 composable("odev/kitap/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
                     KitapKontrolEkrani(kontrolId = e.arguments!!.getLong("id"), onGeri = { nav.popBackStack() })

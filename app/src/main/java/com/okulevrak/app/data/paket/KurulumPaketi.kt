@@ -40,7 +40,10 @@ data class KurulumPaketi(
     val ayarlar: Map<String, String> = emptyMap(),
     /** Sınıf listeleri (ödev, kitap ve ders içi listeler için); `sinif` alanına göre sınıflara dağıtılır. */
     val sinifOgrencileri: List<OgrenciBilgisi> = emptyList(),
+    /** Proje ödevi konuları (zümre tutanağı, program ve ders kitabından), düzeye göre. */
+    val projeKonulari: List<ProjeKonusuBilgisi> = emptyList(),
 ) {
+    data class ProjeKonusuBilgisi(val seviye: Seviye, val ad: String, val aciklama: String = "")
     data class ProfilBilgisi(val okulAdi: String, val okulTuru: OkulTuru, val mudur: String, val ogretmen: String, val brans: String)
     data class YilBilgisi(val ad: String, val baslangic: LocalDate, val bitis: LocalDate)
     data class TatilBilgisi(val ad: String, val baslangic: LocalDate, val bitis: LocalDate, val ilkDersNo: Int?)
@@ -254,6 +257,9 @@ data class KurulumPaketi(
                 programlar, nobet, kulupler, yillikPlanlar, pansiyonListeleri, ayarlar,
                 kok.dizi("sinifOgrencileri").nesneler().map {
                     OgrenciBilgisi(it.optString("okulNo").trim(), it.metin("adSoyad"), it.metin("sinif").trim(), null)
+                },
+                kok.dizi("projeKonulari").nesneler().map {
+                    ProjeKonusuBilgisi(enumDegeri(it.metin("seviye"), "seviye"), it.metin("ad"), it.optString("aciklama").trim())
                 })
         }
 

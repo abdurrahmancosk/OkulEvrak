@@ -36,13 +36,33 @@ object OdevTakvimi {
     }
 
     /**
-     * Varsayılan teslim günü: ev ödevi sınıfın bir sonraki dersi; performans ödevi yaklaşık iki hafta, proje ödevi
-     * yaklaşık dört hafta sonraki ilk ders (öğretmen değiştirebilir).
+     * Varsayılan teslim günü: ev ödevi sınıfın bir sonraki dersi; performans ödevi yaklaşık iki hafta sonraki ilk
+     * ders; proje ödevi 15 Nisan'ı içine alan haftanın son dersi (öğretmen değiştirebilir).
      */
     fun varsayilanTeslim(v: YilVerisi, sinifId: Long, verilis: LocalDate, tur: OdevTuru): SinifDersi? = when (tur) {
         OdevTuru.EV -> sonrakiDers(v, sinifId, verilis)
         OdevTuru.PERFORMANS -> sonrakiDers(v, sinifId, verilis.plusDays(13)) ?: sonrakiDers(v, sinifId, verilis)
-        OdevTuru.PROJE -> sonrakiDers(v, sinifId, verilis.plusDays(27)) ?: sonrakiDers(v, sinifId, verilis)
+        OdevTuru.PROJE -> projeTeslimi(v, sinifId, verilis)
+    }
+
+    /** Proje ödevlerinin son teslim haftası: 15 Nisan'ı içine alan hafta (Pazartesi–Pazar). */
+    fun projeTeslimHaftasi(verilis: LocalDate): ClosedRange<LocalDate> {
+        val yil = if (verilis.monthValue >= 9) verilis.year + 1 else verilis.year
+        val nisan = LocalDate.of(yil, 4, 15)
+        val pazartesi = nisan.minusDays((nisan.dayOfWeek.value - 1).toLong())
+        return pazartesi..pazartesi.plusDays(6)
+    }
+
+    /** Proje teslimi: o haftadaki sınıfın son ders günü (ilk dersi); haftada ders yoksa sonraki ilk ders. */
+    fun projeTeslimi(v: YilVerisi, sinifId: Long, verilis: LocalDate): SinifDersi? {
+        val hafta = projeTeslimHaftasi(verilis)
+        if (verilis.isAfter(hafta.endInclusive)) return sonrakiDers(v, sinifId, verilis)
+        var t = hafta.endInclusive
+        while (!t.isBefore(hafta.start)) {
+            if (!t.isBefore(verilis)) gununDersleri(v, sinifId, t).firstOrNull()?.let { return SinifDersi(t, it) }
+            t = t.minusDays(1)
+        }
+        return sonrakiDers(v, sinifId, hafta.endInclusive)
     }
 
     /** Ödevden sorumlu öğrenciler: ataması yoksa bütün sınıf, varsa yalnızca atananlar. */

@@ -401,6 +401,29 @@ enum class OdevTuru { EV, PERFORMANS, PROJE }
 )
 data class OdevAtamasi(val odevId: Long, val ogrenciId: Long, val konu: String = "")
 
+/** Proje ödevi konusu (zümre tutanağı, program ve ders kitabından; düzeye göre). Öğretmen ekleyip silebilir. */
+@Entity(indices = [Index("seviye")])
+data class ProjeKonusu(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val seviye: Seviye,
+    val ad: String,
+    val aciklama: String = "",
+)
+
+/**
+ * Bir proje ödevinde öğrencinin ölçek değerlendirmesi: [duzeyler] ölçütlerin düzeyleri, virgülle ayrılmış
+ * (0 yapılmadı, 1 geliştirilmeli, 2 orta, 3 iyi, 4 çok iyi); bkz. ProjeOlcegi.
+ */
+@Entity(
+    primaryKeys = ["odevId", "ogrenciId"],
+    foreignKeys = [
+        ForeignKey(Odev::class, ["id"], ["odevId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("ogrenciId")],
+)
+data class ProjeDegerlendirmesi(val odevId: Long, val ogrenciId: Long, val duzeyler: String, val yorum: String = "")
+
 enum class OdevDurumu { YAPTI, YARIM, YAPMADI, KONTROLDE_YOK, VERILISTE_YOK }
 
 @Entity(

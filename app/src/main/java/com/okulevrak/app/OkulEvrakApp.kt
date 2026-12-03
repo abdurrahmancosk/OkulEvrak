@@ -105,6 +105,14 @@ class OkulEvrakApp : Application() {
                 tercihler.edit().putBoolean(anahtar, true).apply()
             }
         }
+        // Proje ödevi konuları: bir kez eklenir (aynı düzey ve adda olanlar atlanır)
+        if (paket.projeKonulari.isNotEmpty()) {
+            val anahtar = "gomuluProjeKonulari_" + paket.projeKonulari.hashCode().toUInt().toString(16)
+            if (!tercihler.getBoolean(anahtar, false)) {
+                com.okulevrak.app.domain.ProjeKonulari.ekle(veritabani, paket.projeKonulari)
+                tercihler.edit().putBoolean(anahtar, true).apply()
+            }
+        }
         for ((ad, deger) in paket.ayarlar) {
             val anahtar = "gomuluAyar_" + "$ad=$deger".hashCode().toUInt().toString(16)
             if (tercihler.getBoolean(anahtar, false)) continue

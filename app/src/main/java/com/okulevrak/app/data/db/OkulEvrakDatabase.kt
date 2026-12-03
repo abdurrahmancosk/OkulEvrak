@@ -20,7 +20,7 @@ import com.okulevrak.app.data.model.*
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
         SinifOgrencisi::class, Odev::class, OdevKontrolu::class, KitapKontrolu::class, KitapKontrolKaydi::class,
-        DavranisKaydi::class, OdevAtamasi::class, TahtaKaydi::class,
+        DavranisKaydi::class, OdevAtamasi::class, TahtaKaydi::class, ProjeKonusu::class, ProjeDegerlendirmesi::class,
     ],
     version = OkulEvrakDatabase.SURUM,
     exportSchema = true,
@@ -43,7 +43,7 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun odevDao(): OdevDao
 
     companion object {
-        const val SURUM = 9
+        const val SURUM = 10
 
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
         val GOC_2_3 = object : Migration(2, 3) {
@@ -122,7 +122,18 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7, GOC_7_8, GOC_8_9)
+        val GOC_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "CREATE TABLE IF NOT EXISTS `ProjeKonusu` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `seviye` TEXT NOT NULL, `ad` TEXT NOT NULL, `aciklama` TEXT NOT NULL)",
+                    "CREATE INDEX IF NOT EXISTS `index_ProjeKonusu_seviye` ON `ProjeKonusu` (`seviye`)",
+                    "CREATE TABLE IF NOT EXISTS `ProjeDegerlendirmesi` (`odevId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `duzeyler` TEXT NOT NULL, `yorum` TEXT NOT NULL, PRIMARY KEY(`odevId`, `ogrenciId`), FOREIGN KEY(`odevId`) REFERENCES `Odev`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_ProjeDegerlendirmesi_ogrenciId` ON `ProjeDegerlendirmesi` (`ogrenciId`)",
+                ).forEach(db::execSQL)
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7, GOC_7_8, GOC_8_9, GOC_9_10)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

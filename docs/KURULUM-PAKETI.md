@@ -37,3 +37,7 @@ Uygulamaya gömülü MEB planları: `app/src/main/assets/planlar/katalog.json` (
 Bir derste gösterilecek öğrenme çıktısı **haftaya bağlıdır**: sınıfın o okul haftasındaki dersleri sırayla sayılır ve haftanın plan satırları ders saatlerine göre dağıtılır (ör. 4 saat 9.2.2 + 2 saat 9.2.3). Tatile denk gelen dersler sayılmaz. Sınıfın o hafta plandakinden fazla dersi varsa fazlası haftanın son satırını, az dersi varsa ilk satırları alır.
 
 Aynı eğitim yılı uygulamada zaten varsa, o yılın tatil, ders saati, sınıf-ders, program, nöbet ve kulüp bilgileri paketteki hâliyle değiştirilir.
+
+## Proje ödevi konuları
+
+`projeKonulari[]` (`seviye`: HZ/S9/S10/S11/S12, `ad`, `aciklama`): ödev verirken proje konusu seçilirken sunulan liste. Kişisel pakete okulun zümre tutanağındaki konular, hazırlık için program ve ders kitabından belirlenen konular yazılır; her liste bir kez eklenir, öğretmenin telefonda eklediği/sildiği konulara dokunulmaz. Tutanak okul belgesi olduğundan konu listesi herkese açık depoya konmaz.

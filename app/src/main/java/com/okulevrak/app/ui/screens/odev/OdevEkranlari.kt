@@ -74,6 +74,7 @@ import com.okulevrak.app.data.model.OdevDurumu
 import com.okulevrak.app.data.model.OdevAtamasi
 import com.okulevrak.app.data.model.OdevKontrolu
 import com.okulevrak.app.data.model.OdevTuru
+import com.okulevrak.app.data.model.ProjeDegerlendirmesi
 import com.okulevrak.app.domain.OdevTakvimi.ad
 import com.okulevrak.app.domain.OdevTakvimi.kisa
 import com.okulevrak.app.data.model.Sinif
@@ -581,7 +582,7 @@ private fun YapistirmaDialog(onOku: (String) -> Unit, onKapat: () -> Unit) {
 // =====================================================================================================================
 
 @Composable
-fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Long) -> Unit) {
+fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Long) -> Unit, onOlcek: (ogrenciId: Long?) -> Unit = {}) {
     val depo = LocalDepo.current
     val dao = depo.db.odevDao()
     val baglam = LocalContext.current
@@ -597,6 +598,9 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
     val durum = kontroller.associate { it.ogrenciId to it.durum }
     val sorumlu = OdevTakvimi.sorumlular(ogrenciler, atamalar)
     val konular = atamalar.associate { it.ogrenciId to it.konu }
+    val degerlendirmeler by remember { dao.projeDegerlendirmeleri(odevId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val puanlar = degerlendirmeler.associate { it.ogrenciId to it }
+    var olcekOgrenci by remember { mutableStateOf<SinifOgrencisi?>(null) }
 
     EkranIskeleti(
         baslik = (o?.tur?.takeIf { it != OdevTuru.EV }?.ad ?: "Ödev kontrolü") + (o?.let { s -> siniflar.firstOrNull { it.id == s.sinifId }?.ad?.let { " · $it" } } ?: ""),
@@ -620,6 +624,13 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
                     Text(o.icerik, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text("Verildi: ${Bicim.tarihGunlu(o.verilis)}" + (o.verilisDersNo?.let { " · $it. ders" } ?: ""), style = MaterialTheme.typography.bodySmall)
                     Text("Teslim: ${Bicim.tarihGunlu(o.teslim)}" + (o.teslimDersNo?.let { " · $it. ders" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                    if (o.tur == OdevTuru.PROJE) {
+                        Text("Sonuç en geç ${Bicim.tarihGunlu(com.okulevrak.app.domain.ProjeOlcegi.duyuruSonGunu(o.teslim))} tarihine kadar öğrenciye duyurulur ve e-Okul'a işlenir (teslimden sonraki 10 işgünü).",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (o.tur == OdevTuru.PROJE) {
+                    TextButton(onClick = { onOlcek(null) }) { Text("Boş ölçek formunu göster / yazdır") }
                 }
                 Spacer(Modifier.height(10.dp))
                 Ozet(OdevDurumu.entries.map { d -> d to kontroller.count { it.durum == d } }, sorumlu.count { it.id !in durum },
@@ -638,15 +649,39 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
                 HorizontalDivider(Modifier.padding(top = 8.dp))
             }
             itemsIndexed(sirali, key = { _, s -> s.id }) { i, s ->
-                OgrenciSatiri(i + 1, s, OdevDurumu.entries, durum[s.id], ::odevSecenekMetni, { renk(it) },
-                    alt = konular[s.id]?.takeIf { it.isNotBlank() }?.let { "Konu: $it" }) { yeni ->
+                val dg = puanlar[s.id]
+                val alt = listOfNotNull(
+                    konular[s.id]?.takeIf { it.isNotBlank() }?.let { "Konu: $it" },
+                    dg?.let { "Puan: " + com.okulevrak.app.domain.ProjeOlcegi.ozet(com.okulevrak.app.domain.ProjeOlcegi.puan(com.okulevrak.app.domain.ProjeOlcegi.duzeyleriOku(it.duzeyler))) },
+                    if (o.tur == OdevTuru.PROJE && durum[s.id] == OdevDurumu.YAPMADI && dg == null) "Teslim etmedi: özürsüzse puanlanmaz, e-Okul'a “G” yazılır" else null,
+                ).joinToString("\n").ifBlank { null }
+                OgrenciSatiri(i + 1, s, OdevDurumu.entries, durum[s.id], ::odevSecenekMetni, { renk(it) }, alt = alt) { yeni ->
                     kapsam.launch {
                         if (yeni == null) dao.odevKontroluSil(odevId, s.id) else dao.odevKontroluKaydet(OdevKontrolu(odevId, s.id, yeni))
+                    }
+                }
+                if (o.tur == OdevTuru.PROJE) {
+                    TextButton(onClick = { olcekOgrenci = s }, modifier = Modifier.padding(start = 40.dp)) {
+                        Text(if (dg == null) "Ölçekle değerlendir" else "Değerlendirmeyi düzenle")
                     }
                 }
                 HorizontalDivider()
             }
         }
+    }
+    olcekOgrenci?.let { ogr ->
+        ProjeOlcekDialog(adi(ogr), konular[ogr.id]?.takeIf { it.isNotBlank() }, puanlar[ogr.id],
+            onKaydet = { d, y ->
+                kapsam.launch {
+                    dao.projeDegerlendirmesiKaydet(ProjeDegerlendirmesi(odevId, ogr.id, com.okulevrak.app.domain.ProjeOlcegi.duzeyleriYaz(d), y))
+                    // Ölçekle puanlanan proje teslim edilmiş sayılır
+                    if (durum[ogr.id] == null || durum[ogr.id] == OdevDurumu.YAPMADI) dao.odevKontroluKaydet(OdevKontrolu(odevId, ogr.id, OdevDurumu.YAPTI))
+                }
+                olcekOgrenci = null
+            },
+            onSil = { kapsam.launch { dao.projeDegerlendirmesiSil(odevId, ogr.id) }; olcekOgrenci = null },
+            onYazdir = { onOlcek(ogr.id); olcekOgrenci = null },
+            onKapat = { olcekOgrenci = null })
     }
     if (sil) OnayDialog("Ödevi sil", "Ödev ve kontrol listesindeki bütün işaretler silinecek.", onOnay = {
         kapsam.launch {
@@ -757,6 +792,11 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
     var teslimElle by remember { mutableStateOf(false) }
     var mevcut by remember { mutableStateOf<Odev?>(null) }
     var sec by remember { mutableStateOf<String?>(null) }
+    val seviye = siniflar.firstOrNull { it.id == sinifId }?.seviye
+    /** Proje konusu seçilecek öğrenciler (tek öğrenci ya da seçililerin hepsi). */
+    var konuHedef by remember { mutableStateOf<List<Long>?>(null) }
+    val konuListesi by remember(seviye) { seviye?.let { dao.projeKonulari(it) } ?: flowOf(emptyList()) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
 
     LaunchedEffect(odevId) {
         if (odevId != null) {
@@ -816,7 +856,9 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
                 FilterChip(selected = bireysel, onClick = { secilenlere = true }, label = { Text("Seçilen öğrenciler" + if (secili.isNotEmpty()) " (${secili.size})" else "") })
             }
             if (tur == OdevTuru.PROJE) {
-                Text("Proje ödevi her öğrenciye verilmez: projeyi alan öğrencileri seçin, isterseniz her birine konusunu yazın.",
+                Text("Proje ödevi her öğrenciye verilmez: projeyi alan öğrencileri seçin, her birine konusunu listeden seçin ya da yazın.",
+                    style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text("Son teslim: 15 Nisan'ı içine alan hafta (isterseniz yukarıdan değiştirebilirsiniz).",
                     style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
             if (bireysel) {
@@ -827,6 +869,16 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
                         TextButton(onClick = { ogrenciler.forEach { o -> if (o.id !in secili) secili[o.id] = "" } }) { Text("Hepsini seç") }
                         TextButton(onClick = { secili.clear() }, enabled = secili.isNotEmpty()) { Text("Seçimi temizle") }
                     }
+                    if (tur == OdevTuru.PROJE && seviye != null) {
+                        TextButton(onClick = { konuHedef = secili.keys.toList() }, enabled = secili.isNotEmpty()) {
+                            Text("Seçili ${secili.size} öğrenciye aynı konuyu ver")
+                        }
+                        val tekrar = secili.values.filter { it.isNotBlank() }.groupingBy { it }.eachCount().filter { it.value > 1 }
+                        if (tekrar.isNotEmpty()) {
+                            Text("Aynı konu birden fazla öğrenciye verilmiş: " + tekrar.entries.joinToString("; ") { "“${it.key}” (${it.value})" },
+                                style = MaterialTheme.typography.bodySmall, color = cs.tertiary)
+                        }
+                    }
                     Column {
                         sirala(ogrenciler).forEachIndexed { i, o ->
                             val s = o.id in secili
@@ -836,7 +888,14 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
                                 NoKutusu(o, i + 1)
                                 Text(adi(o), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                             }
-                            if (s && tur != OdevTuru.EV) {
+                            if (s && tur == OdevTuru.PROJE && seviye != null) {
+                                val konu = secili[o.id].orEmpty()
+                                Row(Modifier.fillMaxWidth().padding(start = 48.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (konu.isBlank()) "Konu seçilmedi" else konu, style = MaterialTheme.typography.bodyMedium,
+                                        color = if (konu.isBlank()) cs.onSurfaceVariant else cs.primary, modifier = Modifier.weight(1f))
+                                    TextButton(onClick = { konuHedef = listOf(o.id) }) { Text(if (konu.isBlank()) "Konu seç" else "Değiştir") }
+                                }
+                            } else if (s && tur != OdevTuru.EV) {
                                 OutlinedTextField(secili[o.id].orEmpty(), { secili[o.id] = it }, label = { Text("Konusu (isteğe bağlı)") }, singleLine = true,
                                     modifier = Modifier.fillMaxWidth().padding(start = 48.dp, bottom = 6.dp))
                             }
@@ -867,6 +926,15 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
             if (bireysel && secili.isEmpty()) {
                 Text("Kaydetmek için en az bir öğrenci seçin.", style = MaterialTheme.typography.bodySmall, color = cs.error)
             }
+        }
+    }
+    konuHedef?.let { hedef ->
+        if (seviye != null) {
+            val ilk = hedef.firstOrNull()?.let { ogrenciler.firstOrNull { o -> o.id == it } }
+            KonuSecDialog(seviye, if (hedef.size == 1 && ilk != null) adi(ilk) else "${hedef.size} öğrenci için", konuListesi,
+                onEkle = { ad -> kapsam.launch { dao.projeKonusuEkle(com.okulevrak.app.data.model.ProjeKonusu(seviye = seviye, ad = ad)) } },
+                onSilKonu = { k -> kapsam.launch { dao.projeKonusuSil(k.id) } },
+                onSec = { konu -> hedef.forEach { secili[it] = konu }; konuHedef = null }, onKapat = { konuHedef = null })
         }
     }
     when (sec) {

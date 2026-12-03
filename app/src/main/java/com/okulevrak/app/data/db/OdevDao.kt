@@ -11,6 +11,9 @@ import com.okulevrak.app.data.model.KitapKontrolu
 import com.okulevrak.app.data.model.Odev
 import com.okulevrak.app.data.model.OdevAtamasi
 import com.okulevrak.app.data.model.OdevKontrolu
+import com.okulevrak.app.data.model.ProjeDegerlendirmesi
+import com.okulevrak.app.data.model.ProjeKonusu
+import com.okulevrak.app.data.model.Seviye
 import com.okulevrak.app.data.model.SinifOgrencisi
 import com.okulevrak.app.data.model.TahtaKaydi
 import kotlinx.coroutines.flow.Flow
@@ -70,6 +73,32 @@ interface OdevDao {
 
     @Upsert
     suspend fun atamalariKaydet(l: List<OdevAtamasi>)
+
+    // ---------------------------------------------------------------- proje konuları ve ölçek değerlendirmesi
+
+    @Query("SELECT * FROM ProjeKonusu WHERE seviye = :seviye ORDER BY id")
+    fun projeKonulari(seviye: Seviye): Flow<List<ProjeKonusu>>
+
+    @Query("SELECT * FROM ProjeKonusu")
+    suspend fun tumProjeKonulari(): List<ProjeKonusu>
+
+    @Insert
+    suspend fun projeKonusuEkle(k: ProjeKonusu): Long
+
+    @Insert
+    suspend fun projeKonulariEkle(l: List<ProjeKonusu>)
+
+    @Query("DELETE FROM ProjeKonusu WHERE id = :id")
+    suspend fun projeKonusuSil(id: Long)
+
+    @Query("SELECT * FROM ProjeDegerlendirmesi WHERE odevId = :odevId")
+    fun projeDegerlendirmeleri(odevId: Long): Flow<List<ProjeDegerlendirmesi>>
+
+    @Upsert
+    suspend fun projeDegerlendirmesiKaydet(d: ProjeDegerlendirmesi)
+
+    @Query("DELETE FROM ProjeDegerlendirmesi WHERE odevId = :odevId AND ogrenciId = :ogrenciId")
+    suspend fun projeDegerlendirmesiSil(odevId: Long, ogrenciId: Long)
 
     @Query("SELECT * FROM OdevKontrolu WHERE odevId = :odevId")
     fun odevKontrolleri(odevId: Long): Flow<List<OdevKontrolu>>

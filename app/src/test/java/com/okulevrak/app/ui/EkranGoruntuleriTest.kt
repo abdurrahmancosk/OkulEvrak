@@ -475,6 +475,13 @@ class EkranGoruntuleriTest {
             dao.atamalariKaydet(listOf(com.okulevrak.app.data.model.OdevAtamasi(proje, ogr[1].id, "Elektrik faturaları"),
                 com.okulevrak.app.data.model.OdevAtamasi(proje, ogr[6].id, "Su tüketimi")))
             dao.odevKontrolleriKaydet(listOf(com.okulevrak.app.data.model.OdevKontrolu(proje, ogr[1].id, durumlar[0])))
+            val seviye = db.sinifDao().tumu().first().first { it.id == sinif }.seviye
+            com.okulevrak.app.domain.ProjeKonulari.ekle(db, listOf(
+                "Farklı inşa yöntemleri" to "Eşkenar üçgen, ikizkenar üçgen ve karenin farklı yollardan inşasını araştırma; rapor ve dijital sunum.",
+                "Fraktallar" to "Koch kar tanesi ve Sierpinski üçgeni gibi fraktalları araştırma ve dijital araçla çizme.",
+                "Süslemelerde geometri" to "Geometrik süslemeleri araştırma, çözümleme ve sergileme.",
+            ).map { (a, b) -> com.okulevrak.app.data.paket.KurulumPaketi.ProjeKonusuBilgisi(seviye, a, b) })
+            dao.projeDegerlendirmesiKaydet(com.okulevrak.app.data.model.ProjeDegerlendirmesi(proje, ogr[1].id, "4,4,3,3,4,4", "Verileri düzenli topladı."))
             listOf(sinif, d.saat.no.toLong(), bugunku, kitap, proje)
         }
         baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
@@ -527,6 +534,21 @@ class EkranGoruntuleriTest {
         kaydet("72-proje-kontrol")
         git("odev/ver/$sinifId?odev=$projeId", "Su tüketimi")
         kaydet("73-proje-duzenle")
+        compose.onAllNodesWithText("Değiştir")[2].performScrollTo()
+        kaydet("73b-proje-konulari")
+        compose.onAllNodesWithText("Değiştir")[2].performClick()
+        bekle("Kendi konusunu yaz")
+        ekraniKaydet("78-proje-konu-secici")
+        compose.onNodeWithText("Vazgeç").performClick()
+        val ogr1 = runBlocking { db.odevDao().ogrencileriGetir(sinifId).sortedBy { it.okulNo }[1].id }
+        git("odev/kontrol/$projeId", "Elektrik faturaları")
+        compose.onAllNodesWithText("düzenle", substring = true)[0].performClick()
+        bekle("Hazırlık ve planlama")
+        ekraniKaydet("79-proje-olcek-formu")
+        compose.onNodeWithText("Kapat").performClick()
+        git("odev/olcek/$projeId?ogrenci=$ogr1", "PDF indir")
+        compose.waitUntil(30_000) { compose.onAllNodes(hasContentDescription("Belge sayfası 1")).fetchSemanticsNodes().isNotEmpty() }
+        kaydet("80-proje-olcek-belgesi")
     }
 
     @Test
