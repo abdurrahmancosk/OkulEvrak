@@ -75,6 +75,7 @@ Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/Belg
 ## Tutanaklar ve yedekleme
 
 - Tutanaklar (`belge/Tutanaklar.kt`) `files/belgeler/` altına kopyalanır, `Belge` tablosunda tutulur; PDF'ler `PdfRenderer` ile uygulama içinde gösterilir.
+- Kişiye özel APK'da `assets/kisisel/belgeler/` (dosyalar + `liste.json`) varsa okul belgeleri (ör. sene başı öğretmenler kurulu tutanağı, kurul/komisyon/kulüp listesi) Tutanaklar'a bir kez eklenir (`GomuluBelgeler`). Okul belgeleri kişisel veridir, **depoya konmaz**.
 - `yedek/Yedekleme.kt`: veritabanı (WAL boşaltılarak), belgeler ve tercih dosyası tek .zip; geri yüklemede şema sürümü daha yeni yedek reddedilir, uygulama yeniden başlatılır. Yeni bir veri dosyası eklenirse yedeğe de eklenmeli.
 
 ## Kullanıcı kararları (geri getirmeyin)

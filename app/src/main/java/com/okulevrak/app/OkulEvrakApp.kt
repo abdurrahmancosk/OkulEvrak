@@ -38,6 +38,7 @@ class OkulEvrakApp : Application() {
             gomuluPlanlariUygula()
             planlariBirKezOtomatikAta()
             gomuluEkleriUygula()
+            runCatching { com.okulevrak.app.belge.GomuluBelgeler.uygula(this@OkulEvrakApp, veritabani) }
         }
     }
 
