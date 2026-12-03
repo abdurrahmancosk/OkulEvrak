@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBox
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Groups
@@ -30,6 +31,7 @@ import com.okulevrak.app.ui.EkranIskeleti
 enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String, val ikon: ImageVector) {
     PROFIL("diger/profil", "Profil", "Okul, okul türü, müdür ve öğretmen bilgileri", Icons.Outlined.AccountBox),
     YIL("diger/yil", "Eğitim yılı ve tatiller", "Ders yılı tarihleri, ara tatiller, bayramlar", Icons.Outlined.DateRange),
+    PROGRAM("diger/program", "Ders programı", "Haftalık ders programı ve program sürümleri", Icons.Outlined.CalendarMonth),
     SAATLER("diger/saatler", "Ders saatleri", "Derslerin başlangıç ve bitiş saatleri", Icons.Outlined.Schedule),
     SINIFLAR("diger/siniflar", "Sınıflar ve dersler", "Girdiğiniz sınıflar, dersler, haftalık saatler", Icons.Outlined.Groups),
     NOBET("diger/nobet", "Nöbet", "Okul ve pansiyon nöbetleri, nöbet listesi yükleme", Icons.Outlined.Shield),

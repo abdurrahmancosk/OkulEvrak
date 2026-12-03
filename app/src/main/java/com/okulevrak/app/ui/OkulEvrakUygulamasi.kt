@@ -3,7 +3,6 @@ package com.okulevrak.app.ui
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -55,7 +54,6 @@ import java.time.LocalDate
 enum class Sekme(val rota: String, val etiket: String, val ikon: ImageVector) {
     BUGUN("bugun", "Bugün", Icons.Outlined.Today),
     PLAN("plan", "Plan", Icons.Outlined.MenuBook),
-    PROGRAM("program", "Program", Icons.Outlined.CalendarMonth),
     KULUP("kulup", "Kulüp", Icons.Outlined.Groups),
     DIGER("diger", "Diğer", Icons.Outlined.MoreHoriz),
 }
@@ -133,9 +131,9 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onGeri = { nav.popBackStack() },
                     )
                 }
-                composable(Sekme.PROGRAM.rota) { ProgramListesiEkrani(onAc = { nav.navigate("program/$it") }) }
+                composable(DigerSayfa.PROGRAM.rota) { ProgramListesiEkrani(onGeri = { nav.popBackStack() }, onAc = { nav.navigate("diger/program/$it") }) }
                 composable(
-                    "program/{id}",
+                    "diger/program/{id}",
                     arguments = listOf(navArgument("id") { type = NavType.LongType }),
                 ) { e ->
                     ProgramDetayEkrani(surumId = e.arguments!!.getLong("id"), onGeri = { nav.popBackStack() })

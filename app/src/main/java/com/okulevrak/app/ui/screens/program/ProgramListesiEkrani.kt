@@ -54,7 +54,7 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Composable
-fun ProgramListesiEkrani(onAc: (Long) -> Unit) {
+fun ProgramListesiEkrani(onGeri: () -> Unit, onAc: (Long) -> Unit) {
     val zaman = LocalZaman.current
     val bugun = { LocalDate.now(zaman) }
     val depo = LocalDepo.current
@@ -69,6 +69,7 @@ fun ProgramListesiEkrani(onAc: (Long) -> Unit) {
 
     EkranIskeleti(
         baslik = "Ders programı",
+        geri = onGeri,
         fab = {
             if (yil != null) {
                 ExtendedFloatingActionButton(

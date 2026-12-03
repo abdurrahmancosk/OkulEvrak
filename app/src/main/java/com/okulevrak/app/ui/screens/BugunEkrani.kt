@@ -226,7 +226,7 @@ private fun DurumMesaji(g: GunProgrami) {
         GunProgrami.Durum.DERS_YILI_DISINDA -> "Ders yılı dışında" to null
         GunProgrami.Durum.HAFTA_SONU -> "Hafta sonu" to "Bu gün ders yok."
         GunProgrami.Durum.TATIL -> (g.tatil?.ad ?: "Tatil") to "Bu gün ders yapılmıyor."
-        GunProgrami.Durum.PROGRAM_YOK -> "Ders programı yok" to "Bu tarih için geçerli bir program sürümü bulunmuyor. Program sekmesinden ekleyebilirsiniz."
+        GunProgrami.Durum.PROGRAM_YOK -> "Ders programı yok" to "Bu tarih için geçerli bir program sürümü bulunmuyor. Diğer › Ders programı bölümünden ekleyebilirsiniz."
         GunProgrami.Durum.NORMAL -> return
     }
     BosDurum(baslik, aciklama, modifier = Modifier.padding(top = 24.dp))
