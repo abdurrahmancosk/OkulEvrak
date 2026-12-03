@@ -1,5 +1,6 @@
 package com.okulevrak.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -33,6 +36,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -106,17 +110,27 @@ fun EkranIskeleti(
     fab: @Composable () -> Unit = {},
     icerik: @Composable (PaddingValues) -> Unit,
 ) {
+    val okul = com.okulevrak.app.ui.theme.OkulTema.renkler
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(baslik) },
-                navigationIcon = {
-                    if (geri != null) {
-                        IconButton(onClick = geri) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri") }
-                    }
-                },
-                actions = eylemler,
-            )
+            Box(Modifier.background(okul.baslik)) {
+                TopAppBar(
+                    title = { Text(baslik, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) },
+                    navigationIcon = {
+                        if (geri != null) {
+                            IconButton(onClick = geri) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri") }
+                        }
+                    },
+                    actions = eylemler,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                        titleContentColor = okul.baslikUstu,
+                        navigationIconContentColor = okul.baslikUstu,
+                        actionIconContentColor = okul.baslikUstu,
+                    ),
+                )
+            }
         },
         snackbarHost = { snackbar?.let { SnackbarHost(it) } },
         floatingActionButton = fab,
@@ -249,5 +263,22 @@ fun rememberKopyalayici(snackbar: SnackbarHostState?): (metin: String, bildirim:
                 kapsam.launch { snackbar.showSnackbar(bildirim) }
             }
         }
+    }
+}
+
+/** Renkli yuvarlak zemin üzerinde simge (menü ve bilgi kartlarında). */
+@Composable
+fun YuvarlakSimge(
+    simge: androidx.compose.ui.graphics.vector.ImageVector,
+    zemin: Color,
+    renk: Color,
+    modifier: Modifier = Modifier,
+    boyut: androidx.compose.ui.unit.Dp = 40.dp,
+) {
+    Box(
+        modifier.size(boyut).clip(androidx.compose.foundation.shape.CircleShape).background(zemin),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(simge, contentDescription = null, tint = renk, modifier = Modifier.size(boyut * 0.55f))
     }
 }

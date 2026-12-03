@@ -50,6 +50,11 @@ import com.okulevrak.app.ui.screens.diger.YilEkrani
 import com.okulevrak.app.ui.screens.program.ProgramDetayEkrani
 import com.okulevrak.app.ui.screens.program.ProgramListesiEkrani
 import java.time.LocalDate
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 
 enum class Sekme(val rota: String, val etiket: String, val ikon: ImageVector) {
     BUGUN("bugun", "Bugün", Icons.Outlined.Today),
@@ -67,7 +72,8 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp,
+                    modifier = Modifier.shadow(8.dp)) {
                     Sekme.entries.forEach { s ->
                         NavigationBarItem(
                             selected = aktifRota == s.rota || aktifRota.startsWith(s.rota + "/") ||
@@ -80,7 +86,12 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                                 }
                             },
                             icon = { Icon(s.ikon, contentDescription = null) },
-                            label = { Text(s.etiket) },
+                            label = { Text(s.etiket, fontWeight = FontWeight.Medium) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            ),
                         )
                     }
                 }

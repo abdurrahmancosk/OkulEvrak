@@ -66,6 +66,11 @@ Belgelerde adlar `AdBicimi.duzelt` ile "Ad SOYAD" yazılır. İmza sütunları `
 
 Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/BelgeLogolari.kt`, `Belge.logolar`; önizleme ve indirmede `Belge.logolu` ile eklenir). Telefonda `files/logolar/` (yedeğe girer), Profil ekranından değiştirilir. Kişisel APK'da `assets/kisisel/logo-meb.png`, `logo-okul.png` gömülüdür; okul logosu kişisel veridir, **depoya konmaz**. Testler uydurma logolar kullanır.
 
+## Görünüm
+
+- Tema `ui/theme/Theme.kt`: uygulamanın kendi paleti (lacivert ana renk, turuncu, yeşil-mavi), dinamik (duvar kağıdı) renkler kullanılmaz; açık ve koyu tema. Üst çubuk geçişli lacivert (`EkranIskeleti`), durum çubuğu simgeleri açık renk.
+- `OkulTema.renkler.sinif(ad)`: her sınıfın sabit rengi (düzey + şube harfi; aynı düzeyin şubeleri farklı renk). Bugün kartları ve program ayrıntısı bunu kullanır. Menü simgeleri `YuvarlakSimge`.
+
 ## Tutanaklar ve yedekleme
 
 - Tutanaklar (`belge/Tutanaklar.kt`) `files/belgeler/` altına kopyalanır, `Belge` tablosunda tutulur; PDF'ler `PdfRenderer` ile uygulama içinde gösterilir.

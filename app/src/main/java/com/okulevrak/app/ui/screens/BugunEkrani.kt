@@ -1,5 +1,12 @@
 package com.okulevrak.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import com.okulevrak.app.ui.YuvarlakSimge
+import com.okulevrak.app.ui.theme.OkulTema
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -127,7 +134,7 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onGunlukPlan: 
                 item {
                     BilgiKarti(renk = MaterialTheme.colorScheme.primaryContainer) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Shield, contentDescription = null)
+                            YuvarlakSimge(Icons.Outlined.Shield, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary)
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(if (bugunMu) "Bugün nöbetçisiniz" else "Nöbet günü", fontWeight = FontWeight.SemiBold)
@@ -177,7 +184,7 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onGunlukPlan: 
 private fun PansiyonKarti(baslik: String, gorev: String, birlikte: String, renk: androidx.compose.ui.graphics.Color) {
     BilgiKarti(renk = renk) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Bed, contentDescription = null)
+            YuvarlakSimge(Icons.Outlined.Bed, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(baslik, fontWeight = FontWeight.SemiBold)
@@ -210,7 +217,8 @@ private fun TarihSeridi(
             Modifier.weight(1f).clickable(onClick = onTarihSec).padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(Bicim.tarihGunlu(tarih), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(Bicim.tarihGunlu(tarih), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary)
             if (altBilgi != null) {
                 Text(altBilgi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -242,40 +250,44 @@ private fun DersKarti(
     onGunlukPlan: () -> Unit = {},
 ) {
     val tatilde = d.tatil != null
-    val renkler = when {
-        suAn -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        tatilde -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
-        else -> CardDefaults.cardColors()
-    }
-    Card(Modifier.fillMaxWidth().clickable(onClick = onTikla), colors = renkler) {
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("${d.saat.no}. ders", style = MaterialTheme.typography.labelLarge)
-                Text(Bicim.saat(d.saat.baslangic), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(Bicim.saat(d.saat.bitis), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val renk = OkulTema.renkler.sinif(d.sinifDers.sinifAd)
+    val cs = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth().clickable(onClick = onTikla),
+        colors = CardDefaults.cardColors(containerColor = if (tatilde) cs.surfaceContainerHigh else cs.surfaceContainerLowest),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (tatilde) 0.dp else 2.dp),
+        border = if (suAn) BorderStroke(2.dp, cs.primary) else null,
+    ) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            // Sol: sınıfın rengiyle ders saati
+            Column(
+                Modifier.width(84.dp).fillMaxHeight().background(if (tatilde) cs.surfaceVariant else renk.zemin).padding(vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                val ust = if (tatilde) cs.onSurfaceVariant else renk.zeminUstu
+                Text("${d.saat.no}. ders", style = MaterialTheme.typography.labelLarge, color = ust)
+                Text(Bicim.saat(d.saat.baslangic), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = ust)
+                Text(Bicim.saat(d.saat.bitis), style = MaterialTheme.typography.bodySmall, color = ust.copy(alpha = 0.75f))
             }
-            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(d.sinifDers.sinifAd, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Row(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(d.sinifDers.sinifAd, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                        color = if (tatilde) cs.onSurfaceVariant else renk.vurgu)
                     when {
-                        suAn -> Etiket("Şimdi")
-                        siradaki -> Etiket("Sıradaki")
+                        suAn -> Etiket("Şimdi", cs.primary, cs.onPrimary)
+                        siradaki -> Etiket("Sıradaki", cs.secondaryContainer, cs.onSecondaryContainer)
                     }
                 }
-                Text(d.sinifDers.dersAd, style = MaterialTheme.typography.bodyLarge)
+                Text(d.sinifDers.dersAd, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp, end = 12.dp))
                 if (tatilde) {
-                    Text("Tatil: ${d.tatil!!.ad}", style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error)
+                    Text("Tatil: ${d.tatil!!.ad}", style = MaterialTheme.typography.bodyMedium, color = cs.error,
+                        modifier = Modifier.padding(start = 16.dp, end = 12.dp, bottom = 14.dp))
+                } else {
+                    HorizontalDivider(Modifier.padding(start = 16.dp, top = 10.dp), color = cs.outlineVariant)
+                    CiktiAlani(d, onKopyala, onGunlukPlan)
                 }
             }
-        }
-        if (!tatilde) {
-            HorizontalDivider(Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            CiktiAlani(d, onKopyala, onGunlukPlan)
-        } else {
-            Spacer(Modifier.padding(bottom = 16.dp))
         }
     }
 }
@@ -311,10 +323,10 @@ private fun CiktiAlani(d: GunDersi, onKopyala: (String) -> Unit, onGunlukPlan: (
 }
 
 @Composable
-private fun Etiket(metin: String) {
+private fun Etiket(metin: String, zemin: androidx.compose.ui.graphics.Color, yazi: androidx.compose.ui.graphics.Color) {
     Spacer(Modifier.width(8.dp))
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)) {
-        Text(metin, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+    androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = zemin) {
+        Text(metin, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = yazi)
     }
 }

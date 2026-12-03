@@ -116,7 +116,8 @@ fun KulupListesiEkrani(onAc: (Long) -> Unit) {
                     val e = etkinlikler.filter { it.kulupId == k.id }
                     Card(Modifier.fillMaxWidth().clickable { onAc(k.id) }) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Groups, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            com.okulevrak.app.ui.YuvarlakSimge(Icons.Outlined.Groups, MaterialTheme.colorScheme.tertiaryContainer,
+                                MaterialTheme.colorScheme.tertiary, boyut = 48.dp)
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(k.ad, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -450,7 +451,8 @@ private fun RaporlarSekmesi(v: KulupVerisi, onBelge: (String) -> Unit) {
 private fun BelgeKarti(baslik: String, aciklama: String, onAc: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onAc)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            com.okulevrak.app.ui.YuvarlakSimge(Icons.Outlined.Description, MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(baslik, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

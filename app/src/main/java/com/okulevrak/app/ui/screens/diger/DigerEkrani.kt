@@ -22,8 +22,23 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.okulevrak.app.ui.theme.OkulTema
+import com.okulevrak.app.ui.YuvarlakSimge
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.okulevrak.app.BuildConfig
 import com.okulevrak.app.ui.EkranIskeleti
@@ -44,23 +59,35 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
 
 @Composable
 fun DigerEkrani(onAc: (DigerSayfa) -> Unit) {
+    val okul = OkulTema.renkler
     EkranIskeleti(baslik = "Diğer") { ic ->
-        LazyColumn(Modifier.fillMaxSize().padding(ic)) {
-            items(DigerSayfa.entries) { s ->
-                ListItem(
-                    headlineContent = { Text(s.baslik) },
-                    supportingContent = { Text(s.aciklama) },
-                    leadingContent = { Icon(s.ikon, contentDescription = null) },
-                    modifier = Modifier.clickable { onAc(s) },
-                )
-                HorizontalDivider()
+        LazyColumn(
+            Modifier.fillMaxSize().padding(ic),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            itemsIndexed(DigerSayfa.entries) { i, s ->
+                val r = okul.sira(i)
+                Card(
+                    onClick = { onAc(s) },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                ) {
+                    ListItem(
+                        headlineContent = { Text(s.baslik, fontWeight = FontWeight.SemiBold) },
+                        supportingContent = { Text(s.aciklama) },
+                        leadingContent = { YuvarlakSimge(s.ikon, r.zemin, r.vurgu) },
+                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
+                }
             }
             item {
-                ListItem(
-                    headlineContent = { Text("OkulEvrak ${BuildConfig.VERSION_NAME}") },
-                    supportingContent = { Text("Lise matematik öğretmenleri için evrak yardımcısı.") },
-                    leadingContent = { Icon(Icons.Outlined.Info, contentDescription = null) },
-                )
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
+                    Text("OkulEvrak ${BuildConfig.VERSION_NAME} · Lise matematik öğretmenleri için evrak yardımcısı",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

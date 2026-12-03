@@ -1,5 +1,6 @@
 package com.okulevrak.app.ui.screens.program
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -184,8 +185,13 @@ private fun SaatSatiri(saat: DersSaati, sd: SinifDersAyrinti?, onTikla: () -> Un
         if (sd == null) {
             Text("Boş", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
+            val r = com.okulevrak.app.ui.theme.OkulTema.renkler.sinif(sd.sinifAd)
+            androidx.compose.foundation.layout.Box(
+                Modifier.padding(end = 12.dp).width(5.dp).heightIn(min = 36.dp)
+                    .background(r.vurgu, androidx.compose.foundation.shape.RoundedCornerShape(3.dp)),
+            )
             Column {
-                Text(sd.sinifAd, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(sd.sinifAd, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = r.vurgu)
                 Text(sd.dersAd, style = MaterialTheme.typography.bodyMedium)
             }
         }

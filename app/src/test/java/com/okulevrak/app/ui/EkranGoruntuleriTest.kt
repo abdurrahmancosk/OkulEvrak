@@ -410,7 +410,7 @@ class EkranGoruntuleriTest {
         }
         baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
         bekle("HZ-B")
-        git("diger", "Toplantı tutanakları")
+        git("diger", "Ders saatleri")
         kaydet("49-diger")
         git("diger/tutanak", "Zümre Toplantısı")
         kaydet("50-tutanaklar")

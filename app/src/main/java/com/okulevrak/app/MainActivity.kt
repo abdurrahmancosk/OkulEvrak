@@ -3,6 +3,7 @@ package com.okulevrak.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import com.okulevrak.app.bildirim.HatirlatmaPlanlayici
 import com.okulevrak.app.ui.OkulEvrakUygulamasi
@@ -17,7 +18,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)) // üst çubuk her temada koyu
         val app = application as OkulEvrakApp
         setContent {
             OkulEvrakTheme {
