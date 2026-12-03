@@ -20,11 +20,7 @@ object ProjeBelgesi {
     ): Belge {
         val satirlar = ProjeOlcegi.OLCUTLER.mapIndexed { i, o ->
             val d = duzeyler?.getOrNull(i)
-            fun hucre(duzey: Int) = (if (d == duzey) "[X] " else "") + o.aciklamalar[duzey]
-            listOf(
-                "${o.ad}\n(${o.surec} · ${o.agirlik} puan)", hucre(4), hucre(3), hucre(2), hucre(1),
-                d?.let { "%.1f".format(o.agirlik * it / 4.0).replace('.', ',') } ?: "",
-            )
+            listOf(o.ad) + (5 downTo 1).map { duzey -> if (d == duzey) "X" else "" } + listOf(d?.toString() ?: "")
         }
         val puan = duzeyler?.let { ProjeOlcegi.puan(it) }
         return Belge(buildList {
@@ -35,18 +31,18 @@ object ProjeBelgesi {
                 "Teslim tarihi" to (teslim?.format(TARIH) ?: ""),
                 "Proje konusu" to (konu ?: ""),
             ), 2))
-            add(Oge.AraBaslik("DEĞERLENDİRME ÖLÇÜTLERİ (her ölçüt için bir düzey işaretlenir)"))
+            add(Oge.AraBaslik("DEĞERLENDİRME ÖLÇÜTLERİ (her ölçüt için bir düzey işaretlenir; 1 Zayıf · 2 Kabul edilebilir · 3 Orta · 4 İyi · 5 Çok iyi)"))
             add(Oge.Tablo(
-                listOf("Ölçüt", "Çok iyi (%100)", "İyi (%75)", "Orta (%50)", "Geliştirilmeli (%25)", "Puan"),
-                listOf(2.2f, 3f, 3f, 3f, 3f, 0.9f), satirlar,
+                listOf("Ölçüt", "5 Çok iyi", "4 İyi", "3 Orta", "2 Kabul ed.", "1 Zayıf", "Düzey"),
+                listOf(5.2f, 1.2f, 1.2f, 1.2f, 1.4f, 1.2f, 1.1f), satirlar,
             ))
             val toplam = if (puan != null) "TOPLAM PUAN: ${ProjeOlcegi.puanMetni(puan)} / 100 · ${ProjeOlcegi.derece(puan)}"
             else "TOPLAM PUAN: …… / 100"
             add(Oge.Paragraf(Metin(listOf(listOf(Parca(toplam, kalin = true)))), Hiza.SOL, 1.05f, 8f))
             if (yorum.isNotBlank()) add(Oge.Satir("Öğretmen görüşü", Metin.duz(yorum)))
             add(Oge.Paragraf(Metin.duz(
-                "Puan dereceleri (Ortaöğretim Kurumları Yönetmeliği md. 44): 85–100 Pekiyi · 70–84,99 İyi · 60–69,99 Orta · 50–59,99 Geçer · 0–49,99 Geçmez. " +
-                    "Proje, öğrencinin kendi çabasıyla hazırlanmalı; veli ve dış katkı sınırlı tutulmalıdır. Sonuç, teslimi izleyen 10 işgünü içinde öğrenciye duyurulur ve e-Okul'a işlenir."),
+                "Puan, 20 ölçütün düzeylerinin toplamıdır (20–100). Puan dereceleri (Ortaöğretim Kurumları Yönetmeliği md. 44): 85–100 Pekiyi · 70–84,99 İyi · 60–69,99 Orta · 50–59,99 Geçer · 0–49,99 Geçmez. " +
+                    "Sonuç, teslimi izleyen 10 işgünü içinde öğrenciye duyurulur ve e-Okul'a işlenir."),
                 Hiza.IKI_YANA, 0.9f, 8f))
             add(Oge.Imza(listOf(
                 Oge.Imza.blok("Matematik Öğretmeni", ogretmen, listOf("Değerlendiren", "…/…/……")),

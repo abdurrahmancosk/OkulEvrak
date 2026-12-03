@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -40,25 +41,29 @@ class ProjeTest {
     fun kapat() = db.close()
 
     @Test
-    fun olcekAgirliklariYuzdur() {
-        assertEquals(ProjeOlcegi.TOPLAM, ProjeOlcegi.OLCUTLER.sumOf { it.agirlik })
-        assertTrue(ProjeOlcegi.OLCUTLER.all { it.aciklamalar.size == 5 })
+    fun olcekYirmiOlcutBesDuzey() {
+        assertEquals(20, ProjeOlcegi.OLCUTLER.size)
+        assertEquals(100, ProjeOlcegi.TOPLAM)
+        assertEquals(listOf("Zayıf", "Kabul edilebilir", "Orta", "İyi", "Çok iyi"), ProjeOlcegi.DUZEY_ADLARI)
     }
 
     @Test
     fun puanVeDerece() {
         val n = ProjeOlcegi.OLCUTLER.size
-        assertEquals(100.0, ProjeOlcegi.puan(List(n) { 4 }), 0.001)
-        assertEquals(75.0, ProjeOlcegi.puan(List(n) { 3 }), 0.001)
-        assertEquals(0.0, ProjeOlcegi.puan(List(n) { 0 }), 0.001)
+        assertEquals(100.0, ProjeOlcegi.puan(List(n) { 5 }), 0.001)
+        assertEquals(60.0, ProjeOlcegi.puan(List(n) { 3 }), 0.001)
+        assertEquals(20.0, ProjeOlcegi.puan(List(n) { 1 }), 0.001)
         assertEquals("Pekiyi", ProjeOlcegi.derece(85.0))
         assertEquals("İyi", ProjeOlcegi.derece(84.99))
         assertEquals("Orta", ProjeOlcegi.derece(60.0))
         assertEquals("Geçer", ProjeOlcegi.derece(59.99))
         assertEquals("Geçmez", ProjeOlcegi.derece(49.99))
-        // Bozuk/eksik kayıt sıfır sayılır
-        assertEquals(listOf(4, 0, 0, 0, 0, 0), ProjeOlcegi.duzeyleriOku("4"))
-        assertEquals(listOf(4, 3, 2, 1, 0, 4), ProjeOlcegi.duzeyleriOku(ProjeOlcegi.duzeyleriYaz(listOf(4, 3, 2, 1, 0, 4))))
+        // Bozuk/eksik kayıt en düşük düzey sayılır; eski 6 ölçütlü kayıt eski olarak işaretlenir
+        assertEquals(List(20) { 1 }, ProjeOlcegi.duzeyleriOku("4"))
+        assertTrue(ProjeOlcegi.eskiKayit("4,4,3,3,2,4"))
+        assertFalse(ProjeOlcegi.eskiKayit(List(20) { 3 }.joinToString(",")))
+        val l = List(20) { it % 5 + 1 }
+        assertEquals(l, ProjeOlcegi.duzeyleriOku(ProjeOlcegi.duzeyleriYaz(l)))
     }
 
     @Test
@@ -104,10 +109,10 @@ class ProjeTest {
         val ogr = dao.ogrencileriGetir(sinif).single()
         val odev = dao.odevKaydet(Odev(yilId = yilId, sinifId = sinif, icerik = "Fraktallar", verilis = LocalDate.of(2026, 12, 2),
             teslim = LocalDate.of(2027, 4, 15), tur = OdevTuru.PROJE))
-        dao.projeDegerlendirmesiKaydet(ProjeDegerlendirmesi(odev, ogr.id, "4,4,3,3,2,4"))
+        dao.projeDegerlendirmesiKaydet(ProjeDegerlendirmesi(odev, ogr.id, List(20) { 4 }.joinToString(",")))
         assertEquals(1, dao.projeDegerlendirmeleri(odev).first().size)
         // Aynı öğrenci için ikinci kayıt güncellenir
-        dao.projeDegerlendirmesiKaydet(ProjeDegerlendirmesi(odev, ogr.id, "4,4,4,4,4,4"))
+        dao.projeDegerlendirmesiKaydet(ProjeDegerlendirmesi(odev, ogr.id, List(20) { 5 }.joinToString(",")))
         assertEquals(100, ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(dao.projeDegerlendirmeleri(odev).first().single().duzeyler)))
         dao.ogrenciSil(ogr.id)
         assertTrue(dao.projeDegerlendirmeleri(odev).first().isEmpty())
@@ -118,9 +123,11 @@ class ProjeTest {
         val bos = ProjeBelgesi.olcek("Örnek Anadolu Lisesi", "2026-2027", "Ayşe Yılmaz")
         assertTrue(bos.ogeler.any { it is com.okulevrak.app.belge.Oge.Tablo })
         val dolu = ProjeBelgesi.olcek("Örnek Anadolu Lisesi", "2026-2027", "Ayşe Yılmaz", "Deniz Aksoy", "HZ-A", "Fraktallar",
-            LocalDate.of(2027, 4, 15), listOf(4, 3, 3, 2, 4, 4), "Güzel çalışma")
+            LocalDate.of(2027, 4, 15), List(20) { 4 }, "Güzel çalışma")
         val tablo = dolu.ogeler.filterIsInstance<com.okulevrak.app.belge.Oge.Tablo>().single()
-        assertTrue(tablo.satirlar[0][1].startsWith("[X] "))
-        assertTrue(tablo.satirlar[1][2].startsWith("[X] "))
+        // Sütunlar: ölçüt, 5, 4, 3, 2, 1, düzey. Düzey 4 işaretlenir.
+        assertEquals("", tablo.satirlar[0][1])
+        assertEquals("X", tablo.satirlar[0][2])
+        assertEquals("4", tablo.satirlar[0][6])
     }
 }

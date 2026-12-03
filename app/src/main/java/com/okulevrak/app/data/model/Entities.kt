@@ -424,6 +424,30 @@ data class ProjeKonusu(
 )
 data class ProjeDegerlendirmesi(val odevId: Long, val ogrenciId: Long, val duzeyler: String, val yorum: String = "")
 
+/** Dönem notunun türü: 1. performans (performans ödevi ölçeği) ya da 2. performans (ders içi ölçeği). */
+enum class DonemOlcegi { PERFORMANS_ODEV, DERS_ICI }
+
+/**
+ * Bir öğrencinin bir dönemdeki performans notu: 20 ölçütün düzeyleri (virgüllü, 1–5) ve toplamı.
+ * [elleGirildi]: toplam öğretmen tarafından girildi (yoksa kontrol listelerinden hesaplandı).
+ * [eokulIslendi]: bu not e-Okul'a işlendi.
+ */
+@Entity(
+    primaryKeys = ["yilId", "ogrenciId", "donem", "olcek"],
+    foreignKeys = [ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("ogrenciId")],
+)
+data class DonemNotu(
+    val yilId: Long,
+    val ogrenciId: Long,
+    val donem: Int,
+    val olcek: DonemOlcegi,
+    val toplam: Int,
+    val duzeyler: String,
+    val elleGirildi: Boolean = false,
+    val eokulIslendi: Boolean = false,
+)
+
 enum class OdevDurumu { YAPTI, YARIM, YAPMADI, KONTROLDE_YOK, VERILISTE_YOK }
 
 @Entity(

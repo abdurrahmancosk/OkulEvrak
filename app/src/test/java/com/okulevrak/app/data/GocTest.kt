@@ -134,4 +134,21 @@ class GocTest {
         db.execSQL("INSERT INTO ProjeDegerlendirmesi (odevId, ogrenciId, duzeyler, yorum) VALUES (1, 1, '4,3,2,1,0,4', '')")
         db.query("SELECT COUNT(*) FROM ProjeDegerlendirmesi").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
     }
+
+    @Test
+    fun surum10dan11e() {
+        yardimci.createDatabase("goc11.db", 10).apply {
+            execSQL("INSERT INTO EgitimYili (id, ad, baslangic, bitis, aktif) VALUES (1, '2026-2027', 20710, 20994, 1)")
+            execSQL("INSERT INTO Sinif (id, ad, seviye) VALUES (3, 'HZ-A', 'HZ')")
+            execSQL("INSERT INTO SinifOgrencisi (id, sinifId, okulNo, adSoyad, tahtaBaslangic) VALUES (1, 3, '101', 'Deniz Aksoy', 2)")
+            execSQL("INSERT INTO Odev (id, yilId, sinifId, icerik, verilis, teslim, tur) VALUES (1, 1, 3, 'Fraktallar', 20790, 20925, 'PROJE')")
+            execSQL("INSERT INTO ProjeDegerlendirmesi (odevId, ogrenciId, duzeyler, yorum) VALUES (1, 1, '4,3,2,1,0,4', '')")
+            close()
+        }
+        val db = yardimci.runMigrationsAndValidate("goc11.db", 11, true, *OkulEvrakDatabase.GOCLER)
+        // Eski proje kaydı korunur (6 değerli eski ölçek; okuma aşamasında eski kabul edilir)
+        db.query("SELECT duzeyler FROM ProjeDegerlendirmesi").use { c -> c.moveToFirst(); assertEquals("4,3,2,1,0,4", c.getString(0)) }
+        db.execSQL("INSERT INTO DonemNotu (yilId, ogrenciId, donem, olcek, toplam, duzeyler, elleGirildi, eokulIslendi) VALUES (1, 1, 1, 'DERS_ICI', 72, '3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3', 0, 0)")
+        db.query("SELECT toplam FROM DonemNotu").use { c -> c.moveToFirst(); assertEquals(72, c.getInt(0)) }
+    }
 }

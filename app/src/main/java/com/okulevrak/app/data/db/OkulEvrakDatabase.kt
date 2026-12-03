@@ -20,7 +20,7 @@ import com.okulevrak.app.data.model.*
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
         SinifOgrencisi::class, Odev::class, OdevKontrolu::class, KitapKontrolu::class, KitapKontrolKaydi::class,
-        DavranisKaydi::class, OdevAtamasi::class, TahtaKaydi::class, ProjeKonusu::class, ProjeDegerlendirmesi::class,
+        DavranisKaydi::class, OdevAtamasi::class, TahtaKaydi::class, ProjeKonusu::class, ProjeDegerlendirmesi::class, DonemNotu::class,
     ],
     version = OkulEvrakDatabase.SURUM,
     exportSchema = true,
@@ -43,7 +43,7 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun odevDao(): OdevDao
 
     companion object {
-        const val SURUM = 10
+        const val SURUM = 11
 
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
         val GOC_2_3 = object : Migration(2, 3) {
@@ -133,7 +133,16 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7, GOC_7_8, GOC_8_9, GOC_9_10)
+        val GOC_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "CREATE TABLE IF NOT EXISTS `DonemNotu` (`yilId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `donem` INTEGER NOT NULL, `olcek` TEXT NOT NULL, `toplam` INTEGER NOT NULL, `duzeyler` TEXT NOT NULL, `elleGirildi` INTEGER NOT NULL, `eokulIslendi` INTEGER NOT NULL, PRIMARY KEY(`yilId`, `ogrenciId`, `donem`, `olcek`), FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_DonemNotu_ogrenciId` ON `DonemNotu` (`ogrenciId`)",
+                ).forEach(db::execSQL)
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7, GOC_7_8, GOC_8_9, GOC_9_10, GOC_10_11)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

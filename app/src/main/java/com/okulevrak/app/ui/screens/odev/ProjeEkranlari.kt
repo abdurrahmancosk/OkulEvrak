@@ -126,7 +126,7 @@ fun ProjeOlcekDialog(
     ogrenciAdi: String, konu: String?, mevcut: ProjeDegerlendirmesi?,
     onKaydet: (duzeyler: List<Int>, yorum: String) -> Unit, onSil: () -> Unit, onYazdir: () -> Unit, onKapat: () -> Unit,
 ) {
-    val duzeyler = remember { mutableStateListOf<Int>().apply { addAll(mevcut?.let { ProjeOlcegi.duzeyleriOku(it.duzeyler) } ?: List(ProjeOlcegi.OLCUTLER.size) { 0 }) } }
+    val duzeyler = remember { mutableStateListOf<Int>().apply { addAll(mevcut?.let { ProjeOlcegi.duzeyleriOku(it.duzeyler) } ?: List(ProjeOlcegi.OLCUTLER.size) { 3 }) } }
     var yorum by rememberSaveable { mutableStateOf(mevcut?.yorum.orEmpty()) }
     var gorusYaz by remember { mutableStateOf(false) }
     val puan = ProjeOlcegi.puan(duzeyler)
@@ -150,13 +150,12 @@ fun ProjeOlcekDialog(
                 Text("${ProjeOlcegi.puanMetni(puan)} / 100 · ${ProjeOlcegi.derece(puan)}", style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 ProjeOlcegi.OLCUTLER.forEachIndexed { i, o ->
-                    Text("${o.ad} (${o.agirlik} puan)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(o.ad, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(4, 3, 2, 1, 0).forEach { d ->
-                            FilterChip(selected = duzeyler[i] == d, onClick = { duzeyler[i] = d }, label = { Text(ProjeOlcegi.DUZEY_ADLARI[d]) })
+                        listOf(5, 4, 3, 2, 1).forEach { d ->
+                            FilterChip(selected = duzeyler[i] == d, onClick = { duzeyler[i] = d }, label = { Text(ProjeOlcegi.DUZEY_ADLARI[d - 1]) })
                         }
                     }
-                    Text(o.aciklamalar[duzeyler[i]], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (yorum.isNotBlank()) Text("Görüş: $yorum", style = MaterialTheme.typography.bodyMedium)
                 Row {
