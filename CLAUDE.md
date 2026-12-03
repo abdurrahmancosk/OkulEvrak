@@ -94,3 +94,13 @@ Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/Belg
 - 12. sınıfta yalnızca "12. Sınıf Matematik Ders Kitabı (TUTKU)" kullanılır, Maarif kitabı kullanılmaz.
 - Günlük plan için okul örneği yok; tek ve sabit bir biçim kullanılır (`docs/PLAN.md` §8). Belgeler önce uygulama içinde görüntülenir, indirme isteğe bağlıdır.
 - Pansiyon nöbeti bir gün önce saat 17:00'de hatırlatılır (saat Bildirimler'den değişebilir). Okul zili uygulama kapalıyken de ders başlangıç ve bitişlerinde çalar; kullanıcının kişisel paketinde açık gelir.
+
+## Söz Hakkı (ayrı uygulama, `sozhakki/` modülü)
+
+- OkulEvrak'tan ayrı kurulan uygulama (`com.okulevrak.sozhakki`, aynı imza anahtarı): soru sorulunca parmak kaldıranlara söz hakkı verir; sınıf sınıf söz sayısı, + (doğru) ve − (yanlış/cevap yok) tutulur. Puan/not yok, tahtaya kaldırma yok.
+- Derleme: `./gradlew :sozhakki:testDebugUnitTest`, `./gradlew :sozhakki:assembleRelease` (`sozhakki/build/outputs/apk/release/sozhakki-release.apk`); ekran görüntüleri `sozhakki/build/ekranlar/`.
+- Seçim kuralı (`alan/SozSecici`): parmak kaldıranların en azının sayısı m ise yalnızca m ve m+1 olanlar aday (söz sonrası fark en çok 2), rastgele; üst üste aynı öğrenci seçilmez. Öğretmen doğrudan da söz verebilir; fark 2'yi aşacaksa uyarılır, engellenmez.
+- Sonuç girilmeden (+, −, Atla, Derste yok) yeni söz verilemez (`Soz.sonuc = BEKLIYOR`). Atla: sayılmaz, yalnız o soru. Derste yok: o ders (`Oturum`) boyunca seçilmez. Ders programı yok: ders sınıf açılınca başlar; "Dersi bitir", gün değişmesi ya da 1 saat işlemsizlikle biter (`DersKurali`).
+- Listeler: e-Okul "Sınıf Puan Çizelgesi" (OOK07003R091) .xls; sınıflar "Toplam Öğrenci Sayısı" satırlarıyla ayrılır (`veri/ListeOkuyucu`). Raporda sınıf adı yok: yüklemede kullanıcı yazar; öğrencilerin çoğu önceki bir sınıftaysa o ad önerilir (`Depo.adOnerisi`). Liste silinince sınıfları ve kayıtları silinir. Fikstür: `tools/eokul-ornek/puan_cizelgesi_uret.py` (uydurma adlar). Gerçek liste yalnız yerelde: `SOZHAKKI_LISTE=/yol/liste.xls ./gradlew :sozhakki:testDebugUnitTest --tests '*ListeOkuyucuTest*'`.
+- Kişiye özel APK: `sozhakki/src/main/assets/kisisel/liste.xls` + `siniflar.txt` (sırayla sınıf adları; gitignore'da) ilk açılışta bir kez yüklenir (`GomuluListe`). Öğrenci adları **depoya konmaz**.
+- Şema 1 (`SozVeritabani`); şema değişikliği gerçek `Migration` ile. Yedek: tek JSON (`veri/Yedek`).

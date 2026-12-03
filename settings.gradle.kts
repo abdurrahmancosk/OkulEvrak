@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "OkulEvrak"
 include(":app")
+include(":sozhakki")

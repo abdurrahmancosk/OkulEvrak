@@ -15,3 +15,5 @@ kurulum-paketi/
 .kotlin/
 # Kişiye özel derlemelerde APK'ya gömülen veriler (depoya konmaz)
 app/src/main/assets/kisisel/
+# Söz Hakkı: kişiye özel APK'ya gömülen öğrenci listesi (depoya konmaz)
+sozhakki/src/main/assets/kisisel/
