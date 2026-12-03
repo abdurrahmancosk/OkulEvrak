@@ -481,7 +481,7 @@ class EkranGoruntuleriTest {
                 "Fraktallar" to "Koch kar tanesi ve Sierpinski üçgeni gibi fraktalları araştırma ve dijital araçla çizme.",
                 "Süslemelerde geometri" to "Geometrik süslemeleri araştırma, çözümleme ve sergileme.",
             ).map { (a, b) -> com.okulevrak.app.data.paket.KurulumPaketi.ProjeKonusuBilgisi(seviye, a, b) })
-            dao.projeDegerlendirmesiKaydet(com.okulevrak.app.data.model.ProjeDegerlendirmesi(proje, ogr[1].id, "4,4,3,3,4,4", "Verileri düzenli topladı."))
+            dao.projeDegerlendirmesiKaydet(com.okulevrak.app.data.model.ProjeDegerlendirmesi(proje, ogr[1].id, List(20) { if (it < 10) 4 else 3 }.joinToString(","), "Verileri düzenli topladı."))
             listOf(sinif, d.saat.no.toLong(), bugunku, kitap, proje)
         }
         baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
@@ -527,6 +527,8 @@ class EkranGoruntuleriTest {
         kaydet("70-ders-ici-gec-gelenler")
         git("odev/sinif/$sinifId?sekme=2", "Bugün işaretle")
         kaydet("71-sinif-ders-ici")
+        git("odev/sinif/$sinifId?sekme=5", "e-Okul metnini kopyala")
+        kaydet("81-donem-notlari")
         git("odev/ver/$sinifId?tarih=2026-12-02&ders=$dersNo", "Kontrol (teslim) günü")
         bekle("ders")
         kaydet("69-odev-ver")
@@ -543,7 +545,7 @@ class EkranGoruntuleriTest {
         val ogr1 = runBlocking { db.odevDao().ogrencileriGetir(sinifId).sortedBy { it.okulNo }[1].id }
         git("odev/kontrol/$projeId", "Elektrik faturaları")
         compose.onAllNodesWithText("düzenle", substring = true)[0].performClick()
-        bekle("Hazırlık ve planlama")
+        bekle("Projenin amacını belirleme")
         ekraniKaydet("79-proje-olcek-formu")
         compose.onNodeWithText("Kapat").performClick()
         git("odev/olcek/$projeId?ogrenci=$ogr1", "PDF indir")

@@ -1,0 +1,182 @@
+package com.okulevrak.app.ui.screens.odev
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.okulevrak.app.data.model.DonemNotu
+import com.okulevrak.app.data.model.DonemOlcegi
+import com.okulevrak.app.data.model.EgitimYili
+import com.okulevrak.app.data.model.ProjeDegerlendirmesi
+import com.okulevrak.app.domain.DonemHesabi
+import com.okulevrak.app.domain.DonemNotuHesaplayici
+import com.okulevrak.app.domain.OnBesOlcek
+import com.okulevrak.app.domain.ProjeOlcegi
+import com.okulevrak.app.ui.LocalDepo
+import com.okulevrak.app.ui.rememberKopyalayici
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/**
+ * Dönem notları: 1. performans (performans ödevi), 2. performans (ders içi) ve proje.
+ * Notlar kontrol listelerinden hesaplanır; öğretmen toplam girerse ölçüt düzeyleri ona göre dağıtılır.
+ * e-Okul'a yalnızca bu iki performans notu ve proje girilir.
+ */
+@Composable
+fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
+    val depo = LocalDepo.current
+    val dao = depo.db.odevDao()
+    val kopyala = rememberKopyalayici(snackbar)
+    val kapsam = rememberCoroutineScope()
+    val yil by depo.aktifYil.collectAsStateWithLifecycle(initialValue = null)
+    val o = yil
+    var donem by remember { mutableStateOf(1) }
+    var duzenle by remember { mutableStateOf<Pair<com.okulevrak.app.data.model.SinifOgrencisi, DonemOlcegi>?>(null) }
+
+    LaunchedEffect(o?.id, sinifId, donem) {
+        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) }
+    }
+
+    val ogrenciler by remember(sinifId) { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val notlar by remember(o?.id, donem) { o?.let { dao.donemNotlari(it.id, donem) } ?: flowOf(emptyList()) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val projeler by remember(o?.id, sinifId, donem) {
+        o?.let { y -> DonemHesabi.donemAraligi(y, donem).let { dao.sinifinProjeleri(y.id, sinifId, it.start, it.endInclusive) } }
+            ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1, 2).forEach { d ->
+                FilterChip(selected = donem == d, onClick = { donem = d }, label = { Text("$d. dönem") })
+            }
+        }
+        Text("Performans ödevi (1. perf.) kontrol listelerinden hesaplanır. Ders içi (2. perf.) geç gelme ve akış kayıtlarından hesaplanır. " +
+            "Toplam girerseniz ölçüt düzeyleri ona göre dağıtılır.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Button(onClick = {
+            val metin = buildString {
+                append("Okul No\tAd Soyad\t1. Perf.\t2. Perf.\tProje\n")
+                ogrenciler.forEach { ogr ->
+                    val perf1 = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == DonemOlcegi.PERFORMANS_ODEV }
+                    val perf2 = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == DonemOlcegi.DERS_ICI }
+                    val proje = projeler.firstOrNull { it.ogrenciId == ogr.id }
+                    append("${ogr.okulNo}\t${ogr.adSoyad}\t${perf1?.toplam ?: ""}\t${perf2?.toplam ?: ""}\t${proje?.let { ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler)) } ?: ""}\n")
+                }
+            }
+            kopyala(metin, "e-Okul metni panoya kopyalandı")
+        }) { Text("e-Okul metnini kopyala") }
+        OutlinedButton(onClick = { kapsam.launch { o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) } } }) { Text("Notları yenile") }
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(ogrenciler, key = { it.id }) { ogr ->
+                val perf1 = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == DonemOlcegi.PERFORMANS_ODEV }
+                val perf2 = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == DonemOlcegi.DERS_ICI }
+                val proje = projeler.firstOrNull { it.ogrenciId == ogr.id }
+                Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("${ogr.okulNo} · ${ogr.adSoyad}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(6.dp))
+                        NotSatiri("1. performans (performans ödevi)", perf1, onTikla = { duzenle = ogr to DonemOlcegi.PERFORMANS_ODEV })
+                        NotSatiri("2. performans (ders içi)", perf2, onTikla = { duzenle = ogr to DonemOlcegi.DERS_ICI })
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Proje", style = MaterialTheme.typography.bodyMedium)
+                            Text(proje?.let { "${ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler))} · ${ProjeOlcegi.derece(ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler)).toDouble())}" } ?: "—",
+                                style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    duzenle?.let { (ogr, olcek) ->
+        val mevcut = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == olcek }
+        NotDuzenleDialog(
+            baslik = "${ogr.adSoyad} · ${if (olcek == DonemOlcegi.PERFORMANS_ODEV) "1. performans" else "2. performans"}",
+            mevcut = mevcut,
+            onKaydet = { toplam ->
+                val y = o ?: return@NotDuzenleDialog
+                kapsam.launch {
+                    DonemNotuHesaplayici.toplamGir(dao, y, sinifId, donem, ogr.id, olcek, toplam)
+                }
+                duzenle = null
+            },
+            onEokul = { islendi ->
+                val y = o ?: return@NotDuzenleDialog
+                kapsam.launch { DonemNotuHesaplayici.eokulIsaretle(dao, y.id, donem, ogr.id, olcek, islendi) }
+            },
+            onKapat = { duzenle = null },
+        )
+    }
+}
+
+@Composable
+private fun NotSatiri(baslik: String, n: DonemNotu?, onTikla: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(baslik, style = MaterialTheme.typography.bodyMedium)
+            if (n != null) Text(if (n.elleGirildi) "Öğretmen toplamı" else "Veriye göre", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(n?.let { "${it.toplam} · ${ProjeOlcegi.derece(it.toplam.toDouble())}${if (it.eokulIslendi) " ✓" else ""}" } ?: "—",
+            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        TextButton(onClick = onTikla) { Text("Düzenle") }
+    }
+}
+
+@Composable
+private fun NotDuzenleDialog(
+    baslik: String, mevcut: DonemNotu?, onKaydet: (Int?) -> Unit, onEokul: (Boolean) -> Unit, onKapat: () -> Unit,
+) {
+    var metin by remember { mutableStateOf(if (mevcut?.elleGirildi == true) mevcut.toplam.toString() else "") }
+    var islendi by remember { mutableStateOf(mevcut?.eokulIslendi ?: false) }
+    AlertDialog(
+        onDismissRequest = onKapat,
+        title = { Text(baslik) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Toplam not (20–100). Boş bırakırsanız veriye göre hesaplanır.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(value = metin, onValueChange = { metin = it.filter(Char::isDigit).take(3) },
+                    label = { Text("Toplam") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                FilterChip(selected = islendi, onClick = { islendi = !islendi; onEokul(islendi) }, label = { Text("e-Okul'a işlendi") })
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val t = metin.toIntOrNull()?.coerceIn(OnBesOlcek.EN_AZ_PUAN, OnBesOlcek.EN_COK_PUAN)
+                onKaydet(t)
+            }) { Text("Kaydet") }
+        },
+        dismissButton = { TextButton(onClick = onKapat) { Text("Kapat") } },
+    )
+}

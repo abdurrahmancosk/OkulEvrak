@@ -98,6 +98,9 @@ interface OdevDao {
     @Upsert
     suspend fun projeDegerlendirmesiKaydet(d: ProjeDegerlendirmesi)
 
+    @Query("SELECT d.* FROM ProjeDegerlendirmesi d JOIN Odev o ON o.id = d.odevId WHERE o.yilId = :yilId AND o.sinifId = :sinifId AND o.tur = 'PROJE' AND o.teslim BETWEEN :bas AND :son")
+    fun sinifinProjeleri(yilId: Long, sinifId: Long, bas: LocalDate, son: LocalDate): Flow<List<ProjeDegerlendirmesi>>
+
     @Query("SELECT * FROM DonemNotu WHERE yilId = :yilId AND donem = :donem")
     fun donemNotlari(yilId: Long, donem: Int): Flow<List<DonemNotu>>
 

@@ -205,7 +205,7 @@ fun SinifOdevEkrani(
     EkranIskeleti(baslik = sinif?.ad ?: "Sınıf", geri = onGeri, snackbar = snackbar) { ic ->
         Column(Modifier.fillMaxSize().padding(ic)) {
             androidx.compose.material3.ScrollableTabRow(selectedTabIndex = sekme, edgePadding = 0.dp) {
-                listOf("Ödevler", "Kitap", "Ders içi", "Tahtaya kalkma", "Öğrenciler").forEachIndexed { i, a ->
+                listOf("Ödevler", "Kitap", "Ders içi", "Tahtaya kalkma", "Öğrenciler", "Dönem notları").forEachIndexed { i, a ->
                     Tab(selected = sekme == i, onClick = { sekme = i }, text = { Text(a) })
                 }
             }
@@ -214,7 +214,8 @@ fun SinifOdevEkrani(
                 1 -> KitapSekmesi(sinifId, onKitapAc, onOgrenciler = { sekme = 4 })
                 2 -> DavranisSekmesi(sinifId, onDavranis, onOgrenciler = { sekme = 4 })
                 3 -> TahtaSekmesi(sinifId, onOgrenciler = { sekme = 4 })
-                else -> OgrencilerSekmesi(sinifId, siniflar, snackbar)
+                4 -> OgrencilerSekmesi(sinifId, siniflar, snackbar)
+                else -> DonemNotlariSekmesi(sinifId, snackbar)
             }
         }
     }
