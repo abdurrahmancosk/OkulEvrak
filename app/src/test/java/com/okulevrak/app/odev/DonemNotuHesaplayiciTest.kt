@@ -83,6 +83,14 @@ class DonemNotuHesaplayiciTest {
         DonemNotuHesaplayici.yenile(dao, yil, sinifId, 1)
         assertTrue(dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.eokulIslendi)
 
+        // Etki ayarları: ödev etkisi 0 → ödev ölçütleri serbest (toplama göre); 50 → 4 düzeyine karışır
+        val odevKapali = mapOf(com.okulevrak.app.domain.DonemNotuHesaplayici.VeriKaynagi.ODEV to 0)
+        DonemNotuHesaplayici.toplamGir(dao, yil, sinifId, 1, ogr, DonemOlcegi.PERFORMANS_ODEV, null, odevKapali)
+        assertEquals(70, dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
+        val odevYari = mapOf(com.okulevrak.app.domain.DonemNotuHesaplayici.VeriKaynagi.ODEV to 50)
+        DonemNotuHesaplayici.yenile(dao, yil, sinifId, 1, odevYari)
+        assertEquals(72, dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
+
         // Toplam değişince e-Okul işareti kalkar
         DonemNotuHesaplayici.toplamGir(dao, yil, sinifId, 1, ogr, DonemOlcegi.PERFORMANS_ODEV, 70)
         assertFalse(dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.eokulIslendi)

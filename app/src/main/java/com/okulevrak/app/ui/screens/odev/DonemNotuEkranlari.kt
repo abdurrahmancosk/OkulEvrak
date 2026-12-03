@@ -17,6 +17,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.data.model.DonemNotu
 import com.okulevrak.app.data.model.DonemOlcegi
 import com.okulevrak.app.data.model.EgitimYili
@@ -46,6 +48,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /**
  * Dönem notları: 1. performans (performans ödevi), 2. performans (ders içi) ve proje.
@@ -63,8 +66,14 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
     var donem by remember { mutableStateOf(1) }
     var duzenle by remember { mutableStateOf<Pair<com.okulevrak.app.data.model.SinifOgrencisi, DonemOlcegi>?>(null) }
 
-    LaunchedEffect(o?.id, sinifId, donem) {
-        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) }
+    val ayarDao = depo.db.ayarDao()
+    val etkiAyarlari = DonemNotuHesaplayici.VeriKaynagi.entries.associateWith { k ->
+        ayarDao.izle(k.anahtar).collectAsStateWithLifecycle(initialValue = null).value?.toIntOrNull()
+            ?: DonemNotuHesaplayici.VARSAYILAN_ETKI
+    }
+
+    LaunchedEffect(o?.id, sinifId, donem, etkiAyarlari) {
+        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem, etkiAyarlari) }
     }
 
     val ogrenciler by remember(sinifId) { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -83,6 +92,14 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
         }
         Text("Performans ödevi (1. perf.) kontrol listelerinden hesaplanır. Ders içi (2. perf.) geç gelme ve akış kayıtlarından hesaplanır. " +
             "Toplam girerseniz ölçüt düzeyleri ona göre dağıtılır.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Veri etkisi", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text("Her verinin notu ne kadar etkileyeceğini seçin. %0 veri yok sayılır ve ölçütler toplama göre dağılır; %100 veri tam uygulanır.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DonemNotuHesaplayici.VeriKaynagi.entries.forEach { kaynak ->
+            EtkiKaydiragi(kaynak.baslik, etkiAyarlari[kaynak] ?: 100) { yeni ->
+                kapsam.launch { ayarDao.kaydet(Ayar(kaynak.anahtar, yeni.toString())) }
+            }
+        }
         Button(onClick = {
             val metin = buildString {
                 append("Okul No\tAd Soyad\t1. Perf.\t2. Perf.\tProje\n")
@@ -95,7 +112,7 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
             }
             kopyala(metin, "e-Okul metni panoya kopyalandı")
         }) { Text("e-Okul metnini kopyala") }
-        OutlinedButton(onClick = { kapsam.launch { o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) } } }) { Text("Notları yenile") }
+        OutlinedButton(onClick = { kapsam.launch { o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem, etkiAyarlari) } } }) { Text("Notları yenile") }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(ogrenciler, key = { it.id }) { ogr ->
@@ -127,7 +144,7 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
             onKaydet = { toplam ->
                 val y = o ?: return@NotDuzenleDialog
                 kapsam.launch {
-                    DonemNotuHesaplayici.toplamGir(dao, y, sinifId, donem, ogr.id, olcek, toplam)
+                    DonemNotuHesaplayici.toplamGir(dao, y, sinifId, donem, ogr.id, olcek, toplam, etkiAyarlari)
                 }
                 duzenle = null
             },
@@ -136,6 +153,24 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
                 kapsam.launch { DonemNotuHesaplayici.eokulIsaretle(dao, y.id, donem, ogr.id, olcek, islendi) }
             },
             onKapat = { duzenle = null },
+        )
+    }
+}
+
+@Composable
+private fun EtkiKaydiragi(baslik: String, deger: Int, onBitti: (Int) -> Unit) {
+    var konum by remember(deger) { mutableStateOf(deger.toFloat()) }
+    Column {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(baslik, style = MaterialTheme.typography.bodyMedium)
+            Text("%${konum.toInt()}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        }
+        Slider(
+            value = konum,
+            onValueChange = { konum = (it / 10f).roundToInt() * 10f },
+            onValueChangeFinished = { onBitti(konum.toInt()) },
+            valueRange = 0f..100f,
+            steps = 9,
         )
     }
 }
