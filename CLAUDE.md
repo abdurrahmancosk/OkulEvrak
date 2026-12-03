@@ -35,7 +35,7 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 ## Veritabanı
 
-Şema sürümü 7. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
+Şema sürümü 8. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
 
 ## Pansiyon listeleri ve okul zili
 
@@ -64,6 +64,7 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - Şema 6: `SinifOgrencisi`, `Odev`, `OdevKontrolu` (YAPTI/YARIM/YAPMADI/KONTROLDE_YOK/VERILISTE_YOK), `KitapKontrolu`, `KitapKontrolKaydi` (GETIRDI/GETIRMEDI/OKULDA_YOK); `OdevDao`. Paket yeniden yüklenince ödev ve kitap kontrolleri yeni yıla taşınır.
 - Teslim günü varsayılan olarak sınıfın bir sonraki dersidir (`OdevTakvimi.sonrakiDers`); o gün ders başlarken bildirim (`KOD_ODEV`, kanal "odev"), Bugün kartında "Ödev kontrolü" etiketi, ders ayrıntısında `DersOdevBolumu`.
 - Ders içi listeler (şema 7, `DavranisKaydi`, `DavranisTuru`): dersin akışını bozanlar, derse geç gelenler, derste uyuyanlar; ders başına ayrı ayrı işaretlenir (`DavranisEkrani`), ders ayrıntısında üç düğme (`DersDavranisDugmeleri`).
+- Ödev türleri (şema 8, `Odev.tur`: EV / PERFORMANS / PROJE) ve `OdevAtamasi` (öğrenci + konu): ataması olmayan ödev bütün sınıfa verilmiştir (`OdevTakvimi.sorumlular`); proje ödevi her öğrenciye verilmez, yalnızca seçilen öğrencilere atanır. Varsayılan teslim: ev ödevi bir sonraki ders, performans ~2, proje ~4 hafta sonra (`varsayilanTeslim`). Değerlendirme ölçekleri (proje, performans) kullanıcıdan gelecek; henüz puanlama yok.
 - "Ödev" sekmesi: sınıflar → Ödevler / Kitap / Ders içi / Öğrenciler (liste ve çizelge).
 - Kişisel pakette `sinifOgrencileri[]` (okulNo, adSoyad, sinif) varsa sınıflara bir kez eklenir (`SinifOgrencileri`). Sınıf listeleri telefonda e-Okul dosyasından ya da yapıştırılarak yüklenir (`OdevTakvimi.dagit`); öğrenci adları kişisel veridir, **depoya konmaz**.
 

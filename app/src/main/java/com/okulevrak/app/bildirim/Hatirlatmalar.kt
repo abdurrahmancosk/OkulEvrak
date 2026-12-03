@@ -84,7 +84,10 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
             val d = dersler.firstOrNull { it.saat.no == l.first().teslimDersNo } ?: dersler.firstOrNull() ?: continue
             val zaman = bugun.atTime(d.saat.baslangic)
             if (!zaman.isAfter(simdi.minusMinutes(1))) continue
-            val metin = l.joinToString("\n") { "• " + it.icerik.lines().first() + " (${Bicim.tarih(it.verilis)})" }
+            val metin = l.joinToString("\n") {
+                "• " + (if (it.tur == com.okulevrak.app.data.model.OdevTuru.EV) "" else it.tur.let { t -> com.okulevrak.app.domain.OdevTakvimi.run { t.ad } } + ": ") +
+                    it.icerik.lines().first() + " (${Bicim.tarih(it.verilis)})"
+            }
             kur(KOD_ODEV + d.saat.no, zaman, TUR_ODEV, Bildirimler.KANAL_ODEV,
                 "Ödev kontrolü · ${d.sinifDers.sinifAd} · ${d.saat.no}. ders", metin)
         }

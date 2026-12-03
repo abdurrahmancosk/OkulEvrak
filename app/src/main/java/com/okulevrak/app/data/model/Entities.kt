@@ -379,7 +379,25 @@ data class Odev(
     val verilisDersNo: Int? = null,
     val teslim: LocalDate,
     val teslimDersNo: Int? = null,
+    @ColumnInfo(defaultValue = "EV") val tur: OdevTuru = OdevTuru.EV,
 )
+
+/** Ev ödevi, performans ödevi (performans çalışması) ya da proje ödevi. */
+enum class OdevTuru { EV, PERFORMANS, PROJE }
+
+/**
+ * Ödevin verildiği öğrenciler (ve öğrenciye özel konu). Ödevin hiç ataması yoksa bütün sınıfa verilmiştir; proje
+ * ödevi her öğrenciye verilmediği için yalnızca seçilen öğrencilere atanır.
+ */
+@Entity(
+    primaryKeys = ["odevId", "ogrenciId"],
+    foreignKeys = [
+        ForeignKey(Odev::class, ["id"], ["odevId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("ogrenciId")],
+)
+data class OdevAtamasi(val odevId: Long, val ogrenciId: Long, val konu: String = "")
 
 enum class OdevDurumu { YAPTI, YARIM, YAPMADI, KONTROLDE_YOK, VERILISTE_YOK }
 

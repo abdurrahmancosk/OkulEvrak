@@ -145,6 +145,37 @@ class OdevTest {
     }
 
     @Test
+    fun projeOdeviYalnizSecilenOgrencilere() = runBlocking {
+        val d = ilkDers()
+        val yil = depo.aktifYil.first()!!
+        val dao = db.odevDao()
+        val sinif = d.sinifDers.sinifId
+        listOf("Deniz Aksoy", "Selin Er", "Kemal Arıkan").forEachIndexed { i, a ->
+            dao.ogrenciKaydet(SinifOgrencisi(sinifId = sinif, okulNo = "${101 + i}", adSoyad = a))
+        }
+        val ogr = dao.ogrencileriGetir(sinif).sortedBy { it.okulNo }
+        val v = depo.yilVerisi.first()!!
+        // Varsayılan teslim: ev ödevi bir sonraki ders, performans ~2 hafta, proje ~4 hafta sonra
+        val ev = OdevTakvimi.varsayilanTeslim(v, sinif, carsamba, com.okulevrak.app.data.model.OdevTuru.EV)!!
+        val perf = OdevTakvimi.varsayilanTeslim(v, sinif, carsamba, com.okulevrak.app.data.model.OdevTuru.PERFORMANS)!!
+        val proje = OdevTakvimi.varsayilanTeslim(v, sinif, carsamba, com.okulevrak.app.data.model.OdevTuru.PROJE)!!
+        assertTrue(ev.tarih < perf.tarih && perf.tarih < proje.tarih)
+        assertTrue(!perf.tarih.isBefore(carsamba.plusDays(14)))
+        assertTrue(!proje.tarih.isBefore(carsamba.plusDays(28)))
+
+        val id = dao.odevKaydet(Odev(yilId = yil.id, sinifId = sinif, icerik = "Enerji projesi", verilis = carsamba, teslim = proje.tarih,
+            tur = com.okulevrak.app.data.model.OdevTuru.PROJE))
+        dao.atamalariKaydet(listOf(com.okulevrak.app.data.model.OdevAtamasi(id, ogr[1].id, "Okulun elektrik tüketimi")))
+        val sorumlu = OdevTakvimi.sorumlular(ogr, dao.atamalar(id).first())
+        assertEquals(listOf("Selin Er"), sorumlu.map { it.adSoyad })
+        // Ataması olmayan ödev bütün sınıfa verilmiştir
+        assertEquals(3, OdevTakvimi.sorumlular(ogr, emptyList()).size)
+        // Öğrenci silinince ataması da silinir
+        dao.ogrenciSil(ogr[1].id)
+        assertTrue(dao.atamalar(id).first().isEmpty())
+    }
+
+    @Test
     fun ogrenciListesiSiniflaraDagitilir() {
         val siniflar = listOf(Sinif(1, "9-C", Seviye.S9), Sinif(2, "11-A", Seviye.S11), Sinif(3, "HZ-B", Seviye.HZ))
         val liste = listOf(

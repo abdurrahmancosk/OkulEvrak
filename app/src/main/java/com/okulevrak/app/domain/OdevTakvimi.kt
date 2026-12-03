@@ -3,7 +3,10 @@ package com.okulevrak.app.domain
 import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.KitapDurumu
 import com.okulevrak.app.data.model.Odev
+import com.okulevrak.app.data.model.OdevAtamasi
 import com.okulevrak.app.data.model.OdevDurumu
+import com.okulevrak.app.data.model.OdevTuru
+import com.okulevrak.app.data.model.SinifOgrencisi
 import com.okulevrak.app.data.model.Sinif
 import com.okulevrak.app.kulup.OgrenciListesi
 import java.time.LocalDate
@@ -31,6 +34,35 @@ object OdevTakvimi {
         }
         return null
     }
+
+    /**
+     * Varsayılan teslim günü: ev ödevi sınıfın bir sonraki dersi; performans ödevi yaklaşık iki hafta, proje ödevi
+     * yaklaşık dört hafta sonraki ilk ders (öğretmen değiştirebilir).
+     */
+    fun varsayilanTeslim(v: YilVerisi, sinifId: Long, verilis: LocalDate, tur: OdevTuru): SinifDersi? = when (tur) {
+        OdevTuru.EV -> sonrakiDers(v, sinifId, verilis)
+        OdevTuru.PERFORMANS -> sonrakiDers(v, sinifId, verilis.plusDays(13)) ?: sonrakiDers(v, sinifId, verilis)
+        OdevTuru.PROJE -> sonrakiDers(v, sinifId, verilis.plusDays(27)) ?: sonrakiDers(v, sinifId, verilis)
+    }
+
+    /** Ödevden sorumlu öğrenciler: ataması yoksa bütün sınıf, varsa yalnızca atananlar. */
+    fun sorumlular(ogrenciler: List<SinifOgrencisi>, atamalar: List<OdevAtamasi>): List<SinifOgrencisi> =
+        if (atamalar.isEmpty()) ogrenciler else atamalar.map { it.ogrenciId }.toSet().let { s -> ogrenciler.filter { it.id in s } }
+
+    val OdevTuru.ad: String
+        get() = when (this) {
+            OdevTuru.EV -> "Ödev"
+            OdevTuru.PERFORMANS -> "Performans ödevi"
+            OdevTuru.PROJE -> "Proje ödevi"
+        }
+
+    /** Çizelge sütun başlığının altındaki kısa ad (ev ödevinde yok). */
+    val OdevTuru.kisa: String?
+        get() = when (this) {
+            OdevTuru.EV -> null
+            OdevTuru.PERFORMANS -> "Perf."
+            OdevTuru.PROJE -> "Proje"
+        }
 
     /** Teslim günü gelmiş ama hiç işaretlenmemiş ödevler (kontrol bekleyen). */
     fun kontrolBekleyen(odevler: List<Odev>, isaretliOdevler: Set<Long>, bugun: LocalDate): List<Odev> =

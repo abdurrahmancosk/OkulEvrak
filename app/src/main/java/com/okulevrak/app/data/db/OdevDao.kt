@@ -9,6 +9,7 @@ import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.KitapKontrolKaydi
 import com.okulevrak.app.data.model.KitapKontrolu
 import com.okulevrak.app.data.model.Odev
+import com.okulevrak.app.data.model.OdevAtamasi
 import com.okulevrak.app.data.model.OdevKontrolu
 import com.okulevrak.app.data.model.SinifOgrencisi
 import kotlinx.coroutines.flow.Flow
@@ -56,6 +57,18 @@ interface OdevDao {
 
     @Query("DELETE FROM Odev WHERE id = :id")
     suspend fun odevSil(id: Long)
+
+    @Query("SELECT * FROM OdevAtamasi WHERE odevId = :odevId")
+    fun atamalar(odevId: Long): Flow<List<OdevAtamasi>>
+
+    @Query("SELECT a.* FROM OdevAtamasi a JOIN Odev o ON o.id = a.odevId WHERE o.yilId = :yilId AND o.sinifId = :sinifId")
+    fun sinifinAtamalari(yilId: Long, sinifId: Long): Flow<List<OdevAtamasi>>
+
+    @Query("DELETE FROM OdevAtamasi WHERE odevId = :odevId")
+    suspend fun atamalariSil(odevId: Long)
+
+    @Upsert
+    suspend fun atamalariKaydet(l: List<OdevAtamasi>)
 
     @Query("SELECT * FROM OdevKontrolu WHERE odevId = :odevId")
     fun odevKontrolleri(odevId: Long): Flow<List<OdevKontrolu>>

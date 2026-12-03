@@ -71,7 +71,11 @@ import com.okulevrak.app.data.model.KitapKontrolKaydi
 import com.okulevrak.app.data.model.KitapKontrolu
 import com.okulevrak.app.data.model.Odev
 import com.okulevrak.app.data.model.OdevDurumu
+import com.okulevrak.app.data.model.OdevAtamasi
 import com.okulevrak.app.data.model.OdevKontrolu
+import com.okulevrak.app.data.model.OdevTuru
+import com.okulevrak.app.domain.OdevTakvimi.ad
+import com.okulevrak.app.domain.OdevTakvimi.kisa
 import com.okulevrak.app.data.model.Sinif
 import com.okulevrak.app.data.model.SinifOgrencisi
 import com.okulevrak.app.domain.OdevTakvimi
@@ -221,12 +225,16 @@ private fun OdevlerSekmesi(sinifId: Long, onOdevVer: () -> Unit, onOdevAc: (Long
     val bugun = LocalDate.now(LocalZaman.current)
     val yil by depo.aktifYil.collectAsStateWithLifecycle(initialValue = null)
     val y = yil ?: return
-    val odevler by remember(y.id) { dao.odevler(y.id, sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val odevlerHepsi by remember(y.id) { dao.odevler(y.id, sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val kontroller by remember(y.id) { dao.sinifinOdevKontrolleri(y.id, sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val ogrenciler by remember { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val atamalar by remember(y.id) { dao.sinifinAtamalari(y.id, sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
     var cizelge by rememberSaveable { mutableStateOf(false) }
+    var turSecimi by rememberSaveable { mutableStateOf<OdevTuru?>(null) }
     val sirali = sirala(ogrenciler)
     val harita = kontroller.associateBy { it.odevId to it.ogrenciId }
+    val odevAtamalari = atamalar.groupBy { it.odevId }
+    val odevler = odevlerHepsi.filter { turSecimi == null || it.tur == turSecimi }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
@@ -240,6 +248,15 @@ private fun OdevlerSekmesi(sinifId: Long, onOdevVer: () -> Unit, onOdevAc: (Long
                 FilterChip(selected = cizelge, onClick = { cizelge = true }, label = { Text("Çizelge") })
             }
         }
+        if (odevlerHepsi.any { it.tur != OdevTuru.EV }) item {
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                item { FilterChip(selected = turSecimi == null, onClick = { turSecimi = null }, label = { Text("Hepsi") }) }
+                items(OdevTuru.entries.filter { t -> odevlerHepsi.any { it.tur == t } }) { t ->
+                    val n = odevlerHepsi.count { it.tur == t }
+                    FilterChip(selected = turSecimi == t, onClick = { turSecimi = t }, label = { Text("${turKisaAdi(t)} ($n)") })
+                }
+            }
+        }
         if (ogrenciler.isEmpty()) item { OgrenciYokKarti(onOgrenciler) }
         if (odevler.isEmpty()) {
             item { BosDurum("Henüz ödev yok", "Derste verdiğiniz ödevi \"Ödev ver\" ile kaydedin; teslim günü ders saatinde hatırlatılır.") }
@@ -248,7 +265,10 @@ private fun OdevlerSekmesi(sinifId: Long, onOdevVer: () -> Unit, onOdevAc: (Long
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val turler = odevler.associate { it.id to it.tur }
                         Cizelge(sirali, sutunlar, { o, s -> harita[o to s]?.durum }, ::odevSimgesi, { renk(it) }, onOdevAc,
+                            kapsamda = { o, s -> odevAtamalari[o]?.let { l -> l.any { it.ogrenciId == s } } ?: true },
+                            sutunAlt = { turler[it]?.kisa },
                             sonSutun = { o ->
                                 val l = kontroller.filter { it.ogrenciId == o.id }
                                 "${l.count { it.durum == OdevDurumu.YAPTI }}/${l.count { it.durum != OdevDurumu.KONTROLDE_YOK && it.durum != OdevDurumu.VERILISTE_YOK }}"
@@ -261,7 +281,7 @@ private fun OdevlerSekmesi(sinifId: Long, onOdevVer: () -> Unit, onOdevAc: (Long
         } else {
             items(odevler, key = { it.id }) { o ->
                 val k = kontroller.filter { it.odevId == o.id }
-                OdevKarti(o, k, ogrenciler.size, bugun) { onOdevAc(o.id) }
+                OdevKarti(o, k, OdevTakvimi.sorumlular(ogrenciler, odevAtamalari[o.id].orEmpty()).size, odevAtamalari[o.id] != null, bugun) { onOdevAc(o.id) }
             }
         }
     }
@@ -278,7 +298,7 @@ private fun OgrenciYokKarti(onOgrenciler: () -> Unit) {
 }
 
 @Composable
-fun OdevKarti(o: Odev, kontroller: List<OdevKontrolu>, ogrenciSayisi: Int, bugun: LocalDate, onTikla: () -> Unit) {
+fun OdevKarti(o: Odev, kontroller: List<OdevKontrolu>, ogrenciSayisi: Int, secilenlere: Boolean, bugun: LocalDate, onTikla: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val bekliyor = !o.teslim.isAfter(bugun) && kontroller.isEmpty()
     Card(
@@ -294,6 +314,10 @@ fun OdevKarti(o: Odev, kontroller: List<OdevKontrolu>, ogrenciSayisi: Int, bugun
                     o.teslim == bugun && kontroller.isEmpty() -> Rozet("Bugün kontrol", cs.secondary, cs.onSecondary)
                     bekliyor -> Rozet("Kontrol bekliyor", cs.errorContainer, cs.onErrorContainer)
                 }
+            }
+            if (o.tur != OdevTuru.EV || secilenlere) {
+                Text(o.tur.ad + if (secilenlere) " · $ogrenciSayisi öğrenciye" else "", style = MaterialTheme.typography.labelLarge,
+                    color = cs.tertiary, fontWeight = FontWeight.SemiBold)
             }
             Text(o.icerik, style = MaterialTheme.typography.bodyLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
             Text("Verildi: ${Bicim.tarih(o.verilis)}" + (o.verilisDersNo?.let { " · $it. ders" } ?: ""),
@@ -563,12 +587,15 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
     val ogrenciler by remember(o?.sinifId) { o?.let { dao.ogrenciler(it.sinifId) } ?: flowOf(emptyList()) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val kontroller by remember { dao.odevKontrolleri(odevId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val atamalar by remember { dao.atamalar(odevId) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val siniflar by depo.dersVerilenSiniflar.collectAsStateWithLifecycle(initialValue = emptyList())
     var sil by remember { mutableStateOf(false) }
     val durum = kontroller.associate { it.ogrenciId to it.durum }
+    val sorumlu = OdevTakvimi.sorumlular(ogrenciler, atamalar)
+    val konular = atamalar.associate { it.ogrenciId to it.konu }
 
     EkranIskeleti(
-        baslik = "Ödev kontrolü" + (o?.let { s -> siniflar.firstOrNull { it.id == s.sinifId }?.ad?.let { " · $it" } } ?: ""),
+        baslik = (o?.tur?.takeIf { it != OdevTuru.EV }?.ad ?: "Ödev kontrolü") + (o?.let { s -> siniflar.firstOrNull { it.id == s.sinifId }?.ad?.let { " · $it" } } ?: ""),
         geri = onGeri,
         eylemler = {
             if (o != null) {
@@ -578,21 +605,25 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
         },
     ) { ic ->
         if (o == null) return@EkranIskeleti
-        val sirali = sirala(ogrenciler)
+        val sirali = sirala(sorumlu)
         LazyColumn(Modifier.fillMaxSize().padding(ic), contentPadding = PaddingValues(16.dp)) {
             item {
                 BilgiKarti(renk = MaterialTheme.colorScheme.primaryContainer) {
+                    if (o.tur != OdevTuru.EV || atamalar.isNotEmpty()) {
+                        Text(o.tur.ad + if (atamalar.isNotEmpty()) " · ${sorumlu.size} öğrenciye verildi" else " · bütün sınıf",
+                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    }
                     Text(o.icerik, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text("Verildi: ${Bicim.tarihGunlu(o.verilis)}" + (o.verilisDersNo?.let { " · $it. ders" } ?: ""), style = MaterialTheme.typography.bodySmall)
                     Text("Teslim: ${Bicim.tarihGunlu(o.teslim)}" + (o.teslimDersNo?.let { " · $it. ders" } ?: ""), style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(10.dp))
-                Ozet(OdevDurumu.entries.map { d -> d to kontroller.count { it.durum == d } }, (ogrenciler.size - kontroller.size).coerceAtLeast(0),
+                Ozet(OdevDurumu.entries.map { d -> d to kontroller.count { it.durum == d } }, sorumlu.count { it.id !in durum },
                     ::odevSimgesi) { renk(it) }
-                if (ogrenciler.isNotEmpty() && kontroller.size < ogrenciler.size) {
+                if (sorumlu.isNotEmpty() && sorumlu.any { it.id !in durum }) {
                     TextButton(onClick = {
                         kapsam.launch {
-                            dao.odevKontrolleriKaydet(ogrenciler.filter { it.id !in durum }.map { OdevKontrolu(odevId, it.id, OdevDurumu.YAPTI) })
+                            dao.odevKontrolleriKaydet(sorumlu.filter { it.id !in durum }.map { OdevKontrolu(odevId, it.id, OdevDurumu.YAPTI) })
                         }
                     }) { Text("İşaretlenmeyenlerin hepsi: + Yaptı") }
                 }
@@ -603,7 +634,8 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
                 HorizontalDivider(Modifier.padding(top = 8.dp))
             }
             itemsIndexed(sirali, key = { _, s -> s.id }) { i, s ->
-                OgrenciSatiri(i + 1, s, OdevDurumu.entries, durum[s.id], ::odevSecenekMetni, { renk(it) }) { yeni ->
+                OgrenciSatiri(i + 1, s, OdevDurumu.entries, durum[s.id], ::odevSecenekMetni, { renk(it) },
+                    alt = konular[s.id]?.takeIf { it.isNotBlank() }?.let { "Konu: $it" }) { yeni ->
                     kapsam.launch {
                         if (yeni == null) dao.odevKontroluSil(odevId, s.id) else dao.odevKontroluKaydet(OdevKontrolu(odevId, s.id, yeni))
                     }
@@ -624,6 +656,12 @@ fun OdevKontrolEkrani(odevId: Long, onGeri: () -> Unit, onDuzenle: (sinifId: Lon
 // =====================================================================================================================
 // Kitap kontrol listesi
 // =====================================================================================================================
+
+fun turKisaAdi(t: OdevTuru) = when (t) {
+    OdevTuru.EV -> "Ödev"
+    OdevTuru.PERFORMANS -> "Performans"
+    OdevTuru.PROJE -> "Proje"
+}
 
 @Composable
 fun KitapKontrolEkrani(kontrolId: Long, onGeri: () -> Unit) {
@@ -690,6 +728,7 @@ fun KitapKontrolEkrani(kontrolId: Long, onGeri: () -> Unit) {
 // Ödev verme / düzenleme
 // =====================================================================================================================
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?, onGeri: () -> Unit) {
     val depo = LocalDepo.current
@@ -697,11 +736,17 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
     val baglam = LocalContext.current
     val kapsam = rememberCoroutineScope()
     val bugun = LocalDate.now(LocalZaman.current)
+    val cs = MaterialTheme.colorScheme
     val siniflar by depo.dersVerilenSiniflar.collectAsStateWithLifecycle(initialValue = emptyList())
     val sinifAd = siniflar.firstOrNull { it.id == sinifId }?.ad.orEmpty()
+    val ogrenciler by remember { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
 
     var yuklendi by remember { mutableStateOf(odevId == null) }
     var icerik by rememberSaveable { mutableStateOf("") }
+    var tur by rememberSaveable { mutableStateOf(OdevTuru.EV) }
+    var secilenlere by rememberSaveable { mutableStateOf(false) }
+    /** Seçilen öğrenciler → konu (boş olabilir). */
+    val secili = remember { androidx.compose.runtime.mutableStateMapOf<Long, String>() }
     var verilis by remember { mutableStateOf(tarih ?: bugun) }
     var verilisDers by remember { mutableStateOf(dersNo) }
     var teslim by remember { mutableStateOf<SinifDersi?>(null) }
@@ -712,25 +757,43 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
     LaunchedEffect(odevId) {
         if (odevId != null) {
             dao.odev(odevId).first()?.let { o ->
-                mevcut = o; icerik = o.icerik; verilis = o.verilis; verilisDers = o.verilisDersNo
+                mevcut = o; icerik = o.icerik; tur = o.tur; verilis = o.verilis; verilisDers = o.verilisDersNo
                 teslim = o.teslimDersNo?.let { SinifDersi(o.teslim, it) } ?: SinifDersi(o.teslim, 0)
                 teslimElle = true
+                val a = dao.atamalar(odevId).first()
+                secilenlere = a.isNotEmpty()
+                a.forEach { secili[it.ogrenciId] = it.konu }
             }
             yuklendi = true
         } else if (verilisDers == null) {
             depo.yilVerisi.first()?.let { v -> verilisDers = OdevTakvimi.gununDersleri(v, sinifId, verilis).firstOrNull() }
         }
     }
-    // Teslim günü: o sınıfın bir sonraki dersi (öğretmen değiştirmediyse)
-    LaunchedEffect(verilis, teslimElle) {
-        if (!teslimElle) depo.yilVerisi.first()?.let { v -> teslim = OdevTakvimi.sonrakiDers(v, sinifId, verilis) }
+    // Teslim günü: ev ödevinde sınıfın bir sonraki dersi; performans ve projede daha ileri (öğretmen değiştirmediyse)
+    LaunchedEffect(verilis, teslimElle, tur) {
+        if (!teslimElle) depo.yilVerisi.first()?.let { v -> teslim = OdevTakvimi.varsayilanTeslim(v, sinifId, verilis, tur) }
     }
+    val bireysel = secilenlere || tur == OdevTuru.PROJE
+    val baslikAdi = if (tur == OdevTuru.EV) "Ödev" else tur.ad
 
-    EkranIskeleti(baslik = if (odevId == null) "Ödev ver · $sinifAd" else "Ödevi düzenle · $sinifAd", geri = onGeri) { ic ->
+    EkranIskeleti(baslik = (if (odevId == null) "$baslikAdi ver · " else "Düzenle · ") + sinifAd, geri = onGeri) { ic ->
         if (!yuklendi) return@EkranIskeleti
         Column(Modifier.fillMaxSize().padding(ic).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            OutlinedTextField(icerik, { icerik = it }, label = { Text("Ödev") }, minLines = 3, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Ör. Ders kitabı s. 45, 1–10. sorular") })
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OdevTuru.entries.forEach { t ->
+                    FilterChip(selected = tur == t, onClick = { tur = t }, label = { Text(when (t) {
+                        OdevTuru.EV -> "Ev ödevi"
+                        else -> t.ad
+                    }) })
+                }
+            }
+            OutlinedTextField(icerik, { icerik = it }, label = { Text(if (tur == OdevTuru.EV) "Ödev" else "Konu / açıklama") }, minLines = 3,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(when (tur) {
+                    OdevTuru.EV -> "Ör. Ders kitabı s. 45, 1–10. sorular"
+                    OdevTuru.PERFORMANS -> "Ör. Günlük hayatta oran-orantı: araştırma ve sunum"
+                    OdevTuru.PROJE -> "Ör. Okulumuzun enerji tüketimi: veri toplama ve grafik"
+                }) })
             TarihSatiri(Icons.AutoMirrored.Outlined.Assignment, "Verildiği gün",
                 Bicim.tarihGunlu(verilis) + (verilisDers?.let { " · $it. ders" } ?: "")) { sec = "verilis" }
             val t = teslim
@@ -739,23 +802,67 @@ fun OdevVerEkrani(sinifId: Long, odevId: Long?, tarih: LocalDate?, dersNo: Int?,
             Text(
                 if (t != null && t.dersNo > 0) "O gün $sinifAd dersi başlarken \"ödevi kontrol et\" bildirimi gelir; dersin kartında da uyarı görünür."
                 else "Bu gün $sinifAd ile dersiniz görünmüyor; ödev, Ödev sekmesinde o gün \"kontrol\" olarak görünür.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
             )
+
+            // Kime verildi
+            Text("Kime", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !bireysel, enabled = tur != OdevTuru.PROJE, onClick = { secilenlere = false }, label = { Text("Bütün sınıf") })
+                FilterChip(selected = bireysel, onClick = { secilenlere = true }, label = { Text("Seçilen öğrenciler" + if (secili.isNotEmpty()) " (${secili.size})" else "") })
+            }
+            if (tur == OdevTuru.PROJE) {
+                Text("Proje ödevi her öğrenciye verilmez: projeyi alan öğrencileri seçin, isterseniz her birine konusunu yazın.",
+                    style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
+            if (bireysel) {
+                if (ogrenciler.isEmpty()) {
+                    Text("Bu sınıfın öğrenci listesi yok; önce Öğrenciler bölümünden yükleyin.", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { ogrenciler.forEach { o -> if (o.id !in secili) secili[o.id] = "" } }) { Text("Hepsini seç") }
+                        TextButton(onClick = { secili.clear() }, enabled = secili.isNotEmpty()) { Text("Seçimi temizle") }
+                    }
+                    Column {
+                        sirala(ogrenciler).forEachIndexed { i, o ->
+                            val s = o.id in secili
+                            Row(Modifier.fillMaxWidth().clickable { if (s) secili.remove(o.id) else secili[o.id] = "" }.padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.Checkbox(checked = s, onCheckedChange = { c -> if (c) secili[o.id] = "" else secili.remove(o.id) })
+                                NoKutusu(o, i + 1)
+                                Text(adi(o), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            }
+                            if (s && tur != OdevTuru.EV) {
+                                OutlinedTextField(secili[o.id].orEmpty(), { secili[o.id] = it }, label = { Text("Konusu (isteğe bağlı)") }, singleLine = true,
+                                    modifier = Modifier.fillMaxWidth().padding(start = 48.dp, bottom = 6.dp))
+                            }
+                            HorizontalDivider()
+                        }
+                    }
+                }
+            }
             Button(
-                enabled = icerik.isNotBlank() && t != null,
+                enabled = icerik.isNotBlank() && t != null && (!bireysel || secili.isNotEmpty()),
                 onClick = {
                     val tt = t ?: return@Button
                     kapsam.launch {
                         val yil = depo.aktifYil.first() ?: return@launch
-                        dao.odevKaydet((mevcut ?: Odev(yilId = yil.id, sinifId = sinifId, icerik = "", verilis = verilis, teslim = tt.tarih)).copy(
-                            icerik = icerik.trim(), verilis = verilis, verilisDersNo = verilisDers, teslim = tt.tarih, teslimDersNo = tt.dersNo.takeIf { it > 0 },
-                        ))
+                        val kayit = (mevcut ?: Odev(yilId = yil.id, sinifId = sinifId, icerik = "", verilis = verilis, teslim = tt.tarih)).copy(
+                            icerik = icerik.trim(), tur = tur, verilis = verilis, verilisDersNo = verilisDers, teslim = tt.tarih,
+                            teslimDersNo = tt.dersNo.takeIf { it > 0 },
+                        )
+                        val id = dao.odevKaydet(kayit).takeIf { it > 0 } ?: kayit.id
+                        dao.atamalariSil(id)
+                        if (bireysel) dao.atamalariKaydet(secili.map { (oid, konu) -> OdevAtamasi(id, oid, konu.trim()) })
                         HatirlatmaPlanlayici(baglam, depo).planla()
                         onGeri()
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Kaydet") }
+            if (bireysel && secili.isEmpty()) {
+                Text("Kaydetmek için en az bir öğrenci seçin.", style = MaterialTheme.typography.bodySmall, color = cs.error)
+            }
         }
     }
     when (sec) {
@@ -819,6 +926,8 @@ fun DersOdevBolumu(
     val ogrenciler by remember(sinifId) { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val isaretli = kontroller.map { it.odevId }.toSet()
     val isaretSayisi = kontroller.groupingBy { it.odevId }.eachCount()
+    val atamalar by remember(y.id) { dao.sinifinAtamalari(y.id, sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val odevAtamalari = atamalar.groupBy { it.odevId }
     val bugunku = odevler.filter { it.teslim == tarih }
     val kalan = OdevTakvimi.kontrolBekleyen(odevler, isaretli, tarih).filter { it.teslim != tarih }
     val verilen = odevler.filter { it.verilis == tarih }
@@ -827,7 +936,9 @@ fun DersOdevBolumu(
         Text("Ödev ve kitap", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         (bugunku + kalan).forEach { o ->
             val n = isaretSayisi[o.id] ?: 0
-            val kontrolEdildi = n > 0 && n >= ogrenciler.size
+            val sorumluSayisi = OdevTakvimi.sorumlular(ogrenciler, odevAtamalari[o.id].orEmpty()).size
+            val kontrolEdildi = n > 0 && n >= sorumluSayisi
+            val turAdi = if (o.tur == OdevTuru.EV) "ödev" else o.tur.ad.lowercase(java.util.Locale.forLanguageTag("tr"))
             Card(
                 Modifier.fillMaxWidth().clickable { onOdevAc(o.id) },
                 colors = CardDefaults.cardColors(containerColor = if (kontrolEdildi) cs.surfaceContainerHigh else cs.secondaryContainer),
@@ -837,10 +948,10 @@ fun DersOdevBolumu(
                         if (kontrolEdildi) cs.onSurfaceVariant else cs.onSecondary)
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(when {
-                            kontrolEdildi -> "Ödev kontrol edildi"
-                            n > 0 -> "Kontrol sürüyor: $n/${ogrenciler.size} öğrenci işaretli"
-                            o.teslim == tarih -> "Bugün kontrol edilecek ödev var"
-                            else -> "Kontrol edilmemiş ödev (${kisaTarih(o.teslim)})"
+                            kontrolEdildi -> turAdi.replaceFirstChar { it.uppercase() } + " kontrol edildi"
+                            n > 0 -> "Kontrol sürüyor: $n/$sorumluSayisi öğrenci işaretli"
+                            o.teslim == tarih -> "Bugün kontrol edilecek $turAdi var"
+                            else -> "Kontrol edilmemiş $turAdi (${kisaTarih(o.teslim)})"
                         }, fontWeight = FontWeight.Bold, color = if (kontrolEdildi) cs.onSurfaceVariant else cs.onSecondaryContainer)
                         Text(o.icerik, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         Text("Verildi: ${Bicim.tarih(o.verilis)}", style = MaterialTheme.typography.bodySmall)
@@ -850,7 +961,7 @@ fun DersOdevBolumu(
             }
         }
         verilen.forEach { o ->
-            Text("Bu derste verilen ödev: ${o.icerik.lines().first()} → ${Bicim.gun(o.teslim)} ${kisaTarih(o.teslim)}",
+            Text("Bu derste verilen ${if (o.tur == OdevTuru.EV) "ödev" else o.tur.ad.lowercase(java.util.Locale.forLanguageTag("tr"))}: ${o.icerik.lines().first()} → ${Bicim.gun(o.teslim)} ${kisaTarih(o.teslim)}",
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onOdevAc(o.id) }.padding(4.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

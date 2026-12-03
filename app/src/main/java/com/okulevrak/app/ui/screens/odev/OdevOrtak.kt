@@ -118,13 +118,17 @@ fun <T> OgrenciSatiri(
     secili: T?,
     metin: (T) -> String,
     renk: @Composable (T) -> RenkCifti,
+    alt: String? = null,
     onSec: (T?) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NoKutusu(o, sira)
-            Text(adi(o), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(adi(o), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (!alt.isNullOrBlank()) Text(alt, style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+            }
         }
         FlowRow(Modifier.padding(start = 48.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             secenekler.forEach { s -> Secenek(metin(s), s == secili, renk(s)) { onSec(if (s == secili) null else s) } }
@@ -178,13 +182,18 @@ fun <T> Cizelge(
     renk: @Composable (T) -> RenkCifti,
     onSutun: (Long) -> Unit,
     sonSutun: ((SinifOgrencisi) -> String)? = null,
+    /** Öğrenci o sütundan sorumlu değilse (ör. proje ödevi verilmemiş) hücre boş kalır. */
+    kapsamda: (sutunId: Long, ogrenciId: Long) -> Boolean = { _, _ -> true },
+    /** Sütun başlığında tarihin altındaki kısa not (ör. "Proje"). */
+    sutunAlt: (Long) -> String? = { null },
 ) {
     val cs = MaterialTheme.colorScheme
     val hucre = 40.dp
     val satir = 36.dp
+    val baslikYuksekligi = if (sutunlar.any { sutunAlt(it.first) != null }) 44.dp else satir
     Row {
         Column {
-            Box(Modifier.height(satir).width(170.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.height(baslikYuksekligi).width(170.dp), contentAlignment = Alignment.CenterStart) {
                 Text("No  Öğrenci", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
             ogrenciler.forEachIndexed { i, o ->
@@ -199,12 +208,15 @@ fun <T> Cizelge(
         Column(Modifier.horizontalScroll(rememberScrollState())) {
             Row {
                 sutunlar.forEach { (id, t) ->
-                    Box(Modifier.size(hucre, satir).clip(RoundedCornerShape(6.dp)).clickable { onSutun(id) }, contentAlignment = Alignment.Center) {
-                        Text(kisaTarih(t), style = MaterialTheme.typography.labelSmall, color = cs.primary, fontWeight = FontWeight.Bold)
+                    Box(Modifier.size(hucre, baslikYuksekligi).clip(RoundedCornerShape(6.dp)).clickable { onSutun(id) }, contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(kisaTarih(t), style = MaterialTheme.typography.labelSmall, color = cs.primary, fontWeight = FontWeight.Bold)
+                            sutunAlt(id)?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = cs.tertiary, maxLines = 1) }
+                        }
                     }
                 }
                 if (sonSutun != null) {
-                    Box(Modifier.size(72.dp, satir), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(72.dp, baslikYuksekligi), contentAlignment = Alignment.Center) {
                         Text("Toplam", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -219,7 +231,7 @@ fun <T> Cizelge(
                                 Box(Modifier.size(28.dp).clip(RoundedCornerShape(6.dp)).background(r.zemin), contentAlignment = Alignment.Center) {
                                     Text(simge(d), color = r.zeminUstu, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                 }
-                            } else {
+                            } else if (kapsamda(id, o.id)) {
                                 Text("·", color = cs.outline)
                             }
                         }

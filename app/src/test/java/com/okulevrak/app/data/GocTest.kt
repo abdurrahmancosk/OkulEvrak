@@ -85,4 +85,20 @@ class GocTest {
         db.execSQL("INSERT INTO DavranisKaydi (yilId, sinifId, ogrenciId, tarih, dersNo, tur) VALUES (1, 3, 1, 20790, 2, 'GEC_GELDI')")
         db.query("SELECT tur FROM DavranisKaydi").use { c -> c.moveToFirst(); assertEquals("GEC_GELDI", c.getString(0)) }
     }
+
+    @Test
+    fun surum7den8e() {
+        yardimci.createDatabase("goc8.db", 7).apply {
+            execSQL("INSERT INTO EgitimYili (id, ad, baslangic, bitis, aktif) VALUES (1, '2026-2027', 20710, 20994, 1)")
+            execSQL("INSERT INTO Sinif (id, ad, seviye) VALUES (3, '9-C', 'S9')")
+            execSQL("INSERT INTO SinifOgrencisi (id, sinifId, okulNo, adSoyad) VALUES (1, 3, '101', 'Deniz Aksoy')")
+            execSQL("INSERT INTO Odev (id, yilId, sinifId, icerik, verilis, verilisDersNo, teslim, teslimDersNo) VALUES (1, 1, 3, 'Sayfa 12', 20790, 2, 20792, 4)")
+            close()
+        }
+        val db = yardimci.runMigrationsAndValidate("goc8.db", 8, true, *OkulEvrakDatabase.GOCLER)
+        db.query("SELECT tur FROM Odev WHERE id = 1").use { c -> c.moveToFirst(); assertEquals("EV", c.getString(0)) }
+        db.execSQL("INSERT INTO Odev (id, yilId, sinifId, icerik, verilis, teslim, tur) VALUES (2, 1, 3, 'Proje', 20790, 20820, 'PROJE')")
+        db.execSQL("INSERT INTO OdevAtamasi (odevId, ogrenciId, konu) VALUES (2, 1, 'Enerji')")
+        db.query("SELECT konu FROM OdevAtamasi").use { c -> c.moveToFirst(); assertEquals("Enerji", c.getString(0)) }
+    }
 }

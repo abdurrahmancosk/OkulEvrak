@@ -437,7 +437,7 @@ class EkranGoruntuleriTest {
     @Test
     fun odevVeKitapKontrolu() {
         val carsamba = LocalDate.of(2026, 12, 2)
-        val (sinifId, dersNo, odevId, kitapId) = runBlocking {
+        val (sinifId, dersNo, odevId, kitapId, projeId) = runBlocking {
             val depo = Depo(db, testKatalogu)
             val d = depo.gunProgrami(carsamba).first().dersler.first { it.tatil == null }
             val yil = depo.aktifYil.first()!!
@@ -461,7 +461,12 @@ class EkranGoruntuleriTest {
             listOf(Triple(1, 0, carsamba), Triple(4, 1, carsamba), Triple(6, 1, carsamba), Triple(1, 0, LocalDate.of(2026, 11, 25)), Triple(7, 2, LocalDate.of(2026, 11, 25)))
                 .forEach { (i, t, g) -> dao.davranisEkle(com.okulevrak.app.data.model.DavranisKaydi(yilId = yil.id, sinifId = sinif, ogrenciId = ogr[i].id,
                     tarih = g, dersNo = d.saat.no, tur = tr[t])) }
-            listOf(sinif, d.saat.no.toLong(), bugunku, kitap)
+            val proje = dao.odevKaydet(com.okulevrak.app.data.model.Odev(yilId = yil.id, sinifId = sinif, icerik = "Okulumuzun enerji tüketimi: veri toplama ve grafik",
+                verilis = LocalDate.of(2026, 11, 4), teslim = LocalDate.of(2026, 11, 25), teslimDersNo = d.saat.no, tur = com.okulevrak.app.data.model.OdevTuru.PROJE))
+            dao.atamalariKaydet(listOf(com.okulevrak.app.data.model.OdevAtamasi(proje, ogr[1].id, "Elektrik faturaları"),
+                com.okulevrak.app.data.model.OdevAtamasi(proje, ogr[6].id, "Su tüketimi")))
+            dao.odevKontrolleriKaydet(listOf(com.okulevrak.app.data.model.OdevKontrolu(proje, ogr[1].id, durumlar[0])))
+            listOf(sinif, d.saat.no.toLong(), bugunku, kitap, proje)
         }
         baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
         bekle("Ödev kontrolü")
@@ -494,6 +499,10 @@ class EkranGoruntuleriTest {
         git("odev/ver/$sinifId?tarih=2026-12-02&ders=$dersNo", "Kontrol (teslim) günü")
         bekle("ders")
         kaydet("69-odev-ver")
+        git("odev/kontrol/$projeId", "Elektrik faturaları")
+        kaydet("72-proje-kontrol")
+        git("odev/ver/$sinifId?odev=$projeId", "Su tüketimi")
+        kaydet("73-proje-duzenle")
     }
 
     @Test
