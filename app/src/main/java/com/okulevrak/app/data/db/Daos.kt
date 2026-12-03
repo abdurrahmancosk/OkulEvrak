@@ -173,6 +173,9 @@ interface SinifDersDao {
     @Query("DELETE FROM SinifDers WHERE yilId = :yilId")
     suspend fun yiliSil(yilId: Long)
 
+    @Query("SELECT * FROM SinifDers WHERE yilId = :yilId")
+    suspend fun yilinSinifDersleri(yilId: Long): List<SinifDers>
+
     @Query("SELECT COUNT(*) FROM ProgramHucresi WHERE sinifDersId = :id")
     suspend fun programdakiSaat(id: Long): Int
 }
@@ -205,6 +208,9 @@ interface ProgramDao {
 
     @Query("SELECT * FROM ProgramHucresi WHERE surumId = :surumId ORDER BY gun, dersSaatiNo")
     fun hucreler(surumId: Long): Flow<List<ProgramHucresi>>
+
+    @Query("SELECT * FROM ProgramHucresi WHERE surumId = :surumId ORDER BY gun, dersSaatiNo")
+    suspend fun hucreleriGetir(surumId: Long): List<ProgramHucresi>
 
     @Query(
         """SELECT h.surumId AS surumId, h.gun AS gun, h.dersSaatiNo AS dersSaatiNo, h.sinifDersId AS sinifDersId

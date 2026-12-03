@@ -73,6 +73,7 @@ Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/Belg
 
 ## Kullanıcı kararları (geri getirmeyin)
 
+- Ders programı sürümleri kullanıcı verisidir (ilk program ders defterlerinden elle tamamlanıyor): güncellemeler ve paketin yeniden yüklenmesi bunları silmez/ezmez (`PaketYukleyici`).
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.
 - 12. sınıfta yalnızca "12. Sınıf Matematik Ders Kitabı (TUTKU)" kullanılır, Maarif kitabı kullanılmaz.
 - Günlük plan için okul örneği yok; tek ve sabit bir biçim kullanılır (`docs/PLAN.md` §8). Belgeler önce uygulama içinde görüntülenir, indirme isteğe bağlıdır.

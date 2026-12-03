@@ -10,6 +10,8 @@ import com.okulevrak.app.data.paket.KurulumPaketi
 import com.okulevrak.app.data.paket.PaketYukleyici
 import com.okulevrak.app.data.model.PansiyonNobeti
 import com.okulevrak.app.data.model.KulupOgrencisi
+import com.okulevrak.app.data.model.ProgramHucresi
+import com.okulevrak.app.data.model.ProgramSurumu
 import com.okulevrak.app.data.pansiyon.PansiyonGunu
 import com.okulevrak.app.data.pansiyon.PansiyonListesi
 import com.okulevrak.app.domain.GunProgrami
@@ -103,5 +105,37 @@ class PaketYukleyiciTest {
         assertEquals(8, db.tatilDao().tatillerGetir(yilId).size)
         assertEquals(1, db.yilDao().sayi())
         assertEquals(4, db.planDao().planlar(yilId).first().size)
+    }
+
+    @Test
+    fun yenidenYuklemedeTelefondakiProgramlarKorunur() = runBlocking {
+        val yukleyici = PaketYukleyici(db, testKatalogu)
+        var yilId = yukleyici.yukle(paket)
+        val dao = db.programDao()
+        // Öğretmen ilk programı defterden tamamlar: tahmini sürümü düzeltir, bir dersini değiştirir
+        val ilk = dao.surumleriGetir(yilId).single { it.baslangic == LocalDate.of(2026, 9, 14) }
+        dao.surumGuncelle(ilk.copy(belgeNo = "121-1", tahmini = false, not = null))
+        val hucre = dao.hucreleriGetir(ilk.id).first()
+        val baskaSd = db.sinifDersDao().yilinSinifDersleri(yilId).first { it.id != hucre.sinifDersId }
+        dao.hucreSil(ilk.id, hucre.gun, hucre.dersSaatiNo)
+        dao.hucreKaydet(hucre.copy(sinifDersId = baskaSd.id))
+        dao.hucreKaydet(ProgramHucresi(ilk.id, 5, 8, baskaSd.id))
+        val ekSurum = dao.surumEkle(ProgramSurumu(yilId = yilId, belgeNo = "121-5", baslangic = LocalDate.of(2027, 2, 8)))
+        dao.hucreleriKopyala(ilk.id, ekSurum)
+        val onceki = dao.surumleriGetir(yilId).map { it.belgeNo to it.baslangic }
+        val sinifDersAdi = { sdId: Long -> runBlocking { db.sinifDersDao().ayrintilariGetir(db.yilDao().aktifYilGetir()!!.id).single { it.id == sdId }.let { it.sinifAd + it.dersAd } } }
+        val oncekiHucreler = dao.hucreleriGetir(ilk.id).map { Triple(it.gun, it.dersSaatiNo, sinifDersAdi(it.sinifDersId)) }
+
+        yilId = yukleyici.yukle(paket)
+        val sonra = dao.surumleriGetir(yilId)
+        assertEquals(onceki, sonra.map { it.belgeNo to it.baslangic })
+        val yeniIlk = sonra.single { it.belgeNo == "121-1" }
+        assertEquals(false, yeniIlk.tahmini)
+        assertEquals(oncekiHucreler, dao.hucreleriGetir(yeniIlk.id).map { Triple(it.gun, it.dersSaatiNo, sinifDersAdi(it.sinifDersId)) })
+        assertEquals(oncekiHucreler.size, dao.hucreleriGetir(sonra.single { it.belgeNo == "121-5" }.id).size)
+        // Bugün ekranı düzeltilmiş programı gösterir
+        val g = Depo(db, testKatalogu).gunProgrami(LocalDate.of(2026, 9, 18)).first()
+        assertEquals(sinifDersAdi(baskaSd.let { b -> db.sinifDersDao().yilinSinifDersleri(yilId).first { it.sinifId == b.sinifId && it.dersId == b.dersId }.id }),
+            g.dersler.single { it.saat.no == 8 }.sinifDers.let { it.sinifAd + it.dersAd })
     }
 }

@@ -25,7 +25,9 @@ import com.okulevrak.app.util.DersSaatiUretici
 
 /**
  * Kurulum paketini veritabanına yazar. Aynı adlı eğitim yılı varsa o yılın verileri
- * (tatiller, ders saatleri, sınıf-ders atamaları, programlar, nöbet, kulüpler) tamamen yenilenir.
+ * (tatiller, ders saatleri, sınıf-ders atamaları, nöbet) yenilenir. Telefondaki ders programı sürümleri
+ * (öğretmenin elle girdiği ya da düzelttiği programlar) ve kulüpler silinmez; paketteki bir program yalnızca
+ * telefonda aynı tarihte başlayan bir sürüm yoksa eklenir.
  */
 class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: PlanKatalogu) {
 
@@ -36,6 +38,7 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
         }
 
         val eskiYil = db.yilDao().adlaGetir(paket.yil.ad)
+        val eskiProgramlar = eskiYil?.let { programlariAl(it.id) }.orEmpty()
         eskiYil?.let { yiliTemizle(it.id) }
         val yilId = db.yilDao().ekle(EgitimYili(ad = paket.yil.ad, baslangic = paket.yil.baslangic,
             bitis = paket.yil.bitis, aktif = true))
@@ -90,7 +93,21 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
             }
         }
         paket.profil?.let { atayici.otomatikAta(yilId, it.okulTuru) }
-        for (p in paket.programlar) {
+        // Telefondaki programlar korunur (sınıf-ders bağlantıları yeni kayıtlara çevrilir)
+        val sdAnahtar = mutableMapOf<Pair<Long, Long>, Long>()
+        db.sinifDersDao().yilinSinifDersleri(yilId).forEach { sdAnahtar[it.sinifId to it.dersId] = it.id }
+        for (e in eskiProgramlar) {
+            val surumId = db.programDao().surumEkle(e.surum.copy(id = 0, yilId = yilId))
+            db.programDao().hucreleriEkle(e.hucreler.mapNotNull { (h, sd) ->
+                sd ?: return@mapNotNull null
+                val yeniSd = sdAnahtar.getOrPut(sd.sinifId to sd.dersId) {
+                    db.sinifDersDao().ekle(sd.copy(id = 0, yilId = yilId, yillikPlanId = null))
+                }
+                h.copy(surumId = surumId, sinifDersId = yeniSd)
+            })
+        }
+        val korunanTarihler = eskiProgramlar.map { it.surum.baslangic }.toSet()
+        for (p in paket.programlar.filter { it.baslangic !in korunanTarihler }) {
             val surumId = db.programDao().surumEkle(ProgramSurumu(yilId = yilId, belgeNo = p.belgeNo,
                 baslangic = p.baslangic, tahmini = p.tahmini, not = p.not))
             db.programDao().hucreleriEkle(p.hucreler.flatMap { (gun, saatler) ->
@@ -122,6 +139,15 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
                 yontem = r.yontem, aracGerec = r.arac, farklilastirma = r.farklilastirma)
         })
         return planId
+    }
+
+    private class EskiProgram(val surum: ProgramSurumu, val hucreler: List<Pair<ProgramHucresi, SinifDers?>>)
+
+    private suspend fun programlariAl(yilId: Long): List<EskiProgram> {
+        val sdler = db.sinifDersDao().yilinSinifDersleri(yilId).associateBy { it.id }
+        return db.programDao().surumleriGetir(yilId).map { s ->
+            EskiProgram(s, db.programDao().hucreleriGetir(s.id).map { it to sdler[it.sinifDersId] })
+        }
     }
 
     private suspend fun yiliTemizle(yilId: Long) {

@@ -25,6 +25,8 @@ Paket kişisel bilgiler (okul, müdür, öğretmen adı) içerdiği için **depo
 
 Her program sürümü, bir sonraki sürümün başladığı güne kadar geçerlidir; bitiş tarihi yazılmaz.
 
+Aynı eğitim yılı için paket yeniden yüklendiğinde telefondaki ders programı sürümleri (elle girilen ve düzeltilenler dahil) ve kulüpler korunur; paketteki bir program yalnızca telefonda aynı tarihte başlayan bir sürüm yoksa eklenir. Uygulama güncellemeleri programlara hiç dokunmaz.
+
 Bir pansiyon listesi yüklendiğinde `baslangic`–`bitis` aralığındaki eski pansiyon nöbetleri silinir ve listedekiler yazılır; aralığın dışındaki nöbetlere dokunulmaz. Kişiye özel APK'ya gömülü paketteki her liste ve her ayar yalnızca bir kez uygulanır, kullanıcının sonradan yaptığı değişiklikler ezilmez.
 
 ## Yıllık planlar ve öğrenme çıktısı eşleştirmesi
