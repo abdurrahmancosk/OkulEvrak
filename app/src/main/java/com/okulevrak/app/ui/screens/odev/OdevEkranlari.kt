@@ -404,9 +404,8 @@ private fun OgrencilerSekmesi(sinifId: Long, siniflar: List<Sinif>, snackbar: Sn
         }
         itemsIndexed(sirala(ogrenciler), key = { _, o -> o.id }) { i, o ->
             Row(Modifier.fillMaxWidth().clickable { duzenlenen = o }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${i + 1}.", Modifier.width(34.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                NoKutusu(o, i + 1)
                 Text(adi(o), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                if (o.okulNo.isNotBlank()) Text("No ${o.okulNo}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             HorizontalDivider()
         }

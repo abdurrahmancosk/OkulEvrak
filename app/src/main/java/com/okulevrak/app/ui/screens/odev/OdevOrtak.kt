@@ -47,6 +47,20 @@ fun sirala(l: List<SinifOgrencisi>): List<SinifOgrencisi> =
 
 fun adi(o: SinifOgrencisi) = AdBicimi.duzelt(o.adSoyad)
 
+/** Numarasıyla ad ("576 · Yiğit SUCU"); numara yoksa yalnız ad. */
+fun nolu(o: SinifOgrencisi) = if (o.okulNo.isBlank()) adi(o) else "${o.okulNo} · ${adi(o)}"
+
+/** Listelerde adın solundaki okul numarası (numara yoksa sıra no). */
+@Composable
+fun NoKutusu(o: SinifOgrencisi, sira: Int, genislik: androidx.compose.ui.unit.Dp = 48.dp) {
+    if (o.okulNo.isNotBlank()) {
+        Text(o.okulNo, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.width(genislik), maxLines = 1)
+    } else {
+        Text("$sira.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(genislik))
+    }
+}
+
 private val KISA = DateTimeFormatter.ofPattern("dd.MM")
 fun kisaTarih(t: LocalDate): String = t.format(KISA)
 
@@ -109,11 +123,10 @@ fun <T> OgrenciSatiri(
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$sira.", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, modifier = Modifier.width(30.dp))
+            NoKutusu(o, sira)
             Text(adi(o), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            if (o.okulNo.isNotBlank()) Text("No ${o.okulNo}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
         }
-        FlowRow(Modifier.padding(start = 30.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(Modifier.padding(start = 48.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             secenekler.forEach { s -> Secenek(metin(s), s == secili, renk(s)) { onSec(if (s == secili) null else s) } }
         }
     }
@@ -171,12 +184,14 @@ fun <T> Cizelge(
     val satir = 36.dp
     Row {
         Column {
-            Box(Modifier.height(satir).width(150.dp), contentAlignment = Alignment.CenterStart) {
-                Text("Öğrenci", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Box(Modifier.height(satir).width(170.dp), contentAlignment = Alignment.CenterStart) {
+                Text("No  Öğrenci", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
             ogrenciler.forEachIndexed { i, o ->
-                Box(Modifier.height(satir).width(150.dp).background(if (i % 2 == 0) cs.surfaceContainer else Color.Transparent).padding(start = 4.dp),
-                    contentAlignment = Alignment.CenterStart) {
+                Row(Modifier.height(satir).width(170.dp).background(if (i % 2 == 0) cs.surfaceContainer else Color.Transparent).padding(start = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(o.okulNo, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = cs.primary,
+                        modifier = Modifier.width(36.dp), maxLines = 1)
                     Text(adi(o), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

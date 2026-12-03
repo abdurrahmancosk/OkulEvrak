@@ -126,7 +126,7 @@ fun DavranisEkrani(sinifId: Long, tarih: LocalDate, dersNo: Int?, ilkTur: Davran
                         }
                     }
                     Row(Modifier.fillMaxWidth().clickable { degistir() }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${i + 1}.", Modifier.width(30.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        NoKutusu(o, i + 1)
                         Column(Modifier.weight(1f)) {
                             Text(adi(o), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             val diger = kayitlar.filter { it.ogrenciId == o.id && it.tur != tur }.map { it.tur.kisaAd.lowercase() }
@@ -192,7 +192,7 @@ fun DavranisSekmesi(sinifId: Long, onAc: (LocalDate, Int?, DavranisTuru) -> Unit
             item { BosDurum(tur.listeAdi, "Henüz kayıt yok. Derste ders kartındaki \"${tur.kisaAd}\" düğmesiyle ya da \"Bugün işaretle\" ile işaretleyin.") }
         } else {
             val sayilar = kayitlar.groupBy { it.ogrenciId }.toList().sortedWith(compareByDescending<Pair<Long, List<DavranisKaydi>>> { it.second.size }
-                .thenBy { adlar[it.first]?.let(::adi) ?: "" })
+                .thenBy { adlar[it.first]?.okulNo?.toIntOrNull() ?: Int.MAX_VALUE })
             item {
                 Card(colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerLowest)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -200,7 +200,7 @@ fun DavranisSekmesi(sinifId: Long, onAc: (LocalDate, Int?, DavranisTuru) -> Unit
                         sayilar.forEach { (id, l) ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(adlar[id]?.let(::adi) ?: "?", style = MaterialTheme.typography.bodyLarge)
+                                    Text(adlar[id]?.let(::nolu) ?: "?", style = MaterialTheme.typography.bodyLarge)
                                     Text(l.sortedBy { it.tarih }.joinToString { kisaTarih(it.tarih) }, style = MaterialTheme.typography.bodySmall,
                                         color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
@@ -224,7 +224,7 @@ fun DavranisSekmesi(sinifId: Long, onAc: (LocalDate, Int?, DavranisTuru) -> Unit
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(Bicim.tarihGunlu(anahtar.first) + (anahtar.second?.let { " · $it. ders" } ?: ""), style = MaterialTheme.typography.labelLarge,
                             color = cs.primary, fontWeight = FontWeight.Bold)
-                        Text(sirala(l.mapNotNull { adlar[it.ogrenciId] }).joinToString { adi(it) }, style = MaterialTheme.typography.bodyMedium)
+                        Text(sirala(l.mapNotNull { adlar[it.ogrenciId] }).joinToString { nolu(it) }, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
