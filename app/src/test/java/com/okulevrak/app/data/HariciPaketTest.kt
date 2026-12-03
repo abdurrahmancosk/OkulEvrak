@@ -38,6 +38,14 @@ class HariciPaketTest {
             paket.ozet().forEach { (k, v) -> println("$k: $v") }
             val g = Depo(db, testKatalogu).gunProgrami(LocalDate.of(2026, 12, 2)).first()
             assertEquals(GunProgrami.Durum.NORMAL, g.durum)
+            // Sınıf listeleri: her öğrenci kendi sınıfına eklenmiş olmalı (adlar yazdırılmaz)
+            val siniflar = db.sinifDao().tumu().first()
+            val beklenen = paket.sinifOgrencileri.groupingBy { it.sinif }.eachCount()
+            beklenen.forEach { (sinif, n) ->
+                val s = siniflar.first { it.ad == sinif }
+                assertEquals("$sinif öğrenci sayısı", n, db.odevDao().ogrencileriGetir(s.id).size)
+            }
+            println("Sınıf listeleri: " + beklenen)
             println("2 Aralık 2026: " + g.dersler.joinToString { "${it.saat.no}.${it.sinifDers.sinifAd}=${it.planSatiri?.ciktiKodu ?: "-"}" })
         } finally {
             db.close()
