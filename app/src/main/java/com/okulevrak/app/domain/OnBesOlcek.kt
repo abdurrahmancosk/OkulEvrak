@@ -163,7 +163,7 @@ object OnBesOlcek {
         return sayilan.sumOf { if (it == OdevDurumu.YAPTI) 1.0 else if (it == OdevDurumu.YARIM) 0.5 else 0.0 } / sayilan.size
     }
 
-    /** Tahtaya kalkma: sonuç puanlarının (3 üzerinden) oranı. Kalkış yoksa null. */
+    /** Tahtaya kalkma: sonuç puanlarının (her kalkış 3 üzerinden) oranı. Puanı olmayan sonuçlar listeye girmez. */
     fun tahtaOrani(puanlar: List<Int>): Double? {
         if (puanlar.isEmpty()) return null
         return puanlar.sum().toDouble() / (3.0 * puanlar.size)
