@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -431,6 +432,60 @@ class EkranGoruntuleriTest {
         kaydet("50-tutanaklar")
         git("diger/yedek", "Yedekten geri yükle")
         kaydet("51-yedek")
+    }
+
+    @Test
+    fun odevVeKitapKontrolu() {
+        val carsamba = LocalDate.of(2026, 12, 2)
+        val (sinifId, dersNo, odevId, kitapId) = runBlocking {
+            val depo = Depo(db, testKatalogu)
+            val d = depo.gunProgrami(carsamba).first().dersler.first { it.tatil == null }
+            val yil = depo.aktifYil.first()!!
+            val dao = db.odevDao()
+            val sinif = d.sinifDers.sinifId
+            val adlar = listOf("Deniz Aksoy", "Selin Er", "Kemal Arıkan", "Ayşe Yılmaz", "Zeynep Kaya", "Mehmet Demir", "Elif Şahin", "Can Yıldız")
+            dao.ogrencileriEkle(adlar.mapIndexed { i, a -> com.okulevrak.app.data.model.SinifOgrencisi(sinifId = sinif, okulNo = "${101 + i}", adSoyad = a) })
+            val ogr = dao.ogrencileriGetir(sinif).sortedBy { it.okulNo }
+            val eski = dao.odevKaydet(com.okulevrak.app.data.model.Odev(yilId = yil.id, sinifId = sinif, icerik = "Ders kitabı s. 32, 1–8. sorular",
+                verilis = LocalDate.of(2026, 11, 25), teslim = LocalDate.of(2026, 11, 27)))
+            val durumlar = com.okulevrak.app.data.model.OdevDurumu.entries
+            dao.odevKontrolleriKaydet(ogr.mapIndexed { i, o -> com.okulevrak.app.data.model.OdevKontrolu(eski, o.id, if (i < 4) durumlar[0] else durumlar[i % 5]) })
+            val bugunku = dao.odevKaydet(com.okulevrak.app.data.model.Odev(yilId = yil.id, sinifId = sinif, icerik = "Çalışma kâğıdı: Kümeler, 10 soru",
+                verilis = LocalDate.of(2026, 11, 30), verilisDersNo = 3, teslim = carsamba, teslimDersNo = d.saat.no))
+            dao.odevKontrolleriKaydet(ogr.take(3).map { com.okulevrak.app.data.model.OdevKontrolu(bugunku, it.id, durumlar[0]) } +
+                com.okulevrak.app.data.model.OdevKontrolu(bugunku, ogr[3].id, durumlar[2]))
+            val kitap = dao.kitapKontroluKaydet(com.okulevrak.app.data.model.KitapKontrolu(yilId = yil.id, sinifId = sinif, tarih = LocalDate.of(2026, 11, 27)))
+            dao.kitapKayitlariKaydet(ogr.mapIndexed { i, o -> com.okulevrak.app.data.model.KitapKontrolKaydi(kitap, o.id,
+                com.okulevrak.app.data.model.KitapDurumu.entries[if (i == 2) 1 else if (i == 5) 2 else 0]) })
+            listOf(sinif, d.saat.no.toLong(), bugunku, kitap)
+        }
+        baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
+        bekle("Ödev kontrolü")
+        kaydet("60-bugun-odev-uyarisi")
+        git("ders/2026-12-02/$dersNo", "Günlük planı görüntüle")
+        compose.onNodeWithText("ödev ve kitap kontrol listeleri", substring = true).performScrollTo()
+        compose.waitForIdle()
+        kaydet("61-ders-odev-bolumu")
+        git("odev", "öğrenci")
+        kaydet("62-odev-siniflar")
+        git("odev/sinif/$sinifId", "Teslim")
+        kaydet("63-sinif-odevler")
+        compose.onNodeWithText("Çizelge").performClick()
+        bekle("Toplam")
+        kaydet("64-sinif-odev-cizelgesi")
+        git("odev/kontrol/$odevId", "Yaptı")
+        kaydet("65-odev-kontrol-listesi")
+        git("odev/kitap/$kitapId", "Getirdi")
+        kaydet("66-kitap-kontrol-listesi")
+        git("odev/sinif/$sinifId?sekme=1", "Bugün kontrol et")
+        compose.onNodeWithText("Çizelge").performClick()
+        bekle("Toplam")
+        kaydet("67-kitap-cizelgesi")
+        git("odev/sinif/$sinifId?sekme=2", "Dosyadan")
+        kaydet("68-sinif-ogrenciler")
+        git("odev/ver/$sinifId?tarih=2026-12-02&ders=$dersNo", "Kontrol (teslim) günü")
+        bekle("ders")
+        kaydet("69-odev-ver")
     }
 
     @Test

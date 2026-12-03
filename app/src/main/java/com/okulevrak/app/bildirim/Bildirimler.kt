@@ -20,6 +20,7 @@ object Bildirimler {
     const val KANAL_NOBET = "nobet"
     const val KANAL_PANSIYON = "pansiyon"
     const val KANAL_ZIL = "zil"
+    const val KANAL_ODEV = "odev"
 
     fun kanallariOlustur(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -31,6 +32,8 @@ object Bildirimler {
                 .apply { description = "Nöbet günü sabahı nöbet yeri" },
             NotificationChannel(KANAL_PANSIYON, "Pansiyon nöbeti", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Pansiyon (belletmen) nöbetinden bir gün önce hatırlatma" },
+            NotificationChannel(KANAL_ODEV, "Ödev kontrolü", NotificationManager.IMPORTANCE_HIGH)
+                .apply { description = "Ödevin teslim günü, o sınıfın ders saatinde ödevi kontrol etme hatırlatması" },
             NotificationChannel(KANAL_ZIL, "Okul zili", NotificationManager.IMPORTANCE_LOW)
                 .apply { description = "Zil çalarken görünen ve zili durdurmaya yarayan bildirim"; setSound(null, null) },
         ))

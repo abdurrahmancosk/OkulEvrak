@@ -19,6 +19,7 @@ import com.okulevrak.app.data.model.*
         Kulup::class, KulupOgretmeni::class, KulupOgrencisi::class,
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
+        SinifOgrencisi::class, Odev::class, OdevKontrolu::class, KitapKontrolu::class, KitapKontrolKaydi::class,
     ],
     version = OkulEvrakDatabase.SURUM,
     exportSchema = true,
@@ -38,9 +39,10 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun ayarDao(): AyarDao
     abstract fun gunlukPlanDao(): GunlukPlanDao
     abstract fun belgeDao(): BelgeDao
+    abstract fun odevDao(): OdevDao
 
     companion object {
-        const val SURUM = 5
+        const val SURUM = 6
 
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
         val GOC_2_3 = object : Migration(2, 3) {
@@ -69,7 +71,26 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5)
+        /** 5 → 6: sınıf öğrencileri, ödevler, ödev kontrol listeleri ve kitap kontrolleri. */
+        val GOC_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "CREATE TABLE IF NOT EXISTS `SinifOgrencisi` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sinifId` INTEGER NOT NULL, `okulNo` TEXT NOT NULL, `adSoyad` TEXT NOT NULL, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_SinifOgrencisi_sinifId` ON `SinifOgrencisi` (`sinifId`)",
+                    "CREATE TABLE IF NOT EXISTS `Odev` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `icerik` TEXT NOT NULL, `verilis` INTEGER NOT NULL, `verilisDersNo` INTEGER, `teslim` INTEGER NOT NULL, `teslimDersNo` INTEGER, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_Odev_sinifId` ON `Odev` (`sinifId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_Odev_teslim` ON `Odev` (`teslim`)",
+                    "CREATE TABLE IF NOT EXISTS `OdevKontrolu` (`odevId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `durum` TEXT NOT NULL, PRIMARY KEY(`odevId`, `ogrenciId`), FOREIGN KEY(`odevId`) REFERENCES `Odev`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_OdevKontrolu_ogrenciId` ON `OdevKontrolu` (`ogrenciId`)",
+                    "CREATE TABLE IF NOT EXISTS `KitapKontrolu` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `dersNo` INTEGER, `not` TEXT NOT NULL, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_KitapKontrolu_sinifId` ON `KitapKontrolu` (`sinifId`)",
+                    "CREATE TABLE IF NOT EXISTS `KitapKontrolKaydi` (`kontrolId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `durum` TEXT NOT NULL, PRIMARY KEY(`kontrolId`, `ogrenciId`), FOREIGN KEY(`kontrolId`) REFERENCES `KitapKontrolu`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_KitapKontrolKaydi_ogrenciId` ON `KitapKontrolKaydi` (`ogrenciId`)",
+                ).forEach(db::execSQL)
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

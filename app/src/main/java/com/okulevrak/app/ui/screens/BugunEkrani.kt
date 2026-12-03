@@ -78,6 +78,7 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onGunlukPlan: 
     val nobet by remember(tarih) { depo.nobetYeri(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val pansiyon by remember(tarih) { depo.pansiyonNobeti(tarih) }.collectAsStateWithLifecycle(initialValue = null)
     val yarinPansiyon by remember(tarih) { depo.pansiyonNobeti(tarih.plusDays(1)) }.collectAsStateWithLifecycle(initialValue = null)
+    val odevler by remember(tarih) { depo.teslimOdevleri(tarih) }.collectAsStateWithLifecycle(initialValue = emptyMap())
     val snackbar = remember { SnackbarHostState() }
     val kopyala = rememberKopyalayici(snackbar)
 
@@ -163,8 +164,13 @@ fun BugunEkrani(onDersAc: (LocalDate, Int) -> Unit = { _, _ -> }, onGunlukPlan: 
                     val siradaki = if (bugunMu) g.dersler.firstOrNull { simdi < it.saat.baslangic && it.tatil == null } else null
                     items(g.dersler, key = { it.saat.no }) { d ->
                         val suAn = bugunMu && simdi >= d.saat.baslangic && simdi < d.saat.bitis
+                        // Ödev uyarısı sınıfın o günkü teslim dersinde (yoksa ilk dersinde) gösterilir
+                        val sinifOdevleri = odevler[d.sinifDers.sinifId].orEmpty()
+                        val odevDersi = g.dersler.filter { it.sinifDers.sinifId == d.sinifDers.sinifId && it.tatil == null }
+                            .let { l -> l.firstOrNull { x -> sinifOdevleri.any { it.teslimDersNo == x.saat.no } } ?: l.firstOrNull() }
                         DersKarti(
                             d, suAn = suAn, siradaki = d == siradaki,
+                            odevSayisi = if (odevDersi == d) sinifOdevleri.size else 0,
                             onTikla = { onDersAc(tarih, d.saat.no) },
                             onGunlukPlan = { onGunlukPlan(tarih, d.saat.no) },
                             onKopyala = { metin -> kopyala(metin, "${ciktiEtiketi(d.sinifDers.mufredat)} kopyalandı") },
@@ -245,6 +251,7 @@ private fun DersKarti(
     d: GunDersi,
     suAn: Boolean,
     siradaki: Boolean,
+    odevSayisi: Int = 0,
     onTikla: () -> Unit,
     onKopyala: (String) -> Unit,
     onGunlukPlan: () -> Unit = {},
@@ -278,6 +285,7 @@ private fun DersKarti(
                         suAn -> Etiket("Şimdi", cs.primary, cs.onPrimary)
                         siradaki -> Etiket("Sıradaki", cs.secondaryContainer, cs.onSecondaryContainer)
                     }
+                    if (odevSayisi > 0 && !tatilde) Etiket(if (odevSayisi > 1) "$odevSayisi ödev kontrolü" else "Ödev kontrolü", cs.secondary, cs.onSecondary)
                 }
                 Text(d.sinifDers.dersAd, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp, end = 12.dp))
                 if (tatilde) {

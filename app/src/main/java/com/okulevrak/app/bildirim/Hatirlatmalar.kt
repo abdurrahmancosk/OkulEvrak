@@ -59,6 +59,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
                     "${d.saat.no}. ders · ${d.sinifDers.sinifAd} · ${Bicim.saat(d.saat.baslangic)}", metin)
             }
         }
+        if (ayar.odev && g.durum == GunProgrami.Durum.NORMAL) odevHatirlat(bugun, simdi, g)
         if (ayar.nobet) {
             val yer = depo.nobetYeri(bugun).first()
             val zaman = bugun.atTime(ayar.nobetSaati)
@@ -70,6 +71,23 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         zilleriKur(bugun, simdi, g, depo.gunProgrami(bugun.plusDays(1)).first())
         // Ertesi gün için yeniden planla
         kur(KOD_YENIDEN, bugun.plusDays(1).atTime(0, 10), TUR_YENIDEN, "", "", "")
+    }
+
+    /**
+     * Teslim günü gelen ödevler: o sınıfın dersi başlarken (ödevin teslim dersi, yoksa günün ilk dersi) kontrol
+     * etmeyi hatırlatır.
+     */
+    private suspend fun odevHatirlat(bugun: LocalDate, simdi: LocalDateTime, g: GunProgrami) {
+        val odevler = depo.db.odevDao().teslimGunuOdevleri(bugun)
+        for ((sinifId, l) in odevler.groupBy { it.sinifId }) {
+            val dersler = g.dersler.filter { it.sinifDers.sinifId == sinifId && it.tatil == null }
+            val d = dersler.firstOrNull { it.saat.no == l.first().teslimDersNo } ?: dersler.firstOrNull() ?: continue
+            val zaman = bugun.atTime(d.saat.baslangic)
+            if (!zaman.isAfter(simdi.minusMinutes(1))) continue
+            val metin = l.joinToString("\n") { "• " + it.icerik.lines().first() + " (${Bicim.tarih(it.verilis)})" }
+            kur(KOD_ODEV + d.saat.no, zaman, TUR_ODEV, Bildirimler.KANAL_ODEV,
+                "Ödev kontrolü · ${d.sinifDers.sinifAd} · ${d.saat.no}. ders", metin)
+        }
     }
 
     /**
@@ -131,7 +149,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
     fun kesinAlarmVar(): Boolean = Build.VERSION.SDK_INT < 31 || alarm?.canScheduleExactAlarms() == true
 
     fun hepsiniIptal() {
-        (listOf(KOD_NOBET, KOD_ESKI_DEFTER, KOD_YENIDEN, KOD_PANSIYON) + (1..15).map { KOD_DERS + it } + (0 until ZIL_EN_FAZLA).map { KOD_ZIL + it })
+        (listOf(KOD_NOBET, KOD_ESKI_DEFTER, KOD_YENIDEN, KOD_PANSIYON) + (1..15).map { KOD_DERS + it } + (1..15).map { KOD_ODEV + it } + (0 until ZIL_EN_FAZLA).map { KOD_ZIL + it })
             .forEach { kod -> alarm?.cancel(bekleyen(kod, Intent(context, HatirlatmaAlici::class.java))) }
     }
 
@@ -160,6 +178,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         const val TUR_PANSIYON = "pansiyon"
         const val TUR_ZIL = "zil"
         const val TUR_YENIDEN = "yeniden"
+        const val TUR_ODEV = "odev"
         const val KOD_DERS = 1000
         const val KOD_NOBET = 2000
         /** Eski sürümlerdeki gün sonu defter hatırlatması; kurulu kalmışsa iptal edilir. */
@@ -167,6 +186,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         const val KOD_YENIDEN = 4000
         const val KOD_PANSIYON = 5000
         const val KOD_ZIL = 6000
+        const val KOD_ODEV = 7000
         private const val ZIL_EN_FAZLA = 40
         private const val PENCERE_MS = 60_000L
         /** Son pansiyon hatırlatmasının yapıldığı nöbet tarihi (aynı nöbet için iki kez hatırlatılmasın). */
@@ -192,7 +212,7 @@ class HatirlatmaAlici : BroadcastReceiver() {
         val tur = intent.getStringExtra(HatirlatmaPlanlayici.EK_TUR)
         val kod = intent.getIntExtra(HatirlatmaPlanlayici.EK_KOD, 0)
         when (tur) {
-            HatirlatmaPlanlayici.TUR_DERS, HatirlatmaPlanlayici.TUR_NOBET, HatirlatmaPlanlayici.TUR_PANSIYON -> {
+            HatirlatmaPlanlayici.TUR_DERS, HatirlatmaPlanlayici.TUR_NOBET, HatirlatmaPlanlayici.TUR_PANSIYON, HatirlatmaPlanlayici.TUR_ODEV -> {
                 Bildirimler.goster(
                     context, kod, intent.getStringExtra(HatirlatmaPlanlayici.EK_KANAL).orEmpty(),
                     intent.getStringExtra(HatirlatmaPlanlayici.EK_BASLIK).orEmpty(), intent.getStringExtra(HatirlatmaPlanlayici.EK_METIN).orEmpty(),

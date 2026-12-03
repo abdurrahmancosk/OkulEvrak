@@ -348,3 +348,73 @@ data class Belge(
     /** Uygulamanın kendi alanına kopyalanmış dosyanın adı. */
     val dosyaAdi: String,
 )
+
+// ---------------------------------------------------------------------------
+// Sınıf öğrencileri, ödevler ve kitap kontrolü (şema 6)
+// ---------------------------------------------------------------------------
+
+/** Ders verilen sınıfın öğrencisi. Adlar yalnızca telefonda tutulur. */
+@Entity(
+    foreignKeys = [ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("sinifId")],
+)
+data class SinifOgrencisi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sinifId: Long,
+    val okulNo: String,
+    val adSoyad: String,
+)
+
+/** Bir sınıfa verilen ödev: teslim günü (ve dersi) geldiğinde kontrol için hatırlatılır. */
+@Entity(
+    foreignKeys = [ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("sinifId"), Index("teslim")],
+)
+data class Odev(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val sinifId: Long,
+    val icerik: String,
+    val verilis: LocalDate,
+    val verilisDersNo: Int? = null,
+    val teslim: LocalDate,
+    val teslimDersNo: Int? = null,
+)
+
+enum class OdevDurumu { YAPTI, YARIM, YAPMADI, KONTROLDE_YOK, VERILISTE_YOK }
+
+@Entity(
+    primaryKeys = ["odevId", "ogrenciId"],
+    foreignKeys = [
+        ForeignKey(Odev::class, ["id"], ["odevId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("ogrenciId")],
+)
+data class OdevKontrolu(val odevId: Long, val ogrenciId: Long, val durum: OdevDurumu)
+
+/** Bir sınıfta yapılan kitap kontrolü (gün ve ders). */
+@Entity(
+    foreignKeys = [ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("sinifId")],
+)
+data class KitapKontrolu(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val sinifId: Long,
+    val tarih: LocalDate,
+    val dersNo: Int? = null,
+    val not: String = "",
+)
+
+enum class KitapDurumu { GETIRDI, GETIRMEDI, OKULDA_YOK }
+
+@Entity(
+    primaryKeys = ["kontrolId", "ogrenciId"],
+    foreignKeys = [
+        ForeignKey(KitapKontrolu::class, ["id"], ["kontrolId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("ogrenciId")],
+)
+data class KitapKontrolKaydi(val kontrolId: Long, val ogrenciId: Long, val durum: KitapDurumu)

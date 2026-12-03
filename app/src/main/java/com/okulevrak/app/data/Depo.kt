@@ -2,7 +2,11 @@ package com.okulevrak.app.data
 
 import com.okulevrak.app.data.db.OkulEvrakDatabase
 import com.okulevrak.app.data.model.EgitimYili
+import com.okulevrak.app.data.model.Odev
+import com.okulevrak.app.data.model.OdevKontrolu
 import com.okulevrak.app.data.model.PansiyonNobeti
+import com.okulevrak.app.data.model.Sinif
+import com.okulevrak.app.kulup.OgrenciListesi
 import com.okulevrak.app.data.plan.PlanKatalogu
 import com.okulevrak.app.domain.GunProgrami
 import com.okulevrak.app.domain.GunProgramiHesap
@@ -75,4 +79,21 @@ class Depo(val db: OkulEvrakDatabase, val katalog: PlanKatalogu) {
             db.tatilDao().tatiller(yil.id),
         ) { duzen, istisnalar, tatiller -> Nobet.yer(duzen, istisnalar, tatiller, tarih) }
     }
+
+    /** Bu yıl ders verilen sınıflar (hazırlık, 9, 10, 11, 12 sırasıyla). */
+    val dersVerilenSiniflar: Flow<List<Sinif>> = yilVerisi.map { v ->
+        v?.sinifDersler.orEmpty().distinctBy { it.sinifId }.map { Sinif(it.sinifId, it.sinifAd, it.seviye) }
+            .sortedBy { OgrenciListesi.sinifSirasi(it.ad) }
+    }
+
+    /** Aktif yılın bütün ödevleri. */
+    val yilinOdevleri: Flow<List<Odev>> = aktifYil.flatMapLatest { y -> if (y == null) flowOf(emptyList()) else db.odevDao().yilinOdevleri(y.id) }
+
+    /** Aktif yılın bütün ödev kontrol işaretleri. */
+    val yilinOdevKontrolleri: Flow<List<OdevKontrolu>> =
+        aktifYil.flatMapLatest { y -> if (y == null) flowOf(emptyList()) else db.odevDao().yilinOdevKontrolleri(y.id) }
+
+    /** Tarihte kontrol edilecek ödevler, sınıfa göre. */
+    fun teslimOdevleri(tarih: LocalDate): Flow<Map<Long, List<Odev>>> =
+        yilinOdevleri.map { l -> l.filter { it.teslim == tarih }.groupBy { it.sinifId } }
 }

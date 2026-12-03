@@ -90,6 +90,8 @@ fun BildirimEkrani(onGeri: () -> Unit) {
                 }
             }
             HorizontalDivider()
+            AyarSatiri("Ödev kontrolü", "Ödevin teslim günü, o sınıfın ders saatinde kontrol hatırlatması", a.odev) { kaydet(a.copy(odev = it)) }
+            HorizontalDivider()
             OutlinedButton(
                 onClick = { Bildirimler.goster(baglam, 9999, Bildirimler.KANAL_DERS, "6. ders · HZ-B · 13:10", "H.2.1 Mantıksal çıkarım gerektiren problemleri çözebilme (deneme bildirimi)") },
                 enabled = izin,

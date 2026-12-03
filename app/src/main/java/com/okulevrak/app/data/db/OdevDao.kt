@@ -1,0 +1,115 @@
+package com.okulevrak.app.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Upsert
+import com.okulevrak.app.data.model.KitapKontrolKaydi
+import com.okulevrak.app.data.model.KitapKontrolu
+import com.okulevrak.app.data.model.Odev
+import com.okulevrak.app.data.model.OdevKontrolu
+import com.okulevrak.app.data.model.SinifOgrencisi
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+/** Sınıf öğrencileri, ödevler ve kitap kontrolleri. */
+@Dao
+interface OdevDao {
+    // ---------------------------------------------------------------- öğrenciler
+
+    @Query("SELECT * FROM SinifOgrencisi WHERE sinifId = :sinifId ORDER BY adSoyad COLLATE NOCASE")
+    fun ogrenciler(sinifId: Long): Flow<List<SinifOgrencisi>>
+
+    @Query("SELECT * FROM SinifOgrencisi WHERE sinifId = :sinifId")
+    suspend fun ogrencileriGetir(sinifId: Long): List<SinifOgrencisi>
+
+    @Query("SELECT sinifId, COUNT(*) AS sayi FROM SinifOgrencisi GROUP BY sinifId")
+    fun ogrenciSayilari(): Flow<List<SinifSayisi>>
+
+    @Upsert
+    suspend fun ogrenciKaydet(o: SinifOgrencisi): Long
+
+    @Insert
+    suspend fun ogrencileriEkle(l: List<SinifOgrencisi>)
+
+    @Query("DELETE FROM SinifOgrencisi WHERE id = :id")
+    suspend fun ogrenciSil(id: Long)
+
+    // ---------------------------------------------------------------- ödevler
+
+    @Query("SELECT * FROM Odev WHERE yilId = :yilId AND sinifId = :sinifId ORDER BY verilis DESC, id DESC")
+    fun odevler(yilId: Long, sinifId: Long): Flow<List<Odev>>
+
+    @Query("SELECT * FROM Odev WHERE yilId = :yilId ORDER BY teslim, id")
+    fun yilinOdevleri(yilId: Long): Flow<List<Odev>>
+
+    @Query("SELECT * FROM Odev WHERE teslim = :tarih ORDER BY id")
+    suspend fun teslimGunuOdevleri(tarih: LocalDate): List<Odev>
+
+    @Query("SELECT * FROM Odev WHERE id = :id")
+    fun odev(id: Long): Flow<Odev?>
+
+    @Upsert
+    suspend fun odevKaydet(o: Odev): Long
+
+    @Query("DELETE FROM Odev WHERE id = :id")
+    suspend fun odevSil(id: Long)
+
+    @Query("SELECT * FROM OdevKontrolu WHERE odevId = :odevId")
+    fun odevKontrolleri(odevId: Long): Flow<List<OdevKontrolu>>
+
+    @Query("SELECT k.* FROM OdevKontrolu k JOIN Odev o ON o.id = k.odevId WHERE o.yilId = :yilId AND o.sinifId = :sinifId")
+    fun sinifinOdevKontrolleri(yilId: Long, sinifId: Long): Flow<List<OdevKontrolu>>
+
+    @Query("SELECT k.* FROM OdevKontrolu k JOIN Odev o ON o.id = k.odevId WHERE o.yilId = :yilId")
+    fun yilinOdevKontrolleri(yilId: Long): Flow<List<OdevKontrolu>>
+
+    @Upsert
+    suspend fun odevKontroluKaydet(k: OdevKontrolu)
+
+    @Upsert
+    suspend fun odevKontrolleriKaydet(k: List<OdevKontrolu>)
+
+    @Query("DELETE FROM OdevKontrolu WHERE odevId = :odevId AND ogrenciId = :ogrenciId")
+    suspend fun odevKontroluSil(odevId: Long, ogrenciId: Long)
+
+    @Query("UPDATE Odev SET yilId = :yeni WHERE yilId = :eski")
+    suspend fun odevYiliDegistir(eski: Long, yeni: Long)
+
+    @Query("UPDATE KitapKontrolu SET yilId = :yeni WHERE yilId = :eski")
+    suspend fun kitapYiliDegistir(eski: Long, yeni: Long)
+
+    // ---------------------------------------------------------------- kitap kontrolü
+
+    @Query("SELECT * FROM KitapKontrolu WHERE yilId = :yilId AND sinifId = :sinifId ORDER BY tarih DESC, id DESC")
+    fun kitapKontrolleri(yilId: Long, sinifId: Long): Flow<List<KitapKontrolu>>
+
+    @Query("SELECT * FROM KitapKontrolu WHERE id = :id")
+    fun kitapKontrolu(id: Long): Flow<KitapKontrolu?>
+
+    @Query("SELECT * FROM KitapKontrolu WHERE sinifId = :sinifId AND tarih = :tarih ORDER BY id LIMIT 1")
+    suspend fun gununKitapKontrolu(sinifId: Long, tarih: LocalDate): KitapKontrolu?
+
+    @Upsert
+    suspend fun kitapKontroluKaydet(k: KitapKontrolu): Long
+
+    @Query("DELETE FROM KitapKontrolu WHERE id = :id")
+    suspend fun kitapKontroluSil(id: Long)
+
+    @Query("SELECT * FROM KitapKontrolKaydi WHERE kontrolId = :kontrolId")
+    fun kitapKayitlari(kontrolId: Long): Flow<List<KitapKontrolKaydi>>
+
+    @Query("SELECT r.* FROM KitapKontrolKaydi r JOIN KitapKontrolu k ON k.id = r.kontrolId WHERE k.yilId = :yilId AND k.sinifId = :sinifId")
+    fun sinifinKitapKayitlari(yilId: Long, sinifId: Long): Flow<List<KitapKontrolKaydi>>
+
+    @Upsert
+    suspend fun kitapKaydiKaydet(k: KitapKontrolKaydi)
+
+    @Upsert
+    suspend fun kitapKayitlariKaydet(k: List<KitapKontrolKaydi>)
+
+    @Query("DELETE FROM KitapKontrolKaydi WHERE kontrolId = :kontrolId AND ogrenciId = :ogrenciId")
+    suspend fun kitapKaydiSil(kontrolId: Long, ogrenciId: Long)
+}
+
+data class SinifSayisi(val sinifId: Long, val sayi: Int)

@@ -35,7 +35,7 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 ## Veritabanı
 
-Şema sürümü 5. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
+Şema sürümü 6. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
 
 ## Pansiyon listeleri ve okul zili
 
@@ -58,6 +58,12 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - Maarif Modeli Okul Temelli Sosyal Etkinlikler Eylem Planı Kılavuzu: yıllık planda **her etkinlik için tema, alt hedef, zamanlama, gerekli kaynaklar ve güvenlik önlemleri** yazılır (`EtkinlikAyrintisi`, kural tabanlı; tema/alt hedef `EokulRehberi.oneri` ile aynı). Plan belgesi: EK-7/b tablosu + "TEMA / ALT HEDEF" sütunu (EK 6 örnek planlarındaki gibi), ayrıntı tablosu, kullanılan alt hedeflerin açıklaması, protokol etkinlikleri notu. Dönem ve yıl sonu raporlarında tema/alt hedef dağılımı (`temaDagilimi`). Eylül'de kurul ve eylem planı etkinliklerinin plana alınması (`KURUL_ETKINLIKLERI`, kılavuz 9.2 takvimi). Örnek planlardaki "yönetim kurulu" ifadesi yönetmelikte yok; temsilci kullanılır.
 - Kurulum paketi yeniden yüklenince kulüpler silinmez, yeni yıla taşınır. Öğrenci adları yalnızca telefonda tutulur.
 - Kullanıcı etkinlikleri elle doldurmak istemiyor: etkinlik kayıtları yıllık plandan kendiliğinden üretilir (`KulupEtkinlikUretici`, `KulupDoldurucu`; kulüp günü ayarlanabilir), raporlar hazır gelir. Kullanıcının öğrenci listesi kişisel pakette (`kulupler[].ogrenciler`).
+
+## Ödev ve kitap kontrolü
+
+- Şema 6: `SinifOgrencisi`, `Odev`, `OdevKontrolu` (YAPTI/YARIM/YAPMADI/KONTROLDE_YOK/VERILISTE_YOK), `KitapKontrolu`, `KitapKontrolKaydi` (GETIRDI/GETIRMEDI/OKULDA_YOK); `OdevDao`. Paket yeniden yüklenince ödev ve kitap kontrolleri yeni yıla taşınır.
+- Teslim günü varsayılan olarak sınıfın bir sonraki dersidir (`OdevTakvimi.sonrakiDers`); o gün ders başlarken bildirim (`KOD_ODEV`, kanal "odev"), Bugün kartında "Ödev kontrolü" etiketi, ders ayrıntısında `DersOdevBolumu`.
+- "Ödev" sekmesi: sınıflar → Ödevler / Kitap kontrolü / Öğrenciler (liste ve çizelge). Sınıf listeleri telefonda e-Okul dosyasından ya da yapıştırılarak yüklenir (`OdevTakvimi.dagit`); öğrenci adları kişisel veridir, **depoya konmaz**.
 
 ## İmza ve ad yazımı
 

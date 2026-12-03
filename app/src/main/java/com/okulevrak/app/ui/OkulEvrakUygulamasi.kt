@@ -3,6 +3,7 @@ package com.okulevrak.app.ui
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -49,6 +50,11 @@ import com.okulevrak.app.ui.screens.diger.SiniflarEkrani
 import com.okulevrak.app.ui.screens.diger.YilEkrani
 import com.okulevrak.app.ui.screens.program.ProgramDetayEkrani
 import com.okulevrak.app.ui.screens.program.ProgramListesiEkrani
+import com.okulevrak.app.ui.screens.odev.KitapKontrolEkrani
+import com.okulevrak.app.ui.screens.odev.OdevKontrolEkrani
+import com.okulevrak.app.ui.screens.odev.OdevSiniflariEkrani
+import com.okulevrak.app.ui.screens.odev.OdevVerEkrani
+import com.okulevrak.app.ui.screens.odev.SinifOdevEkrani
 import java.time.LocalDate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -59,6 +65,7 @@ import androidx.compose.ui.unit.dp
 enum class Sekme(val rota: String, val etiket: String, val ikon: ImageVector) {
     BUGUN("bugun", "Bugün", Icons.Outlined.Today),
     PLAN("plan", "Plan", Icons.Outlined.MenuBook),
+    ODEV("odev", "Ödev", Icons.AutoMirrored.Outlined.Assignment),
     KULUP("kulup", "Kulüp", Icons.Outlined.Groups),
     DIGER("diger", "Diğer", Icons.Outlined.MoreHoriz),
 }
@@ -114,6 +121,10 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onGeri = { nav.popBackStack() },
                         onPlanAc = { planId, hafta -> nav.navigate("plan/$planId?hafta=$hafta") },
                         onGunlukPlan = { nav.navigate("gunlukplan/${e.arguments!!.getString("tarih")}/${e.arguments!!.getInt("no")}") },
+                        onOdevVer = { sinifId -> nav.navigate("odev/ver/$sinifId?tarih=${e.arguments!!.getString("tarih")}&ders=${e.arguments!!.getInt("no")}") },
+                        onOdevAc = { nav.navigate("odev/kontrol/$it") },
+                        onKitapAc = { nav.navigate("odev/kitap/$it") },
+                        onSinifOdev = { nav.navigate("odev/sinif/$it") },
                     )
                 }
                 composable(
@@ -148,6 +159,44 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                     arguments = listOf(navArgument("id") { type = NavType.LongType }),
                 ) { e ->
                     ProgramDetayEkrani(surumId = e.arguments!!.getLong("id"), onGeri = { nav.popBackStack() })
+                }
+                composable(Sekme.ODEV.rota) { OdevSiniflariEkrani(onSinif = { nav.navigate("odev/sinif/$it") }) }
+                composable(
+                    "odev/sinif/{id}?sekme={sekme}",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("sekme") { type = NavType.IntType; defaultValue = 0 }),
+                ) { e ->
+                    val id = e.arguments!!.getLong("id")
+                    SinifOdevEkrani(
+                        sinifId = id, ilkSekme = e.arguments!!.getInt("sekme"), onGeri = { nav.popBackStack() },
+                        onOdevVer = { nav.navigate("odev/ver/$id") },
+                        onOdevAc = { nav.navigate("odev/kontrol/$it") },
+                        onKitapAc = { nav.navigate("odev/kitap/$it") },
+                    )
+                }
+                composable("odev/kontrol/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                    val id = e.arguments!!.getLong("id")
+                    OdevKontrolEkrani(odevId = id, onGeri = { nav.popBackStack() }, onDuzenle = { sinifId -> nav.navigate("odev/ver/$sinifId?odev=$id") })
+                }
+                composable("odev/kitap/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                    KitapKontrolEkrani(kontrolId = e.arguments!!.getLong("id"), onGeri = { nav.popBackStack() })
+                }
+                composable(
+                    "odev/ver/{sinif}?tarih={tarih}&ders={ders}&odev={odev}",
+                    arguments = listOf(
+                        navArgument("sinif") { type = NavType.LongType },
+                        navArgument("tarih") { type = NavType.StringType; nullable = true; defaultValue = null },
+                        navArgument("ders") { type = NavType.IntType; defaultValue = -1 },
+                        navArgument("odev") { type = NavType.LongType; defaultValue = -1L },
+                    ),
+                ) { e ->
+                    val a = e.arguments!!
+                    OdevVerEkrani(
+                        sinifId = a.getLong("sinif"),
+                        odevId = a.getLong("odev").takeIf { it > 0 },
+                        tarih = a.getString("tarih")?.let(LocalDate::parse),
+                        dersNo = a.getInt("ders").takeIf { it > 0 },
+                        onGeri = { nav.popBackStack() },
+                    )
                 }
                 composable(Sekme.KULUP.rota) { KulupListesiEkrani(onAc = { nav.navigate("kulup/$it") }) }
                 composable("kulup/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->

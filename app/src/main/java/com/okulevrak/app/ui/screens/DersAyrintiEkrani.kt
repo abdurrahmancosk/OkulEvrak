@@ -40,6 +40,10 @@ fun DersAyrintiEkrani(
     onGeri: () -> Unit,
     onPlanAc: (planId: Long, hafta: Int) -> Unit,
     onGunlukPlan: () -> Unit = {},
+    onOdevVer: (sinifId: Long) -> Unit = {},
+    onOdevAc: (odevId: Long) -> Unit = {},
+    onKitapAc: (kontrolId: Long) -> Unit = {},
+    onSinifOdev: (sinifId: Long) -> Unit = {},
 ) {
     val depo = LocalDepo.current
     val gp by remember(tarih) { depo.gunProgrami(tarih) }.collectAsStateWithLifecycle(initialValue = null)
@@ -74,6 +78,13 @@ fun DersAyrintiEkrani(
                     Icon(Icons.Outlined.Description, contentDescription = null)
                     Text("Günlük planı görüntüle", Modifier.padding(start = 8.dp))
                 }
+            }
+            if (d.tatil == null) {
+                com.okulevrak.app.ui.screens.odev.DersOdevBolumu(
+                    sinifId = d.sinifDers.sinifId, sinifAd = d.sinifDers.sinifAd, tarih = tarih, dersNo = dersNo,
+                    onOdevVer = { onOdevVer(d.sinifDers.sinifId) }, onOdevAc = onOdevAc, onKitapAc = onKitapAc,
+                    onSinif = { onSinifOdev(d.sinifDers.sinifId) },
+                )
             }
             val p = d.planSatiri
             when {
