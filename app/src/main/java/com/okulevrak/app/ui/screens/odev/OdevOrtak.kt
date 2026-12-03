@@ -90,6 +90,8 @@ fun renk(d: DavranisTuru): RenkCifti = OkulTema.renkler.sira(
         DavranisTuru.AKISI_BOZDU -> 4
         DavranisTuru.GEC_GELDI -> 6
         DavranisTuru.UYUDU -> 3
+        DavranisTuru.SOZ_ALDI -> 1
+        DavranisTuru.OZGUN_SORU_SORDU -> 2
     },
 )
 

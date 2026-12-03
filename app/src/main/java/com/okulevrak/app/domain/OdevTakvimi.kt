@@ -127,6 +127,8 @@ object OdevTakvimi {
             DavranisTuru.AKISI_BOZDU -> "Dersin akışını bozanlar"
             DavranisTuru.GEC_GELDI -> "Derse geç gelenler"
             DavranisTuru.UYUDU -> "Derste uyuyanlar"
+            DavranisTuru.SOZ_ALDI -> "Söz alanlar"
+            DavranisTuru.OZGUN_SORU_SORDU -> "Özgün soru soranlar"
         }
 
     /** Sekme ve düğme adı. */
@@ -135,6 +137,8 @@ object OdevTakvimi {
             DavranisTuru.AKISI_BOZDU -> "Akışı bozan"
             DavranisTuru.GEC_GELDI -> "Geç gelen"
             DavranisTuru.UYUDU -> "Uyuyan"
+            DavranisTuru.SOZ_ALDI -> "Söz aldı"
+            DavranisTuru.OZGUN_SORU_SORDU -> "Özgün soru"
         }
 
     /** Listede öğrencinin yanındaki düğme. */
@@ -143,6 +147,8 @@ object OdevTakvimi {
             DavranisTuru.AKISI_BOZDU -> "Bozdu"
             DavranisTuru.GEC_GELDI -> "Geç geldi"
             DavranisTuru.UYUDU -> "Uyudu"
+            DavranisTuru.SOZ_ALDI -> "Söz aldı"
+            DavranisTuru.OZGUN_SORU_SORDU -> "Özgün soru sordu"
         }
 
     /** Öğrencinin satırındaki işaret. */
@@ -151,6 +157,8 @@ object OdevTakvimi {
             DavranisTuru.AKISI_BOZDU -> "Dersin akışını bozdu"
             DavranisTuru.GEC_GELDI -> "Derse geç geldi"
             DavranisTuru.UYUDU -> "Derste uyudu"
+            DavranisTuru.SOZ_ALDI -> "Kendiliğinden söz aldı"
+            DavranisTuru.OZGUN_SORU_SORDU -> "Dersi dinlediğini gösteren özgün soru sordu"
         }
 
     const val ODEV_ACIKLAMA = "+ yaptı · ½ yarım · − yapmadı · G kontrol günü okulda yok · V ödev verildiğinde okulda yok"

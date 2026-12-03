@@ -462,8 +462,8 @@ enum class KitapDurumu { GETIRDI, GETIRMEDI, OKULDA_YOK }
 )
 data class KitapKontrolKaydi(val kontrolId: Long, val ogrenciId: Long, val durum: KitapDurumu)
 
-/** Derste gözlenen durum: dersin akışını bozdu, derse geç geldi, derste uyudu. */
-enum class DavranisTuru { AKISI_BOZDU, GEC_GELDI, UYUDU }
+/** Olumsuz kayıtlar (akışı bozan, geç gelen, uyuyan) ve olumlu katılım (söz aldı, özgün soru sordu). */
+enum class DavranisTuru { AKISI_BOZDU, GEC_GELDI, UYUDU, SOZ_ALDI, OZGUN_SORU_SORDU }
 
 /** Bir öğrencinin bir dersteki davranış kaydı (her tür ayrı bir liste olarak gösterilir). */
 @Entity(

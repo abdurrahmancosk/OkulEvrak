@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -30,7 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,6 +70,8 @@ fun DavranisTuru.simgesi(): ImageVector = when (this) {
     DavranisTuru.AKISI_BOZDU -> Icons.Outlined.DoNotDisturbOn
     DavranisTuru.GEC_GELDI -> Icons.Outlined.Schedule
     DavranisTuru.UYUDU -> Icons.Outlined.Bedtime
+    DavranisTuru.SOZ_ALDI -> Icons.Outlined.RecordVoiceOver
+    DavranisTuru.OZGUN_SORU_SORDU -> Icons.Outlined.Lightbulb
 }
 
 /** Sınıfın o günkü ilk dersi (yoksa null): sekmeden "bugün" işaretlenirken kullanılır. */
@@ -96,7 +100,7 @@ fun DavranisEkrani(sinifId: Long, tarih: LocalDate, dersNo: Int?, ilkTur: Davran
 
     EkranIskeleti(baslik = "Ders içi · $sinifAd", geri = onGeri) { ic ->
         Column(Modifier.fillMaxSize().padding(ic)) {
-            TabRow(selectedTabIndex = tur.ordinal) {
+            ScrollableTabRow(selectedTabIndex = tur.ordinal, edgePadding = 8.dp) {
                 DavranisTuru.entries.forEach { t ->
                     val n = kayitlar.count { it.tur == t }
                     Tab(selected = tur == t, onClick = { tur = t }, text = { Text(t.kisaAd + if (n > 0) " ($n)" else "", maxLines = 1) })
@@ -232,20 +236,29 @@ fun DavranisSekmesi(sinifId: Long, onAc: (LocalDate, Int?, DavranisTuru) -> Unit
     }
 }
 
-/** Ders ayrıntısında üç liste düğmesi (o dersteki sayılarla). */
+/** Ders ayrıntısında liste düğmeleri: üstte olumsuz üç (akışı bozan, geç gelen, uyuyan), altta olumlu iki (söz aldı, özgün soru). */
 @Composable
 fun DersDavranisDugmeleri(sinifId: Long, tarih: LocalDate, dersNo: Int, onAc: (DavranisTuru) -> Unit) {
     val dao = LocalDepo.current.db.odevDao()
     val kayitlar by remember(sinifId, tarih, dersNo) { dao.dersinDavranislari(sinifId, tarih, dersNo) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        DavranisTuru.entries.forEach { t ->
-            val n = kayitlar.count { it.tur == t }
-            OutlinedButton(onClick = { onAc(t) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                colors = if (n > 0) ButtonDefaults.outlinedButtonColors(containerColor = renk(t).zemin, contentColor = renk(t).zeminUstu)
-                else ButtonDefaults.outlinedButtonColors()) {
-                Text(t.kisaAd + if (n > 0) " ($n)" else "", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val olumsuz = listOf(DavranisTuru.AKISI_BOZDU, DavranisTuru.GEC_GELDI, DavranisTuru.UYUDU)
+    val olumlu = listOf(DavranisTuru.SOZ_ALDI, DavranisTuru.OZGUN_SORU_SORDU)
+    @Composable
+    fun Sira(turler: List<DavranisTuru>) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            turler.forEach { t ->
+                val n = kayitlar.count { it.tur == t }
+                OutlinedButton(onClick = { onAc(t) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                    colors = if (n > 0) ButtonDefaults.outlinedButtonColors(containerColor = renk(t).zemin, contentColor = renk(t).zeminUstu)
+                    else ButtonDefaults.outlinedButtonColors()) {
+                    Text(t.kisaAd + if (n > 0) " ($n)" else "", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Sira(olumsuz)
+        Sira(olumlu)
     }
 }
