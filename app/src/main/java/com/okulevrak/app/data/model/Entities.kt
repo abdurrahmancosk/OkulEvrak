@@ -418,3 +418,24 @@ enum class KitapDurumu { GETIRDI, GETIRMEDI, OKULDA_YOK }
     indices = [Index("ogrenciId")],
 )
 data class KitapKontrolKaydi(val kontrolId: Long, val ogrenciId: Long, val durum: KitapDurumu)
+
+/** Derste gözlenen durum: dersin akışını bozdu, derse geç geldi, derste uyudu. */
+enum class DavranisTuru { AKISI_BOZDU, GEC_GELDI, UYUDU }
+
+/** Bir öğrencinin bir dersteki davranış kaydı (her tür ayrı bir liste olarak gösterilir). */
+@Entity(
+    foreignKeys = [
+        ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("sinifId", "tarih"), Index("ogrenciId")],
+)
+data class DavranisKaydi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val sinifId: Long,
+    val ogrenciId: Long,
+    val tarih: LocalDate,
+    val dersNo: Int?,
+    val tur: DavranisTuru,
+)

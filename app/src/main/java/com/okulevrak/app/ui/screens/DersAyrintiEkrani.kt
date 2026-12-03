@@ -44,6 +44,7 @@ fun DersAyrintiEkrani(
     onOdevAc: (odevId: Long) -> Unit = {},
     onKitapAc: (kontrolId: Long) -> Unit = {},
     onSinifOdev: (sinifId: Long) -> Unit = {},
+    onDavranis: (sinifId: Long, tur: com.okulevrak.app.data.model.DavranisTuru) -> Unit = { _, _ -> },
 ) {
     val depo = LocalDepo.current
     val gp by remember(tarih) { depo.gunProgrami(tarih) }.collectAsStateWithLifecycle(initialValue = null)
@@ -84,6 +85,7 @@ fun DersAyrintiEkrani(
                     sinifId = d.sinifDers.sinifId, sinifAd = d.sinifDers.sinifAd, tarih = tarih, dersNo = dersNo,
                     onOdevVer = { onOdevVer(d.sinifDers.sinifId) }, onOdevAc = onOdevAc, onKitapAc = onKitapAc,
                     onSinif = { onSinifOdev(d.sinifDers.sinifId) },
+                    onDavranis = { onDavranis(d.sinifDers.sinifId, it) },
                 )
             }
             val p = d.planSatiri

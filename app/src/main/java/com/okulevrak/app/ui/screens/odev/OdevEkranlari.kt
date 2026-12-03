@@ -179,7 +179,7 @@ fun Rozet(metin: String, zemin: androidx.compose.ui.graphics.Color, yazi: androi
 }
 
 // =====================================================================================================================
-// Sınıf sayfası: Ödevler · Kitap kontrolü · Öğrenciler
+// Sınıf sayfası: Ödevler · Kitap · Ders içi · Öğrenciler
 // =====================================================================================================================
 
 @Composable
@@ -190,6 +190,7 @@ fun SinifOdevEkrani(
     onOdevVer: () -> Unit,
     onOdevAc: (Long) -> Unit,
     onKitapAc: (Long) -> Unit,
+    onDavranis: (LocalDate, Int?, com.okulevrak.app.data.model.DavranisTuru) -> Unit = { _, _, _ -> },
 ) {
     val depo = LocalDepo.current
     val siniflar by depo.dersVerilenSiniflar.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -199,13 +200,14 @@ fun SinifOdevEkrani(
     EkranIskeleti(baslik = sinif?.ad ?: "Sınıf", geri = onGeri, snackbar = snackbar) { ic ->
         Column(Modifier.fillMaxSize().padding(ic)) {
             TabRow(selectedTabIndex = sekme) {
-                listOf("Ödevler", "Kitap kontrolü", "Öğrenciler").forEachIndexed { i, a ->
+                listOf("Ödevler", "Kitap", "Ders içi", "Öğrenciler").forEachIndexed { i, a ->
                     Tab(selected = sekme == i, onClick = { sekme = i }, text = { Text(a) })
                 }
             }
             when (sekme) {
-                0 -> OdevlerSekmesi(sinifId, onOdevVer, onOdevAc, onOgrenciler = { sekme = 2 })
-                1 -> KitapSekmesi(sinifId, onKitapAc, onOgrenciler = { sekme = 2 })
+                0 -> OdevlerSekmesi(sinifId, onOdevVer, onOdevAc, onOgrenciler = { sekme = 3 })
+                1 -> KitapSekmesi(sinifId, onKitapAc, onOgrenciler = { sekme = 3 })
+                2 -> DavranisSekmesi(sinifId, onDavranis, onOgrenciler = { sekme = 3 })
                 else -> OgrencilerSekmesi(sinifId, siniflar, snackbar)
             }
         }
@@ -805,6 +807,7 @@ fun DersOdevBolumu(
     onOdevAc: (Long) -> Unit,
     onKitapAc: (Long) -> Unit,
     onSinif: () -> Unit,
+    onDavranis: (com.okulevrak.app.data.model.DavranisTuru) -> Unit = {},
 ) {
     val depo = LocalDepo.current
     val dao = depo.db.odevDao()
@@ -861,6 +864,8 @@ fun DersOdevBolumu(
                 Text("Kitap kontrolü", Modifier.padding(start = 6.dp))
             }
         }
-        OutlinedButton(onClick = onSinif, modifier = Modifier.fillMaxWidth()) { Text("$sinifAd ödev ve kitap kontrol listeleri") }
+        Text("Ders içi listeler", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+        DersDavranisDugmeleri(sinifId, tarih, dersNo, onDavranis)
+        OutlinedButton(onClick = onSinif, modifier = Modifier.fillMaxWidth()) { Text("$sinifAd kontrol listeleri") }
     }
 }

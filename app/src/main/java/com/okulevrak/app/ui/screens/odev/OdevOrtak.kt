@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.okulevrak.app.belge.AdBicimi
+import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.KitapDurumu
 import com.okulevrak.app.data.model.OdevDurumu
 import com.okulevrak.app.data.model.SinifOgrencisi
@@ -69,9 +70,18 @@ fun renk(d: KitapDurumu): RenkCifti = OkulTema.renkler.sira(
     },
 )
 
+@Composable
+fun renk(d: DavranisTuru): RenkCifti = OkulTema.renkler.sira(
+    when (d) {
+        DavranisTuru.AKISI_BOZDU -> 4
+        DavranisTuru.GEC_GELDI -> 6
+        DavranisTuru.UYUDU -> 3
+    },
+)
+
 /** Bir seçenek düğmesi: seçiliyse durumun renginde dolu, değilse çerçeveli. */
 @Composable
-private fun Secenek(metin: String, secili: Boolean, r: RenkCifti, onTikla: () -> Unit) {
+fun Secenek(metin: String, secili: Boolean, r: RenkCifti, onTikla: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Surface(
         onClick = onTikla,

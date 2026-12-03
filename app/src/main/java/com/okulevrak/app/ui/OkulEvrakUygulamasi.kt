@@ -125,6 +125,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onOdevAc = { nav.navigate("odev/kontrol/$it") },
                         onKitapAc = { nav.navigate("odev/kitap/$it") },
                         onSinifOdev = { nav.navigate("odev/sinif/$it") },
+                        onDavranis = { sinifId, tur -> nav.navigate("odev/davranis/$sinifId?tarih=${e.arguments!!.getString("tarih")}&ders=${e.arguments!!.getInt("no")}&tur=${tur.name}") },
                     )
                 }
                 composable(
@@ -171,6 +172,25 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onOdevVer = { nav.navigate("odev/ver/$id") },
                         onOdevAc = { nav.navigate("odev/kontrol/$it") },
                         onKitapAc = { nav.navigate("odev/kitap/$it") },
+                        onDavranis = { t, d, tur -> nav.navigate("odev/davranis/$id?tarih=$t&ders=${d ?: -1}&tur=${tur.name}") },
+                    )
+                }
+                composable(
+                    "odev/davranis/{sinif}?tarih={tarih}&ders={ders}&tur={tur}",
+                    arguments = listOf(
+                        navArgument("sinif") { type = NavType.LongType },
+                        navArgument("tarih") { type = NavType.StringType },
+                        navArgument("ders") { type = NavType.IntType; defaultValue = -1 },
+                        navArgument("tur") { type = NavType.StringType; defaultValue = "AKISI_BOZDU" },
+                    ),
+                ) { e ->
+                    val a = e.arguments!!
+                    com.okulevrak.app.ui.screens.odev.DavranisEkrani(
+                        sinifId = a.getLong("sinif"),
+                        tarih = LocalDate.parse(a.getString("tarih")),
+                        dersNo = a.getInt("ders").takeIf { it > 0 },
+                        ilkTur = com.okulevrak.app.data.model.DavranisTuru.valueOf(a.getString("tur")!!),
+                        onGeri = { nav.popBackStack() },
                     )
                 }
                 composable("odev/kontrol/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->

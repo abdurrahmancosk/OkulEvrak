@@ -20,6 +20,7 @@ import com.okulevrak.app.data.model.*
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
         SinifOgrencisi::class, Odev::class, OdevKontrolu::class, KitapKontrolu::class, KitapKontrolKaydi::class,
+        DavranisKaydi::class,
     ],
     version = OkulEvrakDatabase.SURUM,
     exportSchema = true,
@@ -42,7 +43,7 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun odevDao(): OdevDao
 
     companion object {
-        const val SURUM = 6
+        const val SURUM = 7
 
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
         val GOC_2_3 = object : Migration(2, 3) {
@@ -90,7 +91,17 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6)
+        val GOC_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "CREATE TABLE IF NOT EXISTS `DavranisKaydi` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `dersNo` INTEGER, `tur` TEXT NOT NULL, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_DavranisKaydi_sinifId_tarih` ON `DavranisKaydi` (`sinifId`, `tarih`)",
+                    "CREATE INDEX IF NOT EXISTS `index_DavranisKaydi_ogrenciId` ON `DavranisKaydi` (`ogrenciId`)",
+                ).forEach(db::execSQL)
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

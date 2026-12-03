@@ -1,5 +1,6 @@
 package com.okulevrak.app.domain
 
+import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.KitapDurumu
 import com.okulevrak.app.data.model.Odev
 import com.okulevrak.app.data.model.OdevDurumu
@@ -66,6 +67,38 @@ object OdevTakvimi {
             KitapDurumu.GETIRDI -> "+"
             KitapDurumu.GETIRMEDI -> "−"
             KitapDurumu.OKULDA_YOK -> "G"
+        }
+
+    /** Liste adı ("Dersin akışını bozanlar"). */
+    val DavranisTuru.listeAdi: String
+        get() = when (this) {
+            DavranisTuru.AKISI_BOZDU -> "Dersin akışını bozanlar"
+            DavranisTuru.GEC_GELDI -> "Derse geç gelenler"
+            DavranisTuru.UYUDU -> "Derste uyuyanlar"
+        }
+
+    /** Sekme ve düğme adı. */
+    val DavranisTuru.kisaAd: String
+        get() = when (this) {
+            DavranisTuru.AKISI_BOZDU -> "Akışı bozan"
+            DavranisTuru.GEC_GELDI -> "Geç gelen"
+            DavranisTuru.UYUDU -> "Uyuyan"
+        }
+
+    /** Listede öğrencinin yanındaki düğme. */
+    val DavranisTuru.isaret: String
+        get() = when (this) {
+            DavranisTuru.AKISI_BOZDU -> "Bozdu"
+            DavranisTuru.GEC_GELDI -> "Geç geldi"
+            DavranisTuru.UYUDU -> "Uyudu"
+        }
+
+    /** Öğrencinin satırındaki işaret. */
+    val DavranisTuru.etiket: String
+        get() = when (this) {
+            DavranisTuru.AKISI_BOZDU -> "Dersin akışını bozdu"
+            DavranisTuru.GEC_GELDI -> "Derse geç geldi"
+            DavranisTuru.UYUDU -> "Derste uyudu"
         }
 
     const val ODEV_ACIKLAMA = "+ yaptı · ½ yarım · − yapmadı · G kontrol günü okulda yok · V ödev verildiğinde okulda yok"

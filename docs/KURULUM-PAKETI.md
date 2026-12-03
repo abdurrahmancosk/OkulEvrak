@@ -19,6 +19,7 @@ Paket kişisel bilgiler (okul, müdür, öğretmen adı) içerdiği için **depo
 | `yillikPlanlar[]` | Okulun kendi planları: `anahtar`, `baslik`, `seviye`, `haftalikSaat`, `satirlar[]` (`hafta`, `tarih`, `saat`, `unite`, `konu`, `kod`, `metin`, `surec`, `olcme`, `sdb`, `degerler`, `okuryazarlik`, `belirli`, `yontem`, `arac`) |
 | `programlar[]` | `belgeNo`, `baslangic`, `tahmini`, `not`, `gunler`: `"1"` (Pazartesi) … `"5"` (Cuma) → ders saati sırasıyla sınıf-ders anahtarı ya da `null` |
 | `nobet` | `gun` (1 = Pazartesi), `yerler[]` (sırayla dönen yerler), `baslangicTarihi`, `baslangicYerIndeksi` |
+| `sinifOgrencileri[]` | isteğe bağlı: `okulNo`, `adSoyad`, `sinif` (ör. "9-C"); öğretmenin ders verdiği sınıflara ada göre dağıtılır, var olanlar atlanır (ödev, kitap ve ders içi listeler) |
 | `kulupler[]` | `ad`, `ogretmenler[]` (`adSoyad`, `ben`), isteğe bağlı `ogrenciler[]` (`okulNo`, `adSoyad`, `sinif`, `gorev`); öğrenciler kulübe bir kez eklenir, var olanlar atlanır |
 | `pansiyonListeleri[]` | Öğretmenin pansiyon (belletmen) nöbetleri: `ad` (liste adı), `baslangic`, `bitis` (listenin kapsadığı tarihler), `nobetler[]` (`tarih`, `gorev`, isteğe bağlı `birlikte`) |
 | `ayarlar` | Uygulama ayarları, anahtar → değer. Yalnızca `zil.` ve `bildirim.` ile başlayanlar kabul edilir (ör. `"zil.acik": "true"`) |

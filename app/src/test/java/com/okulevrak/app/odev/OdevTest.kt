@@ -108,6 +108,15 @@ class OdevTest {
         val o1 = dao.odevKaydet(Odev(yilId = yil.id, sinifId = d.sinifDers.sinifId, icerik = "A", verilis = carsamba, teslim = carsamba.plusDays(2)))
         dao.odevKaydet(Odev(yilId = yil.id, sinifId = d.sinifDers.sinifId, icerik = "B", verilis = carsamba, teslim = carsamba.plusDays(9)))
         dao.odevKontroluKaydet(OdevKontrolu(o1, ogr, OdevDurumu.YARIM))
+        // Ders içi listeler: aynı derste geç geldi ve uyudu ayrı ayrı; işaret kaldırılabilir
+        val no = d.saat.no
+        dao.davranisEkle(com.okulevrak.app.data.model.DavranisKaydi(yilId = yil.id, sinifId = d.sinifDers.sinifId, ogrenciId = ogr, tarih = carsamba, dersNo = no, tur = com.okulevrak.app.data.model.DavranisTuru.GEC_GELDI))
+        dao.davranisEkle(com.okulevrak.app.data.model.DavranisKaydi(yilId = yil.id, sinifId = d.sinifDers.sinifId, ogrenciId = ogr, tarih = carsamba, dersNo = no, tur = com.okulevrak.app.data.model.DavranisTuru.UYUDU))
+        dao.davranisEkle(com.okulevrak.app.data.model.DavranisKaydi(yilId = yil.id, sinifId = d.sinifDers.sinifId, ogrenciId = ogr, tarih = carsamba, dersNo = null, tur = com.okulevrak.app.data.model.DavranisTuru.AKISI_BOZDU))
+        assertEquals(2, dao.dersinDavranislari(d.sinifDers.sinifId, carsamba, no).first().size)
+        assertEquals(1, dao.dersinDavranislari(d.sinifDers.sinifId, carsamba, null).first().size)
+        dao.davranisSil(ogr, carsamba, no, com.okulevrak.app.data.model.DavranisTuru.UYUDU)
+        assertEquals(listOf(com.okulevrak.app.data.model.DavranisTuru.GEC_GELDI), dao.dersinDavranislari(d.sinifDers.sinifId, carsamba, no).first().map { it.tur })
         val odevler = dao.odevler(yil.id, d.sinifDers.sinifId).first()
         assertEquals(emptyList<Odev>(), OdevTakvimi.kontrolBekleyen(odevler, setOf(o1), carsamba.plusDays(5)))
         assertEquals(listOf("A"), OdevTakvimi.kontrolBekleyen(odevler, emptySet(), carsamba.plusDays(5)).map { it.icerik })
@@ -118,6 +127,21 @@ class OdevTest {
         assertEquals(2, dao.odevler(yeniYil.id, d.sinifDers.sinifId).first().size)
         assertEquals(OdevDurumu.YARIM, dao.odevKontrolleri(o1).first().single().durum)
         assertEquals(1, dao.ogrencileriGetir(d.sinifDers.sinifId).size)
+        assertEquals(2, dao.davranislar(yeniYil.id, d.sinifDers.sinifId).first().size)
+    }
+
+    @Test
+    fun paketteSinifListeleriBirKezEklenir() = runBlocking {
+        val d = ilkDers()
+        val sinifAd = db.sinifDao().tumu().first().first { it.id == d.sinifDers.sinifId }.ad
+        val liste = listOf(
+            com.okulevrak.app.data.paket.KurulumPaketi.OgrenciBilgisi("101", "Deniz Aksoy", sinifAd, null),
+            com.okulevrak.app.data.paket.KurulumPaketi.OgrenciBilgisi("102", "Selin Er", sinifAd, null),
+            com.okulevrak.app.data.paket.KurulumPaketi.OgrenciBilgisi("103", "Kemal Arıkan", "10-Z", null), // ders verilmeyen sınıf
+        )
+        PaketYukleyici(db, testKatalogu).yukle(paket.copy(sinifOgrencileri = liste))
+        PaketYukleyici(db, testKatalogu).yukle(paket.copy(sinifOgrencileri = liste))
+        assertEquals(listOf("Deniz Aksoy", "Selin Er"), db.odevDao().ogrencileriGetir(d.sinifDers.sinifId).map { it.adSoyad }.sorted())
     }
 
     @Test

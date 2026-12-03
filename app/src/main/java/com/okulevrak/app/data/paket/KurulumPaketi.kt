@@ -38,6 +38,8 @@ data class KurulumPaketi(
     val pansiyonListeleri: List<PansiyonListesi> = emptyList(),
     /** Uygulama ayarları (yalnızca [AYAR_ONEKLERI] ile başlayan anahtarlar), ör. "zil.acik" = "true". */
     val ayarlar: Map<String, String> = emptyMap(),
+    /** Sınıf listeleri (ödev, kitap ve ders içi listeler için); `sinif` alanına göre sınıflara dağıtılır. */
+    val sinifOgrencileri: List<OgrenciBilgisi> = emptyList(),
 ) {
     data class ProfilBilgisi(val okulAdi: String, val okulTuru: OkulTuru, val mudur: String, val ogretmen: String, val brans: String)
     data class YilBilgisi(val ad: String, val baslangic: LocalDate, val bitis: LocalDate)
@@ -249,7 +251,10 @@ data class KurulumPaketi(
                     .associateWith { a.get(it).toString() }
             } ?: emptyMap()
             return KurulumPaketi(surum, profil, yil, tatiller, saatler, dersler, siniflar, sinifDersleri,
-                programlar, nobet, kulupler, yillikPlanlar, pansiyonListeleri, ayarlar)
+                programlar, nobet, kulupler, yillikPlanlar, pansiyonListeleri, ayarlar,
+                kok.dizi("sinifOgrencileri").nesneler().map {
+                    OgrenciBilgisi(it.optString("okulNo").trim(), it.metin("adSoyad"), it.metin("sinif").trim(), null)
+                })
         }
 
         private fun JSONObject.metin(ad: String): String {

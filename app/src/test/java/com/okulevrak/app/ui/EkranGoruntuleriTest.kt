@@ -457,13 +457,17 @@ class EkranGoruntuleriTest {
             val kitap = dao.kitapKontroluKaydet(com.okulevrak.app.data.model.KitapKontrolu(yilId = yil.id, sinifId = sinif, tarih = LocalDate.of(2026, 11, 27)))
             dao.kitapKayitlariKaydet(ogr.mapIndexed { i, o -> com.okulevrak.app.data.model.KitapKontrolKaydi(kitap, o.id,
                 com.okulevrak.app.data.model.KitapDurumu.entries[if (i == 2) 1 else if (i == 5) 2 else 0]) })
+            val tr = com.okulevrak.app.data.model.DavranisTuru.entries
+            listOf(Triple(1, 0, carsamba), Triple(4, 1, carsamba), Triple(6, 1, carsamba), Triple(1, 0, LocalDate.of(2026, 11, 25)), Triple(7, 2, LocalDate.of(2026, 11, 25)))
+                .forEach { (i, t, g) -> dao.davranisEkle(com.okulevrak.app.data.model.DavranisKaydi(yilId = yil.id, sinifId = sinif, ogrenciId = ogr[i].id,
+                    tarih = g, dersNo = d.saat.no, tur = tr[t])) }
             listOf(sinif, d.saat.no.toLong(), bugunku, kitap)
         }
         baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
         bekle("Ödev kontrolü")
         kaydet("60-bugun-odev-uyarisi")
         git("ders/2026-12-02/$dersNo", "Günlük planı görüntüle")
-        compose.onNodeWithText("ödev ve kitap kontrol listeleri", substring = true).performScrollTo()
+        compose.onNodeWithText("kontrol listeleri", substring = true).performScrollTo()
         compose.waitForIdle()
         kaydet("61-ders-odev-bolumu")
         git("odev", "öğrenci")
@@ -481,8 +485,12 @@ class EkranGoruntuleriTest {
         compose.onNodeWithText("Çizelge").performClick()
         bekle("Toplam")
         kaydet("67-kitap-cizelgesi")
-        git("odev/sinif/$sinifId?sekme=2", "Dosyadan")
+        git("odev/sinif/$sinifId?sekme=3", "Dosyadan")
         kaydet("68-sinif-ogrenciler")
+        git("odev/davranis/$sinifId?tarih=2026-12-02&ders=$dersNo&tur=GEC_GELDI", "Derse geç gelenler")
+        kaydet("70-ders-ici-gec-gelenler")
+        git("odev/sinif/$sinifId?sekme=2", "Bugün işaretle")
+        kaydet("71-sinif-ders-ici")
         git("odev/ver/$sinifId?tarih=2026-12-02&ders=$dersNo", "Kontrol (teslim) günü")
         bekle("ders")
         kaydet("69-odev-ver")

@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
+import com.okulevrak.app.data.model.DavranisKaydi
+import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.KitapKontrolKaydi
 import com.okulevrak.app.data.model.KitapKontrolu
 import com.okulevrak.app.data.model.Odev
@@ -110,6 +112,23 @@ interface OdevDao {
 
     @Query("DELETE FROM KitapKontrolKaydi WHERE kontrolId = :kontrolId AND ogrenciId = :ogrenciId")
     suspend fun kitapKaydiSil(kontrolId: Long, ogrenciId: Long)
+
+    // ---------------------------------------------------------------- davranış (akışı bozan, geç gelen, uyuyan)
+
+    @Query("SELECT * FROM DavranisKaydi WHERE yilId = :yilId AND sinifId = :sinifId ORDER BY tarih DESC, dersNo DESC, id")
+    fun davranislar(yilId: Long, sinifId: Long): Flow<List<DavranisKaydi>>
+
+    @Query("SELECT * FROM DavranisKaydi WHERE sinifId = :sinifId AND tarih = :tarih AND dersNo IS :dersNo")
+    fun dersinDavranislari(sinifId: Long, tarih: LocalDate, dersNo: Int?): Flow<List<DavranisKaydi>>
+
+    @Insert
+    suspend fun davranisEkle(k: DavranisKaydi): Long
+
+    @Query("DELETE FROM DavranisKaydi WHERE ogrenciId = :ogrenciId AND tarih = :tarih AND dersNo IS :dersNo AND tur = :tur")
+    suspend fun davranisSil(ogrenciId: Long, tarih: LocalDate, dersNo: Int?, tur: DavranisTuru)
+
+    @Query("UPDATE DavranisKaydi SET yilId = :yeni WHERE yilId = :eski")
+    suspend fun davranisYiliDegistir(eski: Long, yeni: Long)
 }
 
 data class SinifSayisi(val sinifId: Long, val sayi: Int)

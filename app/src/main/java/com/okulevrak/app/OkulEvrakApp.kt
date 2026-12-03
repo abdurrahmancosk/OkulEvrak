@@ -97,6 +97,14 @@ class OkulEvrakApp : Application() {
             KulupDoldurucu.doldur(veritabani, kulup.id) // plan ve etkinlikler öğrenci sayısıyla hazırlanır
             tercihler.edit().putBoolean(anahtar, true).apply()
         }
+        // Sınıf listeleri (ödev, kitap ve ders içi listeler): bir kez eklenir
+        if (paket.sinifOgrencileri.isNotEmpty()) {
+            val anahtar = "gomuluSinifListesi_" + paket.sinifOgrencileri.hashCode().toUInt().toString(16)
+            if (!tercihler.getBoolean(anahtar, false)) {
+                com.okulevrak.app.domain.SinifOgrencileri.ekle(veritabani, paket.sinifOgrencileri)
+                tercihler.edit().putBoolean(anahtar, true).apply()
+            }
+        }
         for ((ad, deger) in paket.ayarlar) {
             val anahtar = "gomuluAyar_" + "$ad=$deger".hashCode().toUInt().toString(16)
             if (tercihler.getBoolean(anahtar, false)) continue
