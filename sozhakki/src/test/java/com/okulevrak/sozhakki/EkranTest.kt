@@ -98,6 +98,12 @@ class EkranTest {
         compose.onNodeWithText("Doğru").performClick()
         compose.waitUntil(5_000) { runBlocking { depo.bekleyen(sinifId) } == null }
         cek("05-ders-sonuc-girildi")
+        compose.onNodeWithText("Sınıftan rastgele").performClick()
+        compose.waitUntil(5_000) { runBlocking { depo.bekleyen(sinifId) } != null }
+        cek("05b-siniftan-rastgele")
+        val secilen = runBlocking { depo.bekleyen(sinifId)!!.ogrenciId }
+        compose.onNodeWithText("Atla").performClick()
+        compose.waitUntil(5_000) { runBlocking { depo.bekleyen(sinifId) }?.let { it.ogrenciId != secilen } == true }
     }
 
     @Test

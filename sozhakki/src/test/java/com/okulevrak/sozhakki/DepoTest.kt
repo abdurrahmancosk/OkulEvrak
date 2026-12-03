@@ -87,6 +87,22 @@ class DepoTest {
     }
 
     @Test
+    fun siniftanRastgeleDersteOlanlarArasindanVeFarkKuraliyla() = runBlocking {
+        depo.yoklukDegistir(sinifId, ogr[0], true)
+        val sinif = ogr.toSet()
+        repeat(45) {
+            val s = depo.rastgeleSozVer(sinifId, sinif, rastgele = Random(it))!!
+            assertNotEquals(ogr[0], s.ogrenciId)
+            depo.sonucGir(s.id, Sonuc.DOGRU)
+            val sayilar = ogr.drop(1).map { o -> sayi(o).soz }
+            assertTrue(sayilar.max() - sayilar.min() <= 2)
+        }
+        assertEquals(0, sayi(ogr[0]).soz)
+        // 9 öğrenci, 45 söz: herkes 5
+        assertTrue(ogr.drop(1).all { sayi(it).soz in 4..6 })
+    }
+
+    @Test
     fun atlaSayilmazVeSonrakiSorudaYineSecilebilir() = runBlocking {
         val s = depo.sozVer(sinifId, ogr[0])
         depo.atla(s.id)

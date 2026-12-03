@@ -37,6 +37,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -161,6 +162,10 @@ private fun DersBolumu(
     val kapsam = rememberCoroutineScope()
     var parmak by rememberSaveable(sinifId) { mutableStateOf(setOf<Long>()) }
     var atlananlar by rememberSaveable(sinifId) { mutableStateOf(setOf<Long>()) }
+    // Bu soru parmak kaldıranlar arasından mı, bütün sınıftan mı soruluyor
+    var sinifTan by rememberSaveable(sinifId) { mutableStateOf(false) }
+    val tumSinif = durumlar.map { it.ogrenci.id }.toSet()
+    fun havuz() = if (sinifTan) tumSinif else parmak
     var menuOgrenci by remember { mutableStateOf<Long?>(null) }
     var uyari by remember { mutableStateOf<Pair<OgrenciDurumu, Int>?>(null) }
     val cs = MaterialTheme.colorScheme
@@ -168,8 +173,10 @@ private fun DersBolumu(
     fun hata(e: Throwable) = kapsam.launch { snackbar.showSnackbar(e.message ?: "İşlem yapılamadı") }
 
     fun rastgele(haric: Set<Long>) = kapsam.launch {
-        runCatching { depo.rastgeleSozVer(sinifId, parmak, haric) }
-            .onSuccess { if (it == null) snackbar.showSnackbar("Parmak kaldıran başka öğrenci kalmadı") }
+        runCatching { depo.rastgeleSozVer(sinifId, havuz(), haric) }
+            .onSuccess {
+                if (it == null) snackbar.showSnackbar(if (sinifTan) "Seçilecek başka öğrenci kalmadı" else "Parmak kaldıran başka öğrenci kalmadı")
+            }
             .onFailure(::hata)
     }
 
@@ -185,21 +192,22 @@ private fun DersBolumu(
         val o = durumlar.firstOrNull { it.ogrenci.id == bekleyen.ogrenciId } ?: return
         BekleyenKart(
             o,
-            onDogru = { kapsam.launch { depo.sonucGir(bekleyen.id, Sonuc.DOGRU); parmak = emptySet(); atlananlar = emptySet() } },
-            onYanlis = { kapsam.launch { depo.sonucGir(bekleyen.id, Sonuc.YANLIS); parmak = emptySet(); atlananlar = emptySet() } },
+            sinifTan = sinifTan,
+            onDogru = { kapsam.launch { depo.sonucGir(bekleyen.id, Sonuc.DOGRU); parmak = emptySet(); atlananlar = emptySet(); sinifTan = false } },
+            onYanlis = { kapsam.launch { depo.sonucGir(bekleyen.id, Sonuc.YANLIS); parmak = emptySet(); atlananlar = emptySet(); sinifTan = false } },
             onAtla = {
                 kapsam.launch {
                     depo.atla(bekleyen.id)
                     val yeni = atlananlar + o.ogrenci.id
                     atlananlar = yeni
-                    if ((parmak - yeni - yoklar).isNotEmpty()) rastgele(yeni)
+                    if ((havuz() - yeni - yoklar).isNotEmpty()) rastgele(yeni)
                 }
             },
             onYok = {
                 kapsam.launch {
                     depo.dersteYok(bekleyen.id)
                     dersiYenile()
-                    if ((parmak - atlananlar - yoklar - o.ogrenci.id).isNotEmpty()) rastgele(atlananlar + o.ogrenci.id)
+                    if ((havuz() - atlananlar - yoklar - o.ogrenci.id).isNotEmpty()) rastgele(atlananlar + o.ogrenci.id)
                 }
             },
         )
@@ -209,7 +217,7 @@ private fun DersBolumu(
     val buDers = sozler.count { it.sonuc != Sonuc.BEKLIYOR && it.oturumId == oturumId }
     Column(Modifier.fillMaxSize()) {
         Text(
-            "Parmak kaldıranlara dokunun, sonra \"Söz ver\"e basın. Basılı tutarak doğrudan söz verebilir ya da \"Derste yok\" işaretleyebilirsiniz.",
+            "Parmak kaldıranlara dokunup \"Söz ver\"e basın ya da \"Sınıftan rastgele\" ile bütün sınıftan seçin. Basılı tutarak doğrudan söz verebilir ya da \"Derste yok\" işaretleyebilirsiniz.",
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
         )
@@ -250,19 +258,28 @@ private fun DersBolumu(
         Column(Modifier.fillMaxWidth().padding(12.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val etkin = parmak - yoklar
             val tek = etkin.singleOrNull()?.let { t -> durumlar.firstOrNull { it.ogrenci.id == t } }
-            Button(
-                onClick = { if (tek != null) dogrudanSor(tek) else rastgele(emptySet()) },
-                enabled = etkin.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) {
-                Text(
-                    when {
-                        etkin.isEmpty() -> "Söz ver"
-                        tek != null -> "Söz ver: ${adYaz(tek.ogrenci.adSoyad)}"
-                        else -> "Söz ver (${etkin.size} parmak)"
-                    },
-                    fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { sinifTan = false; if (tek != null) dogrudanSor(tek) else rastgele(emptySet()) },
+                    enabled = etkin.isNotEmpty(),
+                    modifier = Modifier.weight(1.3f).height(64.dp),
+                ) {
+                    Text(
+                        when {
+                            etkin.isEmpty() -> "Söz ver"
+                            tek != null -> "Söz ver: ${adYaz(tek.ogrenci.adSoyad)}"
+                            else -> "Söz ver (${etkin.size} parmak)"
+                        },
+                        fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = { sinifTan = true; atlananlar = emptySet(); rastgele(emptySet()) },
+                    enabled = (tumSinif - yoklar).isNotEmpty(),
+                    modifier = Modifier.weight(1f).height(64.dp),
+                ) {
+                    Text("Sınıftan rastgele", fontSize = 16.sp, maxLines = 2, textAlign = TextAlign.Center)
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -317,7 +334,7 @@ private fun OgrenciKutusu(o: OgrenciDurumu, secili: Boolean, yok: Boolean, modif
 }
 
 @Composable
-private fun BekleyenKart(o: OgrenciDurumu, onDogru: () -> Unit, onYanlis: () -> Unit, onAtla: () -> Unit, onYok: () -> Unit) {
+private fun BekleyenKart(o: OgrenciDurumu, sinifTan: Boolean, onDogru: () -> Unit, onYanlis: () -> Unit, onAtla: () -> Unit, onYok: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -327,7 +344,7 @@ private fun BekleyenKart(o: OgrenciDurumu, onDogru: () -> Unit, onYanlis: () -> 
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = cs.primaryContainer)) {
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Söz hakkı", style = MaterialTheme.typography.labelLarge, color = cs.onPrimaryContainer)
+                Text(if (sinifTan) "Sınıftan rastgele seçildi" else "Söz hakkı", style = MaterialTheme.typography.labelLarge, color = cs.onPrimaryContainer)
                 Text(adYaz(o.ogrenci.adSoyad), fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center, color = cs.onPrimaryContainer)
                 Text("No: ${o.ogrenci.okulNo}", style = MaterialTheme.typography.titleMedium, color = cs.onPrimaryContainer)
