@@ -12,6 +12,7 @@ import com.okulevrak.app.data.model.Odev
 import com.okulevrak.app.data.model.OdevAtamasi
 import com.okulevrak.app.data.model.OdevKontrolu
 import com.okulevrak.app.data.model.SinifOgrencisi
+import com.okulevrak.app.data.model.TahtaKaydi
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -142,6 +143,29 @@ interface OdevDao {
 
     @Query("UPDATE DavranisKaydi SET yilId = :yeni WHERE yilId = :eski")
     suspend fun davranisYiliDegistir(eski: Long, yeni: Long)
+
+    // ---------------------------------------------------------------- tahtaya kalkma
+
+    @Query("SELECT * FROM TahtaKaydi WHERE yilId = :yilId AND sinifId = :sinifId ORDER BY id")
+    fun tahtaKayitlari(yilId: Long, sinifId: Long): Flow<List<TahtaKaydi>>
+
+    @Query("SELECT * FROM TahtaKaydi WHERE sinifId = :sinifId ORDER BY id")
+    suspend fun sinifinTahtaKayitlari(sinifId: Long): List<TahtaKaydi>
+
+    @Query("SELECT * FROM TahtaKaydi WHERE sinifId = :sinifId AND tarih = :tarih AND dersNo IS :dersNo ORDER BY id")
+    fun dersinTahtaKayitlari(sinifId: Long, tarih: LocalDate, dersNo: Int?): Flow<List<TahtaKaydi>>
+
+    @Query("SELECT * FROM TahtaKaydi WHERE id = :id")
+    suspend fun tahtaKaydi(id: Long): TahtaKaydi?
+
+    @Upsert
+    suspend fun tahtaKaydiKaydet(k: TahtaKaydi): Long
+
+    @Query("DELETE FROM TahtaKaydi WHERE id = :id")
+    suspend fun tahtaKaydiSil(id: Long)
+
+    @Query("UPDATE TahtaKaydi SET yilId = :yeni WHERE yilId = :eski")
+    suspend fun tahtaYiliDegistir(eski: Long, yeni: Long)
 }
 
 data class SinifSayisi(val sinifId: Long, val sayi: Int)

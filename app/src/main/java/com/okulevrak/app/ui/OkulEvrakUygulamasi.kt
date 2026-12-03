@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.dp
 enum class Sekme(val rota: String, val etiket: String, val ikon: ImageVector) {
     BUGUN("bugun", "Bugün", Icons.Outlined.Today),
     PLAN("plan", "Plan", Icons.Outlined.MenuBook),
-    ODEV("odev", "Ödev", Icons.AutoMirrored.Outlined.Assignment),
+    ODEV("odev", "Sınıflarım", Icons.AutoMirrored.Outlined.Assignment),
     KULUP("kulup", "Kulüp", Icons.Outlined.Groups),
     DIGER("diger", "Diğer", Icons.Outlined.MoreHoriz),
 }

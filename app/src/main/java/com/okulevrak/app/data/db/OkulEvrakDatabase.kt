@@ -20,7 +20,7 @@ import com.okulevrak.app.data.model.*
         KulupPlanSatiri::class, KulupEtkinlik::class,
         Belge::class, Ayar::class,
         SinifOgrencisi::class, Odev::class, OdevKontrolu::class, KitapKontrolu::class, KitapKontrolKaydi::class,
-        DavranisKaydi::class, OdevAtamasi::class,
+        DavranisKaydi::class, OdevAtamasi::class, TahtaKaydi::class,
     ],
     version = OkulEvrakDatabase.SURUM,
     exportSchema = true,
@@ -43,7 +43,7 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
     abstract fun odevDao(): OdevDao
 
     companion object {
-        const val SURUM = 8
+        const val SURUM = 9
 
         /** 2 → 3: plan satırlarına yöntem, araç-gereç ve farklılaştırma; YillikPlan.yilId indeksi. */
         val GOC_2_3 = object : Migration(2, 3) {
@@ -111,7 +111,18 @@ abstract class OkulEvrakDatabase : RoomDatabase() {
             }
         }
 
-        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7, GOC_7_8)
+        val GOC_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "ALTER TABLE `SinifOgrencisi` ADD COLUMN `tahtaBaslangic` INTEGER NOT NULL DEFAULT 0",
+                    "CREATE TABLE IF NOT EXISTS `TahtaKaydi` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `yilId` INTEGER NOT NULL, `sinifId` INTEGER NOT NULL, `ogrenciId` INTEGER NOT NULL, `tarih` INTEGER NOT NULL, `dersNo` INTEGER, `sonuc` TEXT, FOREIGN KEY(`sinifId`) REFERENCES `Sinif`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`ogrenciId`) REFERENCES `SinifOgrencisi`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                    "CREATE INDEX IF NOT EXISTS `index_TahtaKaydi_sinifId_tarih` ON `TahtaKaydi` (`sinifId`, `tarih`)",
+                    "CREATE INDEX IF NOT EXISTS `index_TahtaKaydi_ogrenciId` ON `TahtaKaydi` (`ogrenciId`)",
+                ).forEach(db::execSQL)
+            }
+        }
+
+        val GOCLER = arrayOf(GOC_2_3, GOC_3_4, GOC_4_5, GOC_5_6, GOC_6_7, GOC_7_8, GOC_8_9)
 
         fun olustur(context: Context): OkulEvrakDatabase =
             Room.databaseBuilder(context, OkulEvrakDatabase::class.java, "okulevrak.db")

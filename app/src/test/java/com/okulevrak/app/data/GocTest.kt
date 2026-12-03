@@ -101,4 +101,21 @@ class GocTest {
         db.execSQL("INSERT INTO OdevAtamasi (odevId, ogrenciId, konu) VALUES (2, 1, 'Enerji')")
         db.query("SELECT konu FROM OdevAtamasi").use { c -> c.moveToFirst(); assertEquals("Enerji", c.getString(0)) }
     }
+
+    @Test
+    fun surum8den9a() {
+        yardimci.createDatabase("goc9.db", 8).apply {
+            execSQL("INSERT INTO EgitimYili (id, ad, baslangic, bitis, aktif) VALUES (1, '2026-2027', 20710, 20994, 1)")
+            execSQL("INSERT INTO Sinif (id, ad, seviye) VALUES (3, '9-C', 'S9')")
+            execSQL("INSERT INTO SinifOgrencisi (id, sinifId, okulNo, adSoyad) VALUES (1, 3, '101', 'Deniz Aksoy')")
+            close()
+        }
+        val db = yardimci.runMigrationsAndValidate("goc9.db", 9, true, *OkulEvrakDatabase.GOCLER)
+        db.query("SELECT adSoyad, tahtaBaslangic FROM SinifOgrencisi").use { c ->
+            c.moveToFirst(); assertEquals("Deniz Aksoy", c.getString(0)); assertEquals(0, c.getInt(1))
+        }
+        db.execSQL("INSERT INTO TahtaKaydi (yilId, sinifId, ogrenciId, tarih, dersNo, sonuc) VALUES (1, 3, 1, 20790, 2, 'COZDU')")
+        db.execSQL("INSERT INTO TahtaKaydi (yilId, sinifId, ogrenciId, tarih, dersNo, sonuc) VALUES (1, 3, 1, 20790, 2, NULL)")
+        db.query("SELECT COUNT(*) FROM TahtaKaydi WHERE sonuc IS NULL").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
+    }
 }

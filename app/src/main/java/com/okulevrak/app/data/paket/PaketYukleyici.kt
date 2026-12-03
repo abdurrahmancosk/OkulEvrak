@@ -45,7 +45,7 @@ class PaketYukleyici(private val db: OkulEvrakDatabase, private val katalog: Pla
         // Kulüplerde öğretmenin girdiği öğrenci, plan ve etkinlikler var: silinmez, yeni yıla taşınır
         eskiYil?.let { db.kulupDao().yilDegistir(it.id, yilId) }
         // Ödevler, kontrol listeleri ve kitap kontrolleri de öğretmenin verisidir: yeni yıla taşınır
-        eskiYil?.let { db.odevDao().odevYiliDegistir(it.id, yilId); db.odevDao().kitapYiliDegistir(it.id, yilId); db.odevDao().davranisYiliDegistir(it.id, yilId) }
+        eskiYil?.let { db.odevDao().odevYiliDegistir(it.id, yilId); db.odevDao().kitapYiliDegistir(it.id, yilId); db.odevDao().davranisYiliDegistir(it.id, yilId); db.odevDao().tahtaYiliDegistir(it.id, yilId) }
         db.yilDao().aktifYap(yilId)
 
         db.tatilDao().ekle(paket.tatiller.map { Tatil(yilId = yilId, ad = it.ad, baslangic = it.baslangic,

@@ -19,9 +19,17 @@ object SinifOgrencileri {
             val mevcut = dao.ogrencileriGetir(sinifId)
             val yeni = ogrenciler.filter { b -> mevcut.none { o -> (b.okulNo.isNotEmpty() && o.okulNo == b.okulNo) || o.adSoyad == b.adSoyad } }
                 .distinctBy { it.okulNo.ifEmpty { it.adSoyad } }
-            if (yeni.isNotEmpty()) dao.ogrencileriEkle(yeni.map { SinifOgrencisi(sinifId = sinifId, okulNo = it.okulNo, adSoyad = it.adSoyad) })
+            val bas = TahtaSecici.baslangic(mevcut, dao.sinifinTahtaKayitlari(sinifId))
+            if (yeni.isNotEmpty()) dao.ogrencileriEkle(yeni.map { SinifOgrencisi(sinifId = sinifId, okulNo = it.okulNo, adSoyad = it.adSoyad, tahtaBaslangic = bas) })
             sayi += yeni.size
         }
         return sayi
+    }
+
+    /** Tek öğrenci ekler ya da günceller; yeni öğrencinin tahta başlangıç sayısı sınıfın en düşüğü olur. */
+    suspend fun kaydet(db: OkulEvrakDatabase, o: SinifOgrencisi) {
+        val dao = db.odevDao()
+        val yeni = if (o.id == 0L) o.copy(tahtaBaslangic = TahtaSecici.baslangic(dao.ogrencileriGetir(o.sinifId), dao.sinifinTahtaKayitlari(o.sinifId))) else o
+        dao.ogrenciKaydet(yeni)
     }
 }

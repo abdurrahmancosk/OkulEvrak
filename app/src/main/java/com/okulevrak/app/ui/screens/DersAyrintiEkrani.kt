@@ -87,6 +87,7 @@ fun DersAyrintiEkrani(
                     onSinif = { onSinifOdev(d.sinifDers.sinifId) },
                     onDavranis = { onDavranis(d.sinifDers.sinifId, it) },
                 )
+                com.okulevrak.app.ui.screens.odev.TahtaBolumu(d.sinifDers.sinifId, tarih, dersNo)
             }
             val p = d.planSatiri
             when {

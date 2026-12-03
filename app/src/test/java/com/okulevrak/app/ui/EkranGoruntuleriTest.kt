@@ -461,6 +461,15 @@ class EkranGoruntuleriTest {
             listOf(Triple(1, 0, carsamba), Triple(4, 1, carsamba), Triple(6, 1, carsamba), Triple(1, 0, LocalDate.of(2026, 11, 25)), Triple(7, 2, LocalDate.of(2026, 11, 25)))
                 .forEach { (i, t, g) -> dao.davranisEkle(com.okulevrak.app.data.model.DavranisKaydi(yilId = yil.id, sinifId = sinif, ogrenciId = ogr[i].id,
                     tarih = g, dersNo = d.saat.no, tur = tr[t])) }
+            val ts = com.okulevrak.app.data.model.TahtaSonucu.entries
+            listOf(Triple(3, ts[0], LocalDate.of(2026, 11, 25)), Triple(0, ts[1], LocalDate.of(2026, 11, 25)), Triple(5, ts[0], LocalDate.of(2026, 11, 25)),
+                Triple(7, ts[2], LocalDate.of(2026, 11, 27)), Triple(1, ts[3], LocalDate.of(2026, 11, 27)), Triple(4, ts[0], LocalDate.of(2026, 11, 27)),
+                Triple(6, ts[0], LocalDate.of(2026, 11, 30)), Triple(0, ts[0], LocalDate.of(2026, 11, 30)), Triple(2, ts[4], LocalDate.of(2026, 11, 30)))
+                .forEach { (i, r, g) -> dao.tahtaKaydiKaydet(com.okulevrak.app.data.model.TahtaKaydi(yilId = yil.id, sinifId = sinif, ogrenciId = ogr[i].id,
+                    tarih = g, dersNo = d.saat.no, sonuc = r)) }
+            dao.tahtaKaydiKaydet(com.okulevrak.app.data.model.TahtaKaydi(yilId = yil.id, sinifId = sinif, ogrenciId = ogr[7].id, tarih = carsamba, dersNo = d.saat.no,
+                sonuc = com.okulevrak.app.data.model.TahtaSonucu.DERSTE_YOK))
+            dao.tahtaKaydiKaydet(com.okulevrak.app.data.model.TahtaKaydi(yilId = yil.id, sinifId = sinif, ogrenciId = ogr[5].id, tarih = carsamba, dersNo = d.saat.no))
             val proje = dao.odevKaydet(com.okulevrak.app.data.model.Odev(yilId = yil.id, sinifId = sinif, icerik = "Okulumuzun enerji tüketimi: veri toplama ve grafik",
                 verilis = LocalDate.of(2026, 11, 4), teslim = LocalDate.of(2026, 11, 25), teslimDersNo = d.saat.no, tur = com.okulevrak.app.data.model.OdevTuru.PROJE))
             dao.atamalariKaydet(listOf(com.okulevrak.app.data.model.OdevAtamasi(proje, ogr[1].id, "Elektrik faturaları"),
@@ -475,6 +484,21 @@ class EkranGoruntuleriTest {
         compose.onNodeWithText("kontrol listeleri", substring = true).performScrollTo()
         compose.waitForIdle()
         kaydet("61-ders-odev-bolumu")
+        compose.onNodeWithText("Tahtaya kalkacak", substring = true).performScrollTo()
+        compose.waitForIdle()
+        kaydet("74-ders-tahta-bekleyen")
+        git("odev/sinif/$sinifId?sekme=3", "Tahtaya öğrenci kaldır")
+        kaydet("75-sinif-tahta-sekmesi")
+        runBlocking {
+            val dao = db.odevDao()
+            val b = dao.sinifinTahtaKayitlari(sinifId).first { it.sonuc == null }
+            com.okulevrak.app.domain.TahtaSecici.sonucla(dao, b.id, com.okulevrak.app.data.model.TahtaSonucu.YARDIMLA)
+        }
+        compose.waitForIdle()
+        bekle("Toplam")
+        kaydet("76-tahta-sonuc-islendi")
+        kaydir("Geçmiş")
+        kaydet("77-tahta-gecmis")
         git("odev", "öğrenci")
         kaydet("62-odev-siniflar")
         git("odev/sinif/$sinifId", "Teslim")
@@ -490,7 +514,7 @@ class EkranGoruntuleriTest {
         compose.onNodeWithText("Çizelge").performClick()
         bekle("Toplam")
         kaydet("67-kitap-cizelgesi")
-        git("odev/sinif/$sinifId?sekme=3", "Dosyadan")
+        git("odev/sinif/$sinifId?sekme=4", "Dosyadan")
         kaydet("68-sinif-ogrenciler")
         git("odev/davranis/$sinifId?tarih=2026-12-02&ders=$dersNo&tur=GEC_GELDI", "Derse geç gelenler")
         kaydet("70-ders-ici-gec-gelenler")

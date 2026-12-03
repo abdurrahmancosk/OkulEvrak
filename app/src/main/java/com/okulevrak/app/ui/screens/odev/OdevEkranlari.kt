@@ -114,7 +114,7 @@ fun OdevSiniflariEkrani(onSinif: (Long) -> Unit) {
     val yukle = rememberListeYukleyici(siniflar.orEmpty(), null, snackbar)
 
     EkranIskeleti(
-        baslik = "Ödev ve kitap kontrolü",
+        baslik = "Sınıf takibi",
         snackbar = snackbar,
         eylemler = { IconButton(onClick = yukle.dosya) { Icon(Icons.Outlined.FileUpload, contentDescription = "Öğrenci listelerini yükle") } },
     ) { ic ->
@@ -183,7 +183,7 @@ fun Rozet(metin: String, zemin: androidx.compose.ui.graphics.Color, yazi: androi
 }
 
 // =====================================================================================================================
-// Sınıf sayfası: Ödevler · Kitap · Ders içi · Öğrenciler
+// Sınıf sayfası: Ödevler · Kitap · Ders içi · Tahtaya kalkma · Öğrenciler
 // =====================================================================================================================
 
 @Composable
@@ -203,15 +203,16 @@ fun SinifOdevEkrani(
     val snackbar = remember { SnackbarHostState() }
     EkranIskeleti(baslik = sinif?.ad ?: "Sınıf", geri = onGeri, snackbar = snackbar) { ic ->
         Column(Modifier.fillMaxSize().padding(ic)) {
-            TabRow(selectedTabIndex = sekme) {
-                listOf("Ödevler", "Kitap", "Ders içi", "Öğrenciler").forEachIndexed { i, a ->
+            androidx.compose.material3.ScrollableTabRow(selectedTabIndex = sekme, edgePadding = 0.dp) {
+                listOf("Ödevler", "Kitap", "Ders içi", "Tahtaya kalkma", "Öğrenciler").forEachIndexed { i, a ->
                     Tab(selected = sekme == i, onClick = { sekme = i }, text = { Text(a) })
                 }
             }
             when (sekme) {
-                0 -> OdevlerSekmesi(sinifId, onOdevVer, onOdevAc, onOgrenciler = { sekme = 3 })
-                1 -> KitapSekmesi(sinifId, onKitapAc, onOgrenciler = { sekme = 3 })
-                2 -> DavranisSekmesi(sinifId, onDavranis, onOgrenciler = { sekme = 3 })
+                0 -> OdevlerSekmesi(sinifId, onOdevVer, onOdevAc, onOgrenciler = { sekme = 4 })
+                1 -> KitapSekmesi(sinifId, onKitapAc, onOgrenciler = { sekme = 4 })
+                2 -> DavranisSekmesi(sinifId, onDavranis, onOgrenciler = { sekme = 4 })
+                3 -> TahtaSekmesi(sinifId, onOgrenciler = { sekme = 4 })
                 else -> OgrencilerSekmesi(sinifId, siniflar, snackbar)
             }
         }
@@ -437,7 +438,7 @@ private fun OgrencilerSekmesi(sinifId: Long, siniflar: List<Sinif>, snackbar: Sn
     yukle.Dialoglar()
     if (yeni || duzenlenen != null) OgrenciDuzenleDialog(
         mevcut = duzenlenen,
-        onKaydet = { ad, no -> kapsam.launch { dao.ogrenciKaydet((duzenlenen ?: SinifOgrencisi(sinifId = sinifId, okulNo = "", adSoyad = "")).copy(adSoyad = ad, okulNo = no)) } },
+        onKaydet = { ad, no -> kapsam.launch { com.okulevrak.app.domain.SinifOgrencileri.kaydet(depo.db, (duzenlenen ?: SinifOgrencisi(sinifId = sinifId, okulNo = "", adSoyad = "")).copy(adSoyad = ad, okulNo = no)) } },
         onSil = { duzenlenen?.let { o -> kapsam.launch { dao.ogrenciSil(o.id) } } },
         onKapat = { yeni = false; duzenlenen = null },
     )
@@ -536,7 +537,10 @@ fun rememberListeYukleyici(siniflar: List<Sinif>, sinifId: Long?, snackbar: Snac
                     confirmButton = {
                         TextButton(enabled = toplam > 0, onClick = {
                             kapsam.launch {
-                                d.keys.forEach { id -> dao.ogrencileriEkle(yeniler(id).map { SinifOgrencisi(sinifId = id, okulNo = it.okulNo, adSoyad = it.adSoyad) }) }
+                                d.keys.forEach { id ->
+                                    val bas = com.okulevrak.app.domain.TahtaSecici.baslangic(dao.ogrencileriGetir(id), dao.sinifinTahtaKayitlari(id))
+                                    dao.ogrencileriEkle(yeniler(id).map { SinifOgrencisi(sinifId = id, okulNo = it.okulNo, adSoyad = it.adSoyad, tahtaBaslangic = bas) })
+                                }
                                 bulunan = null
                                 snackbar.showSnackbar("$toplam öğrenci eklendi")
                             }

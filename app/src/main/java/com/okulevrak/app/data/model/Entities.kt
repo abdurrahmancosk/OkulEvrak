@@ -363,6 +363,8 @@ data class SinifOgrencisi(
     val sinifId: Long,
     val okulNo: String,
     val adSoyad: String,
+    /** Sonradan eklenen öğrencinin tahtaya kalkış sayısı sınıfın en düşüğünden başlar (sürekli seçilmesin diye). */
+    @ColumnInfo(defaultValue = "0") val tahtaBaslangic: Int = 0,
 )
 
 /** Bir sınıfa verilen ödev: teslim günü (ve dersi) geldiğinde kontrol için hatırlatılır. */
@@ -456,4 +458,30 @@ data class DavranisKaydi(
     val tarih: LocalDate,
     val dersNo: Int?,
     val tur: DavranisTuru,
+)
+
+/**
+ * Tahtaya kalkma sonucu ve puanı: çözdü 3, yardımla çözdü 2, çözemedi ama doğruları var 1, hiç çözemedi ya da çözmek
+ * istemedi 0. [ATLANDI] (o soruda öğrenci kaldırılmadı) ve [DERSTE_YOK] (öğrenci o derste yok) puan almaz, kalkış sayılmaz.
+ */
+enum class TahtaSonucu(val puan: Int?) {
+    COZDU(3), YARDIMLA(2), KISMEN(1), COZEMEDI(0), ISTEMEDI(0), ATLANDI(null), DERSTE_YOK(null)
+}
+
+/** Tahtaya kaldırılan öğrenci; [sonuc] boşsa öğrencinin durumu henüz işlenmemiştir (işlenmeden yenisi seçilemez). */
+@Entity(
+    foreignKeys = [
+        ForeignKey(Sinif::class, ["id"], ["sinifId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("sinifId", "tarih"), Index("ogrenciId")],
+)
+data class TahtaKaydi(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val yilId: Long,
+    val sinifId: Long,
+    val ogrenciId: Long,
+    val tarih: LocalDate,
+    val dersNo: Int?,
+    val sonuc: TahtaSonucu? = null,
 )
