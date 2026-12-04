@@ -10,13 +10,13 @@ import kotlin.random.Random
 /**
  * Tahtaya kaldırılacak öğrenciyi seçer: herkes eşit sayıda kalkar ama sıradaki tahmin edilemez.
  *
- * Kural: o derste olan öğrenciler arasında en az kalkmış olanın sayısı m ise sayısı m, m+1 ya da m+2 olanlar
- * adaydır; aralarından rastgele biri seçilir. Üst üste aynı öğrenci seçilmez. Atlanan öğrenci sonraki soruda yeniden
+ * Kural: o derste olan öğrenciler arasında en az kalkmış olanın sayısı m ise sayısı m ya da m+1 olanlar
+ * adaydır (sınıftaki fark en çok 2); aralarından rastgele biri seçilir. Üst üste aynı öğrenci seçilmez. Atlanan öğrenci sonraki soruda yeniden
  * aday olur; "derste yok" olan öğrenci yalnızca o derste seçilmez, sayısı da o dersin hesabına girmez.
  */
 object TahtaSecici {
     /** Adaylık için izin verilen fark (en az kalkmış olandan en çok bu kadar fazla kalkmış olanlar aday). */
-    const val FARK = 2
+    const val FARK = 1
 
     /** Bir soruda alınabilecek en yüksek puan. */
     const val TAM_PUAN = 3
