@@ -69,8 +69,20 @@ object DonemNotuHesaplayici {
                 OnBesOlcek.IKINCI_PERFORMANS,
             )
 
-            for ((olcek, duzeyler) in listOf(DonemOlcegi.PERFORMANS_ODEV to birinci, DonemOlcegi.DERS_ICI to ikinci)) {
+            // Veri yoksa not yazılmaz (e-Okul metninde "—"). 2. performans: sınıfta o dönem hiç ders içi kaydı
+            // yoksa bu kayıtlar tutulmuyor demektir; kayıtsız öğrenci "hiç olumsuz davranmadı" sayılmaz.
+            val birinciVar = tahta != null || odev != null || kitap != null
+            val ikinciVar = davranislar.isNotEmpty()
+            val notlar = listOf(
+                Triple(DonemOlcegi.PERFORMANS_ODEV, birinciVar, birinci),
+                Triple(DonemOlcegi.DERS_ICI, ikinciVar, ikinci),
+            )
+            for ((olcek, veriVar, duzeyler) in notlar) {
                 val eski = mevcut.firstOrNull { it.ogrenciId == o.id && it.olcek == olcek }
+                if (!veriVar) {
+                    if (eski != null) dao.donemNotuSil(yil.id, o.id, donem, olcek)
+                    continue
+                }
                 val yeniToplam = OnBesOlcek.puan(duzeyler)
                 val degisti = eski == null || eski.toplam != yeniToplam
                 dao.donemNotuKaydet(

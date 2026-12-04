@@ -7,6 +7,7 @@ import androidx.room.Upsert
 import com.okulevrak.app.data.model.DavranisKaydi
 import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.DonemNotu
+import com.okulevrak.app.data.model.DonemOlcegi
 import com.okulevrak.app.data.model.KitapKontrolKaydi
 import com.okulevrak.app.data.model.KitapKontrolu
 import com.okulevrak.app.data.model.Odev
@@ -106,6 +107,9 @@ interface OdevDao {
 
     @Upsert
     suspend fun donemNotuKaydet(n: DonemNotu)
+
+    @Query("DELETE FROM DonemNotu WHERE yilId = :yilId AND ogrenciId = :ogrenciId AND donem = :donem AND olcek = :olcek")
+    suspend fun donemNotuSil(yilId: Long, ogrenciId: Long, donem: Int, olcek: DonemOlcegi)
 
     @Query("DELETE FROM ProjeDegerlendirmesi WHERE odevId = :odevId AND ogrenciId = :ogrenciId")
     suspend fun projeDegerlendirmesiSil(odevId: Long, ogrenciId: Long)

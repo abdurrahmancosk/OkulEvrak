@@ -123,4 +123,11 @@ class DonemNotuHesaplayiciTest {
         // Öğretmene 1 kayıt → 4 (16); arkadaşa 3 kayıt → 2 (8); geç, akış, uyku yok → 5 × 3 × 4 = 60. Toplam 84.
         assertEquals(84, notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }.toplam)
     }
+
+    @Test
+    fun veriYoksa_notYazilmaz() = runBlocking {
+        val k = kurulum()
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        assertTrue(notlar(k).isEmpty())
+    }
 }
