@@ -3,6 +3,7 @@ package com.okulevrak.app
 import android.app.Application
 import com.okulevrak.app.bildirim.Bildirimler
 import com.okulevrak.app.bildirim.HatirlatmaPlanlayici
+import com.okulevrak.app.zil.ZilAyarlari
 import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.data.pansiyon.PansiyonKayit
 import com.okulevrak.app.kulup.KulupDoldurucu
@@ -37,6 +38,7 @@ class OkulEvrakApp : Application() {
             ilkAcilisHazirla()
             gomuluPlanlariUygula()
             planlariBirKezOtomatikAta()
+            runCatching { ZilAyarlari.kapsamiBirKezGuncelle(veritabani.ayarDao()) }
             gomuluEkleriUygula()
             runCatching { com.okulevrak.app.belge.GomuluBelgeler.uygula(this@OkulEvrakApp, veritabani) }
         }

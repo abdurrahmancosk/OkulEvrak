@@ -81,6 +81,25 @@ def melodili_zil():
     return y / np.max(np.abs(y))
 
 
+def cinleme():
+    """Kısa, yumuşak çınlama: iki tokmak vuruşu (sol, sonra do), metalik kısmi tınılarla, yaklaşık 1,6 sn."""
+    toplam = int(1.6 * FS)
+    y = np.zeros(toplam)
+    for baslangic, f in [(0.0, 784.0), (0.17, 1046.5)]:
+        t = np.arange(int(1.4 * FS)) / FS
+        ses = (1.00 * np.exp(-t / 0.55) * np.sin(2 * np.pi * f * t)
+               + 0.28 * np.exp(-t / 0.22) * np.sin(2 * np.pi * f * 2.76 * t)
+               + 0.10 * np.exp(-t / 0.12) * np.sin(2 * np.pi * f * 5.40 * t))
+        atak = int(0.003 * FS)
+        ses[:atak] *= np.linspace(0, 1, atak)
+        i = int(baslangic * FS)
+        j = min(toplam, i + len(ses))
+        y[i:j] += ses[: j - i]
+    son = int(0.5 * FS)
+    y[-son:] *= np.linspace(1, 0, son) ** 2
+    return y / np.max(np.abs(y))
+
+
 def yaz(ad, y):
     y = (y / np.max(np.abs(y)) * 0.89 * 32767).astype(np.int16)
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as g:
@@ -95,5 +114,9 @@ def yaz(ad, y):
 
 if __name__ == "__main__":
     os.makedirs(CIKTI, exist_ok=True)
-    yaz("zil_klasik", klasik_zil())
-    yaz("zil_melodi", melodili_zil())
+    if "--sadece-cinleme" in __import__("sys").argv:
+        yaz("zil_cinleme", cinleme())
+    else:
+        yaz("zil_klasik", klasik_zil())
+        yaz("zil_melodi", melodili_zil())
+        yaz("zil_cinleme", cinleme())

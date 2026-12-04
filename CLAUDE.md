@@ -41,7 +41,7 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 - Pansiyon (belletmen) listeleri telefonda ML Kit ile okunur (`data/pansiyon/`): kelime kutularından tablo kurulur (`OcrTablo`), tarih sütunu ve öğretmenin adı aranır (`BelletmenListesi`, `AdEslestirici`). Listelerdeki öğretmen adları kişisel veridir; gerçek listeler ve adlar **depoya konmaz**. Test fikstürleri `tools/ocr-ornek/` ile uydurma adlardan üretilmiştir.
 - Kullanıcının kendi nöbet günleri kişisel pakete (`pansiyonListeleri`) yazılır; gömülü paket her listeyi bir kez uygular.
-- Zil sesleri `tools/zil_sesleri.py` ile sentezlenir (`res/raw/`). Zil, kesin alarm (`setAlarmClock`, `USE_EXACT_ALARM`) ve `ZilServisi` ön plan hizmetiyle çalar.
+- Zil sesleri `tools/zil_sesleri.py` ile sentezlenir (`res/raw/`; varsayılan kısa çınlama `zil_cinleme`). Zil, kesin alarm (`setAlarmClock`, `USE_EXACT_ALARM`) ve `ZilServisi` ön plan hizmetiyle çalar. Varsayılan kapsam yalnızca dersi olan saatlerdir (`ZilKapsami.DERSLERIM`); eski kayıtlı "bütün saatler" tercihi bir kez bu varsayılana çekilir (`ZilAyarlari.kapsamiBirKezGuncelle`).
 
 ## Günlük plan
 

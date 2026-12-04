@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 enum class ZilSesi(val ad: String, val kaynak: Int) {
+    CINLEME("Kısa çınlama (varsayılan)", R.raw.zil_cinleme),
     KLASIK("Klasik okul zili", R.raw.zil_klasik),
     MELODI("Melodili zil (ding-dong)", R.raw.zil_melodi),
     DOSYA("Telefondaki bir ses dosyası", R.raw.zil_klasik),
@@ -22,8 +23,8 @@ data class ZilAyarlari(
     val acik: Boolean = false,
     val baslangic: Boolean = true,
     val bitis: Boolean = true,
-    val kapsam: ZilKapsami = ZilKapsami.TUM_DERSLER,
-    val ses: ZilSesi = ZilSesi.KLASIK,
+    val kapsam: ZilKapsami = ZilKapsami.DERSLERIM,
+    val ses: ZilSesi = ZilSesi.CINLEME,
     /** Açıksa alarm ses düzeyiyle çalar ve telefon sessizdeyken de duyulur. */
     val sessizde: Boolean = true,
     /** Yüzde; telefonun alarm (ya da bildirim) ses düzeyine göre. */
@@ -39,6 +40,20 @@ data class ZilAyarlari(
         fun izle(dao: AyarDao): Flow<ZilAyarlari> = combine(ANAHTARLAR.map { dao.izle(it) }) { cozumle(it.toList()) }
 
         suspend fun getir(dao: AyarDao): ZilAyarlari = cozumle(ANAHTARLAR.map { dao.getir(it) })
+
+        private const val KAPSAM_V2 = ON + "kapsamV2"
+
+        /**
+         * Önceki sürümlerde varsayılan "bütün ders saatleri" idi ve kayıtlı olabilir. Bu sürümde yalnızca
+         * dersi olan saatlerde çalmak varsayılan olur; kayıtlı eski tercih bir kez bu yeni varsayılana çekilir.
+         */
+        suspend fun kapsamiBirKezGuncelle(dao: AyarDao) {
+            if (dao.getir(KAPSAM_V2) != null) return
+            if (dao.getir(ON + "kapsam") != null) {
+                dao.kaydet(Ayar(ON + "kapsam", ZilKapsami.DERSLERIM.name))
+            }
+            dao.kaydet(Ayar(KAPSAM_V2, "true"))
+        }
 
         suspend fun kaydet(dao: AyarDao, a: ZilAyarlari) {
             listOf(a.acik, a.baslangic, a.bitis, a.kapsam.name, a.ses.name, a.sessizde, a.seviye, a.dosya, a.dosyaAdi).zip(ANAHTARLAR)

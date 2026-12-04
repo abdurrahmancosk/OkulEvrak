@@ -104,7 +104,7 @@ class HatirlatmaTest {
     @Test
     fun zilAcikkenDersSaatlerineKesinAlarmKurulur() = runBlocking {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true))
+        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true, kapsam = ZilKapsami.TUM_DERSLER))
         planlayici.planla(LocalDateTime.of(2026, 12, 2, 8, 0))
         val gece = ms(LocalDateTime.of(2026, 12, 3, 0, 0))
         // Yarının (Perşembe) zilleri de şimdiden kurulur
@@ -126,7 +126,7 @@ class HatirlatmaTest {
     @Test
     fun cumaPlanlanincaHaftaSonuZiliKurulmaz() = runBlocking {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true))
+        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true, kapsam = ZilKapsami.TUM_DERSLER))
         planlayici.planla(LocalDateTime.of(2026, 12, 4, 15, 0)) // Cuma 15:00: yalnızca 8. dersin bitişi
         assertEquals(listOf(ms(LocalDateTime.of(2026, 12, 4, 15, 30))),
             alarm.scheduledAlarms.filter { it.alarmClockInfo != null }.map { it.triggerAtTime })

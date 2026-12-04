@@ -31,7 +31,7 @@ class ZilServisi : Service() {
             return START_NOT_STICKY
         }
         onPlanaAl(intent?.getStringExtra(EK_BASLIK) ?: "Okul zili")
-        val ses = ZilSesi.entries.firstOrNull { it.name == intent?.getStringExtra(EK_SES) } ?: ZilSesi.KLASIK
+        val ses = ZilSesi.entries.firstOrNull { it.name == intent?.getStringExtra(EK_SES) } ?: ZilSesi.CINLEME
         val c = ZilCalar(this)
         calar?.durdur()
         calar = c

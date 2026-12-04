@@ -20,7 +20,7 @@ class ZilPlaniTest {
         Tatil(1, 1, "Cumhuriyet Bayramı arifesi", LocalDate.of(2026, 10, 28), LocalDate.of(2026, 10, 28), ilkDersNo = 6),
         Tatil(2, 1, "Ara tatil", LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 20), ilkDersNo = null),
     )
-    private val acik = ZilAyarlari(acik = true)
+    private val acik = ZilAyarlari(acik = true, kapsam = ZilKapsami.TUM_DERSLER)
     private fun zamanlar(t: LocalDate, a: ZilAyarlari = acik, derslerim: Set<Int> = emptySet(), s: List<DersSaati> = saatler) =
         ZilPlani.zamanlar(t, yil, s, tatiller, derslerim, a)
 
@@ -55,5 +55,15 @@ class ZilPlaniTest {
         // Teneffüssüz ardışık dersler: bitiş ve başlangıç aynı anda, tek zil
         val bitisik = (1..3).map { DersSaati(1, it, LocalTime.of(9, 0).plusMinutes((it - 1) * 40L), LocalTime.of(9, 40).plusMinutes((it - 1) * 40L)) }
         assertEquals(4, zamanlar(t, s = bitisik).size)
+    }
+
+    @Test
+    fun varsayilan_yalnizDerslerimdeCalar_ve_kisaCinleme() {
+        val varsayilan = ZilAyarlari()
+        assertEquals(ZilKapsami.DERSLERIM, varsayilan.kapsam)
+        assertEquals(ZilSesi.CINLEME, varsayilan.ses)
+        val dersi = zamanlar(LocalDate.of(2026, 12, 2), acik.copy(kapsam = varsayilan.kapsam), derslerim = setOf(2))
+        assertTrue(dersi.isNotEmpty())
+        assertTrue(dersi.all { it.dersNo == 2 })
     }
 }
