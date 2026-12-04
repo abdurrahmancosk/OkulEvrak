@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.SentimentDissatisfied
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
@@ -72,6 +73,7 @@ fun DavranisTuru.simgesi(): ImageVector = when (this) {
     DavranisTuru.UYUDU -> Icons.Outlined.Bedtime
     DavranisTuru.SOZ_ALDI -> Icons.Outlined.RecordVoiceOver
     DavranisTuru.OZGUN_SORU_SORDU -> Icons.Outlined.Lightbulb
+    DavranisTuru.OGRETMENE_SAYGISIZ, DavranisTuru.ARKADASA_SAYGISIZ -> Icons.Outlined.SentimentDissatisfied
 }
 
 /** Sınıfın o günkü ilk dersi (yoksa null): sekmeden "bugün" işaretlenirken kullanılır. */
@@ -236,13 +238,14 @@ fun DavranisSekmesi(sinifId: Long, onAc: (LocalDate, Int?, DavranisTuru) -> Unit
     }
 }
 
-/** Ders ayrıntısında liste düğmeleri: üstte olumsuz üç (akışı bozan, geç gelen, uyuyan), altta olumlu iki (söz aldı, özgün soru). */
+/** Ders ayrıntısında liste düğmeleri: olumsuz kayıtlar (akışı bozan, geç gelen, uyuyan, saygısızlık) ve olumlu kayıtlar (söz aldı, özgün soru). */
 @Composable
 fun DersDavranisDugmeleri(sinifId: Long, tarih: LocalDate, dersNo: Int, onAc: (DavranisTuru) -> Unit) {
     val dao = LocalDepo.current.db.odevDao()
     val kayitlar by remember(sinifId, tarih, dersNo) { dao.dersinDavranislari(sinifId, tarih, dersNo) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val olumsuz = listOf(DavranisTuru.AKISI_BOZDU, DavranisTuru.GEC_GELDI, DavranisTuru.UYUDU)
+    val saygi = listOf(DavranisTuru.OGRETMENE_SAYGISIZ, DavranisTuru.ARKADASA_SAYGISIZ)
     val olumlu = listOf(DavranisTuru.SOZ_ALDI, DavranisTuru.OZGUN_SORU_SORDU)
     @Composable
     fun Sira(turler: List<DavranisTuru>) {
@@ -259,6 +262,7 @@ fun DersDavranisDugmeleri(sinifId: Long, tarih: LocalDate, dersNo: Int, onAc: (D
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Sira(olumsuz)
+        Sira(saygi)
         Sira(olumlu)
     }
 }

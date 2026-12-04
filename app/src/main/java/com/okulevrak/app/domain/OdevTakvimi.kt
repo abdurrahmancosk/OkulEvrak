@@ -129,6 +129,8 @@ object OdevTakvimi {
             DavranisTuru.UYUDU -> "Derste uyuyanlar"
             DavranisTuru.SOZ_ALDI -> "Söz alanlar"
             DavranisTuru.OZGUN_SORU_SORDU -> "Özgün soru soranlar"
+            DavranisTuru.OGRETMENE_SAYGISIZ -> "Öğretmene saygısızlık yapanlar"
+            DavranisTuru.ARKADASA_SAYGISIZ -> "Arkadaşına saygısızlık yapanlar"
         }
 
     /** Sekme ve düğme adı. */
@@ -139,6 +141,8 @@ object OdevTakvimi {
             DavranisTuru.UYUDU -> "Uyuyan"
             DavranisTuru.SOZ_ALDI -> "Söz aldı"
             DavranisTuru.OZGUN_SORU_SORDU -> "Özgün soru"
+            DavranisTuru.OGRETMENE_SAYGISIZ -> "Öğretmene saygısız"
+            DavranisTuru.ARKADASA_SAYGISIZ -> "Arkadaşa saygısız"
         }
 
     /** Listede öğrencinin yanındaki düğme. */
@@ -149,6 +153,8 @@ object OdevTakvimi {
             DavranisTuru.UYUDU -> "Uyudu"
             DavranisTuru.SOZ_ALDI -> "Söz aldı"
             DavranisTuru.OZGUN_SORU_SORDU -> "Özgün soru sordu"
+            DavranisTuru.OGRETMENE_SAYGISIZ -> "Öğretmene saygısızlık"
+            DavranisTuru.ARKADASA_SAYGISIZ -> "Arkadaşa saygısızlık"
         }
 
     /** Öğrencinin satırındaki işaret. */
@@ -159,6 +165,8 @@ object OdevTakvimi {
             DavranisTuru.UYUDU -> "Derste uyudu"
             DavranisTuru.SOZ_ALDI -> "Kendiliğinden söz aldı"
             DavranisTuru.OZGUN_SORU_SORDU -> "Dersi dinlediğini gösteren özgün soru sordu"
+            DavranisTuru.OGRETMENE_SAYGISIZ -> "Öğretmene saygısızlık yaptı"
+            DavranisTuru.ARKADASA_SAYGISIZ -> "Arkadaşına saygısızlık yaptı"
         }
 
     const val ODEV_ACIKLAMA = "+ yaptı · ½ yarım · − yapmadı · G kontrol günü okulda yok · V ödev verildiğinde okulda yok"

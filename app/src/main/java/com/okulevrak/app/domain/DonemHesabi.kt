@@ -8,7 +8,6 @@ import java.time.LocalDate
 /**
  * Dönem notlarının hesabı: 1. dönem yıl başından Ocak sonuna, 2. dönem Şubat'tan yıl sonuna
  * (kitap ve dönem sınırları için KulupBelgeleri ile aynı ayrım).
- * Kontrol listesi kayıtları [OnBesOlcek] düzeylerine çevrilir; veri olmayan ölçütler toplama göre dağılır.
  */
 object DonemHesabi {
 
@@ -24,16 +23,7 @@ object DonemHesabi {
         return sayilan.count { it == KitapDurumu.GETIRDI }.toDouble() / sayilan.size
     }
 
-    /** Tahta oranı: alınan puanın, her kalkış için en fazla 3 puana oranı. Atla ve "derste yok" sayılmaz. */
-    fun tahtaOrani(sonuclar: List<TahtaSonucu>): Double? = OnBesOlcek.tahtaOrani(sonuclar.mapNotNull { it.puan })
-
-    /**
-     * Dönem notu düzeyleri: [toplam] girilmişse ölçütler ona göre dağıtılır; girilmemişse
-     * veri olmayan ölçütler Orta (3) sayılır ve puan bu şekilde oluşur.
-     */
-    fun hesapla(toplam: Int?, sabit: Map<Int, Int>): OnBesOlcek.Dagitim {
-        if (toplam != null) return OnBesOlcek.dagit(toplam, sabit)
-        val duzeyler = List(OnBesOlcek.OLCUT_SAYISI) { i -> sabit[i]?.coerceIn(1, 5) ?: 3 }
-        return OnBesOlcek.Dagitim(duzeyler, true)
-    }
+    /** Tahta ve soru çözme oranı (özgün soru sayısı ayrıca verilir). Atla ve "derste yok" sayılmaz. */
+    fun tahtaOrani(sonuclar: List<TahtaSonucu>, ozgunSayisi: Int = 0): Double? =
+        OnBesOlcek.tahtaOrani(sonuclar.mapNotNull { it.puan }, ozgunSayisi)
 }

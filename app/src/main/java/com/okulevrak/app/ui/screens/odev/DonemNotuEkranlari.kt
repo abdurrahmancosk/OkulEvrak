@@ -16,8 +16,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,14 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.data.model.DonemNotu
 import com.okulevrak.app.data.model.DonemOlcegi
 import com.okulevrak.app.data.model.EgitimYili
 import com.okulevrak.app.data.model.ProjeDegerlendirmesi
 import com.okulevrak.app.domain.DonemHesabi
 import com.okulevrak.app.domain.DonemNotuHesaplayici
-import com.okulevrak.app.domain.OnBesOlcek
 import com.okulevrak.app.domain.ProjeOlcegi
 import com.okulevrak.app.ui.LocalDepo
 import com.okulevrak.app.ui.rememberKopyalayici
@@ -48,12 +44,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 /**
  * Dönem notları: 1. performans (performans ödevi), 2. performans (ders içi) ve proje.
- * Notlar kontrol listelerinden hesaplanır; öğretmen toplam girerse ölçüt düzeyleri ona göre dağıtılır.
- * e-Okul'a yalnızca bu iki performans notu ve proje girilir.
+ * Notlar yalnızca kontrol listelerinden hesaplanır; toplam girilmez. e-Okul'a bu iki performans notu ve proje girilir.
  */
 @Composable
 fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
@@ -66,14 +60,8 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
     var donem by remember { mutableStateOf(1) }
     var duzenle by remember { mutableStateOf<Pair<com.okulevrak.app.data.model.SinifOgrencisi, DonemOlcegi>?>(null) }
 
-    val ayarDao = depo.db.ayarDao()
-    val etkiAyarlari = DonemNotuHesaplayici.VeriKaynagi.entries.associateWith { k ->
-        ayarDao.izle(k.anahtar).collectAsStateWithLifecycle(initialValue = null).value?.toIntOrNull()
-            ?: DonemNotuHesaplayici.VARSAYILAN_ETKI
-    }
-
-    LaunchedEffect(o?.id, sinifId, donem, etkiAyarlari) {
-        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem, etkiAyarlari) }
+    LaunchedEffect(o?.id, sinifId, donem) {
+        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) }
     }
 
     val ogrenciler by remember(sinifId) { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -106,18 +94,9 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
             }
         }
         item {
-            Text("Performans ödevi (1. perf.) kontrol listelerinden hesaplanır. Ders içi (2. perf.) geç gelme ve akış kayıtlarından hesaplanır. " +
-                "Toplam girerseniz ölçüt düzeyleri ona göre dağıtılır.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item { Text("Veri etkisi", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold) }
-        item {
-            Text("Her verinin notu ne kadar etkileyeceğini seçin. %0 veri yok sayılır ve ölçütler toplama göre dağılır; %100 veri tam uygulanır.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        items(DonemNotuHesaplayici.VeriKaynagi.entries.toList()) { kaynak ->
-            EtkiKaydiragi(kaynak.baslik, etkiAyarlari[kaynak] ?: 100) { yeni ->
-                kapsam.launch { ayarDao.kaydet(Ayar(kaynak.anahtar, yeni.toString())) }
-            }
+            Text("1. performans (performans ödevi): tahtaya kalkma ve özgün soru %50, ödev kontrolü %30, kitap kontrolü %20. " +
+                "2. performans (ders içi): geç gelme, akışı bozma, uyuma, öğretmene ve arkadaşa saygısızlık eşit paylı. " +
+                "Notlar kayıtlardan hesaplanır; toplam girilmez.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         item {
@@ -140,7 +119,7 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
             }
         }
         item {
-            OutlinedButton(onClick = { kapsam.launch { o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem, etkiAyarlari) } } }) { Text("Notları yenile") }
+            OutlinedButton(onClick = { kapsam.launch { o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) } } }) { Text("Notları yenile") }
         }
 
         items(ogrenciler, key = { it.id }) { ogr ->
@@ -168,13 +147,6 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
         NotDuzenleDialog(
             baslik = "${ogr.adSoyad} · ${if (olcek == DonemOlcegi.PERFORMANS_ODEV) "1. performans" else "2. performans"}",
             mevcut = mevcut,
-            onKaydet = { toplam ->
-                val y = o ?: return@NotDuzenleDialog
-                kapsam.launch {
-                    DonemNotuHesaplayici.toplamGir(dao, y, sinifId, donem, ogr.id, olcek, toplam, etkiAyarlari)
-                }
-                duzenle = null
-            },
             onEokul = { islendi ->
                 val y = o ?: return@NotDuzenleDialog
                 kapsam.launch { DonemNotuHesaplayici.eokulIsaretle(dao, y.id, donem, ogr.id, olcek, islendi) }
@@ -214,30 +186,10 @@ private fun EokulTablosu(satirlar: List<EokulSatiri>) {
 }
 
 @Composable
-private fun EtkiKaydiragi(baslik: String, deger: Int, onBitti: (Int) -> Unit) {
-    var konum by remember(deger) { mutableStateOf(deger.toFloat()) }
-    Column {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(baslik, style = MaterialTheme.typography.bodyMedium)
-            Text("%${konum.toInt()}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-        }
-        Slider(
-            value = konum,
-            onValueChange = { konum = (it / 10f).roundToInt() * 10f },
-            onValueChangeFinished = { onBitti(konum.toInt()) },
-            valueRange = 0f..100f,
-            steps = 9,
-        )
-    }
-}
-
-@Composable
 private fun NotSatiri(baslik: String, n: DonemNotu?, onTikla: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(baslik, style = MaterialTheme.typography.bodyMedium)
-            if (n != null) Text(if (n.elleGirildi) "Öğretmen toplamı" else "Veriye göre", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(n?.let { "${it.toplam} · ${ProjeOlcegi.derece(it.toplam.toDouble())}${if (it.eokulIslendi) " ✓" else ""}" } ?: "—",
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
@@ -246,28 +198,19 @@ private fun NotSatiri(baslik: String, n: DonemNotu?, onTikla: () -> Unit) {
 }
 
 @Composable
-private fun NotDuzenleDialog(
-    baslik: String, mevcut: DonemNotu?, onKaydet: (Int?) -> Unit, onEokul: (Boolean) -> Unit, onKapat: () -> Unit,
-) {
-    var metin by remember { mutableStateOf(if (mevcut?.elleGirildi == true) mevcut.toplam.toString() else "") }
+private fun NotDuzenleDialog(baslik: String, mevcut: DonemNotu?, onEokul: (Boolean) -> Unit, onKapat: () -> Unit) {
     var islendi by remember { mutableStateOf(mevcut?.eokulIslendi ?: false) }
     AlertDialog(
         onDismissRequest = onKapat,
         title = { Text(baslik) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Toplam not (20–100). Boş bırakırsanız veriye göre hesaplanır.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(value = metin, onValueChange = { metin = it.filter(Char::isDigit).take(3) },
-                    label = { Text("Toplam") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text("Not: ${mevcut?.toplam ?: "—"} · ${mevcut?.let { ProjeOlcegi.derece(it.toplam.toDouble()) } ?: ""}",
+                    style = MaterialTheme.typography.bodyMedium)
+                Text("Not kontrol listelerinden hesaplanır; elle değiştirilemez.", style = MaterialTheme.typography.bodySmall)
                 FilterChip(selected = islendi, onClick = { islendi = !islendi; onEokul(islendi) }, label = { Text("e-Okul'a işlendi") })
             }
         },
-        confirmButton = {
-            TextButton(onClick = {
-                val t = metin.toIntOrNull()?.coerceIn(OnBesOlcek.EN_AZ_PUAN, OnBesOlcek.EN_COK_PUAN)
-                onKaydet(t)
-            }) { Text("Kaydet") }
-        },
-        dismissButton = { TextButton(onClick = onKapat) { Text("Kapat") } },
+        confirmButton = { TextButton(onClick = onKapat) { Text("Tamam") } },
     )
 }

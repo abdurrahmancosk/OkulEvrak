@@ -38,6 +38,7 @@ import java.time.LocalDate
 @Config(sdk = [34])
 class DonemNotuHesaplayiciTest {
     private lateinit var db: OkulEvrakDatabase
+    private val tarih = LocalDate.of(2026, 12, 3)
 
     @Before
     fun kur() {
@@ -47,52 +48,79 @@ class DonemNotuHesaplayiciTest {
     @After
     fun kapat() = db.close()
 
-    @Test
-    fun kontrolListelerindenNotlarVeElleToplam() = runBlocking {
-        val dao = db.odevDao()
+    private class Kurulum(val yil: EgitimYili, val sinifId: Long, val ogr: Long)
+
+    private suspend fun kurulum(): Kurulum {
         val yilId = db.yilDao().ekle(EgitimYili(ad = "2026-2027", baslangic = LocalDate.of(2026, 9, 7), bitis = LocalDate.of(2027, 6, 18), aktif = true))
         val yil = EgitimYili(id = yilId, ad = "2026-2027", baslangic = LocalDate.of(2026, 9, 7), bitis = LocalDate.of(2027, 6, 18))
         val sinifId = db.sinifDao().ekle(Sinif(ad = "9-A", seviye = Seviye.S9))
-        val ogr = dao.ogrenciKaydet(SinifOgrencisi(sinifId = sinifId, okulNo = "101", adSoyad = "Deniz Aksoy"))
-        val odev = dao.odevKaydet(Odev(yilId = yilId, sinifId = sinifId, icerik = "Ödev", verilis = LocalDate.of(2026, 11, 20),
+        val ogr = db.odevDao().ogrenciKaydet(SinifOgrencisi(sinifId = sinifId, okulNo = "101", adSoyad = "Deniz Aksoy"))
+        return Kurulum(yil, sinifId, ogr)
+    }
+
+    private suspend fun tahta(k: Kurulum, sonuc: TahtaSonucu) =
+        db.odevDao().tahtaKaydiKaydet(TahtaKaydi(yilId = k.yil.id, sinifId = k.sinifId, ogrenciId = k.ogr, tarih = tarih, dersNo = 1, sonuc = sonuc))
+
+    private suspend fun davranis(k: Kurulum, tur: DavranisTuru, gun: LocalDate = tarih) =
+        db.odevDao().davranisEkle(DavranisKaydi(yilId = k.yil.id, sinifId = k.sinifId, ogrenciId = k.ogr, tarih = gun, dersNo = 2, tur = tur))
+
+    private suspend fun notlar(k: Kurulum) = db.odevDao().donemNotlari(k.yil.id, 1).first()
+
+    @Test
+    fun veridenNotlar_kaynaklarinPaylari_ve_eokulIsareti() = runBlocking {
+        val k = kurulum()
+        val dao = db.odevDao()
+        val odev = dao.odevKaydet(Odev(yilId = k.yil.id, sinifId = k.sinifId, icerik = "Ödev", verilis = LocalDate.of(2026, 11, 20),
             teslim = LocalDate.of(2026, 12, 10), tur = OdevTuru.EV))
-        dao.odevKontrolleriKaydet(listOf(OdevKontrolu(odev, ogr, OdevDurumu.YAPTI)))
-        val kontrol = dao.kitapKontroluKaydet(KitapKontrolu(yilId = yilId, sinifId = sinifId, tarih = LocalDate.of(2026, 12, 3)))
-        dao.kitapKayitlariKaydet(listOf(KitapKontrolKaydi(kontrol, ogr, KitapDurumu.GETIRDI)))
-        dao.tahtaKaydiKaydet(TahtaKaydi(yilId = yilId, sinifId = sinifId, ogrenciId = ogr, tarih = LocalDate.of(2026, 12, 3), dersNo = 1, sonuc = TahtaSonucu.COZDU))
-        dao.davranisEkle(DavranisKaydi(yilId = yilId, sinifId = sinifId, ogrenciId = ogr, tarih = LocalDate.of(2026, 12, 3), dersNo = 1, tur = DavranisTuru.GEC_GELDI))
-        dao.davranisEkle(DavranisKaydi(yilId = yilId, sinifId = sinifId, ogrenciId = ogr, tarih = LocalDate.of(2026, 12, 4), dersNo = 2, tur = DavranisTuru.GEC_GELDI))
+        dao.odevKontrolleriKaydet(listOf(OdevKontrolu(odev, k.ogr, OdevDurumu.YAPTI)))
+        val kontrol = dao.kitapKontroluKaydet(KitapKontrolu(yilId = k.yil.id, sinifId = k.sinifId, tarih = tarih))
+        dao.kitapKayitlariKaydet(listOf(KitapKontrolKaydi(kontrol, k.ogr, KitapDurumu.GETIRDI)))
+        tahta(k, TahtaSonucu.COZDU)
+        davranis(k, DavranisTuru.GEC_GELDI)
+        davranis(k, DavranisTuru.GEC_GELDI, LocalDate.of(2026, 12, 4))
 
-        DonemNotuHesaplayici.yenile(dao, yil, sinifId, 1)
-        val notlar = dao.donemNotlari(yilId, 1).first()
-        val perf = notlar.single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }
-        val ders = notlar.single { it.olcek == DonemOlcegi.DERS_ICI }
-        // Veriden gelen 7 ölçüt 5, kalan 13 ölçüt 3 → 35 + 39
-        assertEquals(74, perf.toplam)
-        // Geç gelme 2 kayıt → 3 (zamanında girer), akış/uyku 0 → 5; kalan 18 ölçüt 3 → 54 + 3 + 5
-        assertEquals(62, ders.toplam)
-        assertFalse(perf.elleGirildi)
+        DonemNotuHesaplayici.yenile(dao, k.yil, k.sinifId, 1)
+        // Tahta, ödev ve kitap hepsi tam: 50 + 30 + 20 = 100
+        assertEquals(100, notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
+        // Geç gelme 2 kayıt → düzey 3 (4 ölçüt: 12); diğer dört kaynak tam (4 × 4 × 5 = 80)
+        val ders = notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }
+        assertEquals(92, ders.toplam)
+        assertFalse(ders.elleGirildi)
+        assertEquals(100, ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.duzeyler)))
 
-        DonemNotuHesaplayici.toplamGir(dao, yil, sinifId, 1, ogr, DonemOlcegi.PERFORMANS_ODEV, 80)
-        val perf2 = dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }
-        assertTrue(perf2.elleGirildi)
-        assertEquals(80, perf2.toplam)
-        assertEquals(80, ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(perf2.duzeyler)))
+        DonemNotuHesaplayici.eokulIsaretle(dao, k.yil.id, 1, k.ogr, DonemOlcegi.PERFORMANS_ODEV, true)
+        DonemNotuHesaplayici.yenile(dao, k.yil, k.sinifId, 1)
+        assertTrue(notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.eokulIslendi)
 
-        DonemNotuHesaplayici.eokulIsaretle(dao, yilId, 1, ogr, DonemOlcegi.PERFORMANS_ODEV, true)
-        DonemNotuHesaplayici.yenile(dao, yil, sinifId, 1)
-        assertTrue(dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.eokulIslendi)
+        // Yeni kalkış (yardımla, 2 puan): tahta oranı (3/3 + 2/3)/2 = 5/6 → düzey 4 (40) + ödev 30 + kitap 20 = 90; işaret kalkar
+        tahta(k, TahtaSonucu.YARDIMLA)
+        DonemNotuHesaplayici.yenile(dao, k.yil, k.sinifId, 1)
+        val guncel = notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }
+        assertEquals(90, guncel.toplam)
+        assertFalse(guncel.eokulIslendi)
+    }
 
-        // Etki ayarları: ödev etkisi 0 → ödev ölçütleri serbest (toplama göre); 50 → 4 düzeyine karışır
-        val odevKapali = mapOf(com.okulevrak.app.domain.DonemNotuHesaplayici.VeriKaynagi.ODEV to 0)
-        DonemNotuHesaplayici.toplamGir(dao, yil, sinifId, 1, ogr, DonemOlcegi.PERFORMANS_ODEV, null, odevKapali)
-        assertEquals(70, dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
-        val odevYari = mapOf(com.okulevrak.app.domain.DonemNotuHesaplayici.VeriKaynagi.ODEV to 50)
-        DonemNotuHesaplayici.yenile(dao, yil, sinifId, 1, odevYari)
-        assertEquals(72, dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
+    @Test
+    fun tahtaYuzde50_ozgunSoruDahil_veEksikVeriOrta() = runBlocking {
+        val k = kurulum()
+        tahta(k, TahtaSonucu.YARDIMLA)
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        // Tahta oranı 2/3 → düzey 3 (30). Ödev ve kitap yok: Orta (18 + 12). Toplam 60.
+        assertEquals(60, notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
 
-        // Toplam değişince e-Okul işareti kalkar
-        DonemNotuHesaplayici.toplamGir(dao, yil, sinifId, 1, ogr, DonemOlcegi.PERFORMANS_ODEV, 70)
-        assertFalse(dao.donemNotlari(yilId, 1).first().single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.eokulIslendi)
+        davranis(k, DavranisTuru.OZGUN_SORU_SORDU)
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        // Tahta (2/3 + 1) / 2 = 5/6 → düzey 4 (40). 40 + 18 + 12 = 70.
+        assertEquals(70, notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
+    }
+
+    @Test
+    fun dersIci_besOlumsuzKaynakEsitPay_saygisizlikDahil() = runBlocking {
+        val k = kurulum()
+        davranis(k, DavranisTuru.OGRETMENE_SAYGISIZ)
+        repeat(3) { davranis(k, DavranisTuru.ARKADASA_SAYGISIZ) }
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        // Öğretmene 1 kayıt → 4 (16); arkadaşa 3 kayıt → 2 (8); geç, akış, uyku yok → 5 × 3 × 4 = 60. Toplam 84.
+        assertEquals(84, notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }.toplam)
     }
 }

@@ -87,20 +87,35 @@ object OnBesOlcek {
         ),
     ).flatMap { (grup, adlar) -> adlar.map { Olcut(it, grup) } }
 
-    /** Ölçütlerin dizin sabitleri (PERFORMANS listesinde). */
-    object P {
-        const val KITAP_YARDIMCI = 3      // Derse değişik yardımcı kaynaklarla gelir
-        const val KITAP_HAZIRLIKLI = 4    // Derse hazırlıklı gelir
-        const val TAHTA_KONUSUR = 6       // Kendisine görüşü sorulduğunda konuşur
-        const val TAHTA_OZGUN = 7         // Belirttiği görüş ve verdiği örnekler özgündür
-        const val ARASTIRMA_OZEN = 12     // İnceleme ve araştırma ödevlerini özenir
-        const val CIKARIM = 13            // Gözlemlerinde mantıklı çıkarımlarda bulunur
-        const val ZAMANINDA_GIRER = 17    // Derslere zamanında girer
-        const val AKISI_BOZMAZ = 18       // Dersin akışını bozmaz
-        const val ODEV_ZAMANINDA = 19     // Ödevlerini zamanında hazırlayarak sunar
-    }
+    /** Performans notunun veri kaynakları (her biri ölçütlerin bir bölümünü belirler). */
+    enum class Kaynak { TAHTA, ODEV, KITAP, GEC, AKIS, UYKU, OGRETMEN_SAYGI, ARKADAS_SAYGI }
 
-    /** Ölçüt 1..5 düzeyi için tam puan: düzeyler toplamı, 20..100 aralığında. */
+    /**
+     * 1. performans (performans ödevi): 20 ölçütün dağılımı tahta %50 (10), ödev %30 (6), kitap %20 (4).
+     * Dizinler [PERFORMANS] listesindeki sıradır (0'dan başlar).
+     * Tahta: söz alma, görüş, özgün soru, çıkarım, genelleme, grafik ve deney (2.1–2.5, 3.1, 3.4, 3.5, 4.1, 4.2).
+     * Ödev: zamanında sunma, özen, kaynak ve araştırma (1.3, 3.2, 3.3, 5.1, 5.2, 5.3).
+     * Kitap: kaynak sorgulama, bulma, yardımcı kaynak, hazırlıklılık (1.1, 1.2, 1.4, 1.5).
+     */
+    val BIRINCI_PERFORMANS: Map<Kaynak, List<Int>> = mapOf(
+        Kaynak.TAHTA to listOf(5, 6, 7, 8, 9, 10, 13, 14, 15, 16),
+        Kaynak.ODEV to listOf(2, 11, 12, 17, 18, 19),
+        Kaynak.KITAP to listOf(0, 1, 3, 4),
+    )
+
+    /**
+     * 2. performans (ders içi): beş olumsuz kayıt türü eşit paylıdır, her biri 4 ölçüt.
+     * Dizinler [PERFORMANS] listesindeki sıradır.
+     */
+    val IKINCI_PERFORMANS: Map<Kaynak, List<Int>> = mapOf(
+        Kaynak.GEC to listOf(4, 17, 19, 2),
+        Kaynak.AKIS to listOf(18, 6, 8, 16),
+        Kaynak.UYKU to listOf(5, 9, 13, 14),
+        Kaynak.OGRETMEN_SAYGI to listOf(3, 15, 7, 12),
+        Kaynak.ARKADAS_SAYGI to listOf(10, 11, 0, 1),
+    )
+
+    /** Puan = 20 ölçütün düzeylerinin toplamı; en az 20, en çok 100. */
     fun puan(duzeyler: List<Int>): Int = duzeyler.sumOf { it.coerceIn(EN_AZ_DUZEY, EN_COK_DUZEY) }
 
     /** Yönetmelik md. 44 derece aralıkları (tam puan üzerinden). */
@@ -112,30 +127,17 @@ object OnBesOlcek {
         else -> "Geçmez"
     }
 
-    /** Sonucu döndürür: düzeyler ve hedefe ulaşılıp ulaşılmadığı. */
-    class Dagitim(val duzeyler: List<Int>, val hedefeUlasti: Boolean)
-
     /**
-     * Toplam nota göre dağıtım.
-     *
-     * [sabit]: veriden gelen ölçütler (dizin → düzey). Bunlar değişmez.
-     * Kalan ölçütler, toplam [toplam] olacak şekilde 1..5 arasında düzgünce dağıtılır.
-     * Toplam sabit ölçütlerle ulaşılamazsa en yakın değer kullanılır ve [Dagitim.hedefeUlasti] false olur.
+     * Kaynak düzeylerinden 20 ölçütün düzeyleri. Düzeyi olmayan kaynağın ölçütleri Orta (3) sayılır.
+     * Her kaynağın düzeyi, bağlı olduğu bütün ölçütlere aynen yazılır.
      */
-    fun dagit(toplam: Int, sabit: Map<Int, Int> = emptyMap()): Dagitim {
-        val n = OLCUT_SAYISI
-        val duzeyler = MutableList(n) { 0 }
-        sabit.forEach { (i, d) -> if (i in 0 until n) duzeyler[i] = d.coerceIn(EN_AZ_DUZEY, EN_COK_DUZEY) }
-        val bos = (0 until n).filter { it !in sabit.keys }
-        val sabitToplam = (0 until n).filter { it in sabit.keys }.sumOf { duzeyler[it] }
-        val hedef = toplam.coerceIn(EN_AZ_PUAN, EN_COK_PUAN)
-        if (bos.isEmpty()) return Dagitim(duzeyler, sabitToplam == hedef)
-        val kalanHedef = (hedef - sabitToplam).coerceIn(bos.size * EN_AZ_DUZEY, bos.size * EN_COK_DUZEY)
-        // Her boş ölçüte taban düzey, kalan birimler sırayla +1 olarak dağıtılır (düzgün dağılım).
-        val taban = kalanHedef / bos.size
-        val artan = kalanHedef % bos.size
-        bos.forEachIndexed { k, i -> duzeyler[i] = if (k < artan) taban + 1 else taban }
-        return Dagitim(duzeyler, duzeyler.sum() == hedef)
+    fun duzeyler(kaynakDuzeyi: Map<Kaynak, Int>, dagilim: Map<Kaynak, List<Int>>): List<Int> {
+        val d = MutableList(OLCUT_SAYISI) { 3 }
+        dagilim.forEach { (kaynak, dizinler) ->
+            val lv = (kaynakDuzeyi[kaynak] ?: 3).coerceIn(EN_AZ_DUZEY, EN_COK_DUZEY)
+            dizinler.forEach { d[it] = lv }
+        }
+        return d
     }
 
     /** Kontrol listesindeki oranı düzeye çevirir (oran 0..1). */
@@ -147,7 +149,7 @@ object OnBesOlcek {
         else -> 1
     }
 
-    /** Geç gelme / akışı bozma sayısından düzey (az olan daha iyi). */
+    /** Olumsuz kayıt sayısından düzey (az olan daha iyi). */
     fun sayiDuzeyi(kayit: Int): Int = when {
         kayit <= 0 -> 5
         kayit == 1 -> 4
@@ -163,32 +165,13 @@ object OnBesOlcek {
         return sayilan.sumOf { if (it == OdevDurumu.YAPTI) 1.0 else if (it == OdevDurumu.YARIM) 0.5 else 0.0 } / sayilan.size
     }
 
-    /** Tahtaya kalkma: sonuç puanlarının (her kalkış 3 üzerinden) oranı. Puanı olmayan sonuçlar listeye girmez. */
-    fun tahtaOrani(puanlar: List<Int>): Double? {
-        if (puanlar.isEmpty()) return null
-        return puanlar.sum().toDouble() / (3.0 * puanlar.size)
-    }
-
     /**
-     * Veriye göre sabit düzeyler: ödev, kitap, tahta/soru ve geç/akış/uyuma gibi kontrol listesi kayıtlarından.
-     * Veri olmayan ölçütler sabit değildir (toplam nota göre dağılır).
+     * Tahta ve soru çözme oranı: her kalkışın puanı 3 üzerinden (puan/3), her özgün soru 1 sayılır.
+     * Puanı olmayan sonuçlar (atla, derste yok) listeye girmez. Veri yoksa null.
      */
-    fun performansSabitleri(
-        odevOrani: Double? = null,
-        kitapOrani: Double? = null,
-        tahtaOrani: Double? = null,
-    ): Map<Int, Int> = buildMap {
-        odevOrani?.let { d -> put(P.ODEV_ZAMANINDA, oranDuzeyi(d)); put(P.ARASTIRMA_OZEN, oranDuzeyi(d)) }
-        kitapOrani?.let { d -> put(P.KITAP_YARDIMCI, oranDuzeyi(d)); put(P.KITAP_HAZIRLIKLI, oranDuzeyi(d)) }
-        tahtaOrani?.let { d ->
-            val k = oranDuzeyi(d)
-            put(P.TAHTA_KONUSUR, k); put(P.TAHTA_OZGUN, k); put(P.CIKARIM, k)
-        }
-    }
-
-    /** Ders içi (2. performans) sabitleri: geç gelme ve akış/uyuma kayıt sayılarından. */
-    fun dersIciSabitleri(gecSayi: Int?, akisSayi: Int?): Map<Int, Int> = buildMap {
-        gecSayi?.let { put(P.ZAMANINDA_GIRER, sayiDuzeyi(it)) }
-        akisSayi?.let { put(P.AKISI_BOZMAZ, sayiDuzeyi(it)) }
+    fun tahtaOrani(puanlar: List<Int>, ozgunSayisi: Int = 0): Double? {
+        val n = puanlar.size + ozgunSayisi
+        if (n == 0) return null
+        return (puanlar.sum().toDouble() / 3.0 + ozgunSayisi) / n
     }
 }
