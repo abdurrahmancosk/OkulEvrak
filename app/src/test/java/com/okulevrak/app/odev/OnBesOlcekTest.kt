@@ -79,10 +79,12 @@ class OnBesOlcekTest {
     }
 
     @Test
-    fun tahtaOrani_ozgunSoruBirSayilir() {
+    fun tahtaOrani_ozgunSoruEkPuan_paydayiBuyutmez() {
         assertEquals(5.0 / 6.0, OnBesOlcek.tahtaOrani(listOf(3, 2))!!, 0.001)
-        assertEquals((2.0 / 3.0 + 1) / 2, OnBesOlcek.tahtaOrani(listOf(2), ozgunSayisi = 1)!!, 0.001)
-        assertEquals(1.0, OnBesOlcek.tahtaOrani(emptyList(), ozgunSayisi = 2)!!, 0.001)
-        assertNull(OnBesOlcek.tahtaOrani(emptyList()))
+        assertEquals(1.0, OnBesOlcek.tahtaOrani(listOf(2), ozgunSayisi = 1)!!, 0.001)
+        assertEquals(1.0, OnBesOlcek.tahtaOrani(listOf(2), ozgunSayisi = 5)!!, 0.001)
+        assertEquals(0.5, OnBesOlcek.tahtaOrani(listOf(0, 3), ozgunSayisi = 0)!!, 0.001)
+        assertEquals(1.0, OnBesOlcek.tahtaOrani(listOf(0, 3), ozgunSayisi = 1)!!, 0.001)
+        assertNull(OnBesOlcek.tahtaOrani(emptyList(), ozgunSayisi = 2))
     }
 }

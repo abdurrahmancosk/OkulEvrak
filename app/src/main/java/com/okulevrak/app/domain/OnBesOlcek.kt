@@ -165,13 +165,17 @@ object OnBesOlcek {
         return sayilan.sumOf { if (it == OdevDurumu.YAPTI) 1.0 else if (it == OdevDurumu.YARIM) 0.5 else 0.0 } / sayilan.size
     }
 
+    /** Her özgün soru, kalkış sayısını artırmadan eklenen bonus puandır (bir "çözdü" kadar). */
+    const val OZGUN_SORU_PUANI = 3
+
     /**
-     * Tahta ve soru çözme oranı: her kalkışın puanı 3 üzerinden (puan/3), her özgün soru 1 sayılır.
-     * Puanı olmayan sonuçlar (atla, derste yok) listeye girmez. Veri yoksa null.
+     * Tahta ve soru çözme oranı: kalkış puanları toplamı (her kalkış 3 üzerinden) artı özgün soru bonusu,
+     * kalkış sayısı × 3'e bölünür; en çok 1. Özgün soru kalkış sayılmaz, paydayı büyütmez.
+     * Puanı olmayan sonuçlar (atla, derste yok) listeye girmez. Hiç kalkış yoksa null.
      */
     fun tahtaOrani(puanlar: List<Int>, ozgunSayisi: Int = 0): Double? {
-        val n = puanlar.size + ozgunSayisi
-        if (n == 0) return null
-        return (puanlar.sum().toDouble() / 3.0 + ozgunSayisi) / n
+        if (puanlar.isEmpty()) return null
+        val toplam = puanlar.sum() + ozgunSayisi * OZGUN_SORU_PUANI
+        return (toplam.toDouble() / (3.0 * puanlar.size)).coerceAtMost(1.0)
     }
 }

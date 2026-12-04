@@ -110,8 +110,8 @@ class DonemNotuHesaplayiciTest {
 
         davranis(k, DavranisTuru.OZGUN_SORU_SORDU)
         DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
-        // Tahta (2/3 + 1) / 2 = 5/6 → düzey 4 (40). 40 + 18 + 12 = 70.
-        assertEquals(70, notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
+        // Özgün soru +3 ek puan: (2 + 3) / 3 → en çok 1 → düzey 5 (50). 50 + 18 + 12 = 80.
+        assertEquals(80, notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
     }
 
     @Test
