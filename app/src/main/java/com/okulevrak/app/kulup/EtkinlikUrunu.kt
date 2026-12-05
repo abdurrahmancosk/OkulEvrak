@@ -191,19 +191,49 @@ object EtkinlikUrunu {
             .build()
 }
 
-/** Üretilen afiş dosyaları: `files/urunler/etkinlik_<id>.pdf`. Veritabanında tutulmaz; metinden yeniden üretilebilir. */
+/**
+ * Üretilen ürün dosyaları: `files/urunler/etkinlik_<id>.pdf` (afiş), `.pptx` (sunum), `.mp4` (video).
+ * Veritabanında tutulmaz, yedeğe girmez; metinden yeniden üretilir. Video uzun sürdüğü için içeriği
+ * değişmedikçe yeniden üretilmez (`.imza` dosyası).
+ */
 object UrunDeposu {
     private const val KLASOR = "urunler"
+    /** Video tasarımı değişince artırılır; eski videolar yeniden üretilir. */
+    private const val VIDEO_SURUMU = 1
 
-    fun dosya(context: Context, etkinlikId: Long): File =
-        File(context.filesDir, KLASOR).apply { mkdirs() }.let { File(it, "etkinlik_$etkinlikId.pdf") }
+    fun dosya(context: Context, etkinlikId: Long, tur: UrunTuru = UrunTuru.AFIS): File =
+        File(context.filesDir, KLASOR).apply { mkdirs() }.let { File(it, "etkinlik_$etkinlikId.${tur.uzanti}") }
 
-    /** Afişi üretir (varsa üzerine yazar) ve dosyasını döner. */
-    fun uret(context: Context, kulupAd: String, e: KulupEtkinlik): File {
-        val f = dosya(context, e.id)
+    /** Ürünü üretir (varsa üzerine yazar) ve dosyasını döner. */
+    fun uret(context: Context, kulupAd: String, e: KulupEtkinlik, tur: UrunTuru = UrunTuru.AFIS, ilerleme: (Float) -> Unit = {}): File {
+        val f = dosya(context, e.id, tur)
         val logolar = BelgeLogolari.getir(context)
-        f.outputStream().use { EtkinlikUrunu.afisPdf(it, kulupAd, e, logolar) }
+        when (tur) {
+            UrunTuru.AFIS -> f.outputStream().use { EtkinlikUrunu.afisPdf(it, kulupAd, e, logolar) }
+            UrunTuru.SUNUM -> f.outputStream().use { PptxYazici.yaz(it, SunumIcerigi.olustur(kulupAd, e), logolar) }
+            UrunTuru.VIDEO -> {
+                val imza = File(f.path + ".imza")
+                val anahtar = videoAnahtari(kulupAd, e, logolar)
+                if (f.exists() && f.length() > 0 && imza.exists() && imza.readText() == anahtar) return f
+                imza.delete()
+                val plan = VideoPlani(SunumIcerigi.olustur(kulupAd, e), logolar)
+                val n = plan.kareSayisi(VideoYazici.FPS)
+                VideoYazici.yaz(f, n, { c, i -> plan.ciz(c, i.toFloat() / VideoYazici.FPS) }, ilerleme)
+                imza.writeText(anahtar)
+            }
+        }
         return f
+    }
+
+    internal fun videoAnahtari(kulupAd: String, e: KulupEtkinlik, logolar: Logolar?): String =
+        listOf(VIDEO_SURUMU, kulupAd, e.baslik, e.aciklama, e.tarih, logolar?.sol?.hashCode(), logolar?.sag?.hashCode())
+            .joinToString("|").hashCode().toString()
+
+    /** Sunumun slayt görüntüleri (uygulama içi gösterim). */
+    fun slaytlar(context: Context, kulupAd: String, e: KulupEtkinlik, genislik: Int = 960): List<Bitmap> {
+        val sunum = SunumIcerigi.olustur(kulupAd, e)
+        val logolar = BelgeLogolari.getir(context)
+        return sunum.slaytlar.map { SlaytCizici.goruntu(sunum, it, logolar, genislik) }
     }
 
     /** Dosyanın ilk sayfasını görüntü olarak verir (uygulama içi gösterim). */
@@ -222,16 +252,16 @@ object UrunDeposu {
     }
 
     /** İndirilenler/OkulEvrak klasörüne kaydeder; Android 9 ve öncesinde paylaşım menüsü açılır. */
-    fun indir(context: Context, dosya: File, ad: String) {
-        val uri = com.okulevrak.app.belge.BelgeKaydedici.indirilenlere(context, ad, "application/pdf") { out ->
+    fun indir(context: Context, dosya: File, ad: String, tur: UrunTuru = UrunTuru.AFIS) {
+        val uri = com.okulevrak.app.belge.BelgeKaydedici.indirilenlere(context, ad, tur.mime) { out ->
             dosya.inputStream().use { it.copyTo(out) }
         }
-        if (uri == null) com.okulevrak.app.belge.BelgeKaydedici.paylas(context, ad, "application/pdf") { out ->
+        if (uri == null) com.okulevrak.app.belge.BelgeKaydedici.paylas(context, ad, tur.mime) { out ->
             dosya.inputStream().use { it.copyTo(out) }
         }
     }
 
     /** Dosya adı için güvenli başlık: harf ve rakamlar, geri kalanı alt çizgi. */
-    fun dosyaAdi(baslik: String): String =
-        "Afis_" + baslik.trim().take(40).map { if (it.isLetterOrDigit()) it else '_' }.joinToString("").trim('_') + ".pdf"
+    fun dosyaAdi(baslik: String, tur: UrunTuru = UrunTuru.AFIS): String =
+        tur.onEk + "_" + baslik.trim().take(40).map { if (it.isLetterOrDigit()) it else '_' }.joinToString("").trim('_') + "." + tur.uzanti
 }

@@ -391,9 +391,7 @@ private fun EtkinliklerSekmesi(v: KulupVerisi) {
                     Text(Bicim.tarihGunlu(e.tarih), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(e.baslik, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (e.aciklama.isNotBlank()) Text(e.aciklama, style = MaterialTheme.typography.bodyMedium)
-                    com.okulevrak.app.kulup.UrunTuru.AFIS.let {
-                        Text("${it.ad} hazır: dokunup açın", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
+                    Text("Afiş, sunum ve video hazır: dokunup açın", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(listOfNotNull(
                         e.katilimciSayisi.takeIf { it > 0 }?.let { "$it öğrenci" },
                         e.toplumHizmetiSaati.takeIf { it > 0 }?.let { "$it saat toplum hizmeti" },

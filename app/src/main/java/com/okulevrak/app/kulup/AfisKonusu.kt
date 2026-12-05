@@ -6,6 +6,9 @@ import java.util.Locale
 /** Afişin arka plan deseni. */
 enum class Desen { AY_YILDIZ, SEMBOLLER, SORU_ISARETI, YOK }
 
+/** Etkinliğin konusu: afiş, sunum ve video içeriği buna göre seçilir. */
+enum class Konu { CUMHURIYET, ULUSAL_EGEMENLIK, GENCLIK, ZAFER, ATATURK_ANMA, OGRETMENLER, MEDYA, MATEMATIK, GENEL }
+
 /**
  * Afişin içeriği: etkinliğin konusuna göre seçilen renk, desen, başlıklar, maddeler ve söz.
  * Metinler kural tabanlıdır; sözler Atatürk'e ait bilinen sözlerdir.
@@ -21,6 +24,7 @@ class AfisIcerigi(
     val maddeler: List<String> = emptyList(),
     val soz: String? = null,
     val sozSahibi: String? = null,
+    val konu: Konu = Konu.GENEL,
 )
 
 /** Etkinlik başlığından (ve açıklamasından) afiş konusunu bulur ve içeriği hazırlar. */
@@ -45,33 +49,33 @@ object AfisKonusu {
             var_("cumhuriyet", "29 ekim") -> AfisIcerigi(
                 KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "29 EKİM", "CUMHURİYET BAYRAMI",
                 "Cumhuriyetimizin ${yil - 1923}. yılı kutlu olsun!",
-                soz = "Ne mutlu Türküm diyene!", sozSahibi = ATATURK,
+                soz = "Ne mutlu Türküm diyene!", sozSahibi = ATATURK, konu = Konu.CUMHURIYET,
             )
             var_("23 nisan", "ulusal egemenlik") -> AfisIcerigi(
                 KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "23 NİSAN", "ULUSAL EGEMENLİK VE ÇOCUK BAYRAMI",
                 "${yil - 1920}. yıl kutlu olsun!",
-                soz = "Egemenlik kayıtsız şartsız milletindir.", sozSahibi = ATATURK,
+                soz = "Egemenlik kayıtsız şartsız milletindir.", sozSahibi = ATATURK, konu = Konu.ULUSAL_EGEMENLIK,
             )
             var_("19 mayıs", "gençlik ve spor") -> AfisIcerigi(
                 KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "19 MAYIS", "ATATÜRK'Ü ANMA, GENÇLİK VE SPOR BAYRAMI",
                 "${yil - 1919}. yıl kutlu olsun!",
                 soz = "Ey Türk gençliği! Birinci vazifen, Türk istiklalini, Türk cumhuriyetini, ilelebet muhafaza ve müdafaa etmektir.",
-                sozSahibi = ATATURK,
+                sozSahibi = ATATURK, konu = Konu.GENCLIK,
             )
             var_("30 ağustos", "zafer bayramı") -> AfisIcerigi(
                 KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "30 AĞUSTOS", "ZAFER BAYRAMI",
                 "Büyük Taarruz'un ve Başkomutanlık Meydan Muharebesi'nin ${yil - 1922}. yılı kutlu olsun!",
-                soz = "Ordular! İlk hedefiniz Akdeniz'dir, ileri!", sozSahibi = ATATURK,
+                soz = "Ordular! İlk hedefiniz Akdeniz'dir, ileri!", sozSahibi = ATATURK, konu = Konu.ZAFER,
             )
             var_("10 kasım", "atatürk'ü anma", "atatürkü anma") -> AfisIcerigi(
                 KOYU, KIRMIZI, Desen.AY_YILDIZ, etiketKulup, "10 KASIM", "ATATÜRK'Ü ANMA GÜNÜ",
                 "Saygı, minnet ve özlemle anıyoruz.",
-                soz = "Hayatta en hakiki mürşit ilimdir, fendir.", sozSahibi = ATATURK,
+                soz = "Hayatta en hakiki mürşit ilimdir, fendir.", sozSahibi = ATATURK, konu = Konu.ATATURK_ANMA,
             )
             var_("öğretmenler günü") -> AfisIcerigi(
                 LACIVERT, TURUNCU, Desen.SEMBOLLER, etiketKulup, "24 KASIM", "ÖĞRETMENLER GÜNÜ",
                 "Öğretmenlerimizin Öğretmenler Günü kutlu olsun!",
-                soz = "Öğretmenler! Yeni nesil sizin eseriniz olacaktır.", sozSahibi = ATATURK,
+                soz = "Öğretmenler! Yeni nesil sizin eseriniz olacaktır.", sozSahibi = ATATURK, konu = Konu.OGRETMENLER,
             )
             var_("kaynak", "haber", "medya", "dezenformasyon", "bilgi okuryazar", "güvenilir", "doğrula") -> AfisIcerigi(
                 TURKUAZ, SARI, Desen.SORU_ISARETI, etiketKulup, null, "DOĞRU BİLGİ, DOĞRU KAYNAK",
@@ -83,11 +87,12 @@ object AfisKonusu {
                     "Kanıt ve veri var mı?",
                     "Doğrulamadan paylaşma!",
                 ),
+                konu = Konu.MEDYA,
             )
             var_("matematik") -> AfisIcerigi(
                 LACIVERT, TURUNCU, Desen.SEMBOLLER, etiketKulup, "MATEMATİK", temizle(baslik, 90),
                 "Düşün • Dene • Kanıtla",
-                maddeler = aciklamaMaddesi(aciklama),
+                maddeler = aciklamaMaddesi(aciklama), konu = Konu.MATEMATIK,
             )
             else -> AfisIcerigi(
                 LACIVERT, TURUNCU, Desen.YOK, "ETKİNLİK DUYURUSU · $etiketKulup".take(70), null, temizle(baslik, 120),
