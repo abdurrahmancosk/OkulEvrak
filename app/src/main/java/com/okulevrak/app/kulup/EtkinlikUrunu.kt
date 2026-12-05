@@ -2,6 +2,8 @@ package com.okulevrak.app.kulup
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.RectF
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -13,6 +15,9 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import com.okulevrak.app.belge.BelgeLogolari
+import com.okulevrak.app.belge.Logo
+import com.okulevrak.app.belge.Logolar
 import com.okulevrak.app.data.model.KulupEtkinlik
 import java.io.File
 import java.io.OutputStream
@@ -31,11 +36,11 @@ object EtkinlikUrunu {
     private val TARIH = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("tr"))
 
     /** Afişi [cikis] akışına PDF olarak yazar. */
-    fun afisPdf(cikis: OutputStream, kulupAd: String, e: KulupEtkinlik) {
+    fun afisPdf(cikis: OutputStream, kulupAd: String, e: KulupEtkinlik, logolar: Logolar? = null) {
         val belge = PdfDocument()
         try {
             val sayfa = belge.startPage(PdfDocument.PageInfo.Builder(GENISLIK, YUKSEKLIK, 1).create())
-            afisiCiz(sayfa.canvas, kulupAd, e)
+            afisiCiz(sayfa.canvas, kulupAd, e, logolar)
             belge.finishPage(sayfa)
             belge.writeTo(cikis)
         } finally {
@@ -43,8 +48,11 @@ object EtkinlikUrunu {
         }
     }
 
-    /** Afişin tek sayfasını çizer (üstte renkli başlık, ortada içerik, altta tarih ve kulüp). */
-    fun afisiCiz(c: Canvas, kulupAd: String, e: KulupEtkinlik) {
+    /**
+     * Afişin tek sayfasını çizer (üstte renkli başlık, ortada içerik, altta logolar, tarih ve kulüp).
+     * [logolar] varsa solda MEB, sağda okul logosu basılır.
+     */
+    fun afisiCiz(c: Canvas, kulupAd: String, e: KulupEtkinlik, logolar: Logolar? = null) {
         c.drawColor(Color.WHITE)
         val baslikYuk = 330f
         c.drawRect(0f, 0f, GENISLIK.toFloat(), baslikYuk, Paint().apply { color = LACIVERT })
@@ -65,6 +73,25 @@ object EtkinlikUrunu {
         val alt = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = LACIVERT; textSize = 16f; typeface = Typeface.DEFAULT_BOLD }
         c.drawText("Tarih: " + e.tarih.format(TARIH), KENAR, YUKSEKLIK - 70f, alt)
         c.drawText("${kulupAd.take(50)} kulübü", KENAR, YUKSEKLIK - 44f, TextPaint(alt).apply { typeface = Typeface.DEFAULT })
+        logolar?.let { l ->
+            logoCiz(c, l.sol, KENAR, LOGO_USTU, LOGO_EN, LOGO_YUK, sola = true)
+            logoCiz(c, l.sag, GENISLIK - KENAR, LOGO_USTU, LOGO_EN, LOGO_YUK, sola = false)
+        }
+    }
+
+    private const val LOGO_USTU = YUKSEKLIK - 190f
+    private const val LOGO_EN = 150f
+    private const val LOGO_YUK = 90f
+
+    /** Logoyu kutuya sığdırır (oranı korur); [sola] ise kutunun sol kenarına, değilse sağ kenarına hizalar. */
+    private fun logoCiz(c: Canvas, logo: Logo?, kenar: Float, ust: Float, en: Float, yuk: Float, sola: Boolean) {
+        if (logo == null) return
+        val b = BitmapFactory.decodeByteArray(logo.png, 0, logo.png.size) ?: return
+        val oran = minOf(en / b.width, yuk / b.height)
+        val w = b.width * oran
+        val h = b.height * oran
+        val x = if (sola) kenar else kenar - w
+        c.drawBitmap(b, null, RectF(x, ust + (yuk - h) / 2, x + w, ust + (yuk - h) / 2 + h), null)
     }
 
     private fun duzen(metin: CharSequence, boya: TextPaint, genislik: Float, bosluk: Int): StaticLayout =
@@ -85,7 +112,8 @@ object UrunDeposu {
     /** Afişi üretir (varsa üzerine yazar) ve dosyasını döner. */
     fun uret(context: Context, kulupAd: String, e: KulupEtkinlik): File {
         val f = dosya(context, e.id)
-        f.outputStream().use { EtkinlikUrunu.afisPdf(it, kulupAd, e) }
+        val logolar = BelgeLogolari.getir(context)
+        f.outputStream().use { EtkinlikUrunu.afisPdf(it, kulupAd, e, logolar) }
         return f
     }
 
