@@ -42,6 +42,9 @@ class SunumTest {
         "medya" to etkinlik("Doğru kaynak nasıl bulunur afişi", "Kaynak sorgulama ilkeleri ve güvenilir kaynak ölçütleri okul panosu için hazırlanır."),
         "matematik" to etkinlik("Matematik günü afişi", "Matematik ünlüleri ve günlük yaşamdan örneklerle okul panosu için hazırlanır."),
         "genel" to etkinlik("Satranç turnuvası düzenlenmesi", "Sınıflar arası eleme usulü turnuva; dereceye girenlere başarı belgesi verilir."),
+        "23nisan" to etkinlik("23 Nisan Ulusal Egemenlik ve Çocuk Bayramı sunumu", tarih = LocalDate.of(2027, 4, 23)),
+        "19mayis" to etkinlik("19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı videosu", tarih = LocalDate.of(2027, 5, 19)),
+        "30agustos" to etkinlik("30 Ağustos Zafer Bayramı panosu", tarih = LocalDate.of(2027, 8, 30)),
     )
 
     private val KULUP = "Medya ve Bilgi Okuryazarlığı"
@@ -119,6 +122,12 @@ class SunumTest {
                 assertEquals(1280, b.width)
                 File("build/ekranlar/sunum-$ad-${i + 1}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
+            // Afiş (A4, iki kat çözünürlük)
+            val a = Bitmap.createBitmap(EtkinlikUrunu.GENISLIK * 2, EtkinlikUrunu.YUKSEKLIK * 2, Bitmap.Config.ARGB_8888)
+            val c = Canvas(a)
+            c.scale(2f, 2f)
+            EtkinlikUrunu.afisiCiz(c, KULUP, e, logolar)
+            File("build/ekranlar/afis-$ad.png").outputStream().use { a.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 

@@ -15,6 +15,7 @@ import java.util.zip.ZipOutputStream
 object PptxYazici {
     private const val EMU = 9525L // 1 px (1280×720 tuvalde) = 9525 EMU
     private const val YAZI_TIPI = "Calibri"
+    private const val SERIF = "Georgia"
 
     fun yaz(cikis: OutputStream, sunum: Sunum, logolar: Logolar?) {
         val zip = ZipOutputStream(cikis)
@@ -70,12 +71,17 @@ object PptxYazici {
                         val adj = (s.yuvarlak / minOf(s.w, s.h) * 100000).toInt().coerceIn(0, 50000)
                         """<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val $adj"/></a:avLst></a:prstGeom>"""
                     } else """<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>"""
-                    append(sekil(no, "Kutu $no", konum(s.x, s.y, s.w, s.h), geo, s.renk))
+                    append(sekil(no, "Kutu $no", konum(s.x, s.y, s.w, s.h), geo, dolgu(s.renk, s.renk2, s.aci), cizgi(s.cizgi, s.kalinlik), s.golge))
                 }
                 is Sekil.Elips -> append(sekil(no, "Elips $no", konum(s.x, s.y, s.w, s.h),
-                    """<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>""", s.renk))
+                    """<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>""", dolgu(s.renk, s.renk2, s.aci), cizgi(s.cizgi, s.kalinlik), s.golge))
                 is Sekil.Yildiz -> append(sekil(no, "Yıldız $no", konum(s.cx - s.r, s.cy - s.r, 2 * s.r, 2 * s.r),
-                    """<a:prstGeom prst="star5"><a:avLst/></a:prstGeom>""", s.renk))
+                    """<a:prstGeom prst="star5"><a:avLst/></a:prstGeom>""", dolgu(s.renk, null, 0), cizgi(0, 0f), false))
+                is Sekil.Yol -> {
+                    val b = s.sinir
+                    append(sekil(no, "Çizim $no", konum(b[0], b[1], b[2] - b[0], b[3] - b[1]), ozelGeometri(s),
+                        dolgu(s.renk, s.renk2, s.aci), cizgi(s.cizgi, s.kalinlik), false))
+                }
                 is Sekil.Yazi -> append(yazi(no, s))
                 is Sekil.Resim -> {
                     val rid = if (l?.sol != null && s.logo === l.sol) "rId2" else "rId3"
@@ -89,9 +95,45 @@ object PptxYazici {
         append("""<p:transition spd="slow"><p:fade/></p:transition></p:sld>""")
     }
 
-    private fun sekil(id: Int, ad: String, konum: String, geo: String, renk: Int) =
-        """<p:sp><p:nvSpPr><p:cNvPr id="$id" name="$ad"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>$konum$geo""" +
-            """<a:solidFill>${renk(renk)}</a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>"""
+    private fun sekil(id: Int, ad: String, konum: String, geo: String, dolgu: String, cizgi: String, golge: Boolean) =
+        """<p:sp><p:nvSpPr><p:cNvPr id="$id" name="$ad"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>$konum$geo$dolgu$cizgi""" +
+            (if (golge) GOLGE else "") + """</p:spPr></p:sp>"""
+
+    private const val GOLGE = """<a:effectLst><a:outerShdw blurRad="177800" dist="57150" dir="5400000" algn="t" rotWithShape="0">""" +
+        """<a:srgbClr val="000000"><a:alpha val="20000"/></a:srgbClr></a:outerShdw></a:effectLst>"""
+
+    /** Düz dolgu ya da renk geçişi (aci: 0 soldan sağa, 90 yukarıdan aşağı, 45 çapraz, 180 sağdan sola); renk 0 ise dolgusuz. */
+    private fun dolgu(r: Int, r2: Int?, aci: Int): String = when {
+        r == 0 && r2 == null -> "<a:noFill/>"
+        r2 == null -> "<a:solidFill>${renk(r)}</a:solidFill>"
+        else -> """<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0">${renk(r)}</a:gs><a:gs pos="100000">${renk(r2)}</a:gs></a:gsLst>""" +
+            """<a:lin ang="${aci * 60000}" scaled="0"/></a:gradFill>"""
+    }
+
+    private fun cizgi(r: Int, k: Float): String =
+        if (r == 0 || k <= 0f) "<a:ln><a:noFill/></a:ln>"
+        else """<a:ln w="${e(k)}" cap="rnd"><a:solidFill>${renk(r)}</a:solidFill><a:round/></a:ln>"""
+
+    /** Serbest çizim: yol noktaları sınır kutusuna göre EMU olarak. */
+    private fun ozelGeometri(s: Sekil.Yol): String = buildString {
+        val b = s.sinir
+        val w = e(b[2] - b[0]).coerceAtLeast(1)
+        val h = e(b[3] - b[1]).coerceAtLeast(1)
+        fun pt(x: Float, y: Float) = """<a:pt x="${e(x - b[0])}" y="${e(y - b[1])}"/>"""
+        append("""<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst>""")
+        append("""<a:path w="$w" h="$h"""")
+        if (s.renk == 0) append(""" fill="none"""")
+        append(">")
+        YolYapici.gez(s.veri) { k, n ->
+            when (k) {
+                0 -> append("<a:moveTo>${pt(n[0], n[1])}</a:moveTo>")
+                1 -> append("<a:lnTo>${pt(n[0], n[1])}</a:lnTo>")
+                2 -> append("<a:cubicBezTo>${pt(n[0], n[1])}${pt(n[2], n[3])}${pt(n[4], n[5])}</a:cubicBezTo>")
+                else -> append("<a:close/>")
+            }
+        }
+        append("</a:path></a:pathLst></a:custGeom>")
+    }
 
     private fun yazi(id: Int, s: Sekil.Yazi): String = buildString {
         append("""<p:sp><p:nvSpPr><p:cNvPr id="$id" name="Metin $id"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>""")
@@ -100,8 +142,11 @@ object PptxYazici {
         append("""<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="$dikey" rtlCol="0"><a:normAutofit/></a:bodyPr><a:lstStyle/>""")
         val hiza = when (s.hiza) { Hiza.SOL -> "l"; Hiza.ORTA -> "ctr"; Hiza.SAG -> "r" }
         val boy = Math.round(s.boy * 75).coerceIn(100, 400000) // px → punto×100 (1 px = 0,75 pt)
-        fun parca(metin: String, kalin: Boolean) = """<a:r><a:rPr lang="tr-TR" sz="$boy" b="${if (kalin) 1 else 0}" i="${if (s.italik) 1 else 0}" dirty="0">""" +
-            """<a:solidFill>${renk(s.renk)}</a:solidFill><a:latin typeface="$YAZI_TIPI"/><a:cs typeface="$YAZI_TIPI"/></a:rPr><a:t>${x(metin)}</a:t></a:r>"""
+        val tip = if (s.serif) SERIF else YAZI_TIPI
+        // Harf aralığı (spc) yazılmaz: LibreOffice'te metni bölüp kesiyor
+        val aralik = ""
+        fun parca(metin: String, kalin: Boolean) = """<a:r><a:rPr lang="tr-TR" sz="$boy" b="${if (kalin) 1 else 0}" i="${if (s.italik) 1 else 0}"$aralik dirty="0">""" +
+            """<a:solidFill>${renk(s.renk)}</a:solidFill><a:latin typeface="$tip"/><a:cs typeface="$tip"/></a:rPr><a:t>${x(metin)}</a:t></a:r>"""
         s.metin.split('\n').forEachIndexed { i, p ->
             append("""<a:p><a:pPr algn="$hiza"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc></a:pPr>""")
             if (i == 0 && s.kalinOnEk in 1 until p.length) {

@@ -1,6 +1,9 @@
 package com.okulevrak.app.kulup
 
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
@@ -45,18 +48,64 @@ class SlaytCizici {
         }
     }
 
+    private val cizgiBoya = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+    private val golgeBoya = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val yollar = HashMap<Sekil.Yol, Path>()
+
     private fun sekil(c: Canvas, s: Sekil, saydamlik: Float) {
-        fun renk(r: Int) { boya.color = r; boya.alpha = (Color.alpha(r) * saydamlik).toInt() }
+        fun renk(r: Int) { boya.shader = null; boya.color = r; boya.alpha = (Color.alpha(r) * saydamlik).toInt() }
+        /** Dolgu: [r2] varsa [aci] yönünde renk geçişi. */
+        fun dolgu(r: Int, r2: Int?, aci: Int, x0: Float, y0: Float, x1: Float, y1: Float) {
+            if (r2 == null) { renk(r); return }
+            val (ax, ay, bx, by) = when (aci) {
+                0 -> listOf(x0, y0, x1, y0)
+                180 -> listOf(x1, y0, x0, y0)
+                45 -> listOf(x0, y0, x1, y1)
+                else -> listOf(x0, y0, x0, y1)
+            }
+            boya.color = Color.WHITE
+            boya.alpha = (255 * saydamlik).toInt()
+            boya.shader = LinearGradient(ax, ay, bx, by, r, r2, Shader.TileMode.CLAMP)
+        }
+        fun cizgi(r: Int, k: Float): Paint? {
+            if (r == 0 || k <= 0f) return null
+            cizgiBoya.color = r; cizgiBoya.alpha = (Color.alpha(r) * saydamlik).toInt(); cizgiBoya.strokeWidth = k
+            return cizgiBoya
+        }
+        fun golge(rect: RectF, yuvarlak: Float, oval: Boolean) {
+            golgeBoya.color = Color.BLACK
+            golgeBoya.alpha = (46 * saydamlik).toInt()
+            golgeBoya.maskFilter = BlurMaskFilter(14f, BlurMaskFilter.Blur.NORMAL)
+            val r = RectF(rect.left, rect.top + 6f, rect.right, rect.bottom + 6f)
+            if (oval) c.drawOval(r, golgeBoya) else c.drawRoundRect(r, yuvarlak, yuvarlak, golgeBoya)
+        }
         when (s) {
             is Sekil.Kutu -> {
-                renk(s.renk)
-                if (s.yuvarlak > 0f) c.drawRoundRect(RectF(s.x, s.y, s.x + s.w, s.y + s.h), s.yuvarlak, s.yuvarlak, boya)
-                else c.drawRect(s.x, s.y, s.x + s.w, s.y + s.h, boya)
+                val r = RectF(s.x, s.y, s.x + s.w, s.y + s.h)
+                if (s.golge) golge(r, s.yuvarlak, false)
+                dolgu(s.renk, s.renk2, s.aci, r.left, r.top, r.right, r.bottom)
+                if (s.yuvarlak > 0f) c.drawRoundRect(r, s.yuvarlak, s.yuvarlak, boya) else c.drawRect(r, boya)
+                cizgi(s.cizgi, s.kalinlik)?.let { if (s.yuvarlak > 0f) c.drawRoundRect(r, s.yuvarlak, s.yuvarlak, it) else c.drawRect(r, it) }
             }
-            is Sekil.Elips -> { renk(s.renk); c.drawOval(RectF(s.x, s.y, s.x + s.w, s.y + s.h), boya) }
+            is Sekil.Elips -> {
+                val r = RectF(s.x, s.y, s.x + s.w, s.y + s.h)
+                if (s.golge) golge(r, 0f, true)
+                if (Color.alpha(s.renk) > 0) { dolgu(s.renk, s.renk2, s.aci, r.left, r.top, r.right, r.bottom); c.drawOval(r, boya) }
+                cizgi(s.cizgi, s.kalinlik)?.let { c.drawOval(r, it) }
+            }
             is Sekil.Yildiz -> { renk(s.renk); c.drawPath(yildiz(s.cx, s.cy, s.r), boya) }
+            is Sekil.Yol -> {
+                val yol = yollar.getOrPut(s) { yol(s.veri) }
+                if (s.renk != 0) {
+                    val b = s.sinir
+                    dolgu(s.renk, s.renk2, s.aci, b[0], b[1], b[2], b[3])
+                    c.drawPath(yol, boya)
+                }
+                cizgi(s.cizgi, s.kalinlik)?.let { c.drawPath(yol, it) }
+            }
             is Sekil.Resim -> {
                 val b = resimler.getOrPut(s.logo) { BitmapFactory.decodeByteArray(s.logo.png, 0, s.logo.png.size) } ?: return
+                boya.shader = null
                 boya.color = Color.WHITE; boya.alpha = (255 * saydamlik).toInt()
                 c.drawBitmap(b, null, RectF(s.x, s.y, s.x + s.w, s.y + s.h), boya)
             }
@@ -70,10 +119,22 @@ class SlaytCizici {
         }
     }
 
+    private fun yol(veri: FloatArray): Path = Path().apply {
+        YolYapici.gez(veri) { k, n ->
+            when (k) {
+                0 -> moveTo(n[0], n[1])
+                1 -> lineTo(n[0], n[1])
+                2 -> cubicTo(n[0], n[1], n[2], n[3], n[4], n[5])
+                else -> close()
+            }
+        }
+    }
+
     private fun duzen(s: Sekil.Yazi): StaticLayout {
         val p = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = s.boy
-            typeface = Typeface.create(Typeface.SANS_SERIF, when {
+            if (s.aralik != 0f) letterSpacing = s.aralik
+            typeface = Typeface.create(if (s.serif) Typeface.SERIF else Typeface.SANS_SERIF, when {
                 s.kalin && s.italik -> Typeface.BOLD_ITALIC
                 s.kalin -> Typeface.BOLD
                 s.italik -> Typeface.ITALIC

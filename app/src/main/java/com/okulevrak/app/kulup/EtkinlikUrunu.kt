@@ -29,13 +29,6 @@ import java.util.Locale
 object EtkinlikUrunu {
     const val GENISLIK = 595
     const val YUKSEKLIK = 842
-    private const val KENAR = 48f
-    private const val ALT_PANEL = 200f
-    private const val BEYAZ = 0xFFFFFFFF.toInt()
-    private const val LACIVERT = 0xFF1F3A6E.toInt()
-    private const val KOYU_YAZI = 0xFF222222.toInt()
-
-    private val TARIH = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("tr"))
 
     /** Afişi [cikis] akışına PDF olarak yazar. */
     fun afisPdf(cikis: OutputStream, kulupAd: String, e: KulupEtkinlik, logolar: Logolar? = null) {
@@ -50,145 +43,94 @@ object EtkinlikUrunu {
         }
     }
 
-    /**
-     * Afişi çizer: renkli zemin ve desen, bayram/konu başlığı, maddeler ya da söz; altta beyaz panelde
-     * MEB (solda) ve okul (sağda) logoları, tarih ve kulüp adı.
-     */
+    /** Afişi çizer ([AfisDuzeni]: konunun renkleri ve çizimi, başlıklar, maddeler ya da söz; altta logolar, tarih, kulüp). */
     fun afisiCiz(c: Canvas, kulupAd: String, e: KulupEtkinlik, logolar: Logolar? = null) {
+        SlaytCizici().ciz(c, AfisDuzeni.sekiller(kulupAd, e, logolar))
+    }
+}
+
+/** Afişin şekilleri (595×842, A4 dikey). Slaytlarla aynı çizimler ve renkler kullanılır. */
+object AfisDuzeni {
+    private const val W = EtkinlikUrunu.GENISLIK.toFloat()
+    private const val H = EtkinlikUrunu.YUKSEKLIK.toFloat()
+    private const val ALT = 138f
+    private const val KENAR = 40f
+    private const val BEYAZ = 0xFFFFFFFF.toInt()
+    private const val GRI = 0xFF5F6670.toInt()
+    private val TARIH = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("tr"))
+
+    fun sekiller(kulupAd: String, e: KulupEtkinlik, logolar: Logolar?): List<Sekil> {
         val k = AfisKonusu.coz(e.baslik, e.aciklama, e.tarih, kulupAd)
-        val panelUstu = YUKSEKLIK - ALT_PANEL
-        c.drawColor(k.zemin)
-        desenCiz(c, k)
-
-        c.drawText(k.etiket, KENAR, 60f, boya(15f, k.vurgu, kalin = true))
-        var y = 130f
+        val p = k.palet
+        val l = mutableListOf<Sekil>()
+        val taban = H - ALT
+        l += Sekil.Kutu(0f, 0f, W, H, p.zemin, renk2 = p.zemin2, aci = 45)
+        l += KonuSahnesi.zemin(k, W, H, ALT)
+        // Üst etiket
+        l += Sekil.Kutu(W / 2 - 18f, 34f, 36f, 3f, p.vurgu)
+        l += Sekil.Yazi(KENAR, 42f, W - 2 * KENAR, 22f, k.etiket, Metin.sigdir(k.etiket, (W - 2 * KENAR) * 0.8f, 22f, 13f, 9f, true),
+            Renk.saydam(BEYAZ, 230), kalin = true, hiza = Hiza.ORTA, ortaDikey = true, aralik = 0.14f)
+        val cokMadde = k.maddeler.size > 2
+        val cizimH = when { cokMadde -> 210f; k.soz != null -> 236f; else -> 290f }
+        l += KonuSahnesi.cizim(k, KENAR, 76f, W - 2 * KENAR, cizimH)
+        var y = 76f + cizimH + 14f
         k.buyuk?.let {
-            val boy = (480f / (it.length * 0.62f)).coerceIn(36f, 96f)
-            y = blok(c, it, boya(boy, BEYAZ, kalin = true), y, ortala = true, enFazla = 1) + 6f
+            l += Sekil.Yazi(KENAR, y, W - 2 * KENAR, 84f, it, Metin.sigdir(it, W - 2 * KENAR, 84f, 76f, 36f, true), BEYAZ,
+                kalin = true, hiza = Hiza.ORTA, ortaDikey = true)
+            y += 88f
         }
-        y = blok(c, k.baslik, boya(if (k.buyuk == null) 40f else 34f, BEYAZ, kalin = true), y, ortala = true, enFazla = 4) + 10f
-        k.altBaslik?.let { y = blok(c, it, boya(22f, BEYAZ), y, ortala = true, enFazla = 3) + 18f }
-
-        val sinir = panelUstu - 30f
-        k.maddeler.forEachIndexed { i, m ->
-            val duzen = duzen(m, boya(18f, KOYU_YAZI), GENISLIK - 2 * KENAR - 70f, 4f, 3)
-            val yuk = duzen.height + 28f
-            if (y + yuk > sinir) return@forEachIndexed
-            c.drawRoundRect(RectF(KENAR, y, GENISLIK - KENAR, y + yuk), 14f, 14f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = BEYAZ; alpha = 235 })
-            val dolgu = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = k.vurgu }
-            c.drawCircle(KENAR + 26f, y + yuk / 2, 14f, dolgu)
-            val numara = boya(16f, k.zemin, kalin = true).apply { textAlign = Paint.Align.CENTER }
-            if (k.maddeler.size > 1) c.drawText("${i + 1}", KENAR + 26f, y + yuk / 2 + 6f, numara)
-            c.save(); c.translate(KENAR + 54f, y + 14f); duzen.draw(c); c.restore()
-            y += yuk + 10f
+        val bh = if (k.buyuk == null) 96f else 76f
+        l += Sekil.Yazi(KENAR, y, W - 2 * KENAR, bh, k.baslik, Metin.sigdir(k.baslik, W - 2 * KENAR, bh, if (k.buyuk == null) 38f else 30f, 16f, true),
+            BEYAZ, kalin = true, hiza = Hiza.ORTA, ortaDikey = true)
+        y += bh + 4f
+        l += Sekil.Kutu(W / 2 - 40f, y, 80f, 5f, p.vurgu, yuvarlak = 2f)
+        y += 14f
+        k.altBaslik?.let {
+            l += Sekil.Yazi(KENAR + 20f, y, W - 2 * KENAR - 40f, 44f, it, Metin.sigdir(it, W - 2 * KENAR - 40f, 44f, 17f, 11f, false),
+                Renk.saydam(BEYAZ, 235), hiza = Hiza.ORTA, ortaDikey = true)
+            y += 50f
         }
-
+        val sinir = taban - 22f
+        if (k.maddeler.isNotEmpty()) {
+            val n = k.maddeler.size
+            val sh = minOf(if (n == 1) 120f else 40f, (sinir - y - 6f * (n - 1)) / n)
+            val boy = k.maddeler.minOf { Metin.sigdir(it, W - 2 * KENAR - 70f, sh - 8f, if (n == 1) 16f else 15f, 9f, false) }
+            k.maddeler.forEachIndexed { i, m ->
+                if (y + sh > sinir) return@forEachIndexed
+                l += Sekil.Kutu(KENAR, y, W - 2 * KENAR, sh, Renk.saydam(BEYAZ, 240), yuvarlak = 10f, golge = true)
+                if (n > 1) {
+                    l += Sekil.Elips(KENAR + 10f, y + sh / 2 - 13f, 26f, 26f, p.vurgu)
+                    l += Sekil.Yazi(KENAR + 10f, y + sh / 2 - 13f, 26f, 26f, "${i + 1}", 14f, if (Renk.parlaklik(p.vurgu) > 0.55) p.zemin2 else BEYAZ,
+                        kalin = true, hiza = Hiza.ORTA, ortaDikey = true)
+                } else l += Sekil.Kutu(KENAR, y + 10f, 5f, sh - 20f, p.vurgu)
+                l += Sekil.Yazi(KENAR + 50f, y + 4f, W - 2 * KENAR - 64f, sh - 8f, m, boy, 0xFF2B2B2B.toInt(), ortaDikey = true, kalinOnEk = Metin.onEk(m))
+                y += sh + 6f
+            }
+        }
         k.soz?.let { soz ->
-            val sozBoya = boya(20f, BEYAZ).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.ITALIC) }
-            val yBas = maxOf(y + 20f, 470f)
-            val duzen = duzen("“$soz”", sozBoya, GENISLIK - 2 * KENAR - 40f, 4f, 4, ortala = true)
-            if (yBas + duzen.height + 30f < sinir) {
-                c.drawRect(KENAR + 150f, yBas - 14f, GENISLIK - KENAR - 150f, yBas - 11f, Paint().apply { color = k.vurgu })
-                c.save(); c.translate(KENAR + 20f, yBas); duzen.draw(c); c.restore()
+            val sh = sinir - y - 10f
+            if (sh >= 70f) {
+                val sb = Metin.sigdir("“$soz”", W - 2 * KENAR - 30f, sh - 30f, 21f, 12f, false, italik = true)
+                val metinH = Metin.satirSayisi("“$soz”", (W - 2 * KENAR - 30f) * 0.94f, sb, false) * sb * Metin.SATIR
+                val ust = y + (sh - metinH - 30f) / 2 + 6f
+                l += Sekil.Yazi(KENAR + 15f, ust, W - 2 * KENAR - 30f, metinH + 6f, "“$soz”", sb, BEYAZ, italik = true, serif = true, hiza = Hiza.ORTA)
                 k.sozSahibi?.let {
-                    c.drawText("— $it", GENISLIK / 2f, yBas + duzen.height + 24f, boya(14f, k.vurgu, kalin = true).apply { textAlign = Paint.Align.CENTER })
+                    l += Sekil.Yazi(KENAR, ust + metinH + 10f, W - 2 * KENAR, 20f, it.uppercase(Locale("tr")), 11f, p.vurgu, kalin = true,
+                        hiza = Hiza.ORTA, aralik = 0.14f)
                 }
             }
         }
-
         // Alt beyaz panel: logolar, tarih ve kulüp
-        c.drawRect(0f, panelUstu, GENISLIK.toFloat(), YUKSEKLIK.toFloat(), Paint().apply { color = BEYAZ })
-        c.drawRect(0f, panelUstu - 6f, GENISLIK.toFloat(), panelUstu, Paint().apply { color = k.vurgu })
-        logolar?.let { l ->
-            logoCiz(c, l.sol, KENAR, panelUstu + 18f, LOGO_EN, LOGO_YUK, sola = true)
-            logoCiz(c, l.sag, GENISLIK - KENAR, panelUstu + 18f, LOGO_EN, LOGO_YUK, sola = false)
-        }
-        c.drawText("Tarih: " + e.tarih.format(TARIH), KENAR, YUKSEKLIK - 56f, boya(16f, LACIVERT, kalin = true))
-        val kulup = kulupAd.trim().take(60).let { if (it.lowercase(Locale("tr")).endsWith("kulübü")) it else "$it kulübü" }
-        c.drawText(kulup, KENAR, YUKSEKLIK - 32f, boya(15f, LACIVERT))
+        l += Sekil.Kutu(0f, taban, W, ALT, BEYAZ)
+        l += Sekil.Kutu(0f, taban - 4f, W, 4f, p.vurgu, renk2 = p.zemin, aci = 0)
+        logolar?.sol?.let { l += SlaytDuzeni.logo(it, KENAR, taban + 22f, sola = true, kutuW = 120f, kutuH = 76f) }
+        logolar?.sag?.let { l += SlaytDuzeni.logo(it, W - KENAR, taban + 22f, sola = false, kutuW = 120f, kutuH = 76f) }
+        val ortaW = W - 2 * (KENAR + 130f)
+        val kulup = SunumIcerigi.kulupAdi(kulupAd)
+        l += Sekil.Yazi(W / 2 - ortaW / 2, taban + 26f, ortaW, 22f, e.tarih.format(TARIH), 16f, p.koyu, kalin = true, hiza = Hiza.ORTA)
+        l += Sekil.Yazi(W / 2 - ortaW / 2, taban + 52f, ortaW, 50f, kulup, Metin.sigdir(kulup, ortaW, 50f, 14f, 9f, false), GRI, hiza = Hiza.ORTA)
+        return l
     }
-
-    private fun desenCiz(c: Canvas, k: AfisIcerigi) {
-        val soluk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = BEYAZ; alpha = 45 }
-        when (k.desen) {
-            Desen.AY_YILDIZ -> {
-                val cx = GENISLIK - 105f
-                val cy = 95f
-                val r = 46f
-                val ay = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = BEYAZ }
-                c.drawCircle(cx, cy, r, ay)
-                c.drawCircle(cx + r * 0.3f, cy, r * 0.82f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = k.zemin })
-                yildiz(c, cx + r * 0.72f, cy, r * 0.30f, ay)
-                // Soluk büyük ay: zemine derinlik verir
-                c.drawCircle(70f, 560f, 120f, soluk)
-                c.drawCircle(70f + 38f, 560f, 100f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = k.zemin })
-            }
-            Desen.SEMBOLLER -> {
-                val boya = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = BEYAZ; alpha = 40; typeface = Typeface.DEFAULT_BOLD }
-                for ((sembol, x, y, boy) in listOf(
-                    Sembol("π", 36f, 190f, 130f), Sembol("∑", 440f, 330f, 120f), Sembol("√", 70f, 520f, 110f), Sembol("∞", 400f, 560f, 120f),
-                )) {
-                    boya.textSize = boy
-                    c.drawText(sembol, x, y, boya)
-                }
-            }
-            Desen.SORU_ISARETI -> {
-                val boya = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = BEYAZ; alpha = 40; typeface = Typeface.DEFAULT_BOLD; textSize = 330f }
-                c.drawText("?", GENISLIK - 210f, 300f, boya)
-            }
-            Desen.YOK -> {
-                c.drawCircle(GENISLIK - 40f, 40f, 130f, soluk)
-                c.drawCircle(30f, 560f, 110f, soluk)
-            }
-        }
-    }
-
-    private data class Sembol(val metin: String, val x: Float, val y: Float, val boy: Float)
-
-    private fun yildiz(c: Canvas, cx: Float, cy: Float, r: Float, boya: Paint) {
-        val yol = android.graphics.Path()
-        for (i in 0 until 10) {
-            val aci = Math.toRadians(-90.0 + i * 36.0)
-            val yaricap = if (i % 2 == 0) r else r * 0.4f
-            val x = (cx + yaricap * Math.cos(aci)).toFloat()
-            val y = (cy + yaricap * Math.sin(aci)).toFloat()
-            if (i == 0) yol.moveTo(x, y) else yol.lineTo(x, y)
-        }
-        yol.close()
-        c.drawPath(yol, boya)
-    }
-
-    private const val LOGO_EN = 150f
-    private const val LOGO_YUK = 90f
-
-    /** Logoyu kutuya sığdırır (oranı korur); [sola] ise kutunun sol kenarına, değilse sağ kenarına hizalar. */
-    private fun logoCiz(c: Canvas, logo: Logo?, kenar: Float, ust: Float, en: Float, yuk: Float, sola: Boolean) {
-        if (logo == null) return
-        val b = BitmapFactory.decodeByteArray(logo.png, 0, logo.png.size) ?: return
-        val oran = minOf(en / b.width, yuk / b.height)
-        val w = b.width * oran
-        val h = b.height * oran
-        val x = if (sola) kenar else kenar - w
-        c.drawBitmap(b, null, RectF(x, ust + (yuk - h) / 2, x + w, ust + (yuk - h) / 2 + h), null)
-    }
-
-    private fun boya(boy: Float, renk: Int, kalin: Boolean = false) =
-        TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = renk; textSize = boy; if (kalin) typeface = Typeface.DEFAULT_BOLD }
-
-    /** Metni [y] konumuna çizer ve bitiş konumunu döner. */
-    private fun blok(c: Canvas, metin: String, boya: TextPaint, y: Float, ortala: Boolean, enFazla: Int): Float {
-        val d = duzen(metin, boya, GENISLIK - 2 * KENAR, 8f, enFazla, ortala)
-        c.save(); c.translate(KENAR, y); d.draw(c); c.restore()
-        return y + d.height
-    }
-
-    private fun duzen(metin: CharSequence, boya: TextPaint, genislik: Float, bosluk: Float, enFazla: Int, ortala: Boolean = false): StaticLayout =
-        StaticLayout.Builder.obtain(metin, 0, metin.length, boya, genislik.toInt())
-            .setAlignment(if (ortala) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
-            .setLineSpacing(bosluk, 1f)
-            .setMaxLines(enFazla)
-            .setEllipsize(TextUtils.TruncateAt.END)
-            .build()
 }
 
 /**
@@ -199,7 +141,7 @@ object EtkinlikUrunu {
 object UrunDeposu {
     private const val KLASOR = "urunler"
     /** Video tasarımı değişince artırılır; eski videolar yeniden üretilir. */
-    private const val VIDEO_SURUMU = 2
+    private const val VIDEO_SURUMU = 3
 
     fun dosya(context: Context, etkinlikId: Long, tur: UrunTuru = UrunTuru.AFIS): File =
         File(context.filesDir, KLASOR).apply { mkdirs() }.let { File(it, "etkinlik_$etkinlikId.${tur.uzanti}") }

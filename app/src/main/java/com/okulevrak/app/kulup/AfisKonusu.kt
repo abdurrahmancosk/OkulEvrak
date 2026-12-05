@@ -3,20 +3,35 @@ package com.okulevrak.app.kulup
 import java.time.LocalDate
 import java.util.Locale
 
-/** Afişin arka plan deseni. */
-enum class Desen { AY_YILDIZ, SEMBOLLER, SORU_ISARETI, YOK }
-
-/** Etkinliğin konusu: afiş, sunum ve video içeriği buna göre seçilir. */
+/** Etkinliğin konusu: afiş, sunum ve video içeriği (renkler, çizimler, müzik) buna göre seçilir. */
 enum class Konu { CUMHURIYET, ULUSAL_EGEMENLIK, GENCLIK, ZAFER, ATATURK_ANMA, OGRETMENLER, MEDYA, MATEMATIK, GENEL }
+
+/**
+ * Konunun renkleri: [zemin]→[zemin2] koyu renk geçişi (kapak, söz, kapanış), [vurgu] (çizgiler, numaralar),
+ * [acik] içerik slaytlarının açık zemini, [koyu] açık zemindeki başlık rengi, [ikinci] ikincil vurgu.
+ */
+data class Palet(val zemin: Int, val zemin2: Int, val vurgu: Int, val acik: Int, val koyu: Int, val ikinci: Int) {
+    companion object {
+        private fun r(x: Long) = x.toInt()
+        fun konu(k: Konu): Palet = when (k) {
+            Konu.CUMHURIYET -> Palet(r(0xFFD0121F), r(0xFF7E0814), r(0xFFF2C14E), r(0xFFFBF6F2), r(0xFF9B0D1A), r(0xFF1F2A44))
+            Konu.ULUSAL_EGEMENLIK -> Palet(r(0xFF1E88E5), r(0xFF0D47A1), r(0xFFE30A17), r(0xFFF3F8FE), r(0xFF0D47A1), r(0xFFFFC107))
+            Konu.GENCLIK -> Palet(r(0xFF16306B), r(0xFF0A1633), r(0xFFE30A17), r(0xFFF4F6FB), r(0xFF16306B), r(0xFF4FC3F7))
+            Konu.ZAFER -> Palet(r(0xFF9E0F1E), r(0xFF3E060C), r(0xFFE8B04A), r(0xFFFBF7EF), r(0xFF7A0B17), r(0xFF5C4A2A))
+            Konu.ATATURK_ANMA -> Palet(r(0xFF2A2C31), r(0xFF0B0C0E), r(0xFFC8102E), r(0xFFF3F3F4), r(0xFF1F2024), r(0xFFB9BEC7))
+            Konu.OGRETMENLER -> Palet(r(0xFF7A2E3B), r(0xFF3A1720), r(0xFFF4A259), r(0xFFFCF6EE), r(0xFF7A2E3B), r(0xFF2E6F73))
+            Konu.MEDYA -> Palet(r(0xFF0E3B53), r(0xFF071E2B), r(0xFFFFC857), r(0xFFF1F7F8), r(0xFF0E3B53), r(0xFF19A7A0))
+            Konu.MATEMATIK -> Palet(r(0xFF12355B), r(0xFF0A1C30), r(0xFFFFB627), r(0xFFF5F8FC), r(0xFF12355B), r(0xFF3DA5D9))
+            Konu.GENEL -> Palet(r(0xFF3B2C85), r(0xFF1B1446), r(0xFFFF8A5B), r(0xFFF6F5FC), r(0xFF3B2C85), r(0xFF2EC4B6))
+        }
+    }
+}
 
 /**
  * Afişin içeriği: etkinliğin konusuna göre seçilen renk, desen, başlıklar, maddeler ve söz.
  * Metinler kural tabanlıdır; sözler Atatürk'e ait bilinen sözlerdir.
  */
 class AfisIcerigi(
-    val zemin: Int,
-    val vurgu: Int,
-    val desen: Desen,
     val etiket: String,
     val buyuk: String?,
     val baslik: String,
@@ -25,17 +40,14 @@ class AfisIcerigi(
     val soz: String? = null,
     val sozSahibi: String? = null,
     val konu: Konu = Konu.GENEL,
-)
+    /** Kapak çizimindeki yıl rozeti (ör. "103. YIL"). */
+    val rozet: String? = null,
+) {
+    val palet: Palet get() = Palet.konu(konu)
+}
 
 /** Etkinlik başlığından (ve açıklamasından) afiş konusunu bulur ve içeriği hazırlar. */
 object AfisKonusu {
-    private const val KIRMIZI = 0xFFC8102E.toInt()
-    private const val KOYU = 0xFF2B2B2B.toInt()
-    private const val LACIVERT = 0xFF1F3A6E.toInt()
-    private const val TURKUAZ = 0xFF0F6E78.toInt()
-    private const val TURUNCU = 0xFFF28C28.toInt()
-    private const val SARI = 0xFFFFC857.toInt()
-    private const val BEYAZ = 0xFFFFFFFF.toInt()
     private const val ATATURK = "Mustafa Kemal Atatürk"
 
     private fun kucuk(s: String) = s.lowercase(Locale("tr"))
@@ -47,38 +59,38 @@ object AfisKonusu {
         val etiketKulup = kulupAd.uppercase(Locale("tr")).take(60)
         return when {
             var_("cumhuriyet", "29 ekim") -> AfisIcerigi(
-                KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "29 EKİM", "CUMHURİYET BAYRAMI",
+                etiketKulup, "29 EKİM", "CUMHURİYET BAYRAMI",
                 "Cumhuriyetimizin ${yil - 1923}. yılı kutlu olsun!",
-                soz = "Ne mutlu Türküm diyene!", sozSahibi = ATATURK, konu = Konu.CUMHURIYET,
+                soz = "Ne mutlu Türküm diyene!", sozSahibi = ATATURK, konu = Konu.CUMHURIYET, rozet = "${yil - 1923}. YIL",
             )
             var_("23 nisan", "ulusal egemenlik") -> AfisIcerigi(
-                KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "23 NİSAN", "ULUSAL EGEMENLİK VE ÇOCUK BAYRAMI",
+                etiketKulup, "23 NİSAN", "ULUSAL EGEMENLİK VE ÇOCUK BAYRAMI",
                 "${yil - 1920}. yıl kutlu olsun!",
-                soz = "Egemenlik kayıtsız şartsız milletindir.", sozSahibi = ATATURK, konu = Konu.ULUSAL_EGEMENLIK,
+                soz = "Egemenlik kayıtsız şartsız milletindir.", sozSahibi = ATATURK, konu = Konu.ULUSAL_EGEMENLIK, rozet = "${yil - 1920}. YIL",
             )
             var_("19 mayıs", "gençlik ve spor") -> AfisIcerigi(
-                KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "19 MAYIS", "ATATÜRK'Ü ANMA, GENÇLİK VE SPOR BAYRAMI",
+                etiketKulup, "19 MAYIS", "ATATÜRK'Ü ANMA, GENÇLİK VE SPOR BAYRAMI",
                 "${yil - 1919}. yıl kutlu olsun!",
                 soz = "Ey Türk gençliği! Birinci vazifen, Türk istiklalini, Türk cumhuriyetini, ilelebet muhafaza ve müdafaa etmektir.",
-                sozSahibi = ATATURK, konu = Konu.GENCLIK,
+                sozSahibi = ATATURK, konu = Konu.GENCLIK, rozet = "${yil - 1919}. YIL",
             )
             var_("30 ağustos", "zafer bayramı") -> AfisIcerigi(
-                KIRMIZI, BEYAZ, Desen.AY_YILDIZ, etiketKulup, "30 AĞUSTOS", "ZAFER BAYRAMI",
+                etiketKulup, "30 AĞUSTOS", "ZAFER BAYRAMI",
                 "Büyük Taarruz'un ve Başkomutanlık Meydan Muharebesi'nin ${yil - 1922}. yılı kutlu olsun!",
-                soz = "Ordular! İlk hedefiniz Akdeniz'dir, ileri!", sozSahibi = ATATURK, konu = Konu.ZAFER,
+                soz = "Ordular! İlk hedefiniz Akdeniz'dir, ileri!", sozSahibi = ATATURK, konu = Konu.ZAFER, rozet = "${yil - 1922}. YIL",
             )
             var_("10 kasım", "atatürk'ü anma", "atatürkü anma") -> AfisIcerigi(
-                KOYU, KIRMIZI, Desen.AY_YILDIZ, etiketKulup, "10 KASIM", "ATATÜRK'Ü ANMA GÜNÜ",
+                etiketKulup, "10 KASIM", "ATATÜRK'Ü ANMA GÜNÜ",
                 "Saygı, minnet ve özlemle anıyoruz.",
-                soz = "Hayatta en hakiki mürşit ilimdir, fendir.", sozSahibi = ATATURK, konu = Konu.ATATURK_ANMA,
+                soz = "Hayatta en hakiki mürşit ilimdir, fendir.", sozSahibi = ATATURK, konu = Konu.ATATURK_ANMA, rozet = "${yil - 1938}. YIL",
             )
             var_("öğretmenler günü") -> AfisIcerigi(
-                LACIVERT, TURUNCU, Desen.SEMBOLLER, etiketKulup, "24 KASIM", "ÖĞRETMENLER GÜNÜ",
+                etiketKulup, "24 KASIM", "ÖĞRETMENLER GÜNÜ",
                 "Öğretmenlerimizin Öğretmenler Günü kutlu olsun!",
                 soz = "Öğretmenler! Yeni nesil sizin eseriniz olacaktır.", sozSahibi = ATATURK, konu = Konu.OGRETMENLER,
             )
             var_("kaynak", "haber", "medya", "dezenformasyon", "bilgi okuryazar", "güvenilir", "doğrula") -> AfisIcerigi(
-                TURKUAZ, SARI, Desen.SORU_ISARETI, etiketKulup, null, "DOĞRU BİLGİ, DOĞRU KAYNAK",
+                etiketKulup, null, "DOĞRU BİLGİ, DOĞRU KAYNAK",
                 "Paylaşmadan önce kendine sor:",
                 maddeler = listOf(
                     "Kaynağı kim?",
@@ -90,12 +102,12 @@ object AfisKonusu {
                 konu = Konu.MEDYA,
             )
             var_("matematik") -> AfisIcerigi(
-                LACIVERT, TURUNCU, Desen.SEMBOLLER, etiketKulup, "MATEMATİK", temizle(baslik, 90),
+                etiketKulup, "MATEMATİK", temizle(baslik, 90),
                 "Düşün • Dene • Kanıtla",
                 maddeler = aciklamaMaddesi(aciklama), konu = Konu.MATEMATIK,
             )
             else -> AfisIcerigi(
-                LACIVERT, TURUNCU, Desen.YOK, "ETKİNLİK DUYURUSU · $etiketKulup".take(70), null, temizle(baslik, 120),
+                "ETKİNLİK DUYURUSU · $etiketKulup".take(70), null, temizle(baslik, 120),
                 null, maddeler = aciklamaMaddesi(aciklama),
             )
         }

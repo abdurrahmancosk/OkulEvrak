@@ -120,7 +120,15 @@ object VideoMuzigi {
     }
 
     /** [sure] saniyelik müziği üretir (16 bit PCM, tek kanal); başta kısa açılış, sonda yavaşça kısılır. */
-    fun uret(konu: Konu, sure: Float): ShortArray {
+    fun uret(konu: Konu, sure: Float): ShortArray = when (konu) {
+        Konu.MATEMATIK -> Eserler.bachPreludu(sure)
+        Konu.ULUSAL_EGEMENLIK -> Eserler.neseyeOvgu(sure)
+        Konu.OGRETMENLER -> Eserler.pachelbelKanonu(sure)
+        else -> ozgun(konu, sure)
+    }
+
+    /** Kodla bestelenen özgün müzik (kamu malı bir eser düzenlenmemiş konular için). */
+    private fun ozgun(konu: Konu, sure: Float): ShortArray {
         val t = tarz(konu)
         val n = (sure * ORNEK).toInt().coerceAtLeast(1)
         val tampon = FloatArray(n)
@@ -176,13 +184,18 @@ object VideoMuzigi {
             else if (t.davul == Davul.MARS) { vurmak(tampon, ::tokmak, bas, 0.9f); vurmak(tampon, ::trampet, bas, 0.4f) }
         }
 
-        yanki(tampon, t.yanki)
-        // Açılış ve kapanış: video da son saniyede kararır
+        return bitir(tampon, t.ses, t.yanki)
+    }
+
+    /** Yankı, ses düzeyi, açılış ve kapanış (video da son saniyede kararır), yumuşak sınırlayıcı. */
+    internal fun bitir(tampon: FloatArray, ses: Float, yankiOrani: Float): ShortArray {
+        val n = tampon.size
+        yanki(tampon, yankiOrani)
         val acilis = (0.25f * ORNEK).toInt()
         val kapanis = (1.8f * ORNEK).toInt().coerceAtMost(n)
         var tepe = 1e-6f
         for (v in tampon) tepe = maxOf(tepe, abs(v))
-        val kazanc = 0.9f / tepe * t.ses
+        val kazanc = 0.9f / tepe * ses
         return ShortArray(n) { i ->
             var v = tampon[i] * kazanc
             if (i < acilis) v *= i.toFloat() / acilis
@@ -214,7 +227,7 @@ object VideoMuzigi {
         }
     }
 
-    private fun davul(b: FloatArray, d: Davul, bas: Float, vurus: Float, olcu: Int) {
+    internal fun davul(b: FloatArray, d: Davul, bas: Float, vurus: Float, olcu: Int) {
         when (d) {
             Davul.YOK -> {}
             Davul.MARS -> {
@@ -291,7 +304,7 @@ object VideoMuzigi {
 
     private data class Tini4(val kismilar: DoubleArray, val sonum: Double, val atak: Double, val birakma: Double)
 
-    private fun vurmak(b: FloatArray, ses: (Double) -> Float, bas: Float, genlik: Float, sure: Double = 0.4) {
+    internal fun vurmak(b: FloatArray, ses: (Double) -> Float, bas: Float, genlik: Float, sure: Double = 0.4) {
         val ilk = (bas * ORNEK).toInt()
         val son = minOf(b.size, ilk + (sure * ORNEK).toInt())
         for (i in ilk until son) b[i] += ses((i - ilk).toDouble() / ORNEK) * genlik
@@ -301,18 +314,18 @@ object VideoMuzigi {
     private fun gurultu(t: Double) = gurultu[((t * ORNEK).toInt()) % gurultu.size]
 
     /** Büyük davul: frekansı düşen sinüs. */
-    private fun tokmak(t: Double): Float {
+    internal fun tokmak(t: Double): Float {
         val faz = 45 * t + 75 * (1 - exp(-t * 30)) / 30 // anlık frekans 120 Hz'den 45 Hz'e iner
         return (sin(faz) * exp(-t * 9)).toFloat()
     }
 
     /** Trampet: gürültü ve kısa ton. */
-    private fun trampet(t: Double): Float =
+    internal fun trampet(t: Double): Float =
         (gurultu(t) * exp(-t * 22) * 0.7 + sin(190 * t) * exp(-t * 30) * 0.4).toFloat()
 
-    private fun zil(t: Double): Float = ((gurultu(t) - gurultu(t + 1.0 / ORNEK)) * 0.5 * exp(-t * 70)).toFloat()
-    private fun el(t: Double): Float = (gurultu(t) * (exp(-t * 35) + 0.5 * exp(-maxOf(0.0, t - 0.012) * 35)) * 0.5).toFloat()
-    private fun tahta(t: Double): Float = (sin(880 * t) * exp(-t * 45) + sin(1320 * t) * exp(-t * 60) * 0.4).toFloat()
+    internal fun zil(t: Double): Float = ((gurultu(t) - gurultu(t + 1.0 / ORNEK)) * 0.5 * exp(-t * 70)).toFloat()
+    internal fun el(t: Double): Float = (gurultu(t) * (exp(-t * 35) + 0.5 * exp(-maxOf(0.0, t - 0.012) * 35)) * 0.5).toFloat()
+    internal fun tahta(t: Double): Float = (sin(880 * t) * exp(-t * 45) + sin(1320 * t) * exp(-t * 60) * 0.4).toFloat()
 
     /** Basit yankı: dört tarak ve iki tüm geçiren süzgeç (Schroeder). */
     private fun yanki(b: FloatArray, oran: Float) {

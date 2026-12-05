@@ -26,6 +26,22 @@ class MuzikTest {
         }
     }
 
+    @Test
+    fun eserNotalari() {
+        assertEquals(64f, Eserler.NESE.sumOf { it.second.toDouble() }.toFloat())
+        assertEquals(32f, Eserler.NESE.take(30).sumOf { it.second.toDouble() }.toFloat())
+        assertEquals(67, Eserler.NESE.last().first)
+        assertEquals(32, Eserler.NESE_AKOR.size)
+        assertEquals(19, Eserler.BACH.size)
+        assertEquals(listOf(0, 1, 2, 3, 4, 16, 17, 18), Eserler.bachOlculeri(8))
+        assertEquals(18, Eserler.bachOlculeri(30).last())
+        // Kanon: her ezgi iki ölçü (8 vuruş), bas dizisi sekiz dörtlük
+        Eserler.KANON_EZGI.forEach { assertEquals(8f, it.sumOf { n -> n.second.toDouble() }.toFloat()) }
+        assertEquals(8, Eserler.KANON_BAS.size)
+        val (devir, vurus) = Eserler.kanonDevri(40f)
+        assertTrue(devir * 8 * vurus <= 37.5f + 1e-3f)
+    }
+
     private fun wav(f: File, m: ShortArray) {
         RandomAccessFile(f, "rw").use { d ->
             d.setLength(0)
