@@ -13,8 +13,8 @@ android {
         applicationId = "com.okulevrak.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 39
-        versionName = "0.20.0"
+        versionCode = 40
+        versionName = "0.20.1"
         // Metin tanıma (ML Kit) mimariye özel yerel kütüphane içerir; telefonlar ARM kullanır.
         // x86 yalnızca bilgisayar öykünücüleri içindir ve APK'yı ~22 MB büyütür.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

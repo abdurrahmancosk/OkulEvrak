@@ -199,7 +199,7 @@ object EtkinlikUrunu {
 object UrunDeposu {
     private const val KLASOR = "urunler"
     /** Video tasarımı değişince artırılır; eski videolar yeniden üretilir. */
-    private const val VIDEO_SURUMU = 1
+    private const val VIDEO_SURUMU = 2
 
     fun dosya(context: Context, etkinlikId: Long, tur: UrunTuru = UrunTuru.AFIS): File =
         File(context.filesDir, KLASOR).apply { mkdirs() }.let { File(it, "etkinlik_$etkinlikId.${tur.uzanti}") }
@@ -216,9 +216,11 @@ object UrunDeposu {
                 val anahtar = videoAnahtari(kulupAd, e, logolar)
                 if (f.exists() && f.length() > 0 && imza.exists() && imza.readText() == anahtar) return f
                 imza.delete()
-                val plan = VideoPlani(SunumIcerigi.olustur(kulupAd, e), logolar)
+                val sunum = SunumIcerigi.olustur(kulupAd, e)
+                val plan = VideoPlani(sunum, logolar)
                 val n = plan.kareSayisi(VideoYazici.FPS)
-                VideoYazici.yaz(f, n, { c, i -> plan.ciz(c, i.toFloat() / VideoYazici.FPS) }, ilerleme)
+                val muzik = VideoMuzigi.uret(sunum.icerik.konu, n.toFloat() / VideoYazici.FPS)
+                VideoYazici.yaz(f, n, { c, i -> plan.ciz(c, i.toFloat() / VideoYazici.FPS) }, muzik, ilerleme)
                 imza.writeText(anahtar)
             }
         }

@@ -44,6 +44,8 @@ class SunumTest {
         "genel" to etkinlik("Satranç turnuvası düzenlenmesi", "Sınıflar arası eleme usulü turnuva; dereceye girenlere başarı belgesi verilir."),
     )
 
+    private val KULUP = "Medya ve Bilgi Okuryazarlığı"
+
     private fun logo(yuvarlak: Boolean, renk: Int): Logo {
         val w = if (yuvarlak) 200 else 320
         val b = Bitmap.createBitmap(w, 200, Bitmap.Config.ARGB_8888)
@@ -80,7 +82,7 @@ class SunumTest {
     @Test
     fun pptx_gecerliVeSlaytlarTam() {
         for ((ad, e) in ornekler) {
-            val sunum = SunumIcerigi.olustur(if (ad == "medya") "Medya ve Bilgi Okuryazarlığı" else "Matematik", e)
+            val sunum = SunumIcerigi.olustur(KULUP, e)
             val cikis = ByteArrayOutputStream()
             PptxYazici.yaz(cikis, sunum, logolar)
             File("build/ekranlar").mkdirs()
@@ -111,7 +113,7 @@ class SunumTest {
     fun slaytlarCizilir() {
         File("build/ekranlar").mkdirs()
         for ((ad, e) in ornekler) {
-            val sunum = SunumIcerigi.olustur(if (ad == "medya") "Medya ve Bilgi Okuryazarlığı" else "Matematik", e)
+            val sunum = SunumIcerigi.olustur(KULUP, e)
             sunum.slaytlar.forEachIndexed { i, s ->
                 val b = SlaytCizici.goruntu(sunum, s, logolar)
                 assertEquals(1280, b.width)
@@ -140,7 +142,10 @@ class SunumTest {
         if (System.getenv("OKULEVRAK_VIDEO_KARELERI") != null) {
             for ((ad, e) in ornekler) {
                 val klasor = File("build/video-kareler/$ad").apply { deleteRecursively(); mkdirs() }
-                val p = VideoPlani(SunumIcerigi.olustur("Matematik", e), logolar)
+                val su = SunumIcerigi.olustur(KULUP, e)
+                val p = VideoPlani(su, logolar)
+                val muzik = VideoMuzigi.uret(su.icerik.konu, p.kareSayisi(VideoYazici.FPS).toFloat() / VideoYazici.FPS)
+                File(klasor, "muzik.pcm").writeBytes(ByteArray(muzik.size * 2) { i -> (muzik[i / 2].toInt() shr (8 * (i % 2))).toByte() })
                 for (i in 0 until p.kareSayisi(VideoYazici.FPS)) {
                     c.drawColor(0xFF000000.toInt())
                     p.ciz(c, i.toFloat() / VideoYazici.FPS)

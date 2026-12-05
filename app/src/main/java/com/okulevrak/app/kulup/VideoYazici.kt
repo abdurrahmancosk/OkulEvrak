@@ -10,7 +10,8 @@ import android.media.MediaMuxer
 import java.io.File
 
 /**
- * Kareleri tuvale çizdirip telefonun donanım kodlayıcısıyla H.264 MP4 dosyası yazar (ses yok).
+ * Kareleri tuvale çizdirip telefonun donanım kodlayıcısıyla H.264 MP4 dosyası yazar; müzik verilirse AAC olarak
+ * eklenir (ses kodlanamazsa video sessiz yazılır).
  * Kareler YUV 4:2:0'a (BT.709, sınırlı aralık) çevrilip açık zaman damgasıyla verilir; böylece video süresi
  * çizim hızından bağımsızdır. Robolectric'te MediaCodec çalışmaz; çizim ve renk dönüşümü ayrı sınanır.
  */
@@ -21,7 +22,8 @@ object VideoYazici {
     private const val BIT_HIZI = 6_000_000
     private const val BEKLEME = 10_000L
 
-    fun yaz(cikis: File, kareSayisi: Int, ciz: (Canvas, Int) -> Unit, ilerleme: (Float) -> Unit = {}) {
+    fun yaz(cikis: File, kareSayisi: Int, ciz: (Canvas, Int) -> Unit, ses: ShortArray? = null, ilerleme: (Float) -> Unit = {}) {
+        val sesIzi = ses?.let { runCatching { sesKodla(it) }.getOrNull() }
         val w = GENISLIK
         val h = YUKSEKLIK
         val tur = MediaFormat.MIMETYPE_VIDEO_AVC
@@ -49,6 +51,18 @@ object VideoYazici {
             val yuv = Yuv(w, h)
             val bilgi = MediaCodec.BufferInfo()
             var iz = -1
+            var sesNo = -1
+            var sesSira = 0
+            val sesBilgi = MediaCodec.BufferInfo()
+            /** Ses örneklerini [zaman]a kadar (zaman sırasıyla, görüntüyle iç içe) yazar. */
+            fun sesYaz(zaman: Long) {
+                val l = sesIzi?.ornekler ?: return
+                while (sesSira < l.size && l[sesSira].zaman <= zaman) {
+                    val o = l[sesSira++]
+                    sesBilgi.set(0, o.veri.size, o.zaman, o.bayrak)
+                    (muxer ?: return).writeSampleData(sesNo, java.nio.ByteBuffer.wrap(o.veri), sesBilgi)
+                }
+            }
             var kare = 0
             var girisBitti = false
             var bitti = false
@@ -80,6 +94,7 @@ object VideoYazici {
                     if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                         check(!basladi) { "Video biçimi iki kez değişti" }
                         iz = muxer.addTrack(kodlayici.outputFormat)
+                        if (sesIzi != null) sesNo = muxer.addTrack(sesIzi.bicim)
                         muxer.start()
                         basladi = true
                         continue
@@ -91,6 +106,7 @@ object VideoYazici {
                     if (bilgi.size > 0 && basladi && tampon != null) {
                         tampon.position(bilgi.offset)
                         tampon.limit(bilgi.offset + bilgi.size)
+                        if (sesNo >= 0) sesYaz(bilgi.presentationTimeUs)
                         muxer.writeSampleData(iz, tampon, bilgi)
                     }
                     kodlayici.releaseOutputBuffer(o, false)
@@ -98,6 +114,7 @@ object VideoYazici {
                 }
                 if (girisBitti && System.currentTimeMillis() - sonIlerleme > 10_000) error("Kodlayıcı yanıt vermiyor")
             }
+            if (basladi && sesNo >= 0) sesYaz(Long.MAX_VALUE)
             basarili = basladi
         } finally {
             runCatching { kodlayici.stop() }
@@ -107,6 +124,69 @@ object VideoYazici {
             if (!basarili) cikis.delete()
         }
         check(basarili) { "Video yazılamadı" }
+    }
+
+    private class SesOrnegi(val veri: ByteArray, val zaman: Long, val bayrak: Int)
+    private class SesIzi(val bicim: MediaFormat, val ornekler: List<SesOrnegi>)
+
+    /** 16 bit tek kanal PCM'i ([VideoMuzigi.ORNEK] Hz) AAC-LC olarak kodlar; örnekler bellekte tutulur. */
+    private fun sesKodla(pcm: ShortArray): SesIzi {
+        val tur = MediaFormat.MIMETYPE_AUDIO_AAC
+        val bicim = MediaFormat.createAudioFormat(tur, VideoMuzigi.ORNEK, 1).apply {
+            setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+            setInteger(MediaFormat.KEY_BIT_RATE, 128_000)
+            setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 16384)
+        }
+        val k = MediaCodec.createEncoderByType(tur)
+        try {
+            k.configure(bicim, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            k.start()
+            val bilgi = MediaCodec.BufferInfo()
+            val ornekler = mutableListOf<SesOrnegi>()
+            var cikisBicimi: MediaFormat? = null
+            var konum = 0
+            var girisBitti = false
+            val sinir = System.currentTimeMillis() + 60_000
+            while (true) {
+                if (!girisBitti) {
+                    val i = k.dequeueInputBuffer(BEKLEME)
+                    if (i >= 0) {
+                        val t = k.getInputBuffer(i) ?: error("Ses tamponu yok")
+                        t.clear()
+                        val adet = minOf(t.remaining() / 2, 4096, pcm.size - konum)
+                        val zaman = konum * 1_000_000L / VideoMuzigi.ORNEK
+                        if (adet <= 0) {
+                            k.queueInputBuffer(i, 0, 0, zaman, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            girisBitti = true
+                        } else {
+                            t.order(java.nio.ByteOrder.nativeOrder()).asShortBuffer().put(pcm, konum, adet)
+                            k.queueInputBuffer(i, 0, adet * 2, zaman, 0)
+                            konum += adet
+                        }
+                    }
+                }
+                val o = k.dequeueOutputBuffer(bilgi, BEKLEME)
+                if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) cikisBicimi = k.outputFormat
+                else if (o >= 0) {
+                    if (bilgi.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && bilgi.size > 0) {
+                        val t = k.getOutputBuffer(o) ?: error("Ses çıktısı yok")
+                        t.position(bilgi.offset); t.limit(bilgi.offset + bilgi.size)
+                        val veri = ByteArray(bilgi.size).also { t.get(it) }
+                        val bayrak = bilgi.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM.inv()
+                        if (ornekler.isEmpty() || bilgi.presentationTimeUs > ornekler.last().zaman)
+                            ornekler += SesOrnegi(veri, bilgi.presentationTimeUs, bayrak)
+                    }
+                    k.releaseOutputBuffer(o, false)
+                    if (bilgi.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
+                }
+                check(System.currentTimeMillis() < sinir) { "Ses kodlanamadı" }
+            }
+            check(ornekler.isNotEmpty()) { "Ses boş" }
+            return SesIzi(cikisBicimi ?: error("Ses biçimi yok"), ornekler)
+        } finally {
+            runCatching { k.stop() }
+            k.release()
+        }
     }
 
     /** ARGB pikselleri YUV 4:2:0 düzlemlerine çevirir (BT.709, sınırlı aralık; renkler 2×2 bloğun ortalaması). */
