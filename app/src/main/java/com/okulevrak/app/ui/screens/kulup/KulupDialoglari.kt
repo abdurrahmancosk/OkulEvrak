@@ -190,7 +190,7 @@ internal fun EtkinlikDialog(
     var saat by remember { mutableStateOf(mevcut?.toplumHizmetiSaati?.takeIf { it > 0 }?.toString().orEmpty()) }
     var tarihSec by remember { mutableStateOf(false) }
     val oneriler = EtkinlikOnerileri.alternatifler(plan.filter { it.ay == tarih.monthValue }.flatMap { it.etkinlik.lines() }, baslik)
-    val urun = EtkinlikOnerileri.urunTuru(baslik)
+    val urun = com.okulevrak.app.kulup.UrunTuru.AFIS
     val baglam = androidx.compose.ui.platform.LocalContext.current
     val kapsam = rememberCoroutineScope()
     var afis by remember { mutableStateOf<Bitmap?>(null) }
@@ -214,8 +214,8 @@ internal fun EtkinlikDialog(
                         }
                     }
                 }
-                if (mevcut != null && urun != null) {
-                    Text("Bu etkinlik için ${urun.ad.lowercase()} hazırlanır.", style = MaterialTheme.typography.bodySmall)
+                if (mevcut != null) {
+                    Text("Bu etkinliğin konusuna uygun ${urun.ad.lowercase()} hazırlanır.", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
                             kapsam.launch {
