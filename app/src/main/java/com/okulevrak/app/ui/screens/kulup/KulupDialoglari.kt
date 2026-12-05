@@ -1,6 +1,9 @@
 package com.okulevrak.app.ui.screens.kulup
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -17,6 +20,12 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +37,10 @@ import androidx.compose.ui.unit.dp
 import com.okulevrak.app.data.model.KulupEtkinlik
 import com.okulevrak.app.data.model.KulupOgrencisi
 import com.okulevrak.app.data.model.KulupPlanSatiri
+import com.okulevrak.app.kulup.EtkinlikOnerileri
 import com.okulevrak.app.kulup.KulupBelgeleri
+import com.okulevrak.app.kulup.UrunDeposu
+import com.okulevrak.app.kulup.UrunTuru
 import com.okulevrak.app.kulup.OgrenciListesi
 import com.okulevrak.app.ui.Bicim
 import com.okulevrak.app.ui.SecimAlani
@@ -165,6 +177,7 @@ internal fun EtkinlikDialog(
     mevcut: KulupEtkinlik?,
     varsayilanTarih: LocalDate,
     varsayilanKatilim: Int,
+    kulupAd: String,
     plan: List<KulupPlanSatiri>,
     onKaydet: (KulupEtkinlik) -> Unit,
     onSil: () -> Unit,
@@ -176,7 +189,12 @@ internal fun EtkinlikDialog(
     var katilim by remember { mutableStateOf((mevcut?.katilimciSayisi ?: varsayilanKatilim).takeIf { it > 0 }?.toString().orEmpty()) }
     var saat by remember { mutableStateOf(mevcut?.toplumHizmetiSaati?.takeIf { it > 0 }?.toString().orEmpty()) }
     var tarihSec by remember { mutableStateOf(false) }
-    val oneriler = plan.filter { it.ay == tarih.monthValue }.flatMap { it.etkinlik.lines() }.map { it.trim() }.filter { it.isNotEmpty() }
+    val oneriler = EtkinlikOnerileri.alternatifler(plan.filter { it.ay == tarih.monthValue }.flatMap { it.etkinlik.lines() }, baslik)
+    val urun = EtkinlikOnerileri.urunTuru(baslik)
+    val baglam = androidx.compose.ui.platform.LocalContext.current
+    val kapsam = rememberCoroutineScope()
+    var afis by remember { mutableStateOf<Bitmap?>(null) }
+    var bilgi by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onKapat,
         title = { Text(if (mevcut == null) "Etkinlik ekle" else "Etkinlik") },
@@ -184,10 +202,40 @@ internal fun EtkinlikDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { tarihSec = true }, modifier = Modifier.fillMaxWidth()) { Text(Bicim.tarihGunlu(tarih)) }
                 OutlinedTextField(baslik, { baslik = it }, label = { Text("Etkinlik") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-                if (oneriler.isNotEmpty() && mevcut == null) {
-                    Text("Bu ayın planından:", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                if (oneriler.isNotEmpty()) {
+                    Text(if (mevcut == null) "Öneriler (dokunarak seçin):" else "Başka öneriler (dokunarak seçin):",
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        oneriler.forEach { o -> SuggestionChip(onClick = { baslik = o }, label = { Text(o, maxLines = 2) }) }
+                        oneriler.forEach { o ->
+                            SuggestionChip(onClick = {
+                                baslik = o.baslik
+                                if (aciklama.isBlank()) aciklama = o.aciklama
+                            }, label = { Text(o.baslik + if (o.urun != null) " · ${o.urun.ad}" else "", maxLines = 2) })
+                        }
+                    }
+                }
+                if (mevcut != null && urun != null) {
+                    Text("Bu etkinlik için ${urun.ad.lowercase()} hazırlanır.", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            kapsam.launch {
+                                runCatching {
+                                    val f = withContext(Dispatchers.IO) { UrunDeposu.uret(baglam, kulupAd, mevcut.copy(baslik = baslik, aciklama = aciklama)) }
+                                    afis = withContext(Dispatchers.IO) { UrunDeposu.ilkSayfa(f) }
+                                }.onFailure { bilgi = "Afiş hazırlanamadı." }
+                            }
+                        }) { Text("Afişi göster") }
+                        OutlinedButton(onClick = {
+                            kapsam.launch {
+                                runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        val f = UrunDeposu.uret(baglam, kulupAd, mevcut.copy(baslik = baslik, aciklama = aciklama))
+                                        UrunDeposu.indir(baglam, f, UrunDeposu.dosyaAdi(baslik))
+                                    }
+                                    bilgi = "Afiş İndirilenler/OkulEvrak klasörüne kaydedildi."
+                                }.onFailure { bilgi = "Afiş indirilemedi." }
+                            }
+                        }) { Text("Afişi indir") }
                     }
                 }
                 OutlinedTextField(aciklama, { aciklama = it }, label = { Text("Açıklama (nasıl yapıldı, sonuç)") }, minLines = 2,
@@ -210,4 +258,16 @@ internal fun EtkinlikDialog(
         dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
     if (tarihSec) TarihSecDialog(tarih, { tarih = it }, { tarihSec = false })
+    afis?.let { b ->
+        AlertDialog(
+            onDismissRequest = { afis = null },
+            title = { Text("Afiş") },
+            text = { Image(b.asImageBitmap(), contentDescription = "Afiş", modifier = Modifier.fillMaxWidth()) },
+            confirmButton = { TextButton(onClick = { afis = null }) { Text("Kapat") } },
+        )
+    }
+    bilgi?.let { m ->
+        AlertDialog(onDismissRequest = { bilgi = null }, text = { Text(m) },
+            confirmButton = { TextButton(onClick = { bilgi = null }) { Text("Tamam") } })
+    }
 }
