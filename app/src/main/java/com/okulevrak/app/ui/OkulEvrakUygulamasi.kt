@@ -39,6 +39,8 @@ import com.okulevrak.app.ui.screens.diger.TutanakEkrani
 import com.okulevrak.app.ui.screens.diger.TutanaklarEkrani
 import com.okulevrak.app.ui.screens.diger.YedekEkrani
 import com.okulevrak.app.ui.screens.gunlukplan.GunlukPlanEkrani
+import com.okulevrak.app.ui.screens.gunlukplan.KagitEkrani
+import com.okulevrak.app.gunlukplan.CalismaKagitlari
 import com.okulevrak.app.ui.screens.kulup.KulupBelgeEkrani
 import com.okulevrak.app.ui.screens.kulup.KulupDetayEkrani
 import com.okulevrak.app.ui.screens.kulup.KulupListesiEkrani
@@ -135,6 +137,17 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                     GunlukPlanEkrani(
                         tarih = LocalDate.parse(e.arguments!!.getString("tarih")),
                         dersNo = e.arguments!!.getInt("no"),
+                        onGeri = { nav.popBackStack() },
+                        onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}") },
+                    )
+                }
+                composable(
+                    "gunlukplan/kagit/{ders}/{tur}",
+                    arguments = listOf(navArgument("ders") { type = NavType.StringType }, navArgument("tur") { type = NavType.StringType }),
+                ) { e ->
+                    KagitEkrani(
+                        dersId = e.arguments!!.getString("ders")!!,
+                        tur = CalismaKagitlari.Tur.valueOf(e.arguments!!.getString("tur")!!),
                         onGeri = { nav.popBackStack() },
                     )
                 }
