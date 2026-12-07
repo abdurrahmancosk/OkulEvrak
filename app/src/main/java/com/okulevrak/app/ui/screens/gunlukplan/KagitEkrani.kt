@@ -28,6 +28,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -47,7 +48,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.okulevrak.app.belge.BelgeKaydedici
 import com.okulevrak.app.belge.Tutanaklar
+import com.okulevrak.app.belge.BelgeLogolari
 import com.okulevrak.app.gunlukplan.CalismaKagitlari
+import com.okulevrak.app.gunlukplan.KagitBasligi
+import com.okulevrak.app.ui.LocalDepo
 import com.okulevrak.app.ui.BosDurum
 import com.okulevrak.app.ui.EkranIskeleti
 import kotlinx.coroutines.Dispatchers
@@ -63,8 +67,14 @@ fun KagitEkrani(dersId: String, tur: CalismaKagitlari.Tur, onGeri: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var yakin by rememberSaveable { mutableStateOf(false) }
     val ad = CalismaKagitlari.gorunenAd(dersId, tur)
-    val dosya by produceState<File?>(null, dersId, tur) {
-        value = withContext(Dispatchers.IO) { runCatching { CalismaKagitlari.dosya(baglam, dersId, tur) }.getOrNull() }
+    val depo = LocalDepo.current
+    val logoSurum by BelgeLogolari.surum.collectAsState()
+    val dosya by produceState<File?>(null, dersId, tur, logoSurum) {
+        value = withContext(Dispatchers.IO) {
+            // Başlık (okul adı, logolar, öğretmen) telefondaki Profil'den; okunamazsa başlıksız kâğıt
+            val baslik = runCatching { KagitBasligi.bilgi(baglam, depo) }.getOrNull()
+            runCatching { CalismaKagitlari.dosya(baglam, dersId, tur, baslik) }.getOrNull()
+        }
     }
     fun yaz(f: File) = { out: java.io.OutputStream -> f.inputStream().use { it.copyTo(out) }; Unit }
     EkranIskeleti(

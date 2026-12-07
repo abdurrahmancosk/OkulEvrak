@@ -256,13 +256,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Tanımlar: Artan: x₁ < x₂ iken f(x₁) < f(x₂). Bire bir: farklı x'lerin görüntüleri farklıdır (yatay doğru testi: her yatay doğru grafiği en çok bir noktada keser). Maksimum–minimum: f(x) = x ℝ'de tanımlıysa maks/min yoktur. Çözümlü örnek: f(x) = x, [−2, 3] aralığında: min (−2, −2), maks (3, 3). [−2, 3) aralığında: min var (−2), maks yok; çünkü 3'e istediğimiz kadar yaklaşırız ama ulaşamayız."
+              "yapilacaklar": "Tanımlar: Artan: x₁ < x₂ iken f(x₁) < f(x₂). Bire bir: farklı x'lerin görüntüleri farklıdır (yatay doğru testi: her yatay doğru grafiği en çok bir noktada keser). Maksimum–minimum: f(x) = x ℝ'de tanımlıysa maksimum/minimum yoktur. Çözümlü örnek: f(x) = x, [−2, 3] aralığında: minimum (−2, −2), maksimum (3, 3). [−2, 3) aralığında: minimum var (−2), maksimum yok; çünkü 3'e istediğimiz kadar yaklaşırız ama ulaşamayız."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: Kitaptaki tabloyu doldurun (artan mı, bire bir mi, maks/min). Tek başına: f(x) = x fonksiyonu için (a) (−1, 4], (b) (0, ∞), (c) [−5, −1] aralıklarında maks ve min değerlerini (varsa) yazın, yoksa nedenini açıklayın. Cevap: (a) min yok, maks 4; (b) ikisi de yok; (c) min −5, maks −1."
+              "yapilacaklar": "Birlikte: Kitaptaki tabloyu doldurun (artan mı, bire bir mi, maksimum/minimum). Tek başına: f(x) = x fonksiyonu için (a) (−1, 4], (b) (0, ∞), (c) [−5, −1] aralıklarında maksimum ve minimum değerlerini (varsa) yazın, yoksa nedenini açıklayın. Cevap: (a) minimum yok, maksimum 4; (b) ikisi de yok; (c) minimum −5, maksimum −1."
             },
             {
               "baslangic": 35,
@@ -275,7 +275,7 @@
             "soru": "'f(x) = x fonksiyonu (2, 6) aralığında 6 maksimum değerini alır.' Doğru mu? Gerekçelendirin.",
             "cevap": "Yanlış. 6 aralığa dâhil değil; f(x) değerleri 6'ya yaklaşır ama 6 olmaz. Maksimum yoktur."
           },
-          "odev": "Açık ve kapalı aralıklarda maks/min için kendi örneğinizi yazıp çözün.",
+          "odev": "Açık ve kapalı aralıklarda maksimum/minimum için kendi örneğinizi yazıp çözün.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -897,13 +897,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Kural: Artan fonksiyonda min sol uçta, maks sağ uçta; azalanda tersi. Uç nokta aralığa dâhil değilse o uçta değer alınmaz. Çözümlü örnek: f(x) = −2x + 3, x ∈ [−1, 4): azalan; maks f(−1) = 5, min yok (f(4) = −5 alınmaz). Görüntü kümesi: (−5, 5]. Kargo: [1, 20]'de min 55 TL, maks 340 TL."
+              "yapilacaklar": "Kural: Artan fonksiyonda minimum sol uçta, maksimum sağ uçta; azalanda tersi. Uç nokta aralığa dâhil değilse o uçta değer alınmaz. Çözümlü örnek: f(x) = −2x + 3, x ∈ [−1, 4): azalan; maksimum f(−1) = 5, minimum yok (f(4) = −5 alınmaz). Görüntü kümesi: (−5, 5]. Kargo: [1, 20]'de minimum 55 TL, maksimum 340 TL."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: f(x) = 3x − 1, (0, 2] için maks/min/görüntü kümesi (maks 5, min yok, (−1, 5]). Tek başına: (a) g(x) = −x + 6, [2, 7] (b) h(x) = 4, (−3, 3) (c) Bir otoparkta ücret 1–8 saat için Ü(t) = 20t + 30: en çok kaç TL? Cevaplar: (a) maks 4, min −1 (b) maks = min = 4 (c) 190 TL."
+              "yapilacaklar": "Birlikte: f(x) = 3x − 1, (0, 2] için maksimum/minimum/görüntü kümesi (maksimum 5, minimum yok, (−1, 5]). Tek başına: (a) g(x) = −x + 6, [2, 7] (b) h(x) = 4, (−3, 3) (c) Bir otoparkta ücret 1–8 saat için Ü(t) = 20t + 30: en çok kaç TL? Cevaplar: (a) maksimum 4, minimum −1 (b) maksimum = minimum = 4 (c) 190 TL."
             },
             {
               "baslangic": 35,
@@ -914,7 +914,7 @@
           ],
           "cikis_karti": {
             "soru": "f(x) = −4x + 2 fonksiyonu [−2, 3) aralığında tanımlı. Görüntü kümesini yazın ve minimum olup olmadığını açıklayın.",
-            "cevap": "Azalan; f(−2) = 10 (maks), f(3) = −10 alınmaz. Görüntü kümesi (−10, 10]; minimum yoktur."
+            "cevap": "Azalan; f(−2) = 10 (maksimum), f(3) = −10 alınmaz. Görüntü kümesi (−10, 10]; minimum yoktur."
           },
           "odev": "Kitaptaki ilgili alıştırmalar (öğretmenin seçtiği 3 soru).",
           "farklilastirma": {
@@ -1009,7 +1009,7 @@
               "baslangic": 5,
               "bitis": 27,
               "asama": "Çalışma kâğıdı (bireysel)",
-              "yapilacaklar": "Sorular: (1) f(x) = x grafiğinden g(x) = −2(x − 1) + 4'ü elde etme adımlarını yazın; eğim, y-kesişim ve sıfırı bulun. [−2x + 6; −2; (0, 6); 3] (2) h(x) = 3x − 9 için işaret tablosu; h(x) < 0 aralığı. [x < 3] (3) '∀a > 0, ∀b ∈ ℝ için h(x) = ax + b bire birdir.' önermesini ispatlayın. (4) Bir su deposunda 400 L su var; dakikada 25 L boşalıyor. Fonksiyon, tanım kümesi, görüntü kümesi ve maks–min. [S(t) = 400 − 25t, [0, 16], [0, 400]; maks 400, min 0]"
+              "yapilacaklar": "Sorular: (1) f(x) = x grafiğinden g(x) = −2(x − 1) + 4'ü elde etme adımlarını yazın; eğim, y-kesişim ve sıfırı bulun. [−2x + 6; −2; (0, 6); 3] (2) h(x) = 3x − 9 için işaret tablosu; h(x) < 0 aralığı. [x < 3] (3) '∀a > 0, ∀b ∈ ℝ için h(x) = ax + b bire birdir.' önermesini ispatlayın. (4) Bir su deposunda 400 L su var; dakikada 25 L boşalıyor. Fonksiyon, tanım kümesi, görüntü kümesi ve maksimum–minimum. [S(t) = 400 − 25t, [0, 16], [0, 400]; maksimum 400, minimum 0]"
             },
             {
               "baslangic": 27,
@@ -1065,13 +1065,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Tablo: x = −3…3 için x ve |x| yan yana. Grafik: |x| 'V' şeklinde; x ≥ 0 iken f(x) = x ile çakışık, x < 0 iken f(x)'in x eksenine göre yansıması. Parçalı gösterim: |x| = x (x ≥ 0), −x (x < 0). Karşılaştırma tablosu (analojik akıl yürütme): tanım kümesi ikisinde de ℝ; görüntü kümesi ℝ ↔ [0, ∞); sıfır 0 ↔ 0; f artan ↔ |x| (−∞, 0]'da azalan, [0, ∞)'da artan; f bire bir ↔ |x| bire bir değil (|−2| = |2|); f'nin min'i yok ↔ |x|'in min'i 0."
+              "yapilacaklar": "Tablo: x = −3…3 için x ve |x| yan yana. Grafik: |x| 'V' şeklinde; x ≥ 0 iken f(x) = x ile çakışık, x < 0 iken f(x)'in x eksenine göre yansıması. Parçalı gösterim: |x| = x (x ≥ 0), −x (x < 0). Karşılaştırma tablosu (analojik akıl yürütme): tanım kümesi ikisinde de ℝ; görüntü kümesi ℝ ↔ [0, ∞); sıfır 0 ↔ 0; f artan ↔ |x| (−∞, 0]'da azalan, [0, ∞)'da artan; f bire bir ↔ |x| bire bir değil (|−2| = |2|); f'nin minimum'i yok ↔ |x|'in minimum'i 0."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 6. Uygulama soruları. Tek başına: n(x) = −|x| için tablo, grafik ve aynı karşılaştırma tablosu (görüntü kümesi (−∞, 0], maks 0, bire bir değil)."
+              "yapilacaklar": "Birlikte: 6. Uygulama soruları. Tek başına: n(x) = −|x| için tablo, grafik ve aynı karşılaştırma tablosu (görüntü kümesi (−∞, 0], maksimum 0, bire bir değil)."
             },
             {
               "baslangic": 35,
@@ -1161,7 +1161,7 @@
           "ogrenme_ciktisi": "MAT.9.2.2",
           "surec_bilesenleri": "b",
           "ders_kitabi": "s. 125–127 (8. Uygulama, 5. Örnek)",
-          "hedef": "±|ax + b| fonksiyonlarının tanım kümesi, görüntü kümesi, sıfırı, artan–azalan olduğu aralıklar ve maks–min değerlerini belirler.",
+          "hedef": "±|ax + b| fonksiyonlarının tanım kümesi, görüntü kümesi, sıfırı, artan–azalan olduğu aralıklar ve maksimum–minimum değerlerini belirler.",
           "materyal": [
             "Nitel özellik tablosu"
           ],
@@ -1182,13 +1182,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Genelleme: |ax + b| için tanım kümesi ℝ, görüntü kümesi [0, ∞), sıfırı x = −b/a (tek), minimum değeri 0 (köşede), x < −b/a'da azalan, x > −b/a'da artan; bire bir değil. −|ax + b| için her şey ters: görüntü (−∞, 0], maksimum 0. Çözümlü örnek: t(x) = −|x − 5|: sıfır 5; maks 0; (−∞, 5]'te artan, [5, ∞)'da azalan. Sapma örneği: S(x) = |x − 18|."
+              "yapilacaklar": "Genelleme: |ax + b| için tanım kümesi ℝ, görüntü kümesi [0, ∞), sıfırı x = −b/a (tek), minimum değeri 0 (köşede), x < −b/a'da azalan, x > −b/a'da artan; bire bir değil. −|ax + b| için her şey ters: görüntü (−∞, 0], maksimum 0. Çözümlü örnek: t(x) = −|x − 5|: sıfır 5; maksimum 0; (−∞, 5]'te artan, [5, ∞)'da azalan. Sapma örneği: S(x) = |x − 18|."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 8. Uygulama tablosu. Tek başına: t(x) = −|2x + 8| için tablo (tanım ℝ, görüntü (−∞, 0], sıfır −4, maks 0, (−∞, −4]'te artan, [−4, ∞)'da azalan)."
+              "yapilacaklar": "Birlikte: 8. Uygulama tablosu. Tek başına: t(x) = −|2x + 8| için tablo (tanım ℝ, görüntü (−∞, 0], sıfır −4, maksimum 0, (−∞, −4]'te artan, [−4, ∞)'da azalan)."
             },
             {
               "baslangic": 35,
@@ -1241,7 +1241,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "m(x) = |ax + b| + c: köşe (−b/a, c); görüntü [c, ∞); min c. Sıfır sayısı: c > 0 → yok; c = 0 → 1; c < 0 → 2. Çözümlü örnek: m(x) = |2x − 4| − 2. Köşe (2, −2); görüntü [−2, ∞). Sıfırlar: |2x − 4| = 2 → 2x − 4 = 2 veya −2 → x = 3, x = 1. Grafikte iki kesişimi gösterin. İkinci örnek: m(x) = −|x + 1| + 3: köşe (−1, 3), maks 3, sıfırlar: |x + 1| = 3 → x = 2, x = −4."
+              "yapilacaklar": "m(x) = |ax + b| + c: köşe (−b/a, c); görüntü [c, ∞); minimum c. Sıfır sayısı: c > 0 → yok; c = 0 → 1; c < 0 → 2. Çözümlü örnek: m(x) = |2x − 4| − 2. Köşe (2, −2); görüntü [−2, ∞). Sıfırlar: |2x − 4| = 2 → 2x − 4 = 2 veya −2 → x = 3, x = 1. Grafikte iki kesişimi gösterin. İkinci örnek: m(x) = −|x + 1| + 3: köşe (−1, 3), maksimum 3, sıfırlar: |x + 1| = 3 → x = 2, x = −4."
             },
             {
               "baslangic": 22,
@@ -1357,7 +1357,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Model yorumlama: U(x) = |x − 40|: min 0 (araç okulda), x < 40'ta azalan (okula yaklaşıyor), x > 40'ta artan. 'Okula 15 km'den yakın konumlar?' sorusu |x − 40| < 15 → 25 < x < 55 (2.3'e köprü). 6. Örnek'i (mama toplama) birlikte çözün ve parçalı/mutlak değer gösterim ilişkisini gösterin."
+              "yapilacaklar": "Model yorumlama: U(x) = |x − 40|: minimum 0 (araç okulda), x < 40'ta azalan (okula yaklaşıyor), x > 40'ta artan. 'Okula 15 km'den yakın konumlar?' sorusu |x − 40| < 15 → 25 < x < 55 (2.3'e köprü). 6. Örnek'i (mama toplama) birlikte çözün ve parçalı/mutlak değer gösterim ilişkisini gösterin."
             },
             {
               "baslangic": 22,
@@ -2155,7 +2155,7 @@
               "baslangic": 3,
               "bitis": 38,
               "asama": "Değerlendirme (bireysel)",
-              "yapilacaklar": "(1) f(x) = x'ten g(x) = 3(x + 1) − 6'yı elde etme adımları; eğim, sıfır, işaret tablosu. [3x − 3; 3; 1; x < 1 '−'] (2) Bir su deposu: S(t) = 500 − 20t, [0, 25]. Görüntü kümesi, maks–min, depo kaçıncı dakikada 200 L'nin altına düşer? [[0, 500]; 500, 0; t > 15] (3) m(x) = |x − 2| − 3: köşe, görüntü kümesi, sıfırlar, parçalı gösterim, grafik. [(2, −3); [−3, ∞); −1 ve 5; x ≥ 2: x − 5; x < 2: −x − 1] (4) Bir fabrikada parçalar 50 ± 0,2 mm olmalı. Mutlak değerli eşitsizlik ve aralık. [|x − 50| ≤ 0,2; [49,8; 50,2]] (5) A firması 400 TL + 25 TL/saat, B firması 55 TL/saat. Kaç saatten fazla çalışmada A ekonomik? Grafik ve cebirle çözüp kontrol edin. [400 + 25x < 55x → x > 13,3̅; 14 saat ve üzeri]"
+              "yapilacaklar": "(1) f(x) = x'ten g(x) = 3(x + 1) − 6'yı elde etme adımları; eğim, sıfır, işaret tablosu. [3x − 3; 3; 1; x < 1 '−'] (2) Bir su deposu: S(t) = 500 − 20t, [0, 25]. Görüntü kümesi, maksimum–minimum, depo kaçıncı dakikada 200 L'nin altına düşer? [[0, 500]; 500, 0; t > 15] (3) m(x) = |x − 2| − 3: köşe, görüntü kümesi, sıfırlar, parçalı gösterim, grafik. [(2, −3); [−3, ∞); −1 ve 5; x ≥ 2: x − 5; x < 2: −x − 1] (4) Bir fabrikada parçalar 50 ± 0,2 mm olmalı. Mutlak değerli eşitsizlik ve aralık. [|x − 50| ≤ 0,2; [49,8; 50,2]] (5) A firması 400 TL + 25 TL/saat, B firması 55 TL/saat. Kaç saatten fazla çalışmada A ekonomik? Grafik ve cebirle çözüp kontrol edin. [400 + 25x < 55x → x > 13,3̅; 14 saat ve üzeri]"
             },
             {
               "baslangic": 38,
@@ -2193,7 +2193,7 @@
               "baslangic": 0,
               "bitis": 10,
               "asama": "Genel geri bildirim",
-              "yapilacaklar": "Kâğıtları dağıtın. En sık üç hatayı tahtada anonim örneklerle gösterin (ör. f(x + 1)'i sağa öteleme sanmak; |f(x)| = g(x)'te kontrol yapmamak; maks–min'de açık uç)."
+              "yapilacaklar": "Kâğıtları dağıtın. En sık üç hatayı tahtada anonim örneklerle gösterin (ör. f(x + 1)'i sağa öteleme sanmak; |f(x)| = g(x)'te kontrol yapmamak; maksimum–minimum'de açık uç)."
             },
             {
               "baslangic": 10,
@@ -2459,7 +2459,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 3. Örnek (uçurtma tasarımı). Tek başına: 2. Sıra Sizde (paralel yollar) ve şu soru: İkizkenar ABC'de AB = AC, tepe açısı A = 40°; B'deki dış açı kaç derece? (B = C = 70°; B'deki dış açı = A + C = 110°)"
+              "yapilacaklar": "Birlikte: 3. Örnek (uçurtma tasarımı). Tek başına: 2. Sıra Sizde (paralel yollar) ve şu soru: İkizkenar ABC'de |AB| = |AC|, tepe açısı A = 40°; B'deki dış açı kaç derece? (B = C = 70°; B'deki dış açı = A + C = 110°)"
             },
             {
               "baslangic": 35,
@@ -2569,7 +2569,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Problem çözme ipuçları (tahtaya): (1) Şekle bilinen tüm açıları yaz. (2) İkizkenar üçgen gör → taban açıları eşit. (3) Dış açı gör → komşu olmayan iki iç açı. (4) Bilinmeyene x de, denklem kur. 5. Örnek'i (AB = AC, BD = BC, A = 50°) birlikte adım adım çözün: B = C = 65°; BDC ikizkenar → BDC = BCD = 65° → DBC = 50° → ABD = 15°."
+              "yapilacaklar": "Problem çözme ipuçları (tahtaya): (1) Şekle bilinen tüm açıları yaz. (2) İkizkenar üçgen gör → taban açıları eşit. (3) Dış açı gör → komşu olmayan iki iç açı. (4) Bilinmeyene x de, denklem kur. 5. Örnek'i (|AB| = |AC|, |BD| = |BC|, A = 50°) birlikte adım adım çözün: B = C = 65°; BDC ikizkenar → BDC = BCD = 65° → DBC = 50° → ABD = 15°."
             },
             {
               "baslangic": 22,
@@ -2628,13 +2628,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Önerme: 'Bir üçgende en uzun kenarın karşısındaki açı en büyük, en kısa kenarın karşısındaki açı en küçüktür' (ve tersi). İkizkenar üçgen özelliği ile bağlantı: eşit kenarların karşısında eşit açılar. Çözümlü örnek (8. Örnek): AB = 5, AC = 8, BC = 4√2 ≈ 5,66 → kenar sıralaması AC > BC > AB → açı sıralaması B > A > C (her açı karşı kenarına göre). Dikkat: 'Kenar AC, karşısındaki açı B.'"
+              "yapilacaklar": "Önerme: 'Bir üçgende en uzun kenarın karşısındaki açı en büyük, en kısa kenarın karşısındaki açı en küçüktür' (ve tersi). İkizkenar üçgen özelliği ile bağlantı: eşit kenarların karşısında eşit açılar. Çözümlü örnek (8. Örnek): |AB| = 5, |AC| = 8, |BC| = 4√2 ≈ 5,66 → kenar sıralaması |AC| > |BC| > |AB| → açı sıralaması B > A > C (her açı karşı kenarına göre). Dikkat: 'Kenar AC, karşısındaki açı B.'"
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 4. Uygulama. Tek başına: (1) Açıları 40°, 60°, 80° olan PQR'de (P = 40°, Q = 60°, R = 80°) kenarları sıralayın. (PQ > PR > QR; R'nin karşısı PQ en uzun) (2) 9. Örnek'i inceleyin."
+              "yapilacaklar": "Birlikte: 4. Uygulama. Tek başına: (1) Açıları 40°, 60°, 80° olan PQR'de (P = 40°, Q = 60°, R = 80°) kenarları sıralayın. (|PQ| > |PR| > |QR|; R'nin karşısı PQ en uzun) (2) 9. Örnek'i inceleyin."
             },
             {
               "baslangic": 35,
@@ -2686,7 +2686,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Önemli sonuçlar: (1) Dik üçgende en uzun kenar hipotenüstür (90° en büyük açı). (2) Geniş açılı üçgende en uzun kenar geniş açının karşısındadır. (3) Bir üçgende iki açı karşılaştırılırken karşı kenarlara bakılır. Çözümlü örnek: Bir üçgende AB = 7, BC = 7, AC = 9 → A = C (eşit kenarlar karşısı), B en büyük. B 60°'den büyük mü? (Evet: B en büyük açı, üç açının ortalaması 60° olduğundan B > 60°.)"
+              "yapilacaklar": "Önemli sonuçlar: (1) Dik üçgende en uzun kenar hipotenüstür (90° en büyük açı). (2) Geniş açılı üçgende en uzun kenar geniş açının karşısındadır. (3) Bir üçgende iki açı karşılaştırılırken karşı kenarlara bakılır. Çözümlü örnek: Bir üçgende |AB| = 7, |BC| = 7, |AC| = 9 → A = C (eşit kenarlar karşısı), B en büyük. B 60°'den büyük mü? (Evet: B en büyük açı, üç açının ortalaması 60° olduğundan B > 60°.)"
             },
             {
               "baslangic": 22,
@@ -2803,7 +2803,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Çok üçgenli şekiller: Ortak kenar her iki üçgende de üçgen eşitsizliğini sağlamalı; iki aralığın kesişimi alınır. Çözümlü örnek (11. Örnek tipi): ABC'de AB = 6, BC = 8 → 2 < AC < 14. ACD'de AD = 8, CD = 13 → 5 < AC < 21. Kesişim: 5 < AC < 14."
+              "yapilacaklar": "Çok üçgenli şekiller: Ortak kenar her iki üçgende de üçgen eşitsizliğini sağlamalı; iki aralığın kesişimi alınır. Çözümlü örnek (11. Örnek tipi): ABC'de |AB| = 6, |BC| = 8 → 2 < |AC| < 14. ACD'de |AD| = 8, |CD| = 13 → 5 < |AC| < 21. Kesişim: 5 < |AC| < 14."
             },
             {
               "baslangic": 22,
@@ -2819,8 +2819,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir dörtgende köşegen AC çiziliyor: AB = 4, BC = 9, CD = 5, DA = 7. AC'nin alabileceği tam sayı değerlerini bulun.",
-            "cevap": "ABC: 5 < AC < 13; ACD: 2 < AC < 12. Kesişim 5 < AC < 12 → 6, 7, 8, 9, 10, 11."
+            "soru": "Bir dörtgende köşegen AC çiziliyor: |AB| = 4, |BC| = 9, |CD| = 5, |DA| = 7. AC'nin alabileceği tam sayı değerlerini bulun.",
+            "cevap": "ABC: 5 < |AC| < 13; ACD: 2 < |AC| < 12. Kesişim 5 < |AC| < 12 → 6, 7, 8, 9, 10, 11."
           },
           "odev": "Kitaptaki tema alıştırmalarından üçgen eşitsizliği soruları.",
           "farklilastirma": {
@@ -2862,7 +2862,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "6. Uygulama'yı akıllı tahtada yapın: önermeyi yazılımla sürükleyerek doğrulama. Sonra 9. Sıra Sizde önermesi: 'Bir üçgenin içinde alınan bir noktanın köşelere uzaklıkları toplamı, çevreden küçük, yarı çevreden büyüktür.' Yazılımda noktayı sürükleyip toplamı izleyin. Ardından gerekçe: P iç nokta; PAB, PBC, PCA üçgenlerinde üçgen eşitsizliği → PA + PB > AB vb. Toplayınca 2(PA + PB + PC) > Çevre → PA + PB + PC > Çevre/2. (Üst sınırın, yani toplamın çevreden küçük olduğunun ispatı daha uzundur; zenginleştirme grubuna bırakın.)"
+              "yapilacaklar": "6. Uygulama'yı akıllı tahtada yapın: önermeyi yazılımla sürükleyerek doğrulama. Sonra 9. Sıra Sizde önermesi: 'Bir üçgenin içinde alınan bir noktanın köşelere uzaklıkları toplamı, çevreden küçük, yarı çevreden büyüktür.' Yazılımda noktayı sürükleyip toplamı izleyin. Ardından gerekçe: P iç nokta; PAB, PBC, PCA üçgenlerinde üçgen eşitsizliği → |PA| + |PB| > |AB| vb. Toplayınca 2(|PA| + |PB| + |PC|) > Çevre → |PA| + |PB| + |PC| > Çevre/2. (Üst sınırın, yani toplamın çevreden küçük olduğunun ispatı daha uzundur; zenginleştirme grubuna bırakın.)"
             },
             {
               "baslangic": 22,
@@ -2914,7 +2914,7 @@
               "baslangic": 3,
               "bitis": 33,
               "asama": "Değerlendirme (bireysel)",
-              "yapilacaklar": "(1) Üçgenin iç açılar toplamının 180° olduğunu ispatlayın; her adımın gerekçesini yazın. (2) ABC'de A = 2x + 10, B = 3x − 5, C'deki dış açı 115° ise x ve üçgenin açıları? [5x + 5 = 115 → x = 22; A = 54°, B = 61°, C = 65°] (3) Açıları 30°, 70°, 80° olan üçgende kenarları büyükten küçüğe sıralayıp gerekçelendirin. [80° karşısı > 70° karşısı > 30° karşısı] (4) Bir köyden (A) kasabaya (B) 12 km, kasabadan şehre (C) 20 km. Üç yer doğrusal değil. A–C arası tam sayı km olarak en az, en çok kaçtır? Gerekçe. [8 < AC < 32 → 9 ve 31]"
+              "yapilacaklar": "(1) Üçgenin iç açılar toplamının 180° olduğunu ispatlayın; her adımın gerekçesini yazın. (2) ABC'de A = 2x + 10, B = 3x − 5, C'deki dış açı 115° ise x ve üçgenin açıları? [5x + 5 = 115 → x = 22; A = 54°, B = 61°, C = 65°] (3) Açıları 30°, 70°, 80° olan üçgende kenarları büyükten küçüğe sıralayıp gerekçelendirin. [80° karşısı > 70° karşısı > 30° karşısı] (4) Bir köyden (A) kasabaya (B) 12 km, kasabadan şehre (C) 20 km. Üç yer doğrusal değil. A–C arası tam sayı km olarak en az, en çok kaçtır? Gerekçe. [8 < |AC| < 32 → 9 ve 31]"
             },
             {
               "baslangic": 33,
@@ -3078,7 +3078,7 @@
           ],
           "cikis_karti": {
             "soru": "A noktası d doğrusuna 3 birim uzaklıkta. A ile yansıması A' arasındaki uzaklık kaç birimdir? Neden?",
-            "cevap": "6 birim. d doğrusu AA' doğru parçasının orta dikmesidir; her iki tarafta 3 birim."
+            "cevap": "6 birim. d doğrusu [AA'] doğru parçasının orta dikmesidir; her iki tarafta 3 birim."
           },
           "odev": "Kitap s. 17 kalan sorular.",
           "farklilastirma": {
@@ -3108,7 +3108,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Yansıma doğrusunun AA' doğru parçasının orta dikmesi olduğunu sözlü sorun."
+              "yapilacaklar": "Yansıma doğrusunun [AA'] doğru parçasının orta dikmesi olduğunu sözlü sorun."
             },
             {
               "baslangic": 5,
@@ -3237,7 +3237,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "3. Uygulama: d₁ ∥ d₂, aralarındaki uzaklık 3 birim. Üçgeni önce d₁'e sonra d₂'ye göre yansıtın. Sonuç: İlk şekil, doğrulara dik yönde 2 × 3 = 6 birim ötelenmiş olur. Önerme: 'Paralel iki doğruya göre ardışık iki yansıma, doğrulara dik yönde doğrular arası uzaklığın iki katı kadar bir ötelemedir.' Sıra önemli mi? (Evet: önce d₂ sonra d₁ olursa öteleme ters yönde.)"
+              "yapilacaklar": "3. Uygulama: d₁ // d₂, aralarındaki uzaklık 3 birim. Üçgeni önce d₁'e sonra d₂'ye göre yansıtın. Sonuç: İlk şekil, doğrulara dik yönde 2 × 3 = 6 birim ötelenmiş olur. Önerme: 'Paralel iki doğruya göre ardışık iki yansıma, doğrulara dik yönde doğrular arası uzaklığın iki katı kadar bir ötelemedir.' Sıra önemli mi? (Evet: önce d₂ sonra d₁ olursa öteleme ters yönde.)"
             },
             {
               "baslangic": 22,
@@ -3296,13 +3296,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Tanım: O merkezli α açılı dönmede her P noktası OP = OP' ve m(POP') = α olacak şekilde döner (pozitif yön saatin tersi). Özellikler: eşlik korunur, yönelim korunur, merkez sabit kalır. Orijin etrafında: 90° (saat tersi) (x, y) → (−y, x); 180° (x, y) → (−x, −y); 270° (x, y) → (y, −x). Çözümlü örnek: A(4, 1) → 90°: (−1, 4); 180°: (−4, −1). Yazılımda 5. Uygulama'yı gösterin."
+              "yapilacaklar": "Tanım: O merkezli α açılı dönmede her P noktası |OP| = |OP'| ve m(POP') = α olacak şekilde döner (pozitif yön saatin tersi). Özellikler: eşlik korunur, yönelim korunur, merkez sabit kalır. Orijin etrafında: 90° (saat tersi) (x, y) → (−y, x); 180° (x, y) → (−x, −y); 270° (x, y) → (y, −x). Çözümlü örnek: A(4, 1) → 90°: (−1, 4); 180°: (−4, −1). Yazılımda 5. Uygulama'yı gösterin."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Tek başına: Köşeleri A(1, 0), B(3, 0), C(3, 2) olan üçgeni orijin etrafında (a) 90° (b) 180° döndürün. Cevap: (a) (0, 1), (0, 3), (−2, 3) (b) (−1, 0), (−3, 0), (−3, −2). Kontrol: OC = OC' (√13) ölçerek."
+              "yapilacaklar": "Tek başına: Köşeleri A(1, 0), B(3, 0), C(3, 2) olan üçgeni orijin etrafında (a) 90° (b) 180° döndürün. Cevap: (a) (0, 1), (0, 3), (−2, 3) (b) (−1, 0), (−3, 0), (−3, −2). Kontrol: |OC| = |OC'| (√13) ölçerek."
             },
             {
               "baslangic": 35,
@@ -3467,7 +3467,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Gruplara farklı bilgi kartları verin; her grup çizip sonuçları tahtaya yazsın: (A) 3 kenar 5, 6, 7 → tek üçgen. (B) 2 kenar 5, 7 ve aradaki açı 40° → tek üçgen. (C) 2 açı 50°, 60° ve aradaki kenar 6 → tek üçgen. (D) 3 açı 50°, 60°, 70° → sonsuz üçgen (farklı büyüklükler). (E) 2 kenar 5, 7 ve 5'in karşısındaki açı 40° → iki farklı üçgen olabilir. Varsayımlar: KKK, KAK, AKA eşliği garanti eder; AAA ve KKA etmez."
+              "yapilacaklar": "Gruplara farklı bilgi kartları verin; her grup çizip sonuçları tahtaya yazsın: (A) 3 kenar 5, 6, 7 → tek üçgen. (B) 2 kenar 5, 7 ve aradaki açı 40° → tek üçgen. (C) 2 açı 50°, 60° ve aradaki kenar 6 → tek üçgen. (D) 3 açı 50°, 60°, 70° → sonsuz üçgen (farklı büyüklükler). (E) 2 kenar 5, 7 ve 5'in karşısındaki açı 40° → iki farklı üçgen olabilir. Varsayımlar: K.K.K., K.A.K., A.K.A. eşliği garanti eder; AAA ve K.K.A. etmez."
             },
             {
               "baslangic": 22,
@@ -3486,7 +3486,7 @@
             "soru": "Üç açısı 30°, 60°, 90° olan iki üçgen her zaman eş midir? Bir örnekle gerekçelendirin.",
             "cevap": "Hayır. Kenarları 1, √3, 2 ve 2, 2√3, 4 olan iki üçgenin açıları aynı ama boyutları farklıdır; benzerdirler, eş değildirler."
           },
-          "odev": "KKA durumunda neden iki farklı üçgen çıkabildiğini çizimle gösterin.",
+          "odev": "K.K.A. durumunda neden iki farklı üçgen çıkabildiğini çizimle gösterin.",
           "farklilastirma": {
             "destekleme": "Geometri tahtasında lastikle üçgen kurdurun.",
             "zenginlestirme": ""
@@ -3499,7 +3499,7 @@
           "tema_no": 4,
           "sira": 10,
           "yillik_ders_no": 98,
-          "baslik": "Eşlik koşulları: KKK, KAK, AKA",
+          "baslik": "Eşlik koşulları: K.K.K., K.A.K., A.K.A.",
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.4.2",
           "surec_bilesenleri": "b, c, ç",
@@ -3525,13 +3525,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Önermeler: KKK: üç kenar karşılıklı eşit ⇒ eş. KAK: iki kenar ve aralarındaki açı ⇒ eş. AKA: iki açı ve aralarındaki kenar ⇒ eş. (AAK de AKA'ya indirgenir: üçüncü açı 180°'den bulunur.) Gösterim: ABC ≅ DEF ise sıra önemlidir: A↔D, B↔E, C↔F; AB = DE, BC = EF, AC = DF. Bağlantı: Eş üçgenler birbirinin dönüşümler altındaki görüntüsüdür (eşlik oranı 1)."
+              "yapilacaklar": "Önermeler: K.K.K.: üç kenar karşılıklı eşit ⇒ eş. K.A.K.: iki kenar ve aralarındaki açı ⇒ eş. A.K.A.: iki açı ve aralarındaki kenar ⇒ eş. (AAK de A.K.A.'ya indirgenir: üçüncü açı 180°'den bulunur.) Gösterim: ABC ≅ DEF ise sıra önemlidir: A↔D, B↔E, C↔F; |AB| = |DE|, |BC| = |EF|, |AC| = |DF|. Bağlantı: Eş üçgenler birbirinin dönüşümler altındaki görüntüsüdür (eşlik oranı 1)."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Tek başına: Beş çift üçgen (kâğıtta, ölçüler verilmiş) – hangileri eş, hangi koşulla? Eşleştirmeyi doğru sırayla yazsınlar. Örnek: ABC'de AB = 5, B = 70°, BC = 8; PQR'de QR = 8, Q = 70°, PQ = 5 → KAK, ABC ≅ PQR."
+              "yapilacaklar": "Tek başına: Beş çift üçgen (kâğıtta, ölçüler verilmiş) – hangileri eş, hangi koşulla? Eşleştirmeyi doğru sırayla yazsınlar. Örnek: ABC'de |AB| = 5, B = 70°, |BC| = 8; PQR'de |QR| = 8, Q = 70°, |PQ| = 5 → K.A.K., ABC ≅ PQR."
             },
             {
               "baslangic": 35,
@@ -3542,7 +3542,7 @@
           ],
           "cikis_karti": {
             "soru": "ABC ≅ KLM ise m(B) hangi açıya, AC hangi kenara eşittir?",
-            "cevap": "m(B) = m(L); AC = KM."
+            "cevap": "m(B) = m(L); |AC| = |KM|."
           },
           "odev": "Kitap s. 38'deki sorular.",
           "farklilastirma": {
@@ -3583,13 +3583,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "İspat (iki sütun): AB = AC (verilen), BD = DC (kenarortay), AD = AD (ortak kenar) ⇒ ABD ≅ ACD (KKK). Sonuç: m(BAD) = m(CAD) → açıortay; m(ADB) = m(ADC) ve toplamı 180° → her biri 90° → yükseklik ∎. Strateji: 'Eşliği göster, sonra karşılık gelen elemanların eşitliğini kullan.'"
+              "yapilacaklar": "İspat (iki sütun): |AB| = |AC| (verilen), |BD| = |DC| (kenarortay), |AD| = |AD| (ortak kenar) ⇒ ABD ≅ ACD (K.K.K.). Sonuç: m(BAD) = m(CAD) → açıortay; m(ADB) = m(ADC) ve toplamı 180° → her biri 90° → yükseklik ∎. Strateji: 'Eşliği göster, sonra karşılık gelen elemanların eşitliğini kullan.'"
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "İkili: 7. Örnek'i (ikizkenar üçgende eş kenarlara ait yükseklikler eşittir) ispat şablonu ile kendileri denesin; sonra kitaptaki çözümle karşılaştırsınlar. (AB = AC, BH ⊥ AC, CK ⊥ AB; BHC ve CKB üçgenlerinde B = C, BC ortak, H = K = 90° → AAK ⇒ eş ⇒ BH = CK.)"
+              "yapilacaklar": "İkili: 7. Örnek'i (ikizkenar üçgende eş kenarlara ait yükseklikler eşittir) ispat şablonu ile kendileri denesin; sonra kitaptaki çözümle karşılaştırsınlar. (|AB| = |AC|, [BH] ⊥ [AC], [CK] ⊥ [AB]; BHC ve CKB üçgenlerinde B = C, BC ortak, H = K = 90° → AAK ⇒ eş ⇒ |BH| = |CK|.)"
             },
             {
               "baslangic": 35,
@@ -3599,7 +3599,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "İkizkenar üçgen ispatında AD kenarının iki üçgende eşit olduğu gerekçesi nedir?",
+            "soru": "İkizkenar üçgen ispatında [AD] kenarının iki üçgende eşit olduğu gerekçesi nedir?",
             "cevap": "AD ortak kenardır; her iki üçgende de aynı doğru parçasıdır."
           },
           "odev": "'Eşkenar üçgenin bütün kenarortayları eşittir' önermesini ispatlamayı deneyin.",
@@ -3641,7 +3641,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Strateji: (1) Eş olabilecek üçgen çiftlerini renkle işaretle. (2) Hangi koşul sağlanıyor? (3) Eşlikten gelen eşitliği kullan. 6. Örnek'i birlikte çözün (örtünün dört köşesinde oluşan dik üçgenler AKA ile eş). 5. Örnek (yansıma ile eşlik) üzerinden dönüşüm–eşlik bağını gösterin: Bir şekil ile yansıması eş olduğundan uzunluklar aktarılır."
+              "yapilacaklar": "Strateji: (1) Eş olabilecek üçgen çiftlerini renkle işaretle. (2) Hangi koşul sağlanıyor? (3) Eşlikten gelen eşitliği kullan. 6. Örnek'i birlikte çözün (örtünün dört köşesinde oluşan dik üçgenler A.K.A. ile eş). 5. Örnek (yansıma ile eşlik) üzerinden dönüşüm–eşlik bağını gösterin: Bir şekil ile yansıması eş olduğundan uzunluklar aktarılır."
             },
             {
               "baslangic": 22,
@@ -3657,8 +3657,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "ABCD dörtgeninde AD ∥ BC ve AD = BC ise ABC ve CDA üçgenleri eş midir? Hangi koşulla?",
-            "cevap": "Evet. AC ortak, AD = BC, m(DAC) = m(BCA) (iç ters açılar) → KAK."
+            "soru": "ABCD dörtgeninde [AD] // [BC] ve |AD| = |BC| ise ABC ve CDA üçgenleri eş midir? Hangi koşulla?",
+            "cevap": "Evet. AC ortak, |AD| = |BC|, m(DAC) = m(BCA) (iç ters açılar) → K.A.K."
           },
           "odev": "Kitaptaki eşlik alıştırmalarından 3 soru.",
           "farklilastirma": {
@@ -3673,7 +3673,7 @@
           "tema_no": 4,
           "sira": 13,
           "yillik_ders_no": 101,
-          "baslik": "Benzerlik koşulları: AA, KKK, KAK",
+          "baslik": "Benzerlik koşulları: A.A., K.K.K., K.A.K.",
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.4.2",
           "surec_bilesenleri": "a, b, c, ç",
@@ -3688,7 +3688,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "AD ∥ BC, AD = BC sorusunun koşulunu sorun (KAK)."
+              "yapilacaklar": "[AD] // [BC], |AD| = |BC| sorusunun koşulunu sorun (K.A.K.)."
             },
             {
               "baslangic": 5,
@@ -3700,13 +3700,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "7. Uygulama adımları. Benzerlik: karşılıklı açılar eşit ve karşılıklı kenarlar orantılı. Benzerlik oranı k = karşılık gelen kenarların oranı. Koşullar: AA (iki açı eşit), KKK (üç kenar orantılı), KAK (iki kenar orantılı ve aralarındaki açı eşit). Eşlik, k = 1 olan benzerliktir. Çözümlü örnek: ABC'de AB = 4, AC = 6, A = 50°; DEF'te DE = 6, DF = 9, D = 50° → 4/6 = 6/9 = 2/3 ve A = D → KAK benzer, k = 2/3."
+              "yapilacaklar": "7. Uygulama adımları. Benzerlik: karşılıklı açılar eşit ve karşılıklı kenarlar orantılı. Benzerlik oranı k = karşılık gelen kenarların oranı. Koşullar: A.A. (iki açı eşit), K.K.K. (üç kenar orantılı), K.A.K. (iki kenar orantılı ve aralarındaki açı eşit). Eşlik, k = 1 olan benzerliktir. Çözümlü örnek: ABC'de |AB| = 4, |AC| = 6, A = 50°; DEF'te |DE| = 6, |DF| = 9, D = 50° → 4/6 = 6/9 = 2/3 ve A = D → K.A.K. benzer, k = 2/3."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Tek başına: (1) Açıları 40°, 75° olan üçgen ile açıları 75°, 65° olan üçgen benzer mi? (Evet; üçüncü açılar 65° ve 40°, AA) (2) Kenarları 3, 5, 6 ve 6, 10, 12 olan üçgenler? (KKK, k = 2) (3) 3, 5, 6 ve 6, 10, 11? (Hayır, oranlar eşit değil)."
+              "yapilacaklar": "Tek başına: (1) Açıları 40°, 75° olan üçgen ile açıları 75°, 65° olan üçgen benzer mi? (Evet; üçüncü açılar 65° ve 40°, A.A.) (2) Kenarları 3, 5, 6 ve 6, 10, 12 olan üçgenler? (K.K.K., k = 2) (3) 3, 5, 6 ve 6, 10, 11? (Hayır, oranlar eşit değil)."
             },
             {
               "baslangic": 35,
@@ -3922,19 +3922,19 @@
               "baslangic": 0,
               "bitis": 10,
               "asama": "Kısa değerlendirme",
-              "yapilacaklar": "(1) KKA eşlik koşulu değildir; karşı örnek çizin. (2) Kenarları 6, 8, 10 olan üçgene benzer, çevresi 36 olan üçgenin kenarları? [9, 12, 15] (3) Benzerlik oranı 3/2 olan üçgenlerden büyüğünün alanı 54 ise küçüğünün alanı? [24]"
+              "yapilacaklar": "(1) K.K.A. eşlik koşulu değildir; karşı örnek çizin. (2) Kenarları 6, 8, 10 olan üçgene benzer, çevresi 36 olan üçgenin kenarları? [9, 12, 15] (3) Benzerlik oranı 3/2 olan üçgenlerden büyüğünün alanı 54 ise küçüğünün alanı? [24]"
             },
             {
               "baslangic": 10,
               "bitis": 18,
               "asama": "Görev tanıtımı",
-              "yapilacaklar": "Kitap s. 50: Cetvel, açıölçer ve pergelle verilen bir üçgene KKK, KAK ve AKA ile eş; AA, KKK ve KAK ile benzer üçgenler oluşturma ve her birinin koşulunu açıklama. Ölçütler: doğru çizim, koşulun doğru ifadesi, ölçüm doğruluğu, düzen, zamanında teslim."
+              "yapilacaklar": "Kitap s. 50: Cetvel, açıölçer ve pergelle verilen bir üçgene K.K.K., K.A.K. ve A.K.A. ile eş; A.A., K.K.K. ve K.A.K. ile benzer üçgenler oluşturma ve her birinin koşulunu açıklama. Ölçütler: doğru çizim, koşulun doğru ifadesi, ölçüm doğruluğu, düzen, zamanında teslim."
             },
             {
               "baslangic": 18,
               "bitis": 35,
               "asama": "Atölye",
-              "yapilacaklar": "Öğrenciler ilk iki çizime başlar (KKK eş, AA benzer). Dolaşarak pergel kullanımını gözlemleyin; zorlananlara akran desteği."
+              "yapilacaklar": "Öğrenciler ilk iki çizime başlar (K.K.K. eş, A.A. benzer). Dolaşarak pergel kullanımını gözlemleyin; zorlananlara akran desteği."
             },
             {
               "baslangic": 35,
@@ -3945,7 +3945,7 @@
           ],
           "cikis_karti": {
             "soru": "Oluşturduğunuz benzer üçgenin hangi benzerlik koşulunu sağladığını ve benzerlik oranını yazın.",
-            "cevap": "Ör.: KKK; kenarlar 4, 5, 6 → 8, 10, 12; k = 2."
+            "cevap": "Ör.: K.K.K.; kenarlar 4, 5, 6 → 8, 10, 12; k = 2."
           },
           "odev": "",
           "farklilastirma": {
@@ -3987,13 +3987,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "8. Uygulama: AB 4, AC 6 eşit parçaya bölünmüş. Karşılıklı noktaları birleştiren doğru parçaları BC'ye paralel. ADE ile ABC'de A ortak, D = B (yöndeş açılar) → AA benzer. Sonuç: AD/AB = AE/AC = DE/BC. Çözümlü örnek: AD = 3, DB = 6, DE ∥ BC, DE = 4 → AB = 9, k = 3/9 = 1/3, BC = 12. Dikkat: DE/BC = AD/AB'dir, AD/DB değil!"
+              "yapilacaklar": "8. Uygulama: AB 4, AC 6 eşit parçaya bölünmüş. Karşılıklı noktaları birleştiren doğru parçaları BC'ye paralel. ADE ile ABC'de A ortak, D = B (yöndeş açılar) → A.A. benzer. Sonuç: |AD|/|AB| = |AE|/|AC| = |DE|/|BC|. Çözümlü örnek: |AD| = 3, |DB| = 6, [DE] // [BC], |DE| = 4 → |AB| = 9, k = 3/9 = 1/3, |BC| = 12. Dikkat: |DE|/|BC| = |AD|/|AB|'dir, |AD|/|DB| değil!"
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Tek başına: 11. Sıra Sizde ve 14. Örnek (direk ve teller). Ek: AD = 2, DB = 3, AE = 4 ise EC? (AD/AB = AE/AC → 2/5 = 4/AC → AC = 10, EC = 6)"
+              "yapilacaklar": "Tek başına: 11. Sıra Sizde ve 14. Örnek (direk ve teller). Ek: |AD| = 2, |DB| = 3, |AE| = 4 ise EC? (|AD|/|AB| = |AE|/|AC| → 2/5 = 4/|AC| → |AC| = 10, |EC| = 6)"
             },
             {
               "baslangic": 35,
@@ -4003,8 +4003,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "DE ∥ BC, AD = 5, DB = 10, BC = 18 ise DE kaçtır? Hangi oranı kullandığınızı yazın.",
-            "cevap": "AD/AB = DE/BC → 5/15 = DE/18 → DE = 6."
+            "soru": "[DE] // [BC], |AD| = 5, |DB| = 10, |BC| = 18 ise DE kaçtır? Hangi oranı kullandığınızı yazın.",
+            "cevap": "|AD|/|AB| = |DE|/|BC| → 5/15 = |DE|/18 → |DE| = 6."
           },
           "odev": "Kitap s. 55 sorular.",
           "farklilastirma": {
@@ -4012,7 +4012,7 @@
             "zenginlestirme": ""
           },
           "olcme_degerlendirme": "",
-          "ogretmen_notu": "En sık hata: DE/BC oranında AD/DB kullanmak. Şekilde küçük ve büyük üçgeni iki renkle ayırarak çizdirin."
+          "ogretmen_notu": "En sık hata: |DE|/|BC| oranında |AD|/|DB| kullanmak. Şekilde küçük ve büyük üçgeni iki renkle ayırarak çizdirin."
         },
         {
           "id": "MAT9-T4-D19",
@@ -4033,7 +4033,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "DE = 6 sorusunu çözüm yoluyla sorun."
+              "yapilacaklar": "|DE| = 6 sorusunu çözüm yoluyla sorun."
             },
             {
               "baslangic": 5,
@@ -4045,7 +4045,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "9. Uygulama ile 'paralel çizme' çeşitleri: (a) üçgenin içinde (A tipi) (b) tepe noktasının ötesinde, kesişen iki doğru ve paralel iki kesenle (X/kelebek tipi): AB ∥ CD ve AD, BC E'de kesişiyorsa ABE ~ DCE (ters açılar + iç ters açılar → AA). Orantı: AE/ED = BE/EC = AB/DC. Çözümlü örnek: AB = 6, CD = 9, AE = 4 → ED = 6."
+              "yapilacaklar": "9. Uygulama ile 'paralel çizme' çeşitleri: (a) üçgenin içinde (A tipi) (b) tepe noktasının ötesinde, kesişen iki doğru ve paralel iki kesenle (X/kelebek tipi): [AB] // [CD] ve AD, BC E'de kesişiyorsa ABE ~ DCE (ters açılar + iç ters açılar → A.A.). Orantı: |AE|/|ED| = |BE|/|EC| = |AB|/|DC|. Çözümlü örnek: |AB| = 6, |CD| = 9, |AE| = 4 → |ED| = 6."
             },
             {
               "baslangic": 22,
@@ -4061,8 +4061,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "AB ∥ CD, AD ile BC E noktasında kesişiyor; AB = 8, CD = 12, BE = 6 ise EC kaçtır?",
-            "cevap": "ABE ~ DCE, k = 8/12 = 2/3 → BE/EC = 2/3 → EC = 9."
+            "soru": "[AB] // [CD], AD ile BC E noktasında kesişiyor; |AB| = 8, |CD| = 12, |BE| = 6 ise EC kaçtır?",
+            "cevap": "ABE ~ DCE, k = 8/12 = 2/3 → |BE|/|EC| = 2/3 → |EC| = 9."
           },
           "odev": "Kitap s. 57 sorular.",
           "farklilastirma": {
@@ -4092,7 +4092,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "EC = 9 sorusunu sorun."
+              "yapilacaklar": "|EC| = 9 sorusunu sorun."
             },
             {
               "baslangic": 5,
@@ -4104,13 +4104,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "ABC'de A = 90°, AH ⊥ BC. ABC, HBA ve HAC üçgenlerinin hepsinde birer dik açı ve ortak açılar var: ABC ile HBA'da B ortak; ABC ile HAC'de C ortak → AA. Eşleştirme tablosu (tahtada): ABC ~ HBA ~ HAC. Bu benzerlikler Öklid teoreminin (D25) temelidir; şimdilik oranları yazın: AB/HB = BC/BA → AB² = HB · BC."
+              "yapilacaklar": "ABC'de A = 90°, [AH] ⊥ [BC]. ABC, HBA ve HAC üçgenlerinin hepsinde birer dik açı ve ortak açılar var: ABC ile HBA'da B ortak; ABC ile HAC'de C ortak → A.A. Eşleştirme tablosu (tahtada): ABC ~ HBA ~ HAC. Bu benzerlikler Öklid teoreminin (D25) temelidir; şimdilik oranları yazın: |AB|/|HB| = |BC|/|BA| → |AB|² = |HB| · |BC|."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: 18. Örnek (köprü modellemesi) ve: A = 90°, AH ⊥ BC, BH = 4, HC = 9 ise AH? (HBA ~ HAC → AH/HC = HB/AH → AH² = 36 → AH = 6)"
+              "yapilacaklar": "Bireysel: 18. Örnek (köprü modellemesi) ve: A = 90°, [AH] ⊥ [BC], |BH| = 4, |HC| = 9 ise AH? (HBA ~ HAC → |AH|/|HC| = |HB|/|AH| → |AH|² = 36 → |AH| = 6)"
             },
             {
               "baslangic": 35,
@@ -4121,7 +4121,7 @@
           ],
           "cikis_karti": {
             "soru": "Dik üçgende hipotenüse çizilen yüksekliğin oluşturduğu iki küçük üçgenin benzer olduğunu hangi koşulla gösterirsiniz?",
-            "cevap": "AA: her ikisinde de H'de dik açı var; ayrıca m(HAB) = m(C) (her ikisi de B'nin tümleri) olduğundan ikinci açılar eşit."
+            "cevap": "A.A.: her ikisinde de H'de dik açı var; ayrıca m(HAB) = m(C) (her ikisi de B'nin tümleri) olduğundan ikinci açılar eşit."
           },
           "odev": "Kâğıt kesme etkinliğindeki üçgenleri defterinize yapıştırıp eşleşen açıları renklendirin.",
           "farklilastirma": {
@@ -4150,13 +4150,13 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "AH² = BH · HC örneğini sözlü sorun (AH = 6)."
+              "yapilacaklar": "|AH|² = |BH| · |HC| örneğini sözlü sorun (|AH| = 6)."
             },
             {
               "baslangic": 5,
               "bitis": 15,
               "asama": "Sınıf tartışması",
-              "yapilacaklar": "Soru: 'Bir üçgene benzer üçgen oluşturmak için şimdiye kadar hangi çizimleri yaptık?' Tahtaya liste: (1) kenara paralel (içte), (2) tepe ötesinde paralel (X), (3) hipotenüse yükseklik, (4) ölçek ile büyütme/küçültme. 'Her yol hangi benzerlik koşuluna dayanıyor?' (hepsi AA)."
+              "yapilacaklar": "Soru: 'Bir üçgene benzer üçgen oluşturmak için şimdiye kadar hangi çizimleri yaptık?' Tahtaya liste: (1) kenara paralel (içte), (2) tepe ötesinde paralel (X), (3) hipotenüse yükseklik, (4) ölçek ile büyütme/küçültme. 'Her yol hangi benzerlik koşuluna dayanıyor?' (hepsi A.A.)."
             },
             {
               "baslangic": 15,
@@ -4173,7 +4173,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir üçgene benzer üçgen oluşturmanın iki yolunu yazın ve her birinin hangi problemde işe yaradığını belirtin.",
-            "cevap": "Ör.: Kenara paralel çizmek (DE ∥ BC; kenar oranları), dik üçgende hipotenüse yükseklik çizmek (uzunluk bağıntıları)."
+            "cevap": "Ör.: Kenara paralel çizmek ([DE] // [BC]; kenar oranları), dik üçgende hipotenüse yükseklik çizmek (uzunluk bağıntıları)."
           },
           "odev": "",
           "farklilastirma": {
@@ -4215,7 +4215,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Teorem (Tales): Paralel en az üç doğru iki keseni kestiğinde, kesenler üzerinde oluşan karşılıklı doğru parçalarının uzunlukları orantılıdır: AB/BC = DE/EF. İspat (10. Uygulama): Keseni paralel olacak şekilde ötelemek ya da bir kesene paralel yardımcı doğru çizerek benzer üçgenler oluşturmak; oranları benzerlikten yazmak. Strateji: 'Tales = benzer üçgen + paralellik.' Çözümlü örnek: AB = 3, BC = 5, DE = 4,5 → EF = 7,5."
+              "yapilacaklar": "Teorem (Tales): Paralel en az üç doğru iki keseni kestiğinde, kesenler üzerinde oluşan karşılıklı doğru parçalarının uzunlukları orantılıdır: |AB|/|BC| = |DE|/|EF|. İspat (10. Uygulama): Keseni paralel olacak şekilde ötelemek ya da bir kesene paralel yardımcı doğru çizerek benzer üçgenler oluşturmak; oranları benzerlikten yazmak. Strateji: 'Tales = benzer üçgen + paralellik.' Çözümlü örnek: |AB| = 3, |BC| = 5, |DE| = 4,5 → |EF| = 7,5."
             },
             {
               "baslangic": 22,
@@ -4232,7 +4232,7 @@
           ],
           "cikis_karti": {
             "soru": "Tales teoremini ispatlarken hangi önceki bilgiyi (koşulu) kullandık?",
-            "cevap": "Paralellikten gelen açı eşitliklerini ve AA benzerlik koşulunu; benzer üçgenlerde karşılık gelen kenarlar orantılıdır."
+            "cevap": "Paralellikten gelen açı eşitliklerini ve A.A. benzerlik koşulunu; benzer üçgenlerde karşılık gelen kenarlar orantılıdır."
           },
           "odev": "Çizgili defter kâğıdıyla bir doğru parçasını cetvelsiz 5 eşit parçaya bölmeyi deneyin (Tales uygulaması).",
           "farklilastirma": {
@@ -4390,13 +4390,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Teorem (A = 90°, AH ⊥ BC, BH = p, HC = k, BC = a, AH = h): (1) h² = p · k (yükseklik bağıntısı) (2) AB² = p · a (3) AC² = k · a (dik kenar bağıntıları). İspat: (1) HBA ~ HAC → AH/HC = HB/AH → h² = p · k. (2) HBA ~ ABC → AB/BC = HB/AB → AB² = p · a. (3) HAC ~ ABC → AC² = k · a. Çözümlü örnek: p = 4, k = 9 → h = 6; AB² = 4 · 13 = 52 → AB = 2√13; AC² = 9 · 13 = 117 → AC = 3√13. (Tema 1 kök işlemleriyle bağ!)"
+              "yapilacaklar": "Teorem (A = 90°, [AH] ⊥ [BC], |BH| = p, |HC| = k, |BC| = a, |AH| = h): (1) h² = p · k (yükseklik bağıntısı) (2) |AB|² = p · a (3) |AC|² = k · a (dik kenar bağıntıları). İspat: (1) HBA ~ HAC → |AH|/|HC| = |HB|/|AH| → h² = p · k. (2) HBA ~ ABC → |AB|/|BC| = |HB|/|AB| → |AB|² = p · a. (3) HAC ~ ABC → |AC|² = k · a. Çözümlü örnek: p = 4, k = 9 → h = 6; |AB|² = 4 · 13 = 52 → |AB| = 2√13; |AC|² = 9 · 13 = 117 → |AC| = 3√13. (Tema 1 kök işlemleriyle bağ!)"
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "11. Uygulama adımlarını bireysel tamamlasınlar. Ek: p = 2, k = 8 → h, AB, AC? (h = 4, AB = 2√5, AC = 4√5)"
+              "yapilacaklar": "11. Uygulama adımlarını bireysel tamamlasınlar. Ek: p = 2, k = 8 → h, AB, AC? (h = 4, |AB| = 2√5, |AC| = 4√5)"
             },
             {
               "baslangic": 35,
@@ -4506,7 +4506,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "İspat (Öklid ile): AB² = p · a ve AC² = k · a. Taraf tarafa toplarsak AB² + AC² = a(p + k) = a · a = a² ∎. Ne kadar kısa olduğuna dikkat çekin: 'Önceki teorem işin çoğunu yaptı.' Görsel ispat (zenginleştirme): Kenarı (b + c) olan karenin içine dört eş dik üçgen yerleştirme; ortadaki kare a². (b + c)² = 4 · (bc/2) + a² → b² + c² = a². Karşılaştırma: Cebirsel ispat genel ve kısa; görsel ispat sezgisel."
+              "yapilacaklar": "İspat (Öklid ile): |AB|² = p · a ve |AC|² = k · a. Taraf tarafa toplarsak |AB|² + |AC|² = a(p + k) = a · a = a² ∎. Ne kadar kısa olduğuna dikkat çekin: 'Önceki teorem işin çoğunu yaptı.' Görsel ispat (zenginleştirme): Kenarı (b + c) olan karenin içine dört eş dik üçgen yerleştirme; ortadaki kare a². (b + c)² = 4 · (bc/2) + a² → b² + c² = a². Karşılaştırma: Cebirsel ispat genel ve kısa; görsel ispat sezgisel."
             },
             {
               "baslangic": 22,
@@ -4570,7 +4570,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: 15. Sıra Sizde (AB = 5, AC = 12 …) ve: (1) Kenarları 7, 24, 25? (dik) (2) 8, 9, 12? (144 < 145 → dar) (3) Bir TV ekranının köşegeni 50 inç, yüksekliği 30 inç ise genişliği? (40 inç)"
+              "yapilacaklar": "Bireysel: 15. Sıra Sizde (|AB| = 5, |AC| = 12 …) ve: (1) Kenarları 7, 24, 25? (dik) (2) 8, 9, 12? (144 < 145 → dar) (3) Bir TV ekranının köşegeni 50 inç, yüksekliği 30 inç ise genişliği? (40 inç)"
             },
             {
               "baslangic": 35,
@@ -4616,7 +4616,7 @@
               "baslangic": 5,
               "bitis": 32,
               "asama": "Çalışma kâğıdı (bireysel)",
-              "yapilacaklar": "(1) Öklid'in h² = p · k bağıntısını ispatlayın. (2) DE ∥ BC, AD = 4, DB = 6, DE = 6 ise BC? [15] (3) Dik üçgende hipotenüse ait yükseklik 12, hipotenüs parçalarından biri 9. Diğer parça ve hipotenüs? [16; 25] (4) Kenarları 9, 12, 16 olan üçgenin türünü gerekçesiyle belirleyin. [256 > 225 → geniş] (5) 'Pisagor teoremini Öklid teoremi olmadan ispatlayabilir miyiz?' sorusunu bir cümleyle tartışın. [Evet, görsel/alan ispatıyla]"
+              "yapilacaklar": "(1) Öklid'in h² = p · k bağıntısını ispatlayın. (2) [DE] // [BC], |AD| = 4, |DB| = 6, |DE| = 6 ise BC? [15] (3) Dik üçgende hipotenüse ait yükseklik 12, hipotenüs parçalarından biri 9. Diğer parça ve hipotenüs? [16; 25] (4) Kenarları 9, 12, 16 olan üçgenin türünü gerekçesiyle belirleyin. [256 > 225 → geniş] (5) 'Pisagor teoremini Öklid teoremi olmadan ispatlayabilir miyiz?' sorusunu bir cümleyle tartışın. [Evet, görsel/alan ispatıyla]"
             },
             {
               "baslangic": 32,
@@ -4741,7 +4741,7 @@
           ],
           "cikis_karti": {
             "soru": "Bugün çözdüğünüz problemlerden birinde hangi strateji kartını kullandınız ve neden?",
-            "cevap": "Ör.: S2; çünkü şekilde ortak açılı iki üçgen vardı (AA benzerlik), kenarlar arası oran kurulabiliyordu."
+            "cevap": "Ör.: S2; çünkü şekilde ortak açılı iki üçgen vardı (A.A. benzerlik), kenarlar arası oran kurulabiliyordu."
           },
           "odev": "Kitap s. 80, 16. Sıra Sizde (tahterevalli).",
           "farklilastirma": {
@@ -4800,7 +4800,7 @@
           ],
           "cikis_karti": {
             "soru": "Ayna yönteminde neden iki üçgen benzerdir?",
-            "cevap": "Her ikisi de dik üçgendir ve aynadaki gelme açısı yansıma açısına eşittir; AA benzerlik."
+            "cevap": "Her ikisi de dik üçgendir ve aynadaki gelme açısı yansıma açısına eşittir; A.A. benzerlik."
           },
           "odev": "Kitap s. 81 kalan sorular.",
           "farklilastirma": {
@@ -4858,7 +4858,7 @@
           ],
           "cikis_karti": {
             "soru": "Gölge ve ayna problemlerinin ortak çözüm stratejisi nedir? Başka hangi problem türüne uygulanabilir?",
-            "cevap": "Benzer dik üçgen kurmak (AA). Ulaşılamayan yükseklik veya genişlik ölçümlerine (nehir genişliği, bina yüksekliği) uygulanabilir."
+            "cevap": "Benzer dik üçgen kurmak (A.A.). Ulaşılamayan yükseklik veya genişlik ölçümlerine (nehir genişliği, bina yüksekliği) uygulanabilir."
           },
           "odev": "Proje ödevi (s. 84) için problem durumu taslağı (isteğe bağlı).",
           "farklilastirma": {
@@ -4952,7 +4952,7 @@
               "baslangic": 3,
               "bitis": 37,
               "asama": "Değerlendirme (bireysel)",
-              "yapilacaklar": "(1) Köşeleri A(1, 2), B(4, 2), C(4, 5) olan üçgeni orijin etrafında 180° döndürün; aynı sonucu hangi iki yansımayla elde edersiniz? [(−1, −2), (−4, −2), (−4, −5); x ve y eksenlerine göre ardışık yansıma] (2) İkizkenar üçgende tepe noktasından çizilen kenarortayın yükseklik olduğunu ispatlayın. (3) DE ∥ BC, AD = 3, DB = 5, AE = 4,5 ise AC ve DE/BC? [12; 3/8] (4) A = 90°, AH ⊥ BC, BH = 9, HC = 16. AH, AB, AC ve Pisagor ile kontrol. [12, 15, 20; 15² + 20² = 25²] (5) Bayrak direğinin gölgesi 12 m iken 1,5 m'lik bir çubuğun gölgesi 2 m. Direğin boyu? Hangi benzerlik? [9 m; AA]"
+              "yapilacaklar": "(1) Köşeleri A(1, 2), B(4, 2), C(4, 5) olan üçgeni orijin etrafında 180° döndürün; aynı sonucu hangi iki yansımayla elde edersiniz? [(−1, −2), (−4, −2), (−4, −5); x ve y eksenlerine göre ardışık yansıma] (2) İkizkenar üçgende tepe noktasından çizilen kenarortayın yükseklik olduğunu ispatlayın. (3) [DE] // [BC], |AD| = 3, |DB| = 5, |AE| = 4,5 ise AC ve |DE|/|BC|? [12; 3/8] (4) A = 90°, [AH] ⊥ [BC], |BH| = 9, |HC| = 16. AH, AB, AC ve Pisagor ile kontrol. [12, 15, 20; 15² + 20² = 25²] (5) Bayrak direğinin gölgesi 12 m iken 1,5 m'lik bir çubuğun gölgesi 2 m. Direğin boyu? Hangi benzerlik? [9 m; A.A.]"
             },
             {
               "baslangic": 37,
@@ -4991,7 +4991,7 @@
               "baslangic": 0,
               "bitis": 10,
               "asama": "Genel geri bildirim",
-              "yapilacaklar": "En sık üç hatayı anonim örneklerle tahtada gösterin (ör. Tales'te AD/DB ile DE/BC'yi eşlemek, dönmede yön hatası, Öklid'de p ve k'yi karıştırmak)."
+              "yapilacaklar": "En sık üç hatayı anonim örneklerle tahtada gösterin (ör. Tales'te |AD|/|DB| ile |DE|/|BC|'yi eşlemek, dönmede yön hatası, Öklid'de p ve k'yi karıştırmak)."
             },
             {
               "baslangic": 10,
@@ -5143,7 +5143,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Algoritmanın bileşenleri: Girdi (ödenen, tutar), işlem (fark), karar (en büyük banknottan başla), tekrar (kalan 0 olana kadar), çıktı. Algoritmik doğal dil yazımı: 'Adım 1: Başla. Adım 2: Tutarı ve ödenen parayı al. Adım 3: Fark = ödenen − tutar. Adım 4: Fark ≥ 200 ise 200 TL ver, farktan 200 çıkar, Adım 4'e dön… Adım n: Dur.' Çözümlü örnek: 500 TL ödendi, tutar 135 TL → fark 365 → 200, 100, 50, 10, 5 (5 parça)."
+              "yapilacaklar": "Algoritmanın bileşenleri: Girdi (ödenen, tutar), işlem (fark), karar (en büyük banknottan başla), tekrar (kalan 0 olana kadar), çıktı. Algoritmik doğal dil yazımı: '1. adım: Başla. 2. adım: Tutarı ve ödenen parayı al. 3. adım: Fark = ödenen − tutar. 4. adım: Fark ≥ 200 ise 200 TL ver, farktan 200 çıkar, 4. adıma dön… Son adım: Bitir.' Çözümlü örnek: 500 TL ödendi, tutar 135 TL → fark 365 → 200, 100, 50, 10, 5 (5 parça)."
             },
             {
               "baslangic": 22,
@@ -5201,7 +5201,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Semboller: Oval (Başla/Dur), paralelkenar (girdi/çıktı), dikdörtgen (işlem), eşkenar dörtgen (karar: evet/hayır), oklar (akış). 2. Uygulama'yı birlikte çizin: Başla → a, b'yi al → a = 0 mı? → Evet: b = 0 mı? (Evet: 'Her x çözüm', Hayır: 'Çözüm yok') / Hayır: x = −b/a hesapla → x'i yaz → Dur. Vurgu: a = 0 kontrolü olmadan algoritma 'sıfıra bölme' hatası verir."
+              "yapilacaklar": "Semboller: Oval (Başla/Bitir), paralelkenar (girdi/çıktı), dikdörtgen (işlem), eşkenar dörtgen (karar: evet/hayır), oklar (akış). 2. Uygulama'yı birlikte çizin: Başla → a, b'yi al → a = 0 mı? → Evet: b = 0 mı? (Evet: 'Her x çözüm', Hayır: 'Çözüm yok') / Hayır: x = −b/a hesapla → x'i yaz → Dur. Vurgu: a = 0 kontrolü olmadan algoritma 'sıfıra bölme' hatası verir."
             },
             {
               "baslangic": 22,
@@ -5259,7 +5259,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "1. Örnek'i (doğal dil) sözde koda çevirin: OKU n, b; SÜRECE n ≥ b İKEN: n ← n − b; SON; YAZ n. İz tablosu: n: 13 → 10 → 7 → 4 → 1; 1 < 3 → kalan 1. Bölüm de bulunsun diye sayaç ekleyin: s ← 0; her turda s ← s + 1 → s = 4. Vurgu: Döngünün bitme koşulu olmazsa algoritma sonsuza kadar sürer."
+              "yapilacaklar": "1. Örnek'i (doğal dil) sözde koda çevirin: Girdi: n, b; Başla; n ≥ b olduğu sürece tekrarla: n ← n − b; Yazdır n; Bitir. İz tablosu: n: 13 → 10 → 7 → 4 → 1; 1 < 3 → kalan 1. Bölüm de bulunsun diye sayaç ekleyin: s ← 0; her turda s ← s + 1 → s = 4. Vurgu: Döngünün bitme koşulu olmazsa algoritma sonsuza kadar sürer."
             },
             {
               "baslangic": 22,
@@ -5375,7 +5375,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Birler basamağı: b ← n MOD 10. 5'e bölünme: b = 0 VEYA b = 5. 3'e bölünme algoritması: basamak toplamı (döngü: toplam ← toplam + n MOD 10; n ← n DIV 10). Çözümlü iz: n = 2541 → basamaklar 1, 4, 5, 2 → toplam 12 → 3'e bölünür. Vurgu: Algoritmalarda 'VEYA' ve 'VE' bağlaçları (5.2'ye köprü)."
+              "yapilacaklar": "Birler basamağı: b ← n % 10. 5'e bölünme: b 0 veya 5 ise bölünür. 3'e bölünme algoritması: basamak toplamı (döngü: b ← n % 10; toplam ← toplam + b; n ← (n − b) / 10). Çözümlü iz: n = 2541 → basamaklar 1, 4, 5, 2 → toplam 12 → 3'e bölünür. Vurgu: Algoritmalarda 'VEYA' ve 'VE' bağlaçları (5.2'ye köprü)."
             },
             {
               "baslangic": 22,
@@ -5391,7 +5391,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "5'e bölünme algoritmasında 'b = 0 VEYA b = 5' koşulu yerine 'b = 0 VE b = 5' yazılsaydı ne olurdu?",
+            "soru": "5'e bölünme algoritmasında 'b 0 veya 5 ise' koşulu yerine 'b 0 ve 5 ise' yazılsaydı ne olurdu?",
             "cevap": "Birler basamağı aynı anda 0 ve 5 olamayacağından koşul hiç sağlanmaz; algoritma hiçbir sayıyı 5'e bölünür bulmaz."
           },
           "odev": "4'e bölünme kuralını (son iki basamak) algoritmayla ifade edin.",
@@ -5427,7 +5427,7 @@
               "baslangic": 5,
               "bitis": 15,
               "asama": "Model: hata ayıklama",
-              "yapilacaklar": "Tahtaya hatalı bir algoritma yazın: 'OKU n; t ← 0; i ← 1; SÜRECE i < n İKEN: t ← t + i; i ← i + 1; YAZ t' (amaç: 1'den n'e kadar toplam). n = 4 için iz tablosu: t = 6 (beklenen 10). Hata: koşul i ≤ n olmalı. 'Sınır değerleri (n = 1, n = 0) test etmek hataları yakalar.'"
+              "yapilacaklar": "Tahtaya hatalı bir algoritma yazın: 'Girdi: n; t ← 0; i ← 1; i < n olduğu sürece tekrarla: t ← t + i; i ← i + 1; Yazdır t' (amaç: 1'den n'e kadar toplam). n = 4 için iz tablosu: t = 6 (beklenen 10). Hata: koşul i ≤ n olmalı. 'Sınır değerleri (n = 1, n = 0) test etmek hataları yakalar.'"
             },
             {
               "baslangic": 15,
@@ -5564,7 +5564,7 @@
             "soru": "Bir sayının asal olduğunu göstermek için neden √n'den büyük sayılara bölmeyi denemeye gerek yoktur?",
             "cevap": "n = a · b ve iki çarpan da √n'den büyük olsaydı a · b > n olurdu. Bu yüzden bir bölen varsa √n'e eşit veya ondan küçük bir bölen de vardır."
           },
-          "odev": "Sözde kodu yazın: OKU n; asal ← DOĞRU; i ← 2; SÜRECE i · i ≤ n İKEN …",
+          "odev": "Sözde kodu yazın: Girdi: n; asal ← DOĞRU; i ← 2; i * i ≤ n olduğu sürece tekrarla …",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Kriptolojide büyük asal sayıların neden önemli olduğu üzerine araştırma."
@@ -5604,13 +5604,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Strateji: Periyot p ise gün numarasının p'ye bölümünden kalan belirleyicidir. Sözde kod: kalan ← gün MOD p; kalan = 0 ise nöbetçi. İki periyot: A 4 günde bir, B 6 günde bir nöbet tutuyorsa birlikte ilk kez EKOK(4, 6) = 12 gün sonra nöbet tutarlar. EKOK algoritması: büyük sayının katlarını sırayla dene, küçüğe bölünen ilk katı al."
+              "yapilacaklar": "Strateji: Periyot p ise gün numarasının p'ye bölümünden kalan belirleyicidir. Sözde kod: kalan ← gün % p; kalan = 0 ise nöbetçi. İki periyot: A 4 günde bir, B 6 günde bir nöbet tutuyorsa birlikte ilk kez EKOK(4, 6) = 12 gün sonra nöbet tutarlar. EKOK algoritması: büyük sayının katlarını sırayla dene, küçüğe bölünen ilk katı al."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Tek başına: (1) Bugün pazartesi; 200 gün sonra hangi gün? (200 MOD 7 = 4 → cuma) (2) Üç otobüs 12, 18 ve 30 dakikada bir kalkıyor; 08.00'de birlikte kalktılar. Bir sonraki ortak kalkış? (EKOK = 180 dk → 11.00)"
+              "yapilacaklar": "Tek başına: (1) Bugün pazartesi; 200 gün sonra hangi gün? (200 % 7 = 4 → cuma) (2) Üç otobüs 12, 18 ve 30 dakikada bir kalkıyor; 08.00'de birlikte kalktılar. Bir sonraki ortak kalkış? (EKOK = 180 dk → 11.00)"
             },
             {
               "baslangic": 35,
@@ -5621,7 +5621,7 @@
           ],
           "cikis_karti": {
             "soru": "Bugün salı. 45 gün sonra hangi gündür? Algoritmanızı yazın.",
-            "cevap": "45 MOD 7 = 3; salıdan 3 gün sonra cuma."
+            "cevap": "45 % 7 = 3; salıdan 3 gün sonra cuma."
           },
           "odev": "EBOB'u bulan bir algoritma yazmayı deneyin (ortak bölenleri sırayla dene).",
           "farklilastirma": {
@@ -5897,7 +5897,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Türk alfabesi numaralandırma: A0 B1 C2 Ç3 D4 E5 F6 G7 Ğ8 H9 I10 İ11 J12 K13 L14 M15 N16 O17 Ö18 P19 R20 S21 Ş22 T23 U24 Ü25 V26 Y27 Z28. Kaydırma şifresi (anahtar k): şifreli = (harf + k) MOD 29. k = 3: S(21) → 24 U; A(0) → 3 Ç; Y(27) → 30 MOD 29 = 1 B; I(10) → 13 K. 'SAYI' → 'UÇBK'. Çözme: (şifreli − k) MOD 29. Algoritmayı sözde kodla yazın. Zayıflık: Yalnızca 28 farklı anahtar var; hepsi denenebilir (kaba kuvvet)."
+              "yapilacaklar": "Türk alfabesi numaralandırma: A0 B1 C2 Ç3 D4 E5 F6 G7 Ğ8 H9 I10 İ11 J12 K13 L14 M15 N16 O17 Ö18 P19 R20 S21 Ş22 T23 U24 Ü25 V26 Y27 Z28. Kaydırma şifresi (anahtar k): şifreli = (harf + k) % 29. k = 3: S(21) → 24 U; A(0) → 3 Ç; Y(27) → 30 % 29 = 1 B; I(10) → 13 K. 'SAYI' → 'UÇBK'. Çözme: (şifreli − k) % 29. Algoritmayı sözde kodla yazın. Zayıflık: Yalnızca 28 farklı anahtar var; hepsi denenebilir (kaba kuvvet)."
             },
             {
               "baslangic": 22,
@@ -6036,7 +6036,7 @@
           "odev": "5.1 tekrar: Kitaptaki 5.1 alıştırmalarından 4 soru.",
           "farklilastirma": {
             "destekleme": "",
-            "zenginlestirme": "Öz yinelemeli (rekürsif) algoritma: EBOB(a, b) = EBOB(b, a MOD b)."
+            "zenginlestirme": "Öz yinelemeli (rekürsif) algoritma: EBOB(a, b) = EBOB(b, a % b)."
           },
           "olcme_degerlendirme": "",
           "ogretmen_notu": ""
@@ -6119,13 +6119,13 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Konuya Başlarken: Cezeri'nin otomatları (1206). 'Su haznesi doluysa VE düğme basılıysa kapı açılır' gibi koşullar. Soru: 'Bir otomatın karar vermesi için hangi kelimelere ihtiyaç var?'"
+              "yapilacaklar": "Konuya Başlarken: Cezeri'nin otomatları (1206). 'Su haznesi doluysa ve düğme basılıysa kapı açılır' gibi koşullar. Soru: 'Bir otomatın karar vermesi için hangi kelimelere ihtiyaç var?'"
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Bağlaçlar ve doğruluk tablosu (p, q): p ∧ q (ve): yalnızca ikisi de doğruysa doğru. p ∨ q (veya): en az biri doğruysa doğru. p ⊻ q (ya da): yalnızca biri doğruysa doğru (dışlayan veya). p ⇒ q (ise): yalnızca p doğru, q yanlışken yanlış. Algoritma örnekleri: 'n MOD 2 = 0 VE n > 10'; 'b = 0 VEYA b = 5' (D6). Günlük dil ile matematik dili farkı: 'Çay ya da kahve' çoğu zaman dışlayıcı anlamdadır."
+              "yapilacaklar": "Bağlaçlar ve doğruluk tablosu (p, q): p ∧ q (ve): yalnızca ikisi de doğruysa doğru. p ∨ q (veya): en az biri doğruysa doğru. p ⊻ q (ya da): yalnızca biri doğruysa doğru (dışlayan veya). p ⇒ q (ise): yalnızca p doğru, q yanlışken yanlış. Algoritma örnekleri: 'n % 2 = 0 VE n > 10'; 'b = 0 VEYA b = 5' (D6). Günlük dil ile matematik dili farkı: 'Çay ya da kahve' çoğu zaman dışlayıcı anlamdadır."
             },
             {
               "baslangic": 22,
@@ -6142,7 +6142,7 @@
           ],
           "cikis_karti": {
             "soru": "'Bir sayı 2'ye ve 3'e bölünüyorsa 6'ya bölünür.' önermesinde hangi bağlaçlar var? Algoritmada nasıl yazılır?",
-            "cevap": "'ve' ile 'ise'. EĞER n MOD 2 = 0 VE n MOD 3 = 0 İSE 'n 6'ya bölünür' YAZ."
+            "cevap": "'ve' ile 'ise'. n % 2 = 0 ve n % 3 = 0 ise Yazdır “n 6'ya bölünür”."
           },
           "odev": "Günlük hayattan 'ise' bağlacıyla 2 önerme yazın; doğruluk değerlerini tartışın.",
           "farklilastirma": {
@@ -6299,7 +6299,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Algoritma: OKU a, b, c; EĞER a + b > c VE a + c > b VE b + c > a İSE 'üçgen olur' DEĞİLSE 'olmaz'. Bağlaçın rolü: Üç koşulun hepsi gerekli. 'VEYA' yazılsaydı (2, 3, 10) da kabul edilirdi (2 + 10 > 3). Sadeleştirme: Kenarlar sıralıysa (a ≤ b ≤ c) yalnızca a + b > c kontrolü yeter → algoritma daha verimli."
+              "yapilacaklar": "Algoritma: Girdi: a, b, c; a + b > c ve a + c > b ve b + c > a ise Yazdır “üçgen olur”, değilse Yazdır “üçgen olmaz”. Bağlaçın rolü: Üç koşulun hepsi gerekli. 'veya' yazılsaydı (2, 3, 10) da kabul edilirdi (2 + 10 > 3). Sadeleştirme: Kenarlar sıralıysa (a ≤ b ≤ c) yalnızca a + b > c kontrolü yeter → algoritma daha verimli."
             },
             {
               "baslangic": 22,
@@ -6315,7 +6315,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üçgen algoritmasında 'VE' yerine 'VEYA' kullanılsaydı (1, 2, 10) girdisinde ne çıkardı? Neden hatalı?",
+            "soru": "Üçgen algoritmasında 've' yerine 'veya' kullanılsaydı (1, 2, 10) girdisinde ne çıkardı? Neden hatalı?",
             "cevap": "'Üçgen olur' çıkardı, çünkü 2 + 10 > 1 koşulu doğrudur. Oysa 1 + 2 < 10 olduğundan üçgen oluşmaz; koşulların hepsi sağlanmalıdır."
           },
           "odev": "Üçgen türünü de bulan algoritmanın akış şemasını tamamlayın.",
@@ -6475,7 +6475,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Önerme: '∀n ∈ ℤ, n tek ise n² tektir.' Algoritmik doğrulama: n = 1'den 99'a kadar tek sayıların karesini al, MOD 2'yi kontrol et (hepsi 1). Cebirsel ispat: n = 2k + 1 → n² = 4k² + 4k + 1 = 2(2k² + 2k) + 1 → tek ∎. Karşılaştırma: Algoritma sonlu sayıda durumu kontrol eder (doğrulama); ispat sonsuz durumu kapsar. Bağlaç ve niceleyicilerin rolü: '∀' ve 'ise' önermenin kesinliğini sağlar."
+              "yapilacaklar": "Önerme: '∀n ∈ ℤ, n tek ise n² tektir.' Algoritmik doğrulama: n = 1'den 99'a kadar tek sayıların karesini al, 2'ye bölümünden kalanı (% 2) kontrol et (hepsi 1). Cebirsel ispat: n = 2k + 1 → n² = 4k² + 4k + 1 = 2(2k² + 2k) + 1 → tek ∎. Karşılaştırma: Algoritma sonlu sayıda durumu kontrol eder (doğrulama); ispat sonsuz durumu kapsar. Bağlaç ve niceleyicilerin rolü: '∀' ve 'ise' önermenin kesinliğini sağlar."
             },
             {
               "baslangic": 22,
@@ -6533,7 +6533,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Çözümleme: Hipotez: basamak toplamı 3'ün katı VE birler basamağı çift. Sonuç: sayı 6'nın katı. İspat: abc = 100a + 10b + c = 99a + 9b + (a + b + c) = 3(33a + 3b + m) → 3'e bölünür. c çift → sayı çift → 2'ye bölünür. 2 ve 3 aralarında asal → 6'ya bölünür ∎. 'Ve' bağlacının iki koşulunun ispatta ayrı ayrı nasıl kullanıldığını renklerle gösterin."
+              "yapilacaklar": "Çözümleme: Hipotez: basamak toplamı 3'ün katı ve birler basamağı çift. Sonuç: sayı 6'nın katı. İspat: abc = 100a + 10b + c = 99a + 9b + (a + b + c) = 3(33a + 3b + m) → 3'e bölünür. c çift → sayı çift → 2'ye bölünür. 2 ve 3 aralarında asal → 6'ya bölünür ∎. 'Ve' bağlacının iki koşulunun ispatta ayrı ayrı nasıl kullanıldığını renklerle gösterin."
             },
             {
               "baslangic": 22,
@@ -6822,7 +6822,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Ön değerlendirme (10 dk; hatırlatma süresini de kullanın): (1) İstatistiksel araştırma sürecinin aşamalarını döngü şeması olarak çizin. (2) Verilen 4 sorudan hangileri betimsel, hangileri karşılaştırma gerektirir? (3) Bir veri toplama planında neler olmalı? (4) Nokta grafiğiyle verilen sınav notları için ortalama, ortanca, tepe değer, açıklık."
+              "yapilacaklar": "Ön değerlendirme (10 dk; hatırlatma süresini de kullanın): (1) İstatistiksel araştırma sürecinin aşamalarını döngü şeması olarak çizin. (2) Verilen 4 sorudan hangileri betimleyen, hangileri karşılaştırma gerektirir? (3) Bir veri toplama planında neler olmalı? (4) Nokta grafiğiyle verilen sınav notları için ortalama, ortanca, tepe değer, açıklık."
             },
             {
               "baslangic": 5,
@@ -7010,13 +7010,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Ölçütler (program): Amaç net mi? Araştırmaya değer mi? İlgilenilen grup (evren) açık mı? Değişken açık mı? Veri toplanarak cevaplanabilir mi? Değişebilirliği yansıtıyor mu? Analize imkân veriyor mu? Nicel veri toplamaya uygun mu? Türler: Betimsel ('9. sınıflar kaç saat uyur?') – Karşılaştırma ('Hazırlık ve 9. sınıf öğrencilerinin uyku süreleri nasıl farklılaşır?')."
+              "yapilacaklar": "Ölçütler (program): Amaç net mi? Araştırmaya değer mi? İlgilenilen grup (evren) açık mı? Değişken açık mı? Veri toplanarak cevaplanabilir mi? Değişebilirliği yansıtıyor mu? Analize imkân veriyor mu? Nicel veri toplamaya uygun mu? Türler: Betimleyen ('9. sınıflar kaç saat uyur?') – Karşılaştırma ('Hazırlık ve 9. sınıf öğrencilerinin uyku süreleri nasıl farklılaşır?')."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Gruplar (4 kişi): 2. Uygulama. Her grup bir betimsel ve bir karşılaştırma sorusu yazsın, başka bir grubun sorusunu kontrol listesiyle değerlendirsin."
+              "yapilacaklar": "Gruplar (4 kişi): 2. Uygulama. Her grup bir betimleyen ve bir karşılaştıran araştırma sorusu yazsın, başka bir grubun sorusunu kontrol listesiyle değerlendirsin."
             },
             {
               "baslangic": 35,
@@ -7379,7 +7379,7 @@
           ],
           "cikis_karti": {
             "soru": "Aykırı değer bulunan bir veri setinde merkez ölçüsü olarak neden ortanca tercih edilir?",
-            "cevap": "Ortanca sıralı verinin ortasındaki değerdir; uç değerin büyüklüğünden etkilenmez. Ortalama ise aykırı değere doğru kayar."
+            "cevap": "Ortanca sıralı verinin ortasındaki değerdir; aykırı değerin büyüklüğünden etkilenmez. Ortalama ise aykırı değere doğru kayar."
           },
           "odev": "Kitap s. 173 sorular.",
           "farklilastirma": {
@@ -7538,13 +7538,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Yöntem: (1) Veriyi sırala. (2) Ortanca (Q2) veriyi iki yarıya böler. (3) Alt yarının ortancası Q1 (alt çeyrek), üst yarının ortancası Q3 (üst çeyrek). (Tek sayıda veri varsa ortanca yarılara katılmaz.) (4) Çeyrekler açıklığı ÇA = Q3 − Q1: ortadaki %50'lik verinin yayılımı. Çözümlü örnek (11 veri): 2, 3, 4, 4, 5, 6, 7, 8, 9, 10, 20 → Q2 = 6; alt yarı 2, 3, 4, 4, 5 → Q1 = 4; üst yarı 7, 8, 9, 10, 20 → Q3 = 9; ÇA = 5. Açıklık 18 iken ÇA 5: ÇA aykırı değerden etkilenmez. Not: Ders kitabındaki yöntemi esas alın."
+              "yapilacaklar": "Yöntem: (1) Veriyi sırala. (2) Ortanca (Ç2) veriyi iki yarıya böler. (3) Alt yarının ortancası Ç1 (alt çeyrek), üst yarının ortancası Ç3 (üst çeyrek). (Tek sayıda veri varsa ortanca yarılara katılmaz.) (4) Çeyrekler açıklığı çeyrekler açıklığı = Ç3 − Ç1: ortadaki %50'lik verinin yayılımı. Çözümlü örnek (11 veri): 2, 3, 4, 4, 5, 6, 7, 8, 9, 10, 20 → Ç2 = 6; alt yarı 2, 3, 4, 4, 5 → Ç1 = 4; üst yarı 7, 8, 9, 10, 20 → Ç3 = 9; çeyrekler açıklığı = 5. Açıklık 18 iken çeyrekler açıklığı 5: çeyrekler açıklığı aykırı değerden etkilenmez. Not: Ders kitabındaki yöntemi esas alın."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel (çift sayıda veri): 12, 15, 17, 18, 20, 22, 25, 27, 30, 41 → Q2 = 21, Q1 = 17, Q3 = 27, ÇA = 10. Ek: 7 verilik bir set için de bulsunlar."
+              "yapilacaklar": "Bireysel (çift sayıda veri): 12, 15, 17, 18, 20, 22, 25, 27, 30, 41 → Ç2 = 21, Ç1 = 17, Ç3 = 27, çeyrekler açıklığı = 10. Ek: 7 verilik bir set için de bulsunlar."
             },
             {
               "baslangic": 35,
@@ -7575,7 +7575,7 @@
           "ogrenme_ciktisi": "MAT.9.6.1",
           "surec_bilesenleri": "d, e",
           "ders_kitabi": "s. 176 (5. Uygulama)",
-          "hedef": "Beş sayı özetini (alt uç, Q1, ortanca, Q3, üst uç) kullanarak kutu grafiği çizer.",
+          "hedef": "Beş sayılı özeti (alt uç, Ç1, ortanca, Ç3, üst uç) kullanarak kutu grafiği çizer.",
           "materyal": [
             "Kareli kâğıt, cetvel"
           ],
@@ -7584,7 +7584,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Önceki dersin çift veri örneğinde ÇA'yı sorun (10)."
+              "yapilacaklar": "Önceki dersin çift veri örneğinde çeyrekler açıklığını sorun (10)."
             },
             {
               "baslangic": 5,
@@ -7596,7 +7596,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Kutu grafiği: Sayı doğrusu çiz; Q1'den Q3'e kutu; ortancada kutu içinde çizgi; kutudan en küçük ve en büyük değere uzanan bıyıklar. Kutunun genişliği = ÇA. Çözümlü örnek: 12, 15, 17, 18, 20, 22, 25, 27, 30, 41 → min 12, Q1 17, Q2 21, Q3 27, maks 41. Program notu: Kutu grafiği ortanca, açıklık, çeyrekler açıklığı, alt–üst çeyrek ve alt–üst uç değerlerini birlikte görselleştirir."
+              "yapilacaklar": "Kutu grafiği: Sayı doğrusu çiz; Ç1'den Ç3'e kutu; ortancada kutu içinde çizgi; kutudan alt uç değere ve üst uç değere uzanan bıyıklar. Kutunun genişliği = çeyrekler açıklığı. Çözümlü örnek: 12, 15, 17, 18, 20, 22, 25, 27, 30, 41 → minimum 12, Ç1 17, Ç2 21, Ç3 27, maksimum 41. Program notu: Kutu grafiği ortanca, açıklık, çeyrekler açıklığı, alt–üst çeyrek ve alt–üst uç değerlerini birlikte görselleştirir."
             },
             {
               "baslangic": 22,
@@ -7613,7 +7613,7 @@
           ],
           "cikis_karti": {
             "soru": "Kutu grafiğinde kutunun içinde kalan veriler toplam verinin yaklaşık yüzde kaçıdır?",
-            "cevap": "Yaklaşık %50 (Q1 ile Q3 arası)."
+            "cevap": "Yaklaşık %50 (Ç1 ile Ç3 arası)."
           },
           "odev": "Grup verinizin kutu grafiğini çizin.",
           "farklilastirma": {
@@ -7633,7 +7633,7 @@
           "ogrenme_ciktisi": "MAT.9.6.1",
           "surec_bilesenleri": "e, f",
           "ders_kitabi": "s. 177 (6. Uygulama: memeli türlerinin boyları)",
-          "hedef": "İki veya daha fazla dağılımı kutu grafikleriyle karşılaştırır; uç değerleri belirler ve yorumlar.",
+          "hedef": "İki veya daha fazla dağılımı kutu grafikleriyle karşılaştırır; aykırı değerleri belirler ve yorumlar.",
           "materyal": [
             "Kitap s. 177",
             "İki kutu grafiği (aynı ölçekte)"
@@ -7649,13 +7649,13 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "İki sınıfın matematik notları için aynı ölçekte iki kutu grafiği gösterin: 9A (Q1 55, Q2 65, Q3 75, min 30, maks 95), 9B (Q1 62, Q2 66, Q3 70, min 50, maks 85). 'Hangi sınıf daha başarılı? Hangisi daha homojen?'"
+              "yapilacaklar": "İki sınıfın matematik notları için aynı ölçekte iki kutu grafiği gösterin: 9A (Ç1 55, Ç2 65, Ç3 75, minimum 30, maksimum 95), 9B (Ç1 62, Ç2 66, Ç3 70, minimum 50, maksimum 85). 'Hangi sınıf daha başarılı? Hangisi daha az yayılmış?'"
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Karşılaştırma dili: Merkez (ortancalar 65 ve 66, çok yakın), yayılım (9A'nın ÇA'sı 20, 9B'nin 8 → 9B daha homojen), uçlar. Uç değer belirleme (isteğe bağlı kural): Q1 − 1,5 · ÇA ve Q3 + 1,5 · ÇA dışındaki değerler uç değer olarak işaretlenebilir. 11 verilik örnekte 9 + 7,5 = 16,5 → 20 uç değer."
+              "yapilacaklar": "Karşılaştırma dili: Merkez (ortancalar 65 ve 66, çok yakın), yayılım (9A'nın çeyrekler açıklığı 20, 9B'nin 8 → 9B daha az yayılmış), uçlar. Aykırı değer belirleme (isteğe bağlı kural): Ç1 − 1,5 · çeyrekler açıklığı ve Ç3 + 1,5 · çeyrekler açıklığı dışındaki değerler uç değer olarak işaretlenebilir. 11 verilik örnekte 9 + 7,5 = 16,5 → 20 uç değer."
             },
             {
               "baslangic": 22,
@@ -7672,7 +7672,7 @@
           ],
           "cikis_karti": {
             "soru": "9A ve 9B'nin ortancaları neredeyse aynıyken iki sınıf arasındaki temel fark nedir?",
-            "cevap": "Yayılım: 9A'nın notları çok daha geniş bir aralığa dağılmıştır (ÇA 20), 9B'nin notları ortanca etrafında toplanmıştır (ÇA 8)."
+            "cevap": "Yayılım: 9A'nın notları çok daha geniş bir aralığa dağılmıştır (çeyrekler açıklığı 20), 9B'nin notları ortanca etrafında toplanmıştır (çeyrekler açıklığı 8)."
           },
           "odev": "Kitap s. 177 sorular.",
           "farklilastirma": {
@@ -8001,13 +8001,13 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "6. Sıra Sizde: Türkiye'de doğa turizmi. 'Bu veriyle hangi karşılaştırma sorusunu sorabiliriz?'"
+              "yapilacaklar": "6. Sıra Sizde: Türkiye'de doğa turizmi. 'Bu veriyle hangi karşılaştıran araştırma sorusunu sorabiliriz?'"
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Model analiz: Soru → grafik seçimi (yan yana kutu grafiği) → özet (ortanca, ÇA veya ortalama, standart sapma) → arasını okuma → ötesini okuma → belirsizlik cümlesi. Bir parçasını sizin yapmanız, kalanını öğrencilerin tamamlaması."
+              "yapilacaklar": "Model analiz: Soru → grafik seçimi (yan yana kutu grafiği) → özet (ortanca, çeyrekler açıklığı veya ortalama, standart sapma) → arasını okuma → ötesini okuma → belirsizlik cümlesi. Bir parçasını sizin yapmanız, kalanını öğrencilerin tamamlaması."
             },
             {
               "baslangic": 22,
@@ -8024,7 +8024,7 @@
           ],
           "cikis_karti": {
             "soru": "6. Sıra Sizde analizinizde hangi grafiği seçtiniz ve neden?",
-            "cevap": "Açık uçlu; karşılaştırma sorusunda yan yana kutu grafiği veya histogram, gerekçesiyle."
+            "cevap": "Açık uçlu; karşılaştıran araştırma sorusunda yan yana kutu grafiği veya histogram, gerekçesiyle."
           },
           "odev": "Grup analizi için verileri elektronik tabloya girin.",
           "farklilastirma": {
@@ -8055,7 +8055,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Görev hatırlatma",
-              "yapilacaklar": "7. Uygulama yönergesi; analiz formu: soru, grafik(ler), beş sayı özeti, ortalama, standart sapma, yorum."
+              "yapilacaklar": "7. Uygulama yönergesi; analiz formu: soru, grafik(ler), beş sayılı özet, ortalama, standart sapma, yorum."
             },
             {
               "baslangic": 5,
@@ -8296,7 +8296,7 @@
               "baslangic": 3,
               "bitis": 35,
               "asama": "Çalışma kâğıdı (bireysel)",
-              "yapilacaklar": "(1) Verilen 4 sorudan istatistiksel araştırma sorusu olmayanları gerekçesiyle belirleyin. (2) 15 veri için çeyrekleri ve ÇA'yı bulup kutu grafiği çizin. (3) Verilen histogramın biçimini yorumlayın; ortalama ve ortanca ilişkisini tahmin edin. (4) Aynı ortalamalı iki veri setinden hangisinin standart sapmasının büyük olduğunu gerekçelendirin. (5) Verilen analiz sonuçları için belirsizlik içeren bir sonuç paragrafı yazın."
+              "yapilacaklar": "(1) Verilen 4 sorudan istatistiksel araştırma sorusu olmayanları gerekçesiyle belirleyin. (2) 15 veri için çeyrekleri ve çeyrekler açıklığını bulup kutu grafiği çizin. (3) Verilen histogramın biçimini yorumlayın; ortalama ve ortanca ilişkisini tahmin edin. (4) Aynı ortalamalı iki veri setinden hangisinin standart sapmasının büyük olduğunu gerekçelendirin. (5) Verilen analiz sonuçları için belirsizlik içeren bir sonuç paragrafı yazın."
             },
             {
               "baslangic": 35,
@@ -8346,7 +8346,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Ortak yazılı tipi soru 1'i tahtada model çözün (düşünce sesli): Bir ilçedeki iki hastanenin acil servis bekleme süreleri kutu grafikleriyle veriliyor; 'Hangi hastanede bekleme süresi daha öngörülebilir?' (ÇA'sı küçük olan). Puanlama: grafik okuma – karşılaştırma ölçüsü – gerekçe."
+              "yapilacaklar": "Ortak yazılı tipi soru 1'i tahtada model çözün (düşünce sesli): Bir ilçedeki iki hastanenin acil servis bekleme süreleri kutu grafikleriyle veriliyor; 'Hangi hastanede bekleme süresi daha öngörülebilir?' (çeyrekler açıklığı küçük olan). Puanlama: grafik okuma – karşılaştırma ölçüsü – gerekçe."
             },
             {
               "baslangic": 22,
@@ -8363,7 +8363,7 @@
           ],
           "cikis_karti": {
             "soru": "İki kutu grafiğini karşılaştırırken hangi üç özelliğe bakarsınız?",
-            "cevap": "Merkez (ortanca), yayılım (ÇA/açıklık) ve uç değerler (dağılımın biçimi)."
+            "cevap": "Merkez (ortanca), yayılım (çeyrekler açıklığı/açıklık) ve uç değerler (dağılımın biçimi)."
           },
           "odev": "6.2'ye hazırlık: Bir gazete/haber sitesinde istatistik içeren bir haber bulun.",
           "farklilastirma": {
@@ -8514,7 +8514,7 @@
               "baslangic": 5,
               "bitis": 28,
               "asama": "Çalışma kâğıdı (ikili)",
-              "yapilacaklar": "Her iddia için: Veri ne gösteriyor? İddia veriyle tutarlı mı? Hata/yanlılık var mı? Karar: Kabul / Çürüt + gerekçe. Örnek iddialar: 'Okulumuzda ortalama harçlık 900 TL, demek ki çoğu öğrenci 900 TL alıyor.' (Sağa çarpık dağılımda yanlış) 'Ortancası 7 olan A sınıfı, ortancası 6,5 olan B sınıfından açıkça daha çok uyuyor.' (ÇA'lar büyük ve örtüşüyorsa kesin değil) …"
+              "yapilacaklar": "Her iddia için: Veri ne gösteriyor? İddia veriyle tutarlı mı? Hata/yanlılık var mı? Karar: Kabul / Çürüt + gerekçe. Örnek iddialar: 'Okulumuzda ortalama harçlık 900 TL, demek ki çoğu öğrenci 900 TL alıyor.' (Sağa çarpık dağılımda yanlış) 'Ortancası 7 olan A sınıfı, ortancası 6,5 olan B sınıfından açıkça daha çok uyuyor.' (çeyrekler açıklıkları büyük ve örtüşüyorsa kesin değil) …"
             },
             {
               "baslangic": 28,
@@ -8668,7 +8668,7 @@
               "baslangic": 3,
               "bitis": 37,
               "asama": "Değerlendirme (bireysel)",
-              "yapilacaklar": "(1) Verilen bağlam için betimsel ve karşılaştırma gerektiren birer istatistiksel araştırma sorusu ile kısa veri toplama planı yazın. (2) 12 veri: beş sayı özeti, ÇA, kutu grafiği; uç değer var mı? (3) Aynı ortalamalı iki dağılımın standart sapmalarını gerekçeyle karşılaştırın ve bağlamda yorumlayın. (4) Bir iddiayı veriye dayanarak çürütün veya kabul edin."
+              "yapilacaklar": "(1) Verilen bağlam için betimleyen ve karşılaştırma gerektiren birer istatistiksel araştırma sorusu ile kısa veri toplama planı yazın. (2) 12 veri: beş sayılı özet, çeyrekler açıklığı, kutu grafiği; uç değer var mı? (3) Aynı ortalamalı iki dağılımın standart sapmalarını gerekçeyle karşılaştırın ve bağlamda yorumlayın. (4) Bir iddiayı veriye dayanarak çürütün veya kabul edin."
             },
             {
               "baslangic": 37,
@@ -8736,7 +8736,7 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Cevapları konuşun (Ω = {1, …, 6}; evet; 0,7; 3/8; 8/20 = 0,4). Konuya Başlarken: 'Sınıf başkanı seçilen öğrencinin bilim veya sanat kulübünden olması' — 'Bu olasılığı tahmin etmek için neye ihtiyacımız var?' (veri)."
+              "yapilacaklar": "Cevapları konuşun (E = {1, …, 6}; evet; 0,7; 3/8; 8/20 = 0,4). Konuya Başlarken: 'Sınıf başkanı seçilen öğrencinin bilim veya sanat kulübünden olması' — 'Bu olasılığı tahmin etmek için neye ihtiyacımız var?' (veri)."
             },
             {
               "baslangic": 10,
