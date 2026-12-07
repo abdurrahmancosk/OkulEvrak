@@ -3,7 +3,7 @@
   "egitimYili": "2026-2027",
   "planlar": [
     {"id": "anadolu-hz", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "Hazırlık Sınıfı", "baslik": "Hazırlık Sınıfı Matematik", "seviye": "HZ", "ders": "MATHZ", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
-    {"id": "anadolu-9", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "9. SINIF", "baslik": "9. Sınıf Matematik", "seviye": "S9", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
+    {"id": "anadolu-9", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "9. SINIF", "baslik": "9. Sınıf Matematik", "seviye": "S9", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"], "dersPlanlari": "dersplanlari/mat9-tymm.json"},
     {"id": "anadolu-10", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "10. SINIF", "baslik": "10. Sınıf Matematik", "seviye": "S10", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
     {"id": "anadolu-11", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "11. SINIF", "baslik": "11. Sınıf Matematik", "seviye": "S11", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},
     {"id": "anadolu-12", "dosya": "anadolu-2026-2027.xlsx", "sayfa": "12. SINIF", "baslik": "12. Sınıf Matematik", "seviye": "S12", "ders": "MAT", "okulTurleri": ["ANADOLU", "SOSYAL_BILIMLER"]},

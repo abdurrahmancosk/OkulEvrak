@@ -52,6 +52,7 @@ object GunlukPlanUretici {
         planSatirlari: List<PlanSatiri>,
         planKaynagi: String?,
         kitaplar: KitapKaynaklari,
+        hazir: HazirEslesme? = null,
     ): GunlukPlanIcerik {
         val sd = blok.ilk.sinifDers
         val p = blok.ilk.planSatiri
@@ -136,7 +137,7 @@ object GunlukPlanUretici {
         val odev = kitap?.let { "Ders kitabındaki bölüm sonu alıştırmaları (s. ${it.sonSayfa})." }
             ?: "Konuyla ilgili alıştırmalar (öğretmen tarafından belirlenir)."
 
-        return GunlukPlanIcerik(
+        val taslak = GunlukPlanIcerik(
             okul = profil?.okulAdi.orEmpty(),
             egitimYili = egitimYili,
             ders = sd.dersAd,
@@ -167,6 +168,66 @@ object GunlukPlanUretici {
             ogretmen = profil?.ogretmen.orEmpty(),
             mudur = profil?.mudur.orEmpty(),
             onayTarihi = blok.tarih.format(KISA),
+        )
+        return if (hazir == null) taslak else hazirdan(taslak, hazir, dakika)
+    }
+
+    /**
+     * Hazır ders planlarından (blokta birden çok ders saati varsa her biri "1. saat / 2. saat" başlığıyla) şablon
+     * alanları. Başlık bilgileri (okul, sınıf, tarih, saat) taslaktan gelir. Süreler toplanır; toplam ders süresinden
+     * farklıysa farkı gelişme alır.
+     */
+    internal fun hazirdan(taslak: GunlukPlanIcerik, e: HazirEslesme, dakika: Int): GunlukPlanIcerik {
+        val dersler = e.dersler
+        val cok = dersler.size > 1
+        fun birlestir(parca: (HazirDers) -> String): String =
+            if (!cok) parca(dersler.first()).trim()
+            else dersler.mapIndexedNotNull { i, d -> parca(d).trim().takeIf { it.isNotEmpty() }?.let { "${i + 1}. saat: $it" } }
+                .joinToString("\n")
+
+        // Akış: ilk bölüm ön bilgi, ikinci giriş (3 bölümlüde yok), aradakiler gelişme, son bölüm sonuç
+        fun giris(d: HazirDers) = d.akis.takeIf { it.size >= 4 }?.get(1)
+        fun gelisme(d: HazirDers) = d.akis.subList(if (d.akis.size >= 4) 2 else 1, (d.akis.size - 1).coerceAtLeast(1))
+        fun bolum(b: AkisBolumu) = "${b.baslangic}–${b.bitis} dk ${b.asama}: ${b.yapilacaklar}"
+        fun cikis(d: HazirDers) = d.cikisSoru?.let { s -> "Çıkış kartı: $s" + (d.cikisCevap?.let { " (Beklenen: $it)" } ?: "") }
+
+        val onBilgiSure = dersler.sumOf { it.akis.first().sure }
+        val girisSure = dersler.sumOf { giris(it)?.sure ?: 0 }
+        val sonucSure = dersler.sumOf { if (it.akis.size > 1) it.akis.last().sure else 0 }
+        val gelismeSure = dakika - onBilgiSure - girisSure - sonucSure
+
+        val kodlar = dersler.map { it.ogrenmeCiktisi }.distinct()
+        val tekKod = kodlar.singleOrNull()?.takeIf { k -> k in e.tema.ciktilar }
+        val kitap = e.tema.kitapAdi
+        return taslak.copy(
+            unite = "Tema ${e.tema.no}: ${e.tema.ad}",
+            konu = dersler.map { it.baslik }.distinct().joinToString(" / "),
+            ciktiEtiketi = "ÖĞRENME ÇIKTISI",
+            ciktiKodu = kodlar.joinToString(", "),
+            ciktiMetni = tekKod?.let { e.tema.ciktilar.getValue(it) }.orEmpty(),
+            surecBilesenleri = birlestir { it.surecBilesenleri },
+            beceriler = e.tema.beceriler,
+            kaynak = dersler.map { d ->
+                val s = d.dersKitabi.takeIf { it.isNotBlank() && it != "—" }
+                if (s == null) kitap else "$kitap, $s"
+            }.distinct().joinToString("; "),
+            onBilgi = birlestir { bolum(it.akis.first()) }, onBilgiSure = onBilgiSure,
+            giris = birlestir { d -> giris(d)?.let(::bolum).orEmpty() }, girisSure = girisSure,
+            gelisme = birlestir { d -> gelisme(d).joinToString("\n", transform = ::bolum) }, gelismeSure = gelismeSure,
+            sonuc = birlestir { d ->
+                listOfNotNull(d.akis.takeIf { it.size > 1 }?.last()?.let(::bolum), cikis(d)).joinToString("\n")
+            },
+            sonucSure = sonucSure,
+            yontem = dersler.map { it.dersTuru }.distinct().joinToString(", ") +
+                "; doğrudan öğretim, rehberli ve bağımsız uygulama" + if (dersler.any { it.cikisSoru != null }) ", çıkış kartı" else "",
+            aracGerec = dersler.flatMap { it.materyal }.distinct().joinToString(", ").ifBlank { taslak.aracGerec },
+            olcme = birlestir { d -> d.olcme.ifBlank { d.cikisSoru?.let { "Çıkış kartı ile öğrenme kanıtı toplanır: $it" }.orEmpty() } },
+            farklilastirma = listOf(
+                "Destekleme" to birlestir { it.destekleme.ifBlank { e.tema.destekleme } },
+                "Zenginleştirme" to birlestir { it.zenginlestirme.ifBlank { e.tema.zenginlestirme } },
+            ).filter { it.second.isNotBlank() }.joinToString("\n") { (ad, m) -> "$ad: ${m.replace("\n", " ")}" },
+            odev = birlestir { d -> listOf(d.odev, d.ogretmenNotu.takeIf { it.isNotBlank() }?.let { "Açıklama: $it" }.orEmpty())
+                .filter { it.isNotBlank() }.joinToString("\n") },
         )
     }
 

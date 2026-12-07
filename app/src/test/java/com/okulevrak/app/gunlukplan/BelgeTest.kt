@@ -124,4 +124,28 @@ class BelgeTest {
             File("build/ekranlar/gunluk-plan-uzun-${i + 1}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
+
+    @Test
+    fun hazirPlanEnUzunDersEnFazlaIkiSayfa() {
+        val katalog = com.okulevrak.app.data.plan.PlanKatalogu { File("src/main/assets/$it").inputStream() }
+        val hazir = katalog.hazirDersler
+        val satir = com.okulevrak.app.data.model.PlanSatiri(1, 20, 0, 11, "", 4, "NİCELİKLER VE DEĞİŞİMLER", "Konu", "MAT.9.2.1", "Metin")
+        val sd = com.okulevrak.app.domain.TestVerisi.c9
+        fun ciz(ad: String, saatler: List<Int>, sira: Int) {
+            val blok = PlanBlogu(java.time.LocalDate.of(2026, 12, 2), saatler.map { n ->
+                com.okulevrak.app.domain.GunDersi(com.okulevrak.app.domain.TestVerisi.saatler.first { it.no == n }, sd, null, satir)
+            })
+            val e = HazirPlanEslestirici.eslestir(hazir, "katalog:anadolu-9", blok, sira, 0)!!
+            val i = GunlukPlanUretici.uret(blok, 12, com.okulevrak.app.data.model.Profil(okulAdi = "Örnek Lisesi", mudur = "kemal arıkan",
+                ogretmen = "Deniz Aksoy"), "2026-2027", listOf(satir), "katalog:anadolu-9", katalog.kitaplar, e)
+            val cizici = TuvalCizici.sigdir(GunlukPlanBelgesi.belge(i))
+            assertTrue("$ad: ${cizici.sayfaSayisi} sayfa", cizici.sayfaSayisi <= 2)
+            File("build/ekranlar").mkdirs()
+            cizici.goruntuler(2f).forEachIndexed { n, b ->
+                File("build/ekranlar/$ad-${n + 1}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+        ciz("hazir-plan-MAT9-T2-D01", listOf(1), 1)
+        ciz("hazir-plan-birlesik-D01-D02", listOf(1, 2), 1)
+    }
 }

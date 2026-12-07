@@ -71,6 +71,7 @@ import com.okulevrak.app.gunlukplan.GunlukPlanIcerik
 import com.okulevrak.app.gunlukplan.GunlukPlanUretici
 import com.okulevrak.app.gunlukplan.GunlukPlanHazirlayici
 import com.okulevrak.app.gunlukplan.HazirPlan
+import com.okulevrak.app.gunlukplan.HazirEslesme
 import com.okulevrak.app.gunlukplan.PlanDurumu
 import com.okulevrak.app.ui.BilgiKarti
 import com.okulevrak.app.ui.BosDurum
@@ -150,6 +151,13 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit) {
                 Column(Modifier.fillMaxSize().padding(ic)) {
                     UstBilgi(
                         hz = d.plan,
+                        onSiraSec = { n ->
+                            val e = d.plan.hazir ?: return@UstBilgi
+                            kapsam.launch {
+                                GunlukPlanHazirlayici.siraSec(depo, d.plan.blok, e, n)
+                                surum++
+                            }
+                        },
                         birlesik = birlesik,
                         onBirlesik = { kapsam.launch { depo.db.ayarDao().kaydet(Ayar(GUNLUK_PLAN_BIRLESIK, it.toString())) } },
                         onTaslagaDon = {
@@ -169,7 +177,7 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit) {
 }
 
 @Composable
-private fun UstBilgi(hz: HazirPlan, birlesik: Boolean, onBirlesik: (Boolean) -> Unit, onTaslagaDon: () -> Unit) {
+private fun UstBilgi(hz: HazirPlan, onSiraSec: (Int) -> Unit, birlesik: Boolean, onBirlesik: (Boolean) -> Unit, onTaslagaDon: () -> Unit) {
     val i = hz.icerik
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("${i.sinif} · ${i.ders}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -178,6 +186,7 @@ private fun UstBilgi(hz: HazirPlan, birlesik: Boolean, onBirlesik: (Boolean) -> 
             Text("Aynı konudaki ardışık derslere tek plan", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Switch(checked = birlesik, onCheckedChange = onBirlesik)
         }
+        hz.hazir?.let { HazirPlanSecici(it, onSiraSec) }
         if (hz.kayit != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Bu plan sizin düzenlemenizle kaydedildi.", style = MaterialTheme.typography.bodySmall,
@@ -250,5 +259,31 @@ private fun SureliAlan(etiket: String, metin: String, sure: Int, onDegis: (Strin
             )
         }
         OutlinedTextField(value = metin, onValueChange = { onDegis(it, sure) }, minLines = 2, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/**
+ * Hazır ders planı satırı ("Hazır plan: MAT9-T2-D20 · 20/38") ve "Bugün kaçıncı ders?" seçici. Seçim tema başına
+ * kayma olarak saklanır; sonraki dersler kendiliğinden ilerler.
+ */
+@Composable
+fun HazirPlanSecici(e: HazirEslesme, onSec: (Int) -> Unit) {
+    val toplam = e.tema.dersSaati
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(e.etiket, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Bugün kaçıncı ders? (Tema ${e.tema.no})", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = { onSec(e.sira - 1) }, enabled = e.sira > 1) { Text("−") }
+            Text("${e.sira} / $toplam", style = MaterialTheme.typography.titleSmall)
+            TextButton(onClick = { onSec(e.sira + 1) }, enabled = e.sira < toplam) { Text("+") }
+        }
+        if (e.kirpildi) {
+            Text(
+                if (e.takvimSirasi + e.kayma < 1) "Takvime göre tema henüz başlamadı; ilk ders gösteriliyor."
+                else "Takvime göre temanın dersleri bitti; son ders (tema değerlendirmesi) gösteriliyor.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }

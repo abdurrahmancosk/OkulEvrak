@@ -49,6 +49,12 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 - `belge/`: `TuvalCizici` hem PDF'i hem önizlemeyi aynı kodla çizer (`sigdir` tek sayfaya sığdırır); `DocxCizici` Word dosyasını kütüphanesiz yazar. Word çıktısını kontrol için: `soffice --headless --convert-to pdf`.
 - Belge testleri `app/build/ekranlar/` altına plan sayfalarını (PNG) ve örnek .docx'i yazar.
 
+## Hazır ders planları
+
+- 9. sınıf Matematik (`katalog:anadolu-9`) Tema 2–7 için 168 dakika dakika ders planı: `assets/planlar/dersplanlari/mat9-tymm.json` (kişisel veri yok); katalogda `dersPlanlari` alanıyla bağlanır (`fen-9` tema dağılımı doğrulanmadığı için bağlı değil). Okuyucu `gunlukplan/HazirDersPlanlari` (`PlanKatalogu.hazirDersler`).
+- Eşleştirme öğrenme çıktısı koduyla değil **tema içindeki ders sırasıyla** (dağılım çerçeve planından farklı): tema plan satırının kodundan; sıra = aynı sınıf-dersin o temaya düşen, tatile denk gelmeyen derslerinin yıl başından sayımı + 1 + kayma (`HazirPlanEslestirici`). Kayma Ayar `dersplani.<sinifDersId>.kayma.<temaNo>`; günlük plan ve ders ayrıntısı ekranında "Bugün kaçıncı ders?" (`HazirPlanSecici`). Sınır dışı sıra ilk/son derse kırpılır, uyarı gösterilir. Birleşik blokta saatler n, n+1 ("1. saat / 2. saat").
+- Alanlar `GunlukPlanUretici.hazirdan` ile doldurulur (akış: ilk bölüm ön bilgi, ikinci giriş — 3 bölümlüde boş —, aradakiler gelişme, son bölüm + çıkış kartı sonuç; süre farkını gelişme alır). Özel satırlar ve Tema 1 eski kural tabanlı taslakla. Öğretmenin kaydettiği plan her zaman önce gelir.
+
 ## Kulüpler
 
 - `kulup/`: `KulupPlanUretici` (Medya ve Bilgi Okuryazarlığı, Matematik ve genel şablon; `BelirliGunler`), `KulupBelgeleri` (yıllık plan, aylık/dönem/yıl sonu raporu), `OgrenciListesi` (e-Okul "Kulüp Öğrenci Listesi" ikili .xls raporu `XlsOkuyucu` ile, xlsx, HTML tablolu .xls, yapıştırılan metin). Fikstürler `tools/eokul-ornek/` ile uydurma adlardan.

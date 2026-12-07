@@ -1,5 +1,6 @@
 package com.okulevrak.app.data.plan
 
+import com.okulevrak.app.gunlukplan.HazirDersPlanlari
 import com.okulevrak.app.gunlukplan.KitapKaynaklari
 import com.okulevrak.app.data.model.OkulTuru
 import com.okulevrak.app.data.model.Seviye
@@ -22,6 +23,8 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
         val seviye: Seviye,
         val ders: String,
         val okulTurleri: Set<OkulTuru>,
+        /** Hazır ders planlarının dosyası (`planlar/` altında), yoksa null. */
+        val dersPlanlari: String? = null,
     ) {
         val kaynak: String get() = "katalog:$id"
     }
@@ -30,6 +33,15 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
     val kitaplar: KitapKaynaklari by lazy {
         runCatching { KitapKaynaklari.ayristir(ac("planlar/kitaplar.json").use { it.readBytes().toString(Charsets.UTF_8) }) }
             .getOrDefault(KitapKaynaklari.BOS)
+    }
+
+    /** Hazır, dakika dakika ders planları (katalogda `dersPlanlari` alanı olan planlar için). */
+    val hazirDersler: HazirDersPlanlari by lazy {
+        runCatching {
+            HazirDersPlanlari(kayitlar.filter { it.dersPlanlari != null }.associate { k ->
+                k.id to HazirDersPlanlari.ayristir(ac("planlar/${k.dersPlanlari}").use { it.readBytes().toString(Charsets.UTF_8) })
+            })
+        }.getOrDefault(HazirDersPlanlari.BOS)
     }
 
     val kayitlar: List<Kayit> by lazy {
@@ -42,6 +54,7 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
                 id = o.getString("id"), dosya = o.getString("dosya"), sayfa = o.getString("sayfa"),
                 baslik = o.getString("baslik"), seviye = Seviye.valueOf(o.getString("seviye")), ders = o.getString("ders"),
                 okulTurleri = (0 until turler.length()).map { OkulTuru.valueOf(turler.getString(it)) }.toSet(),
+                dersPlanlari = o.optString("dersPlanlari").takeIf { it.isNotBlank() },
             )
         }
     }

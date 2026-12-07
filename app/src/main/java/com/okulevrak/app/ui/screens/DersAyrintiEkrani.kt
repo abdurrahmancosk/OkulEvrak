@@ -18,6 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,6 +58,17 @@ fun DersAyrintiEkrani(
     val snackbar = remember { SnackbarHostState() }
     val kopyala = rememberKopyalayici(snackbar)
     val d = gp?.dersler?.firstOrNull { it.saat.no == dersNo }
+    val kapsam = rememberCoroutineScope()
+    var hazirSurum by remember { mutableIntStateOf(0) }
+    // Hazır ders planı (9. sınıf Matematik, Tema 2–7) ve tema içindeki sırası
+    val hazirPlan by produceState<Pair<com.okulevrak.app.gunlukplan.PlanBlogu, com.okulevrak.app.gunlukplan.HazirEslesme>?>(null, gp, hazirSurum) {
+        val g = gp ?: return@produceState
+        value = withContext(Dispatchers.IO) {
+            val blok = com.okulevrak.app.gunlukplan.GunlukPlanUretici.blok(g, dersNo, birlesik = false) ?: return@withContext null
+            val kaynak = blok.ilk.sinifDers.yillikPlanId?.let { depo.db.planDao().planGetir(it) }?.kaynak
+            com.okulevrak.app.gunlukplan.GunlukPlanHazirlayici.hazirEslesme(depo, blok, kaynak)?.let { blok to it }
+        }
+    }
 
     EkranIskeleti(
         baslik = d?.let { "${it.sinifDers.sinifAd} · ${it.saat.no}. ders" } ?: "Ders",
@@ -78,6 +96,14 @@ fun DersAyrintiEkrani(
                 FilledTonalButton(onClick = onGunlukPlan, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.Description, contentDescription = null)
                     Text("Günlük planı görüntüle", Modifier.padding(start = 8.dp))
+                }
+                hazirPlan?.let { (blok, e) ->
+                    com.okulevrak.app.ui.screens.gunlukplan.HazirPlanSecici(e) { n ->
+                        kapsam.launch {
+                            com.okulevrak.app.gunlukplan.GunlukPlanHazirlayici.siraSec(depo, blok, e, n)
+                            hazirSurum++
+                        }
+                    }
                 }
             }
             if (d.tatil == null) {
