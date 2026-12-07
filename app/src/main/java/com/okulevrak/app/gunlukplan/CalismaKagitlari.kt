@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * Hazır ders planlarının öğrenci çalışma kâğıtları ve cevap anahtarları: `assets/planlar/kagitlar/<ders id>_ogrenci.pdf`
- * ve `<ders id>_cevap.pdf` (ör. MAT9-T2-D01). Şu an Tema 2'nin 38 dersi için vardır; dosyası olmayan derste düğme çıkmaz.
+ * ve `<ders id>_cevap.pdf` (ör. MAT9-T2-D01). Tema 2–7'nin 168 dersinin hepsi için vardır; dosyası olmayan derste düğme çıkmaz.
  * Görüntüleme ve paylaşma için dosya önbelleğe kopyalanır (PdfRenderer dosya ister); uygulama güncellenince yenilenir.
  */
 object CalismaKagitlari {

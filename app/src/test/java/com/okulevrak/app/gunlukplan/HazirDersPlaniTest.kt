@@ -178,9 +178,10 @@ class HazirDersPlaniTest {
     }
 
     @Test
-    fun temaIkiDersleriniBirerOgrenciKagidiVeCevapAnahtariVar() {
+    fun herHazirDersinOgrenciKagidiVeCevapAnahtariVar() {
         val klasor = java.io.File("src/main/assets/${CalismaKagitlari.KLASOR}")
-        planlar.tema(2)!!.dersler.forEach { d ->
+        assertEquals(168, planlar.dersler.size)  // Tema 2–7
+        planlar.dersler.forEach { d ->
             CalismaKagitlari.Tur.entries.forEach { t ->
                 val f = java.io.File(klasor, CalismaKagitlari.dosyaAdi(d.id, t))
                 assertTrue(f.name, f.length() > 1000 && f.readBytes().copyOf(5).decodeToString() == "%PDF-")
@@ -189,6 +190,7 @@ class HazirDersPlaniTest {
         // Kâğıdı olmayan bir ders adı bulunmaz (yalnızca hazır plan id'leri)
         val idler = planlar.dersler.map { it.id }.toSet()
         klasor.list()!!.forEach { assertTrue(it, it.substringBeforeLast('_') in idler) }
+        assertEquals(2 * 168, klasor.list()!!.size)
         assertEquals("MAT9-T2-D05 Cevap anahtarı.pdf", CalismaKagitlari.gorunenAd("MAT9-T2-D05", CalismaKagitlari.Tur.CEVAP))
     }
 }
