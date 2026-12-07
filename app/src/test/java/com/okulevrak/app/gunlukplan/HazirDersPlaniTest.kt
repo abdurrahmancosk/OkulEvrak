@@ -98,8 +98,11 @@ class HazirDersPlaniTest {
 
     @Test
     fun okulTemelliPlanlamaHaftasiSayilmaz() {
-        val v = veri()
-        // 18. hafta (18-22 Ocak) okul temelli planlama
+        // Ara tatil hafta sayılmaz: 18. okul haftası 18-22 Ocak (okul temelli planlama), sonra yarıyıl tatili
+        val v = veri(listOf(
+            Tatil(3, 1, "1. dönem ara tatili", LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 20)),
+            Tatil(5, 1, "Yarıyıl tatili", LocalDate.of(2027, 1, 25), LocalDate.of(2027, 2, 5)),
+        ))
         assertNull(HazirPlanSirasi.yillikSira(v, c9, LocalDate.of(2027, 1, 18), 1))
         val once = HazirPlanSirasi.yillikSira(v, c9, LocalDate.of(2027, 1, 15), 6)!!
         assertEquals(once + 1, HazirPlanSirasi.yillikSira(v, c9, LocalDate.of(2027, 2, 8), 1))
