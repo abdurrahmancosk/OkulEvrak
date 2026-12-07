@@ -96,10 +96,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir taksi 30 TL açılış ücreti ve km başına 20 TL alıyor. Ücreti km'ye bağlı yazın. 5 km kaç TL? Bu ilişki neden doğrusaldır?",
+            "soru": "Bir taksi 30 TL açılış ücreti ve kilometre başına 20 TL ücret almaktadır. Ödenen ücreti gidilen yola (km) bağlı veren Ü(x) fonksiyonunu yazınız. 5 km'lik bir yolculuk için kaç TL ödenir? Bu ilişkinin neden doğrusal olduğunu açıklayınız.",
             "cevap": "Ü(x) = 20x + 30; Ü(5) = 130 TL. Her km'de ücret aynı miktarda (20 TL) arttığı için doğrusaldır."
           },
-          "odev": "Günlük hayattan doğrusal olarak değişen iki nicelik çifti bulup tablo hâlinde yazın (en az 4 satır).",
+          "odev": "Günlük hayattan doğrusal olarak değişen iki nicelik çifti bulup tablo hâlinde yazınız (en az 4 satır).",
           "farklilastirma": {
             "destekleme": "Ön değerlendirmede 3 ve üzeri hatası olan öğrencileri not edin; D2–D4'te bu öğrencilere tablo iskeleti verin.",
             "zenginlestirme": "Doğrusal olmayan bir örnek de bulmalarını isteyin (ör. kare alanı–kenar)."
@@ -155,10 +155,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "y = 2x + 1 ifadesinde x ∈ [−1, 3] ise görüntü kümesi nedir? Gerekçenizi yazın.",
+            "soru": "f: [−1, 3] → ℝ, f(x) = 2x + 1 şeklinde tanımlı f fonksiyonunun görüntü kümesini bulunuz. Gerekçenizi yazınız.",
             "cevap": "[−1, 7]. Fonksiyon arttığı için en küçük değer x = −1'de (−1), en büyük x = 3'te (7) alınır."
           },
-          "odev": "Ders kitabı 1. Uygulama'nın ilk bölümünü (s. 92) okuyup tablo kısmını doldurun.",
+          "odev": "Ders kitabı 1. Uygulama'nın ilk bölümünü (s. 92) okuyup tablo kısmını doldurunuz.",
           "farklilastirma": {
             "destekleme": "Tablo iskeleti verin; x değerlerini siz seçin.",
             "zenginlestirme": "Tanım kümesi doğal sayılar olduğunda grafiğin noktalardan oluştuğunu, gerçek sayılar olduğunda doğru parçası olduğunu tartıştırın."
@@ -214,10 +214,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = x için 'x eksenin altında kalan kısım' hangi x değerlerine karşılık gelir? İşaret tablosunda gösterin.",
+            "soru": "f(x) = x fonksiyonunun grafiğinin x ekseninin altında kalan kısmı hangi x değerlerine karşılık gelir? Bu değerleri işaret tablosunda gösteriniz.",
             "cevap": "x < 0. Bu aralıkta f(x) < 0'dır; tabloda 0'ın solu '−'."
           },
-          "odev": "Kitap s. 95–97'deki 1. Uygulama sorularını tamamlayın.",
+          "odev": "Kitap s. 95–97'deki 1. Uygulama sorularını tamamlayınız.",
           "farklilastirma": {
             "destekleme": "İşaret tablosunu grafikle yan yana çizdirin: grafik x ekseninin üstündeyse '+', altındaysa '−'.",
             "zenginlestirme": "f(x) = x fonksiyonunun grafiğinin neden 1. ve 3. bölgeden geçtiğini cebirsel olarak açıklatın."
@@ -272,10 +272,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'f(x) = x fonksiyonu (2, 6) aralığında 6 maksimum değerini alır.' Doğru mu? Gerekçelendirin.",
+            "soru": "“f: (2, 6) → ℝ, f(x) = x fonksiyonunun maksimum değeri 6'dır.” ifadesi doğru mudur? Gerekçelendiriniz.",
             "cevap": "Yanlış. 6 aralığa dâhil değil; f(x) değerleri 6'ya yaklaşır ama 6 olmaz. Maksimum yoktur."
           },
-          "odev": "Açık ve kapalı aralıklarda maksimum/minimum için kendi örneğinizi yazıp çözün.",
+          "odev": "Açık ve kapalı aralıklarda maksimum/minimum için kendi örneğinizi yazıp çözünüz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -331,10 +331,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "a < 0 olduğunda g(x) = a·x fonksiyonu artan mı azalandır? f(x) = x'ten nasıl elde edildiğini açıklayarak gerekçelendirin.",
+            "soru": "a < 0 olduğunda g(x) = a·x fonksiyonu artan mıdır, azalan mıdır? Grafiğin f(x) = x fonksiyonunun grafiğinden nasıl elde edildiğini açıklayarak gerekçelendiriniz.",
             "cevap": "Azalandır. Her y değeri negatif sayıyla çarpılınca grafik x eksenine göre yansır; x büyüdükçe g(x) küçülür."
           },
-          "odev": "1. Örnek'i (s. 101) inceleyin; a = 0 olursa ne olacağını bir cümleyle yazın.",
+          "odev": "1. Örnek'i (s. 101) inceleyiniz; a = 0 olursa ne olacağını bir cümleyle yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Eğim ile a arasındaki ilişkiyi 'y'deki değişim / x'teki değişim' tanımıyla gösterin."
@@ -389,10 +389,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'∀a < 0 için g(x) = ax fonksiyonu x > 0 iken pozitiftir.' Önermesi doğru mu? Gerekçe veya karşı örnek yazın.",
+            "soru": "'∀a < 0 için g(x) = ax fonksiyonu x > 0 iken pozitiftir.' önermesi doğru mudur? Gerekçe veya karşı örnek yazınız.",
             "cevap": "Yanlış. Karşı örnek: a = −1, x = 2 → g(2) = −2 < 0. a < 0 ve x > 0 iken ax < 0'dır."
           },
-          "odev": "Kendi yazdığınız bir doğru ve bir yanlış önermeyi gerekçesiyle getirin.",
+          "odev": "Kendi yazdığınız bir doğru ve bir yanlış önermeyi gerekçesiyle getiriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -438,7 +438,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 3. Uygulama'nın ilk soruları. Tek başına: (a) f(x) = x grafiğini 4 birim sola ötele; denklem? (b) Aynı doğruyu dikey ötelemeyle nasıl elde edersin? (c) g(x) = x − 5'in sıfırı nedir? Cevap: (a) x + 4, (b) 4 birim yukarı, (c) 5."
+              "yapilacaklar": "Birlikte: 3. Uygulama'nın ilk soruları. Tek başına: (a) f(x) = x grafiğini 4 birim sola ötele; denklem? (b) Aynı doğruyu dikey ötelemeyle nasıl elde edersin? (c) g(x) = x − 5 fonksiyonunun sıfırını bulunuz. Cevap: (a) x + 4, (b) 4 birim yukarı, (c) 5."
             },
             {
               "baslangic": 35,
@@ -448,10 +448,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "g(x) = 2(x − 1) fonksiyonu, 2x fonksiyonunun hangi ötelemesidir? Aynı grafiği dikey ötelemeyle elde etmek için kaç birim kaydırmalıyız?",
+            "soru": "g(x) = 2(x − 1) fonksiyonunun grafiği, h(x) = 2x fonksiyonunun grafiğinin hangi ötelemesidir? Aynı grafiği dikey ötelemeyle elde etmek için grafik kaç birim kaydırılmalıdır?",
             "cevap": "2x'in 1 birim sağa ötelemesi. 2(x − 1) = 2x − 2 olduğundan 2 birim aşağı ötelemeyle de elde edilir."
           },
-          "odev": "Kitap s. 102–103, 3. Uygulama'yı tamamlayın.",
+          "odev": "Kitap s. 102–103, 3. Uygulama'yı tamamlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -506,10 +506,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Grafiği (2, 5) noktasından geçen ve eğimi 3 olan doğrusal fonksiyonu a·(x − r) + k biçiminde yazın; sonra ax + b biçimine çevirin.",
+            "soru": "Grafiği (2, 5) noktasından geçen ve eğimi 3 olan doğrusal fonksiyonu a·(x − r) + k biçiminde yazınız; sonra ax + b biçimine çeviriniz.",
             "cevap": "g(x) = 3(x − 2) + 5 = 3x − 1."
           },
-          "odev": "Kendi seçtiğiniz a, r, k değerleriyle bir fonksiyon yazın, dönüşüm adımlarını grafikte gösterin.",
+          "odev": "Kendi seçtiğiniz a, r, k değerleriyle bir fonksiyon yazınız, dönüşüm adımlarını grafikte gösteriniz.",
           "farklilastirma": {
             "destekleme": "Dönüşümleri tek tek, ara grafik çizerek yaptırın (üç ayrı renk).",
             "zenginlestirme": "'Farklı (a, r, k) üçlüleri aynı doğruyu verebilir mi?' sorusunu araştırtın (Evet: k − ar sabit kaldıkça)."
@@ -564,10 +564,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir mumun boyu B(t) = 30 − 2t (cm, t saat). 30 ve −2 sayılarının anlamını yazın. Fonksiyon artan mı?",
+            "soru": "Yanan bir mumun t saat sonraki boyu B(t) = 30 − 2t cm'dir. 30 ve −2 sayılarının anlamını yazınız. B fonksiyonu artan mıdır, azalan mıdır?",
             "cevap": "30: mumun başlangıç boyu; −2: saatte 2 cm kısalma. Eğim negatif olduğundan azalan."
           },
-          "odev": "Evinizdeki bir faturada (elektrik, su, internet) sabit ve değişken ücreti bulup doğrusal model yazın.",
+          "odev": "Evinizdeki bir faturada (elektrik, su, internet) sabit ve değişken ücreti bulup doğrusal model yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -623,10 +623,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = 4x − 3 ve g(x) = x + 6 grafiklerinin kesişim noktasını bulun ve bulduğunuz noktayı her iki fonksiyonda kontrol edin.",
+            "soru": "f(x) = 4x − 3 ve g(x) = x + 6 fonksiyonlarının grafiklerinin kesişim noktasını bulunuz ve bulduğunuz noktanın iki fonksiyonu da sağladığını kontrol ediniz.",
             "cevap": "4x − 3 = x + 6 → x = 3; nokta (3, 9). f(3) = 9, g(3) = 9 ✓."
           },
-          "odev": "İki farklı mobil hat tarifesi için kesişim noktasını bulan bir soru yazıp çözün.",
+          "odev": "İki farklı mobil hat tarifesi için kesişim noktasını bulan bir soru yazıp çözünüz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -681,7 +681,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "g(x) = 0 fonksiyonunun grafiği nedir ve sıfırları nelerdir?",
+            "soru": "g: ℝ → ℝ, g(x) = 0 şeklinde tanımlı g fonksiyonunun grafiği nasıldır? Bu fonksiyonun sıfırları nelerdir?",
             "cevap": "Grafiği x eksenidir; her gerçek sayı bir sıfırıdır."
           },
           "odev": "Kitap s. 110, 3. Sıra Sizde.",
@@ -739,7 +739,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "h(x) = −3x + 12 fonksiyonunun işaret tablosunu yapın. h(10) değerini hesaplamadan işaretini söyleyin ve gerekçelendirin.",
+            "soru": "h(x) = −3x + 12 fonksiyonunun işaret tablosunu yapınız. h(10) değerini hesaplamadan işaretini belirleyiniz ve gerekçelendiriniz.",
             "cevap": "Sıfır 4; x < 4 '+', x > 4 '−'. 10 > 4 olduğundan h(10) negatiftir (gerçekte −18)."
           },
           "odev": "İşaret tablosunu kullanarak 3 kısa soru (öğretmen verir).",
@@ -797,10 +797,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Tabloda 3 değer denedim, hepsinde arttı; o hâlde fonksiyon artandır.' Bu akıl yürütme ispat mıdır? Neden?",
+            "soru": "Bir öğrenci “Tabloda 3 değer denedim, hepsinde fonksiyonun değeri arttı; o hâlde fonksiyon artandır.” diyor. Bu akıl yürütme bir ispat mıdır? Neden?",
             "cevap": "Değildir. Sonlu sayıda örnek doğrulamadır; ispat, tanım kümesindeki her x₁ < x₂ için geçerli olduğunu göstermelidir."
           },
-          "odev": "İspatı kendi cümlelerinizle (sembolsüz) bir paragraf hâlinde yazın.",
+          "odev": "İspatı kendi cümlelerinizle (sembolsüz) bir paragraf hâlinde yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -855,10 +855,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "h(x) = ax + b fonksiyonunun a ≠ 0 için tek bir sıfırı olduğunu cebirsel olarak gösterin.",
+            "soru": "h(x) = ax + b fonksiyonunun a ≠ 0 için tek bir sıfırı olduğunu cebirsel olarak gösteriniz.",
             "cevap": "ax + b = 0 → ax = −b → a ≠ 0 olduğundan x = −b/a; tek çözüm vardır."
           },
-          "odev": "Grup önermelerinden birini tek başınıza temize yazın (verilen, istenen, adım, gerekçe).",
+          "odev": "Grup önermelerinden birini tek başınıza temize yazınız (verilen, istenen, adım, gerekçe).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -885,7 +885,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Bire birlik ispatındaki kritik adım hangisiydi? (a ≠ 0 ile bölme)"
+              "yapilacaklar": "h(x) = ax + b fonksiyonunun bire bir olduğu ispatlanırken a ≠ 0 koşulu hangi adımda kullanılır? (a ≠ 0 ile bölme)"
             },
             {
               "baslangic": 5,
@@ -913,7 +913,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = −4x + 2 fonksiyonu [−2, 3) aralığında tanımlı. Görüntü kümesini yazın ve minimum olup olmadığını açıklayın.",
+            "soru": "f: [−2, 3) → ℝ, f(x) = −4x + 2 şeklinde tanımlı f fonksiyonunun görüntü kümesini yazınız. Fonksiyonun minimum noktası olup olmadığını açıklayınız.",
             "cevap": "Azalan; f(−2) = 10 (maksimum), f(3) = −10 alınmaz. Görüntü kümesi (−10, 10]; minimum yoktur."
           },
           "odev": "Kitaptaki ilgili alıştırmalar (öğretmenin seçtiği 3 soru).",
@@ -972,10 +972,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "İnternet örneğinde 160 GB kullanan biri kaç TL öder? Hangi parçayı kullandığınızı gerekçelendirin.",
+            "soru": "İlk 100 GB için 200 TL, 100 GB'ı aşan her GB için 0,5 TL ödenen bir internet paketinde ayda 160 GB kullanan bir kişi kaç TL öder? Fonksiyonun hangi parçasını kullandığınızı gerekçelendiriniz.",
             "cevap": "160 > 100 olduğundan ikinci parça: 200 + 0,5·60 = 230 TL."
           },
-          "odev": "Ailenizin kullandığı bir tarifeyi (kademeli elektrik/su vb.) parçalı fonksiyonla yazın.",
+          "odev": "Ailenizin kullandığı bir tarifeyi (kademeli elektrik/su vb.) parçalı fonksiyonla yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Buz ısıtma verisini elektronik tabloya girip grafiği kendileri oluştursun."
@@ -1081,10 +1081,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "|x| fonksiyonunun bire bir olmadığını bir karşı örnekle gösterin.",
+            "soru": "n(x) = |x| fonksiyonunun bire bir olmadığını bir karşı örnekle gösteriniz.",
             "cevap": "|−3| = |3| = 3; farklı iki girdinin görüntüsü aynı."
           },
-          "odev": "Kitap s. 122–123 tablolarını tamamlayın.",
+          "odev": "Kitap s. 122–123 tablolarını tamamlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1140,10 +1140,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "|−2x + 6| fonksiyonunun köşe noktası nedir? Bu noktayı nasıl bulduğunuzu açıklayın.",
+            "soru": "f(x) = |−2x + 6| fonksiyonunun grafiğinin köşe noktası nedir? Bu noktayı nasıl bulduğunuzu açıklayınız.",
             "cevap": "(3, 0). İçerideki −2x + 6 ifadesinin sıfırı x = 3'tür; mutlak değer burada 0 olur ve en küçük değerini alır."
           },
-          "odev": "Kitap s. 124'teki soruları bitirin.",
+          "odev": "Kitap s. 124'teki soruları bitiriniz.",
           "farklilastirma": {
             "destekleme": "Önce h'yi çizip altta kalan kısmı renkli kalemle yansıtmalarını isteyin.",
             "zenginlestirme": "|ax + b| ile |−ax − b|'nin neden aynı grafiği verdiğini açıklatın."
@@ -1198,10 +1198,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Her a ≠ 0 ve b için |ax + b| fonksiyonunun tam bir sıfırı vardır.' Doğru mu? Gerekçe yazın.",
+            "soru": "“Her a ≠ 0 ve her b gerçek sayısı için f(x) = |ax + b| fonksiyonunun yalnızca bir sıfırı vardır.” önermesi doğru mudur? Gerekçenizi yazınız.",
             "cevap": "Doğru. |ax + b| = 0 ⟺ ax + b = 0 ⟺ x = −b/a; a ≠ 0 olduğundan tek çözüm."
           },
-          "odev": "5. Örnek'i inceleyin; benzer bir sapma örneği (ör. ideal vücut sıcaklığı 36,5 °C) yazın.",
+          "odev": "5. Örnek'i inceleyiniz; benzer bir sapma örneği (ör. ideal vücut sıcaklığı 36,5 °C) yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1257,7 +1257,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "m(x) = |x − 2| + c fonksiyonunun iki sıfırı olması için c hangi değerleri almalıdır? Gerekçelendirin.",
+            "soru": "m(x) = |x − 2| + c fonksiyonunun iki sıfırı olması için c hangi değerleri almalıdır? Gerekçelendiriniz.",
             "cevap": "c < 0. Köşe (2, c) x ekseninin altında olmalı ki V iki kolu x eksenini kessin."
           },
           "odev": "Kitap s. 129–130 sorular.",
@@ -1315,10 +1315,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "|x + 5| ifadesini parçalı gösterimle yazın ve x = −7 için iki gösterimin aynı değeri verdiğini kontrol edin.",
+            "soru": "f(x) = |x + 5| fonksiyonunu parçalı gösterimle yazınız ve x = −7 için iki gösterimin aynı değeri verdiğini kontrol ediniz.",
             "cevap": "x ≥ −5: x + 5; x < −5: −x − 5. x = −7: |−2| = 2 ve −(−7) − 5 = 2 ✓."
           },
-          "odev": "6. Örnek'i (s. 131, mama toplama) inceleyin.",
+          "odev": "6. Örnek'i (s. 131, mama toplama) inceleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1373,10 +1373,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Termostat 22 °C'ye ayarlı. Oda sıcaklığının ayar değerinden sapmasını gösteren fonksiyonu yazın. Fonksiyonun minimum değeri nedir ve ne anlama gelir?",
+            "soru": "Bir odanın termostatı 22 °C'ye ayarlanmıştır. Oda sıcaklığının ayar değerinden sapmasını veren S(x) fonksiyonunu yazınız. Fonksiyonun minimum değeri kaçtır ve bu değer ne anlama gelir?",
             "cevap": "S(x) = |x − 22|; minimum 0, oda sıcaklığı tam 22 °C olduğunda sapma yoktur."
           },
-          "odev": "Araştırma ödevi (program önerisi): Mutlak değer fonksiyonuyla modellenebilen 2 gerçek yaşam örneği bulun; fonksiyonu ve grafiği yazın. (Teslim: 1 hafta)",
+          "odev": "Araştırma ödevi (program önerisi): Mutlak değer fonksiyonuyla modellenebilen 2 gerçek yaşam örneği bulunuz; fonksiyonu ve grafiği yazınız. (Teslim: 1 hafta)",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1431,7 +1431,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "h(x) = x − 4 ve |h(x)| için 'aynı olan bir' ve 'farklı olan bir' nitel özellik yazın.",
+            "soru": "h(x) = x − 4 ve f(x) = |h(x)| fonksiyonlarının ortak olan bir nitel özelliğini ve farklı olan bir nitel özelliğini yazınız.",
             "cevap": "Aynı: sıfırı 4 (ya da tanım kümesi ℝ). Farklı: h bire birdir, |h| değildir (ya da görüntü kümesi ℝ ↔ [0, ∞))."
           },
           "odev": "Kısa sınava hazırlık: 2.2 alıştırmaları (öğretmenin seçtiği 4 soru).",
@@ -1539,7 +1539,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Grafiği verilen bir doğrusal fonksiyon x eksenini (5, 0), y eksenini (0, −10) noktasında kesiyor. f(x) = 0 denkleminin çözümü nedir? f(x)'i yazın.",
+            "soru": "Bir f doğrusal fonksiyonunun grafiği x eksenini (5, 0), y eksenini (0, −10) noktasında kesmektedir. f(x) = 0 denkleminin çözümü nedir? f(x)'in kuralını yazınız.",
             "cevap": "x = 5. Eğim (0 − (−10))/(5 − 0) = 2; f(x) = 2x − 10."
           },
           "odev": "Kitap s. 138–139 sorular.",
@@ -1597,10 +1597,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "−3x + 9 < 0 eşitsizliğini işaret tablosuyla çözün. Neden '<' işaretinin yönü değişir sorusunu tablo ile açıklayın.",
+            "soru": "−3x + 9 < 0 eşitsizliğini işaret tablosuyla çözünüz. Eşitsizlik cebirsel olarak çözülürken −3'e bölündüğünde eşitsizlik işaretinin yönünün neden değiştiğini tabloyla açıklayınız.",
             "cevap": "Sıfır 3, a < 0 olduğundan x > 3'te '−'. Çözüm (3, ∞). Tablo sayesinde negatifle bölme kuralını ezberlemeye gerek kalmaz."
           },
-          "odev": "Üç eşitsizliği hem cebirsel (negatifle bölme) hem işaret tablosuyla çözüp karşılaştırın.",
+          "odev": "Üç eşitsizliği hem cebirsel (negatifle bölme) hem işaret tablosuyla çözüp karşılaştırınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1656,7 +1656,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = −2x + 5 ve g(x) = x − 1 için f(x) > g(x) çözümünü grafikten tahmin edin, sonra cebirsel olarak doğrulayın.",
+            "soru": "f(x) = −2x + 5 ve g(x) = x − 1 için f(x) > g(x) eşitsizliğinin çözümünü grafikten tahmin ediniz, sonra cebirsel olarak doğrulayınız.",
             "cevap": "Kesişim x = 2; x < 2'de f üstte. Cebir: −3x + 6 > 0 → x < 2 ✓."
           },
           "odev": "Kitap s. 141–142 (11. Uygulama'nın ilk kısmı).",
@@ -1715,10 +1715,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Ayşe–Can probleminde x > 4 sonucunu tablo ile nasıl kontrol edersiniz? Bir cümleyle yazın.",
+            "soru": "x hafta sonra Ayşe'nin parası 120 + 30x TL, Can'ın parası 300 − 15x TL'dir. Ayşe'nin parasının Can'ınkini geçmesi için bulunan x > 4 sonucunu tabloyla nasıl kontrol edersiniz? Bir cümleyle yazınız.",
             "cevap": "x = 5 için Ayşe 270 TL, Can 225 TL; Ayşe fazla. x = 4'te eşit (240). Bu, x > 4 sonucunu doğrular."
           },
-          "odev": "Kitap s. 143, 12. Uygulama'yı okuyun.",
+          "odev": "Kitap s. 143, 12. Uygulama'yı okuyunuz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1773,10 +1773,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "LED örneğinde 'x > 2' çözümünü bir aile için tek cümleyle yorumlayın.",
+            "soru": "x yıllık toplam maliyet LED ampul için 150 + 40x TL, klasik ampul için 30 + 100x TL'dir. LED ampulün daha ekonomik olması için bulunan x > 2 sonucunu bir aile için tek cümleyle yorumlayınız.",
             "cevap": "LED ampul 2 yıldan uzun kullanılırsa toplam maliyeti klasik ampulden daha az olur."
           },
-          "odev": "Evinizde iki seçenekli bir harcama durumu (ör. abonman–tek bilet) bulup modelleyin.",
+          "odev": "Evinizde iki seçenekli bir harcama durumu (ör. abonman–tek bilet) bulup modelleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1832,10 +1832,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Denge noktasında neden iki fonksiyonun değeri eşittir? Kendi cümlenizle açıklayın.",
+            "soru": "Denge noktasında neden iki fonksiyonun değeri eşittir? Kendi cümlelerinizle açıklayınız.",
             "cevap": "Denge, alıcıların ödemek istediği fiyatın satıcıların istediği fiyata eşit olduğu, yani iki doğrunun kesiştiği miktar ve fiyattır."
           },
-          "odev": "Proje ödevi için konu düşünün (kitap s. 149): doğrusal denklem/eşitsizlikle çözülebilen bir yaşam problemi.",
+          "odev": "Proje ödevi için konu düşününüz (kitap s. 149): doğrusal denklem/eşitsizlikle çözülebilen bir yaşam problemi.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Elektronik tabloda arz–talep tablosu ve grafiği oluşturup dengeyi gösterin."
@@ -1890,7 +1890,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir kafenin aylık sabit gideri 60 000 TL, bir kahvenin maliyeti 40 TL, satış fiyatı 100 TL. Ayda en az kaç kahve satmalı ki zarar etmesin?",
+            "soru": "Bir kafenin aylık sabit gideri 60 000 TL'dir; bir kahvenin maliyeti 40 TL, satış fiyatı 100 TL'dir. Kafenin zarar etmemesi için ayda en az kaç kahve satılmalıdır?",
             "cevap": "60x ≥ 60 000 → x ≥ 1000 kahve."
           },
           "odev": "Kitap s. 150–151 kalan sorular.",
@@ -1943,7 +1943,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Grubunuzun Kerem Bey'e önerisini tek cümleyle ve bir matematiksel gerekçeyle yazın.",
+            "soru": "Grubunuzun Kerem Bey'e önerisini tek cümleyle ve bir matematiksel gerekçeyle yazınız.",
             "cevap": "Ör.: 'A arabası daha avantajlıdır: 120 000 TL daha ucuzdur ve yılda 8 000 TL daha az değer kaybeder; A(x) = 1 200 000 − 12 000x ve B(x) = 1 320 000 − 20 000x değerleri 15. yılda 1 020 000 TL'de eşitlenir, sonrasında A'nın değeri daha yüksektir.'"
           },
           "odev": "",
@@ -2002,7 +2002,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "|x − 7| ≤ 3 eşitsizliğinin çözümünü sayı doğrusunda uzaklık kavramıyla açıklayın.",
+            "soru": "|x − 7| ≤ 3 eşitsizliğinin çözümünü sayı doğrusunda uzaklık kavramıyla açıklayınız.",
             "cevap": "7'ye uzaklığı en fazla 3 olan sayılar: 4 ≤ x ≤ 10."
           },
           "odev": "Kitap s. 152 kalan sorular.",
@@ -2060,10 +2060,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir sınavda 'ortalama puan 70, kabul edilen sapma 12' bilgisini mutlak değerli eşitsizlikle yazın ve aralığı bulun.",
+            "soru": "Bir sınavda ortalama puan 70, kabul edilen sapma en çok 12 puandır. Bu bilgiyi mutlak değerli eşitsizlikle yazınız ve puanların bulunduğu aralığı bulunuz.",
             "cevap": "|x − 70| ≤ 12 → 58 ≤ x ≤ 82."
           },
-          "odev": "Gerçek bir ürün etiketinde (ilaç, gıda, elektronik) tolerans/aralık bilgisi bulup mutlak değerle yazın.",
+          "odev": "Gerçek bir ürün etiketinde (ilaç, gıda, elektronik) tolerans/aralık bilgisi bulup mutlak değerle yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -2119,10 +2119,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "|x + 1| = −x − 5 denkleminin çözümü var mı? Grafik veya cebirle gerekçelendirin.",
+            "soru": "|x + 1| = −x − 5 denkleminin çözümü var mı? Grafik çizerek veya cebirsel olarak gerekçelendiriniz.",
             "cevap": "Yok. Sağ taraf ≥ 0 olmalı → x ≤ −5. x + 1 = −x − 5 → x = −3 (x ≤ −5 değil ✗); x + 1 = x + 5 → çelişki. Çözüm kümesi boş."
           },
-          "odev": "Kitap s. 157–158; 13. Örnek'i inceleyin.",
+          "odev": "Kitap s. 157–158; 13. Örnek'i inceleyiniz.",
           "farklilastirma": {
             "destekleme": "Önce yalnızca |f(x)| = k türü sorularla pekiştirin; değişkenli sağ tarafı grafikle başlatın.",
             "zenginlestirme": ""
@@ -2215,7 +2215,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bu temadan bir sonraki temaya taşımak istediğiniz bir yöntemi (ör. işaret tablosu, kontrol etme) ve nedenini yazın.",
+            "soru": "Bu temadan bir sonraki temaya taşımak istediğiniz bir yöntemi (ör. işaret tablosu, kontrol etme) ve nedenini yazınız.",
             "cevap": "Açık uçlu; yansıtma amaçlıdır."
           },
           "odev": "",
@@ -2295,10 +2295,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Yırtma etkinliği ile 'iç açıların toplamı 180°dir' önermesini ispatlamış olduk mu? Gerekçelendirin.",
+            "soru": "Yırtma etkinliği ile 'iç açıların toplamı 180°dir' önermesini ispatlamış olduk mu? Gerekçelendiriniz.",
             "cevap": "Hayır. Sonlu sayıda üçgende doğruladık; ispat, tüm üçgenler için geçerli olduğunu genel bir akıl yürütmeyle göstermelidir."
           },
-          "odev": "Paralel iki doğru ve keseninde oluşan açı çeşitlerini şekil çizerek özetleyin.",
+          "odev": "Paralel iki doğru ve keseninde oluşan açı çeşitlerini şekil çizerek özetleyiniz.",
           "farklilastirma": {
             "destekleme": "Paralel doğru açılarında eksiği olanlara kısa tekrar kartı verin.",
             "zenginlestirme": ""
@@ -2353,10 +2353,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "İspatta 'paralel postulatı' neden gerekliydi? Bir cümleyle yazın.",
+            "soru": "İspatta 'paralel postulatı' neden gerekliydi? Bir cümleyle yazınız.",
             "cevap": "A noktasından BC'ye paralel tek bir doğru çizebileceğimizi garanti eder; iç ters açı eşitliklerini bu doğru üzerinden kurarız."
           },
-          "odev": "İspatı şekli kendiniz çizerek, kitaba bakmadan defterinize yazın.",
+          "odev": "İspatı şekli kendiniz çizerek, kitaba bakmadan defterinize yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Farklı bir ispat: B'den paralel çizerek veya dış açı kullanarak. Hangisi daha kısa?"
@@ -2414,7 +2414,7 @@
             "soru": "Bir üçgenin iki dış açısı 110° ve 140° ise üçüncü dış açı ve bu köşedeki iç açı kaç derecedir?",
             "cevap": "Üçüncü dış açı 360 − 250 = 110°; iç açı 70°."
           },
-          "odev": "'Dörtgenin dış açıları toplamı da 360° midir?' Çizerek ve hesaplayarak araştırın.",
+          "odev": "'Dörtgenin dış açıları toplamı da 360° midir?' Çizerek ve hesaplayarak araştırınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Her çokgende dış açılar toplamının 360° olduğunu genelleyip gerekçelendirin."
@@ -2469,7 +2469,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Dış açı teoremini kullanarak 'Bir üçgenin dış açısı, komşu olmayan iç açıların her birinden büyüktür' önermesini gerekçelendirin.",
+            "soru": "Dış açı teoremini kullanarak 'Bir üçgenin dış açısı, komşu olmayan iç açıların her birinden büyüktür' önermesini gerekçelendiriniz.",
             "cevap": "Dış açı = A + B ve A, B > 0 olduğundan dış açı > A ve dış açı > B."
           },
           "odev": "Kitap s. 179'daki kalan sorular.",
@@ -2530,7 +2530,7 @@
             "soru": "'Bir üçgenin iki açısı eşitse üçüncü açının dış açısı eşit açılardan birinin iki katıdır.' ispatında hangi teoremi kullandık?",
             "cevap": "Dış açı teoremini: dış açı, komşu olmayan iki iç açının toplamına eşittir."
           },
-          "odev": "Çalışma kâğıdındaki 3. önermenin ispatını temize çekin.",
+          "odev": "Çalışma kâğıdındaki 3. önermenin ispatını temize çekiniz.",
           "farklilastirma": {
             "destekleme": "İspat adımlarını karışık sırada kartlar hâlinde verin; öğrenci sıralasın ve gerekçeyi eşleştirsin.",
             "zenginlestirme": ""
@@ -2585,7 +2585,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir ikizkenar üçgenin taban açılarından biri tepe açısının 2 katıdır. Açıları bulun ve gerekçelendirin.",
+            "soru": "Bir ikizkenar üçgenin taban açılarından birinin ölçüsü tepe açısının ölçüsünün 2 katıdır. Açıları bulunuz ve gerekçelendiriniz.",
             "cevap": "Tepe x, tabanlar 2x: 5x = 180 → x = 36°; açılar 36°, 72°, 72°."
           },
           "odev": "Kitaptaki açı alıştırmalarından 3 soru.",
@@ -2644,7 +2644,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "ABC üçgeninde m(A) = 70°, m(B) = 45° ise en uzun kenar hangisidir? Gerekçelendirin.",
+            "soru": "ABC üçgeninde m(A) = 70°, m(B) = 45° ise en uzun kenar hangisidir? Gerekçelendiriniz.",
             "cevap": "m(C) = 65°. En büyük açı A olduğundan karşısındaki BC en uzundur."
           },
           "odev": "Kitap s. 185 sorular.",
@@ -2702,10 +2702,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Neden dik üçgende hipotenüs her zaman en uzun kenardır? Açı–kenar ilişkisiyle açıklayın.",
+            "soru": "Neden dik üçgende hipotenüs her zaman en uzun kenardır? Açı–kenar ilişkisiyle açıklayınız.",
             "cevap": "Diğer iki açının toplamı 90° olduğundan her biri 90°'den küçüktür; en büyük açı dik açıdır ve karşısındaki kenar (hipotenüs) en uzundur."
           },
-          "odev": "Gerçek yaşamdan bir açı–kenar ilişkisi durumu (ör. merdiven, çatı) çizip açıklayın.",
+          "odev": "Gerçek yaşamdan bir açı–kenar ilişkisi durumu (ör. merdiven, çatı) çizip açıklayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -2761,10 +2761,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Kenarları 6 cm ve 10 cm olan bir üçgenin üçüncü kenarı 16 cm olabilir mi? Gerekçelendirin.",
+            "soru": "Kenarları 6 cm ve 10 cm olan bir üçgenin üçüncü kenarı 16 cm olabilir mi? Gerekçelendiriniz.",
             "cevap": "Olamaz. 6 + 10 = 16; üçüncü kenar 16'dan küçük olmalı (4 < x < 16). Eşitlikte noktalar doğrusal olur."
           },
-          "odev": "Evden üç farklı uzunlukta nesne (kalem, kaşık vb.) ölçüp üçgen oluşturup oluşturmayacağını hesaplayın.",
+          "odev": "Evden üç farklı uzunlukta nesne (kalem, kaşık vb.) ölçüp üçgen oluşturup oluşturmayacağını hesaplayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -2819,7 +2819,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir dörtgende köşegen AC çiziliyor: |AB| = 4, |BC| = 9, |CD| = 5, |DA| = 7. AC'nin alabileceği tam sayı değerlerini bulun.",
+            "soru": "ABCD dörtgeninde [AC] köşegeni çiziliyor: |AB| = 4, |BC| = 9, |CD| = 5, |DA| = 7. |AC|'nin alabileceği tam sayı değerlerini bulunuz.",
             "cevap": "ABC: 5 < |AC| < 13; ACD: 2 < |AC| < 12. Kesişim 5 < |AC| < 12 → 6, 7, 8, 9, 10, 11."
           },
           "odev": "Kitaptaki tema alıştırmalarından üçgen eşitsizliği soruları.",
@@ -2878,7 +2878,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Yazılımla 100 farklı üçgende önermeyi doğruladık. Bu bir ispat mıdır? Neden?",
+            "soru": "Yazılımla 100 farklı üçgende önermeyi doğruladık. Bu bir ispat mıdır? Nedenini açıklayınız.",
             "cevap": "Hayır, çok sayıda örnekte doğrulamadır. İspat, üçgen eşitsizliğiyle yaptığımız gibi her iç nokta için geçerli genel bir akıl yürütme gerektirir."
           },
           "odev": "Performans görevi; zenginleştirme: 'Küre üzerinde bir üçgenin iç açıları toplamı 180° olur mu?' araştırması.",
@@ -3018,10 +3018,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir şekil ile bir doğruya göre yansımasının hangi özellikleri aynı, hangileri farklıdır? Bir aynı, bir farklı yazın.",
+            "soru": "Bir şekil ile bir doğruya göre yansımasının hangi özellikleri aynı, hangileri farklıdır? Bir aynı, bir farklı yazınız.",
             "cevap": "Aynı: kenar uzunlukları, açı ölçüleri, alan. Farklı: yönelim (sağ–sol tersine döner) ya da konum."
           },
-          "odev": "Evde veya çevrede dönüşümlerle oluşturulmuş bir desen fotoğraflayın veya çizin.",
+          "odev": "Evde veya çevrede dönüşümlerle oluşturulmuş bir desen fotoğraflayınız veya çiziniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3077,7 +3077,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "A noktası d doğrusuna 3 birim uzaklıkta. A ile yansıması A' arasındaki uzaklık kaç birimdir? Neden?",
+            "soru": "A noktasının d doğrusuna uzaklığı 3 birimdir. A noktası ile d doğrusuna göre yansıması olan A' noktası arasındaki uzaklık kaç birimdir? Nedenini açıklayınız.",
             "cevap": "6 birim. d doğrusu [AA'] doğru parçasının orta dikmesidir; her iki tarafta 3 birim."
           },
           "odev": "Kitap s. 17 kalan sorular.",
@@ -3136,10 +3136,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "P(−5, 2) noktasının y = x doğrusuna göre yansıması nedir? Kuralı bir cümleyle yazın.",
+            "soru": "P(−5, 2) noktasının y = x doğrusuna göre yansıması nedir? Kuralı bir cümleyle yazınız.",
             "cevap": "(2, −5). y = x'e göre yansımada apsis ve ordinat yer değiştirir."
           },
-          "odev": "Kendi seçtiğiniz bir dörtgeni x eksenine göre yansıtın; kenar uzunluklarının korunduğunu ölçerek gösterin.",
+          "odev": "Kendi seçtiğiniz bir dörtgeni x eksenine göre yansıtınız; kenar uzunluklarının korunduğunu ölçerek gösteriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3194,7 +3194,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Öteleme ile yansıma arasındaki temel farkı bir özellik üzerinden açıklayın.",
+            "soru": "Öteleme ile yansıma arasındaki temel farkı bir özellik üzerinden açıklayınız.",
             "cevap": "Öteleme şeklin yönelimini (köşelerin dönme yönünü) korur; yansıma tersine çevirir."
           },
           "odev": "Kitap s. 21 sorular.",
@@ -3256,7 +3256,7 @@
             "soru": "x = 2 ve x = 5 doğrularına göre (bu sırayla) ardışık yansıma hangi ötelemeye eşittir?",
             "cevap": "Doğrular arası 3 birim; 6 birim sağa öteleme: (x, y) → (x + 6, y)."
           },
-          "odev": "y = 1 ve y = 3 doğrularına göre ardışık yansımanın ötelemesini bulun ve bir noktayla doğrulayın.",
+          "odev": "y = 1 ve y = 3 doğrularına göre ardışık yansımanın ötelemesini bulunuz ve bir noktayla doğrulayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3312,7 +3312,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "P(2, −3) noktasının orijin etrafında 90° (saatin tersi) dönmesiyle oluşan görüntüsü nedir? Kuralı kullanın ve çizerek kontrol edin.",
+            "soru": "P(2, −3) noktasının orijin etrafında 90° (saatin tersi) dönmesiyle oluşan görüntüsü nedir? Kuralı kullanınız ve çizerek kontrol ediniz.",
             "cevap": "(x, y) → (−y, x): (3, 2)."
           },
           "odev": "Kitap s. 28–30, 5. Uygulama'nın kalan soruları.",
@@ -3371,7 +3371,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "x eksenine ve y = x doğrusuna göre (bu sırayla) ardışık yansıma hangi dönüşümdür? Bir noktayla doğrulayın.",
+            "soru": "x eksenine ve y = x doğrusuna göre (bu sırayla) ardışık yansıma hangi dönüşümdür? Bir noktayla doğrulayınız.",
             "cevap": "Doğrular 45° ile kesişir → orijin etrafında 90° dönme. (2, 1) → (2, −1) → (−1, 2); 90° dönme kuralı (−y, x) = (−1, 2) ✓."
           },
           "odev": "Kilim/halı motifi araştırması: Bir motifin hangi dönüşümlerle oluşturulduğunu açıklayan kısa not.",
@@ -3424,7 +3424,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Tasarımınızda kullanacağınız iki dönüşümü ve her birinin şeklin hangi özelliğini koruduğunu yazın.",
+            "soru": "Tasarımınızda kullanacağınız iki dönüşümü ve her birinin şeklin hangi özelliğini koruduğunu yazınız.",
             "cevap": "Ör.: Öteleme (kenar, açı ve yönelim korunur), dönme (kenar, açı korunur; merkez sabit)."
           },
           "odev": "",
@@ -3483,10 +3483,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üç açısı 30°, 60°, 90° olan iki üçgen her zaman eş midir? Bir örnekle gerekçelendirin.",
+            "soru": "Üç açısı 30°, 60°, 90° olan iki üçgen her zaman eş midir? Bir örnekle gerekçelendiriniz.",
             "cevap": "Hayır. Kenarları 1, √3, 2 ve 2, 2√3, 4 olan iki üçgenin açıları aynı ama boyutları farklıdır; benzerdirler, eş değildirler."
           },
-          "odev": "K.K.A. durumunda neden iki farklı üçgen çıkabildiğini çizimle gösterin.",
+          "odev": "K.K.A. durumunda neden iki farklı üçgen çıkabildiğini çizimle gösteriniz.",
           "farklilastirma": {
             "destekleme": "Geometri tahtasında lastikle üçgen kurdurun.",
             "zenginlestirme": ""
@@ -3541,7 +3541,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "ABC ≅ KLM ise m(B) hangi açıya, AC hangi kenara eşittir?",
+            "soru": "ABC ≅ KLM ise m(B) hangi açının ölçüsüne, |AC| hangi kenarın uzunluğuna eşittir?",
             "cevap": "m(B) = m(L); |AC| = |KM|."
           },
           "odev": "Kitap s. 38'deki sorular.",
@@ -3599,10 +3599,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "İkizkenar üçgen ispatında [AD] kenarının iki üçgende eşit olduğu gerekçesi nedir?",
+            "soru": "İkizkenar üçgende tepeden çizilen kenarortayla ilgili ispatta [AD] kenarının ABD ve ACD üçgenlerinde eşit olmasının gerekçesi nedir?",
             "cevap": "AD ortak kenardır; her iki üçgende de aynı doğru parçasıdır."
           },
-          "odev": "'Eşkenar üçgenin bütün kenarortayları eşittir' önermesini ispatlamayı deneyin.",
+          "odev": "'Eşkenar üçgenin bütün kenarortayları eşittir' önermesini ispatlamayı deneyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3719,7 +3719,7 @@
             "soru": "Benzerlik için neden iki açının eşit olması yeterlidir?",
             "cevap": "Üçgenin iç açıları toplamı 180° olduğundan iki açı eşitse üçüncü açı da eşittir; tüm açılar eşit olur."
           },
-          "odev": "Kitap s. 45, 8. Örnek (harita ölçeği) okuyun.",
+          "odev": "Kitap s. 45, 8. Örnek (harita ölçeği) okuyunuz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3746,7 +3746,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Kenarları 3, 5, 6 ve 6, 10, 11 olan üçgenler neden benzer değil?"
+              "yapilacaklar": "Kenar uzunlukları 3, 5, 6 ve 6, 10, 11 birim olan üçgenlerin neden benzer olmadığını açıklayınız."
             },
             {
               "baslangic": 5,
@@ -3774,10 +3774,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "1/25 000 ölçekli bir haritada iki nokta arası 8 cm. Gerçek uzaklık kaç km'dir?",
+            "soru": "1/25 000 ölçekli bir haritada iki nokta arasındaki uzaklık 8 cm'dir. Bu iki nokta arasındaki gerçek uzaklık kaç km'dir?",
             "cevap": "8 × 25 000 = 200 000 cm = 2 km."
           },
-          "odev": "Okulunuzun bulunduğu bölgenin haritasından ölçekle iki uzaklık hesaplayın.",
+          "odev": "Okulunuzun bulunduğu bölgenin haritasından ölçekle iki uzaklık hesaplayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3832,7 +3832,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir fotoğraf kenarları 3 katına büyütülürse fotoğraf kâğıdının alanı kaç katına çıkar? Gerekçelendirin.",
+            "soru": "Bir fotoğraf kenarları 3 katına büyütülürse fotoğraf kâğıdının alanı kaç katına çıkar? Gerekçelendiriniz.",
             "cevap": "9 katına; alan oranı benzerlik oranının karesidir (3² = 9)."
           },
           "odev": "Kitap s. 47 sorular.",
@@ -3891,10 +3891,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Boyu 170 cm olan biri kendini tam görmek için en az kaç cm'lik aynaya ihtiyaç duyar? Gerekçe.",
+            "soru": "Boyu 170 cm olan bir kişinin kendini boy aynasında tam görebilmesi için aynanın boyu en az kaç cm olmalıdır? Gerekçelendiriniz.",
             "cevap": "85 cm. Göz–ayna–ayak ve göz–ayna–baş ışınlarında oluşan benzer üçgenler aynanın boyun yarısı kadar olmasını gerektirir."
           },
-          "odev": "Kitap s. 49, 13. Örnek'i inceleyin.",
+          "odev": "Kitap s. 49, 13. Örnek'i inceleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3944,7 +3944,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Oluşturduğunuz benzer üçgenin hangi benzerlik koşulunu sağladığını ve benzerlik oranını yazın.",
+            "soru": "Oluşturduğunuz benzer üçgenin hangi benzerlik koşulunu sağladığını ve benzerlik oranını yazınız.",
             "cevap": "Ör.: K.K.K.; kenarlar 4, 5, 6 → 8, 10, 12; k = 2."
           },
           "odev": "",
@@ -4003,7 +4003,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "[DE] // [BC], |AD| = 5, |DB| = 10, |BC| = 18 ise DE kaçtır? Hangi oranı kullandığınızı yazın.",
+            "soru": "[DE] // [BC], |AD| = 5, |DB| = 10, |BC| = 18 ise |DE| kaçtır? Hangi oranı kullandığınızı yazınız.",
             "cevap": "|AD|/|AB| = |DE|/|BC| → 5/15 = |DE|/18 → |DE| = 6."
           },
           "odev": "Kitap s. 55 sorular.",
@@ -4061,7 +4061,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "[AB] // [CD], AD ile BC E noktasında kesişiyor; |AB| = 8, |CD| = 12, |BE| = 6 ise EC kaçtır?",
+            "soru": "[AB] // [CD] ve [AD] ile [BC], E noktasında kesişiyor. |AB| = 8, |CD| = 12, |BE| = 6 ise |EC| kaçtır?",
             "cevap": "ABE ~ DCE, k = 8/12 = 2/3 → |BE|/|EC| = 2/3 → |EC| = 9."
           },
           "odev": "Kitap s. 57 sorular.",
@@ -4123,7 +4123,7 @@
             "soru": "Dik üçgende hipotenüse çizilen yüksekliğin oluşturduğu iki küçük üçgenin benzer olduğunu hangi koşulla gösterirsiniz?",
             "cevap": "A.A.: her ikisinde de H'de dik açı var; ayrıca m(HAB) = m(C) (her ikisi de B'nin tümleri) olduğundan ikinci açılar eşit."
           },
-          "odev": "Kâğıt kesme etkinliğindeki üçgenleri defterinize yapıştırıp eşleşen açıları renklendirin.",
+          "odev": "Kâğıt kesme etkinliğindeki üçgenleri defterinize yapıştırıp eşleşen açıları renklendiriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -4172,7 +4172,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir üçgene benzer üçgen oluşturmanın iki yolunu yazın ve her birinin hangi problemde işe yaradığını belirtin.",
+            "soru": "Bir üçgene benzer üçgen oluşturmanın iki yolunu yazınız ve her birinin hangi problemde işe yaradığını belirtiniz.",
             "cevap": "Ör.: Kenara paralel çizmek ([DE] // [BC]; kenar oranları), dik üçgende hipotenüse yükseklik çizmek (uzunluk bağıntıları)."
           },
           "odev": "",
@@ -4234,7 +4234,7 @@
             "soru": "Tales teoremini ispatlarken hangi önceki bilgiyi (koşulu) kullandık?",
             "cevap": "Paralellikten gelen açı eşitliklerini ve A.A. benzerlik koşulunu; benzer üçgenlerde karşılık gelen kenarlar orantılıdır."
           },
-          "odev": "Çizgili defter kâğıdıyla bir doğru parçasını cetvelsiz 5 eşit parçaya bölmeyi deneyin (Tales uygulaması).",
+          "odev": "Çizgili defter kâğıdıyla bir doğru parçasını cetvelsiz 5 eşit parçaya bölmeyi deneyiniz (Tales uygulaması).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Tales teoreminin 'üçgende paralel' biçimiyle (D18) ilişkisini açıklatın."
@@ -4289,7 +4289,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üç paralel yol örneğinde 60 m sonucunu nasıl kontrol edersiniz?",
+            "soru": "Bir bahçede üç paralel yol iki eğik yolu kesiyor. Birinci eğik yolda parçalar 30 m ve 45 m, ikincisinde ilk parça 40 m olduğunda ikinci parça 60 m bulundu. Bu sonucu nasıl kontrol edersiniz?",
             "cevap": "Oranlar eşit olmalı: 30/45 = 2/3 ve 40/60 = 2/3 ✓."
           },
           "odev": "Kitap s. 63 sorular.",
@@ -4351,7 +4351,7 @@
             "soru": "Bir ağacın gölgesi 9 m iken boyu 1,8 m olan bir kişinin gölgesi 1,2 m'dir. Ağacın boyu kaç m'dir?",
             "cevap": "1,8/1,2 = h/9 → h = 13,5 m."
           },
-          "odev": "Evde bir nesnenin gölgesiyle benzer bir ölçüm yapın; ölçümlerinizi ve hesabınızı yazın.",
+          "odev": "Evde bir nesnenin gölgesiyle benzer bir ölçüm yapınız; ölçümlerinizi ve hesabınızı yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -4409,7 +4409,7 @@
             "soru": "Öklid'in h² = p · k bağıntısını ispatlarken hangi iki üçgenin benzerliğini kullandınız?",
             "cevap": "Hipotenüse çizilen yüksekliğin ayırdığı iki küçük üçgenin (HBA ve HAC) benzerliğini."
           },
-          "odev": "İspatı kitaba bakmadan yazın; her adımın gerekçesini belirtin.",
+          "odev": "İspatı kitaba bakmadan yazınız; her adımın gerekçesini belirtiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -4464,7 +4464,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir dik üçgende hipotenüs 10, hipotenüse ait yükseklik hipotenüsü 2 ve 8 uzunluklu parçalara ayırıyor. Yükseklik ve kısa dik kenar kaçtır?",
+            "soru": "Bir dik üçgende hipotenüs 10, hipotenüse ait yükseklik hipotenüsü 2 ve 8 uzunluklu parçalara ayırıyor. Yüksekliğin ve kısa dik kenarın uzunlukları kaçtır?",
             "cevap": "h² = 2 · 8 = 16 → h = 4; kısa dik kenar² = 2 · 10 = 20 → 2√5."
           },
           "odev": "Kitap s. 68 kalan sorular.",
@@ -4525,7 +4525,7 @@
             "soru": "Pisagor ispatında p + k = a eşitliği neden doğrudur?",
             "cevap": "H noktası BC hipotenüsü üzerindedir; BH ve HC parçaları yan yana gelerek BC'yi oluşturur."
           },
-          "odev": "Pisagor teoreminin farklı bir ispatını araştırıp (ör. Garfield ispatı) bir sayfada anlatın. (Zenginleştirme)",
+          "odev": "Pisagor teoreminin farklı bir ispatını araştırıp (ör. Garfield ispatı) bir sayfada anlatınız. (Zenginleştirme)",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -4580,7 +4580,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Kenarları 6, 7, 10 olan üçgen dar mı, dik mi, geniş açılı mıdır? Gerekçe.",
+            "soru": "Kenar uzunlukları 6, 7 ve 10 birim olan üçgen dar açılı mı, dik mi, geniş açılı mıdır? Gerekçelendiriniz.",
             "cevap": "10² = 100 > 6² + 7² = 85 → geniş açılı."
           },
           "odev": "Kitap s. 72 sorular.",
@@ -4681,7 +4681,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Pinhole örneğinde ağaç ile kutu arası uzaklık iki katına çıkarsa görüntü boyu ne olur? Gerekçe.",
+            "soru": "İğne deliği kamerasında ağaç ile kutu arasındaki uzaklık iki katına çıkarsa ağacın görüntüsünün boyu nasıl değişir? Gerekçelendiriniz.",
             "cevap": "Yarıya iner (6 cm); benzerlik oranı görüntü/ağaç = kutu derinliği/uzaklık olduğundan uzaklık 2 katına çıkınca oran yarıya iner."
           },
           "odev": "Kitap s. 77 sorular.",
@@ -4799,7 +4799,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Ayna yönteminde neden iki üçgen benzerdir?",
+            "soru": "Ayna yöntemiyle yükseklik ölçerken oluşan iki dik üçgen neden benzerdir? Gerekçelendiriniz.",
             "cevap": "Her ikisi de dik üçgendir ve aynadaki gelme açısı yansıma açısına eşittir; A.A. benzerlik."
           },
           "odev": "Kitap s. 81 kalan sorular.",
@@ -4916,10 +4916,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Karma kâğıttaki hangi soru size en zor geldi? Hangi adımda takıldınız?",
+            "soru": "Karma problem kâğıdındaki hangi soru size en zor geldi? Hangi adımda takıldığınızı yazınız.",
             "cevap": "Açık uçlu; tema değerlendirmesi öncesi tekrar ihtiyacını belirlemek için kullanılır."
           },
-          "odev": "Karma kâğıdı tamamlayın; tema değerlendirmesine hazırlanın.",
+          "odev": "Karma kâğıdı tamamlayınız; tema değerlendirmesine hazırlanınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5013,7 +5013,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bu temada öğrendiğiniz bir teoremin günlük hayatta işe yaradığı bir durumu yazın.",
+            "soru": "Bu temada öğrendiğiniz bir teoremin günlük hayatta işe yaradığı bir durumu yazınız.",
             "cevap": "Açık uçlu (ör. gölgeyle yükseklik ölçmek: benzerlik/Tales)."
           },
           "odev": "",
@@ -5101,10 +5101,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Kendi cümlenizle 'algoritma' kavramını tanımlayın ve günlük hayattan bir örnek verin.",
+            "soru": "Kendi cümlenizle 'algoritma' kavramını tanımlayınız ve günlük hayattan bir örnek veriniz.",
             "cevap": "Bir işi yapmak için sonlu sayıda, belirli sırayla izlenen açık adımlar dizisi. Ör.: ATM'den para çekme adımları."
           },
-          "odev": "Gün içinde uyguladığınız bir algoritmayı (ör. okula gitme rotası seçimi) adım adım yazın.",
+          "odev": "Gün içinde uyguladığınız bir algoritmayı (ör. okula gitme rotası seçimi) adım adım yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5162,7 +5162,7 @@
             "soru": "Para üstü algoritmasında 'tekrar' adımı neden gereklidir?",
             "cevap": "Aynı banknot birden fazla kez verilebilir; kalan fark o banknottan küçük olana kadar aynı adım tekrarlanmalıdır."
           },
-          "odev": "Bir kahve makinesinin çalışma algoritmasını doğal dille yazın (en az bir karar adımı olsun).",
+          "odev": "Bir kahve makinesinin çalışma algoritmasını doğal dille yazınız (en az bir karar adımı olsun).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5275,10 +5275,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Tekrarlı çıkarma algoritmasında 'n ≥ b iken' koşulu yerine 'n > b iken' yazılırsa 12'nin 3'e bölümünden kalan ne çıkar? Hata nerede?",
+            "soru": "Tekrarlı çıkarma algoritmasında 'n ≥ b iken' koşulu yerine 'n > b iken' yazılırsa 12'nin 3'e bölümünden kalan kaç bulunur? Hatanın nerede olduğunu açıklayınız.",
             "cevap": "n: 12 → 9 → 6 → 3; 3 > 3 yanlış olduğundan durur ve kalan 3 yazar (yanlış; doğrusu 0). Koşul ≥ olmalıdır."
           },
-          "odev": "Tekrarlı toplama ile çarpma yapan bir algoritma yazın (ör. 4 × 6).",
+          "odev": "Tekrarlı toplama ile çarpma yapan bir algoritma yazınız (ör. 4 × 6).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5336,7 +5336,7 @@
             "soru": "Bir algoritmanın doğruluğunu nasıl test edersiniz?",
             "cevap": "Farklı (sınır değerler dâhil) girdilerle çalıştırıp çıktıları tabloya yazarak beklenen sonuçla karşılaştırırım."
           },
-          "odev": "Bir sınav notunu harf notuna (85–100: A …) çeviren akış şeması çizin.",
+          "odev": "Bir sınav notunu harf notuna (85–100: A …) çeviren akış şeması çiziniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5394,7 +5394,7 @@
             "soru": "5'e bölünme algoritmasında 'b 0 veya 5 ise' koşulu yerine 'b 0 ve 5 ise' yazılsaydı ne olurdu?",
             "cevap": "Birler basamağı aynı anda 0 ve 5 olamayacağından koşul hiç sağlanmaz; algoritma hiçbir sayıyı 5'e bölünür bulmaz."
           },
-          "odev": "4'e bölünme kuralını (son iki basamak) algoritmayla ifade edin.",
+          "odev": "4'e bölünme kuralını (son iki basamak) algoritmayla ifade ediniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5443,7 +5443,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Hatalı algoritmada hatayı hangi girdiyle fark ettiniz? Neden o girdi?",
+            "soru": "En büyük sayıyı bulan hatalı algoritmadaki hatayı hangi girdiyle fark ettiniz? Neden bu girdiyi seçtiğinizi açıklayınız.",
             "cevap": "Ör.: n = 0 veya sınır değerler; döngü koşulu ve karar sınırları en çok bu girdilerde bozulur."
           },
           "odev": "",
@@ -5505,7 +5505,7 @@
             "soru": "Kalburda 7'nin katlarını çizmeye 49'dan başlamak neden yeterlidir?",
             "cevap": "7'nin 49'dan küçük katları (14, 21, 28, 35, 42) daha küçük asalların (2, 3, 5) katı olarak zaten çizilmiştir."
           },
-          "odev": "1–100 arasında kaç asal sayı var, her onluk grupta kaç tane? Tablo hâlinde yazın (25 asal).",
+          "odev": "1–100 arasında kaç asal sayı var, her onluk grupta kaç tane? Tablo hâlinde yazınız (25 asal).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5564,7 +5564,7 @@
             "soru": "Bir sayının asal olduğunu göstermek için neden √n'den büyük sayılara bölmeyi denemeye gerek yoktur?",
             "cevap": "n = a · b ve iki çarpan da √n'den büyük olsaydı a · b > n olurdu. Bu yüzden bir bölen varsa √n'e eşit veya ondan küçük bir bölen de vardır."
           },
-          "odev": "Sözde kodu yazın: Girdi: n; asal ← DOĞRU; i ← 2; i * i ≤ n olduğu sürece tekrarla …",
+          "odev": "Sözde kodu yazınız: Girdi: n; asal ← DOĞRU; i ← 2; i * i ≤ n olduğu sürece tekrarla …",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Kriptolojide büyük asal sayıların neden önemli olduğu üzerine araştırma."
@@ -5620,10 +5620,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bugün salı. 45 gün sonra hangi gündür? Algoritmanızı yazın.",
+            "soru": "Bugün günlerden salıdır. 45 gün sonra hangi gün olur? Algoritmanızı yazınız.",
             "cevap": "45 % 7 = 3; salıdan 3 gün sonra cuma."
           },
-          "odev": "EBOB'u bulan bir algoritma yazmayı deneyin (ortak bölenleri sırayla dene).",
+          "odev": "EBOB'u bulan bir algoritma yazmayı deneyiniz (ortak bölenleri sırayla dene).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5679,10 +5679,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "1–1000 arasında tutulan bir sayıyı ikili aramayla en çok kaç soruda bulursunuz? Gerekçe.",
+            "soru": "1 ile 1000 arasında tutulan bir sayıyı ikili aramayla en çok kaç soruda bulursunuz? Gerekçelendiriniz.",
             "cevap": "10 soru; 2¹⁰ = 1024 ≥ 1000 ve her soru aralığı yarıya indirir."
           },
-          "odev": "Telefon rehberinde/sözlükte bir kelime ararken nasıl bir algoritma kullandığınızı yazın (ikili arama benzerliği).",
+          "odev": "Telefon rehberinde/sözlükte bir kelime ararken nasıl bir algoritma kullandığınızı yazınız (ikili arama benzerliği).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5737,10 +5737,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Tokalaşma probleminde çizge stratejisinin tablo stratejisine göre bir avantajını yazın.",
+            "soru": "Tokalaşma probleminde çizge stratejisinin tablo stratejisine göre bir avantajını yazınız.",
             "cevap": "Çizge, kimin kimle tokalaştığını görsel olarak gösterir; tekrar sayımı ve eksik sayımı kolayca fark ettirir."
           },
-          "odev": "Sosyal ağda (ör. bir grup sohbeti) mesajların yayılımını bir çizgeyle modelleyin.",
+          "odev": "Sosyal ağda (ör. bir grup sohbeti) mesajların yayılımını bir çizgeyle modelleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5799,7 +5799,7 @@
             "soru": "Königsberg'e bir köprü daha eklenseydi problem çözülebilir miydi? Hangi iki bölge arasına eklemeliydi?",
             "cevap": "Evet. Tek dereceli iki düğümü birbirine bağlayan bir köprü eklenirse tek dereceli düğüm sayısı 2'ye iner; rota mümkün olur."
           },
-          "odev": "Mahallenizin birkaç sokağını çizgeyle gösterip her sokaktan bir kez geçen yürüyüş mümkün mü, araştırın.",
+          "odev": "Mahallenizin birkaç sokağını çizgeyle gösterip her sokaktan bir kez geçen yürüyüş mümkün mü, araştırınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": "Euler turu, Hamilton turu ve gezgin satıcı problemi araştırması (program önerisi)."
@@ -5854,10 +5854,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Ağırlıklı çizgede 'en az ayrıtlı yol' her zaman 'en kısa yol' mudur? Bir örnekle açıklayın.",
+            "soru": "Ağırlıklı çizgede 'en az ayrıtlı yol' her zaman 'en kısa yol' mudur? Bir örnekle açıklayınız.",
             "cevap": "Hayır. A–C–D (2 ayrıt) 10 birim, A–C–B–D (3 ayrıt) 8 birim; daha çok ayrıtlı yol daha kısa olabilir."
           },
-          "odev": "Evinizden okula iki farklı rotayı ağırlıklı çizgeyle (dakika) gösterin.",
+          "odev": "Evinizden okula iki farklı rotayı ağırlıklı çizgeyle (dakika) gösteriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5913,7 +5913,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "k = 5 anahtarıyla 'ASAL' kelimesini şifreleyin.",
+            "soru": "k = 5 anahtarıyla 'ASAL' kelimesini şifreleyiniz.",
             "cevap": "A(0) → 5 E; S(21) → 26 V; A → E; L(14) → 19 P. Şifreli: 'EVEP'."
           },
           "odev": "Araştırma ödevi tanıtımı (D16'da ayrıntı): Bankacılık ve mesajlaşma uygulamalarında şifreleme.",
@@ -5972,7 +5972,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Onluk sistemdeki 37 sayısını ikili sisteme çevirin; sonucu kontrol edin.",
+            "soru": "Onluk sistemdeki 37 sayısını ikili sisteme çeviriniz; sonucu kontrol ediniz.",
             "cevap": "100101. Kontrol: 32 + 4 + 1 = 37."
           },
           "odev": "Araştırma ödevi (şifreleme ve kişisel veriler).",
@@ -6030,7 +6030,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Öklid algoritmasının asal çarpanlara ayırma yöntemine göre bir üstünlüğünü yazın.",
+            "soru": "Öklid algoritmasının asal çarpanlara ayırma yöntemine göre bir üstünlüğünü yazınız.",
             "cevap": "Çarpanlara ayırma gerektirmez; büyük sayılarda bile az sayıda bölmeyle sonuca ulaşır."
           },
           "odev": "5.1 tekrar: Kitaptaki 5.1 alıştırmalarından 4 soru.",
@@ -6083,7 +6083,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Kart sıralamada kullandığınız yöntemi en fazla 4 adımda yazın.",
+            "soru": "Kartları sıralarken kullandığınız yöntemi en fazla 4 adımda yazınız.",
             "cevap": "Ör. (kabarcık sıralama): Yan yana iki kartı karşılaştır; büyükse yer değiştir; sona kadar ilerle; hiç değişiklik olmayana kadar tekrarla."
           },
           "odev": "",
@@ -6141,10 +6141,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Bir sayı 2'ye ve 3'e bölünüyorsa 6'ya bölünür.' önermesinde hangi bağlaçlar var? Algoritmada nasıl yazılır?",
+            "soru": "'Bir sayı 2'ye ve 3'e bölünüyorsa 6'ya bölünür.' önermesinde hangi bağlaçlar vardır? Bu önerme algoritmada nasıl yazılır?",
             "cevap": "'ve' ile 'ise'. n % 2 = 0 ve n % 3 = 0 ise Yazdır “n 6'ya bölünür”."
           },
-          "odev": "Günlük hayattan 'ise' bağlacıyla 2 önerme yazın; doğruluk değerlerini tartışın.",
+          "odev": "Günlük hayattan 'ise' bağlacıyla 2 önerme yazınız; doğruluk değerlerini tartışınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6199,10 +6199,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Her tam sayının karesi pozitiftir.' Önermesinin değilini yazın ve doğruluk değerini bulun.",
+            "soru": "'Her tam sayının karesi pozitiftir.' Önermesinin değilini yazınız ve doğruluk değerini bulunuz.",
             "cevap": "Değili: 'Karesi pozitif olmayan bir tam sayı vardır.' 0² = 0 olduğundan değil doğru, önerme yanlıştır."
           },
-          "odev": "'Hepsi kontrol et' ve 'birini bul' algoritmalarını birer akış şemasıyla çizin.",
+          "odev": "'Hepsi kontrol et' ve 'birini bul' algoritmalarını birer akış şemasıyla çiziniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6260,7 +6260,7 @@
             "soru": "'Öğrenci veya 65 yaş üstü ve hafta içi' kuralında parantez nereye konursa cumartesi günü bir öğrenci indirim alır?",
             "cevap": "'Öğrenci ∨ (65 yaş üstü ∧ hafta içi)' yorumunda alır; '(öğrenci ∨ 65 yaş üstü) ∧ hafta içi' yorumunda almaz."
           },
-          "odev": "Okulunuzdaki bir kuralı (ör. sınava giriş koşulları) bağlaçlarla sembolleştirin.",
+          "odev": "Okulunuzdaki bir kuralı (ör. sınava giriş koşulları) bağlaçlarla sembolleştiriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6315,10 +6315,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üçgen algoritmasında 've' yerine 'veya' kullanılsaydı (1, 2, 10) girdisinde ne çıkardı? Neden hatalı?",
+            "soru": "Üç uzunluktan üçgen oluşup oluşmadığını bulan algoritmada 've' yerine 'veya' kullanılsaydı (1, 2, 10) girdisi için çıktı ne olurdu? Bu çıktının neden hatalı olduğunu açıklayınız.",
             "cevap": "'Üçgen olur' çıkardı, çünkü 2 + 10 > 1 koşulu doğrudur. Oysa 1 + 2 < 10 olduğundan üçgen oluşmaz; koşulların hepsi sağlanmalıdır."
           },
-          "odev": "Üçgen türünü de bulan algoritmanın akış şemasını tamamlayın.",
+          "odev": "Üçgen türünü de bulan algoritmanın akış şemasını tamamlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6377,7 +6377,7 @@
             "soru": "Vavien devresinde neden 'veya' değil 'ya da' bağlacı uygundur?",
             "cevap": "İki anahtar da değiştirildiğinde lamba ilk durumuna döner; 'veya' iki koşul birlikte doğruyken de doğru verirdi, 'ya da' yalnızca biri doğruyken doğrudur."
           },
-          "odev": "Evdeki bir elektrikli cihazın çalışma koşullarını bağlaçlarla yazın (ör. çamaşır makinesi: kapak kapalı ve su var).",
+          "odev": "Evdeki bir elektrikli cihazın çalışma koşullarını bağlaçlarla yazınız (ör. çamaşır makinesi: kapak kapalı ve su var).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6494,7 +6494,7 @@
             "soru": "Bir algoritma ilk 1 milyon tek sayı için önermeyi doğruladı. Bu önerme ispatlanmış olur mu? Neden?",
             "cevap": "Hayır. Sonlu sayıda durum kontrol edilmiştir; 'her' niceleyicisi sonsuz sayıda durumu kapsar. Kesinlik için cebirsel ispat gerekir."
           },
-          "odev": "'Ardışık iki tam sayının çarpımı çifttir' önermesini ispatlayın.",
+          "odev": "'Ardışık iki tam sayının çarpımı çifttir' önermesini ispatlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6549,7 +6549,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "8. Örnek'teki önermede 'c = 2k' koşulu çıkarılırsa önerme doğru kalır mı? Karşı örnek verin.",
+            "soru": "'Üç basamaklı abc sayısında a + b + c = 3m ve c = 2k ise abc sayısı 6'ya bölünür.' önermesinde 'c = 2k' koşulu çıkarılırsa önerme doğru kalır mı? Karşı örnek veriniz.",
             "cevap": "Kalmaz. 123: basamak toplamı 6 (3'ün katı) ama tek sayı; 6'ya bölünmez."
           },
           "odev": "Kitap s. 138, 5. Sıra Sizde (a).",
@@ -6607,7 +6607,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir ispatı algoritma adımlarıyla yazmanın bir faydasını yazın.",
+            "soru": "Bir ispatı algoritma adımlarıyla yazmanın bir faydasını yazınız.",
             "cevap": "Her adımın sırası ve gerekçesi açıkça görünür; eksik ya da hatalı adım kolayca fark edilir."
           },
           "odev": "Kitap s. 140 sorular.",
@@ -6668,7 +6668,7 @@
             "soru": "'Her' ile başlayan bir önermeyi yanlışlamak ile 'bazı' ile başlayan bir önermeyi doğrulamak için neden tek örnek yeterlidir?",
             "cevap": "'Her' önermesi istisnasız tüm elemanlar için iddiada bulunur; tek istisna onu yanlışlar. 'Bazı' önermesi en az bir elemanın varlığını iddia eder; bir örnek bu iddiayı gerçekleştirir."
           },
-          "odev": "Tema 1'den bir 'her' önermesi seçip doğruluğunu ispat veya karşı örnekle gösterin.",
+          "odev": "Tema 1'den bir 'her' önermesi seçip doğruluğunu ispat veya karşı örnekle gösteriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6723,7 +6723,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Her gerçek sayının karesi negatif değildir' önermesini sembolik yazın ve değilini hem sözel hem sembolik ifade edin.",
+            "soru": "'Her gerçek sayının karesi negatif değildir' önermesini sembolik yazınız ve değilini hem sözel hem sembolik ifade ediniz.",
             "cevap": "∀x ∈ ℝ, x² ≥ 0. Değili: ∃x ∈ ℝ, x² < 0 ('Karesi negatif olan bir gerçek sayı vardır')."
           },
           "odev": "Tema değerlendirmesine hazırlık: 5.1–5.3 tekrar soruları.",
@@ -6850,10 +6850,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Okulumuzdaki öğrencilerin en sevdiği renk' bir nicel veri araştırması mıdır? Gerekçelendirin.",
+            "soru": "'Okulumuzdaki öğrencilerin en sevdiği renk' bir nicel veri araştırması mıdır? Gerekçelendiriniz.",
             "cevap": "Hayır. Renk kategorik bir değişkendir; nicel veri sayısal ölçüm veya sayım gerektirir."
           },
-          "odev": "Merak ettiğiniz ve sayısal veriyle cevaplanabilecek 3 soru yazın.",
+          "odev": "Merak ettiğiniz ve sayısal veriyle cevaplanabilecek 3 soru yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6909,10 +6909,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "60 değerli bir veri setini nokta grafiğiyle göstermenin bir zorluğunu yazın.",
+            "soru": "60 değerli bir veri setini nokta grafiğiyle göstermenin bir zorluğunu yazınız.",
             "cevap": "Çok sayıda nokta üst üste biner; dağılımın genel biçimi ve verilerin hangi aralıkta yoğunlaştığı zor görülür."
           },
-          "odev": "Kitap s. 155'i okuyun.",
+          "odev": "Kitap s. 155'i okuyunuz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6968,10 +6968,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Türkiye'nin başkenti' bir istatistiksel bağlam olabilir mi? Neden?",
+            "soru": "'Türkiye'nin başkenti' bir istatistiksel bağlam olabilir mi? Nedenini açıklayınız.",
             "cevap": "Hayır. Tek ve kesin bir cevabı vardır; veri toplamayı ve değişebilirliği gerektirmez."
           },
-          "odev": "Grubunuzun ürettiği bağlamlardan birini seçin; bu bağlamla ilgili merak ettiğiniz iki soru yazın.",
+          "odev": "Grubunuzun ürettiği bağlamlardan birini seçiniz; bu bağlamla ilgili merak ettiğiniz iki soru yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7026,10 +7026,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Okulumuzdaki öğrenciler spor yapmayı sever mi?' sorusunu nicel veri gerektiren bir istatistiksel araştırma sorusuna dönüştürün.",
+            "soru": "'Okulumuzdaki öğrenciler spor yapmayı sever mi?' sorusunu nicel veri gerektiren bir istatistiksel araştırma sorusuna dönüştürünüz.",
             "cevap": "Ör.: 'Okulumuzdaki 9. sınıf öğrencileri haftada kaç saat spor yapar?'"
           },
-          "odev": "Grup sorunuzu ölçütlere göre son hâline getirin.",
+          "odev": "Grup sorunuzu ölçütlere göre son hâline getiriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7085,10 +7085,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Aynı termometreyle bir odanın sıcaklığını 5 öğrenci okuyor ve farklı değerler yazıyor. Bu hangi değişebilirliktir?",
+            "soru": "Aynı termometreyle bir odanın sıcaklığını 5 öğrenci okuyor ve farklı değerler yazıyor. Bu durum hangi değişebilirlik türüne örnektir?",
             "cevap": "Ölçümden kaynaklanan değişebilirlik."
           },
-          "odev": "Her değişebilirlik türü için kendi örneğinizi yazın.",
+          "odev": "Her değişebilirlik türü için kendi örneğinizi yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7147,7 +7147,7 @@
             "soru": "Okul kantininin fiyatlarını değerlendirmek için yalnızca kantinde sırada bekleyen öğrencilere anket yapılıyor. Bu örneklem neden yanlı olabilir?",
             "cevap": "Kantini kullanmayan (belki fiyatları pahalı bulan) öğrenciler örnekleme hiç girmez; sonuç kantin kullanıcılarına doğru kayar."
           },
-          "odev": "Grup sorunuz için evren, örneklem ve rastgele seçim yönteminizi yazın.",
+          "odev": "Grup sorunuz için evren, örneklem ve rastgele seçim yönteminizi yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7203,10 +7203,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Grubunuzun planında veriyi 'nasıl kaydedeceğinizi' bir cümleyle yazın.",
+            "soru": "Grubunuzun planında veriyi 'nasıl kaydedeceğinizi' bir cümleyle yazınız.",
             "cevap": "Açık uçlu; ör. 'Her öğrencinin cevabını isim olmadan numara ile elektronik tabloya gireceğiz.'"
           },
-          "odev": "Plan taslağını tamamlayın; veri toplama aracını (anket formu) hazırlayın.",
+          "odev": "Plan taslağını tamamlayınız; veri toplama aracını (anket formu) hazırlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7261,10 +7261,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Veri toplarken dürüstlük ilkesi neden önemlidir? Bir örnekle yazın.",
+            "soru": "Veri toplarken dürüstlük ilkesi neden önemlidir? Bir örnekle yazınız.",
             "cevap": "Uydurma veya değiştirilmiş veriler yanlış sonuca götürür; ör. ölçemediğimiz öğrencilerin süresini tahminle yazmak ortalamayı saptırır."
           },
-          "odev": "Veri toplamaya başlayın (son teslim: D21).",
+          "odev": "Veri toplamaya başlayınız (son teslim: D21).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7320,10 +7320,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Ham veride '15 litre' değeri var. Bu değeri silmeden önce ne yapmalısınız?",
+            "soru": "Günlük su tüketimi ham verisinde '15 litre' değeri vardır. Bu değeri silmeden önce ne yapmalısınız?",
             "cevap": "Kaynağa dönüp ölçüm/yazım hatası mı, gerçek bir değer mi kontrol etmeliyim; silme kararını gerekçesiyle raporlamalıyım."
           },
-          "odev": "Grup verilerinizi sıralı liste hâline getirin.",
+          "odev": "Grup verilerinizi sıralı liste hâline getiriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7440,7 +7440,7 @@
             "soru": "Histogramda sütunların bitişik çizilmesinin nedeni nedir?",
             "cevap": "Değişken nicel ve süreklidir; aralıklar sayı doğrusu üzerinde boşluksuz birbirini izler."
           },
-          "odev": "Grubunuzun verisi için sınıf aralıklarını belirleyin ve sıklık tablosunu hazırlayın.",
+          "odev": "Grubunuzun verisi için sınıf aralıklarını belirleyiniz ve sıklık tablosunu hazırlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7499,7 +7499,7 @@
             "soru": "Sağa çarpık bir dağılımda ortalama mı ortanca mı daha büyük olur? Neden?",
             "cevap": "Ortalama. Sağdaki büyük değerler ortalamayı yukarı çeker; ortanca etkilenmez."
           },
-          "odev": "Grup verinizin histogramını çizin ve iki cümleyle yorumlayın.",
+          "odev": "Grup verinizin histogramını çiziniz ve iki cümleyle yorumlayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7557,7 +7557,7 @@
             "soru": "Çeyrekler açıklığı neden açıklığa göre daha güvenilir bir yayılım ölçüsüdür?",
             "cevap": "Yalnızca ortadaki %50'lik veriyi kullandığı için uçtaki aykırı değerlerden etkilenmez."
           },
-          "odev": "Grup verinizin çeyreklerini hesaplayın.",
+          "odev": "Grup verinizin çeyreklerini hesaplayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7602,7 +7602,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 5. Uygulama. Bireysel: 11 verilik setin (2 … 20) kutu grafiğini çizin. Gözlem: Üst bıyık neden çok uzun? (20 değeri)"
+              "yapilacaklar": "Birlikte: 5. Uygulama. Bireysel: 11 verilik setin (2 … 20) kutu grafiğini çizin. Gözlem: Üst bıyığın neden çok uzun olduğunu açıklayınız. (20 değeri)"
             },
             {
               "baslangic": 35,
@@ -7615,7 +7615,7 @@
             "soru": "Kutu grafiğinde kutunun içinde kalan veriler toplam verinin yaklaşık yüzde kaçıdır?",
             "cevap": "Yaklaşık %50 (Ç1 ile Ç3 arası)."
           },
-          "odev": "Grup verinizin kutu grafiğini çizin.",
+          "odev": "Grup verinizin kutu grafiğini çiziniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7732,7 +7732,7 @@
             "soru": "Bir otobüs firmasının varış saatlerinin standart sapması küçükse bu yolcu için ne anlama gelir?",
             "cevap": "Otobüs çoğunlukla planlanan saate yakın varır; varış zamanları tutarlıdır."
           },
-          "odev": "Günlük hayatta 'tutarlılık' önemli olan bir durum bulup standart sapmayla açıklayın.",
+          "odev": "Günlük hayatta 'tutarlılık' önemli olan bir durum bulup standart sapmayla açıklayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7788,10 +7788,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "İki ilin ortalama sıcaklıkları yakın, birinin standart sapması 2,1, diğerinin 8,7. Bu ne anlama gelir?",
+            "soru": "İki ilin aylık ortalama sıcaklıklarının ortalamaları birbirine yakındır; birinin standart sapması 2,1, diğerininki 8,7'dir. Bu durum ne anlama gelir?",
             "cevap": "Standart sapması 8,7 olan ilde sıcaklıklar mevsimlere göre çok daha fazla değişir (karasal iklim); diğerinde yıl boyunca daha istikrarlıdır."
           },
-          "odev": "Grup verinize standart sapmayı (telefon/hesap tablosu ile) hesaplayın.",
+          "odev": "Grup verinize standart sapmayı (telefon/hesap tablosu ile) hesaplayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7847,10 +7847,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'İki şubenin sınav notlarını karşılaştıralım' sorusu için hangi grafiği seçersiniz? Neden?",
+            "soru": "'İki şubenin sınav notları nasıl farklılaşır?' sorusu için hangi grafiği seçersiniz? Nedenini açıklayınız.",
             "cevap": "Yan yana kutu grafiği; ortancaları, çeyrekler açıklıklarını ve uç değerleri aynı ölçekte doğrudan karşılaştırmayı sağlar."
           },
-          "odev": "Grubunuzun kullanacağı grafik ve özetleri gerekçesiyle yazın.",
+          "odev": "Grubunuzun kullanacağı grafik ve özetleri gerekçesiyle yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7905,10 +7905,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'Örneklemimizdeki öğrencilerin ortalama ekran süresi 4 saattir, o hâlde Türkiye'deki tüm gençler 4 saat ekrana bakar.' Bu çıkarımdaki iki hatayı yazın.",
+            "soru": "'Örneklemimizdeki öğrencilerin ortalama ekran süresi 4 saattir, o hâlde Türkiye'deki tüm gençler 4 saat ekrana bakar.' Bu çıkarımdaki iki hatayı yazınız.",
             "cevap": "(1) Örneklem Türkiye'deki tüm gençleri temsil etmez (evren farklı). (2) Ortalama herkesin değeri değildir; yayılım ve belirsizlik dikkate alınmamıştır."
           },
-          "odev": "Grup analiziniz için taslak sonuç cümleleri yazın.",
+          "odev": "Grup analiziniz için taslak sonuç cümleleri yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -7967,7 +7967,7 @@
             "soru": "5 kişilik ve 10 kişilik örneklem ortalamalarının dağılımı arasında ne fark gözlediniz?",
             "cevap": "10 kişilik örneklem ortalamaları evren ortalaması etrafında daha dar bir aralıkta toplandı; 5 kişiliklerin yayılımı daha büyüktü."
           },
-          "odev": "Grup verilerinizi tamamlayın (son gün: bir sonraki ders).",
+          "odev": "Grup verilerinizi tamamlayınız (son gün: bir sonraki ders).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8023,10 +8023,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "6. Sıra Sizde analizinizde hangi grafiği seçtiniz ve neden?",
+            "soru": "Milli park ziyaretçi verilerinin analizinde hangi grafiği seçtiniz? Nedenini açıklayınız.",
             "cevap": "Açık uçlu; karşılaştıran araştırma sorusunda yan yana kutu grafiği veya histogram, gerekçesiyle."
           },
-          "odev": "Grup analizi için verileri elektronik tabloya girin.",
+          "odev": "Grup analizi için verileri elektronik tabloya giriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8071,7 +8071,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Grubunuzun analizinde şimdiye kadar bulduğunuz bir sonucu tek cümleyle yazın.",
+            "soru": "Grubunuzun analizinde şimdiye kadar bulduğunuz bir sonucu tek cümleyle yazınız.",
             "cevap": "Açık uçlu; merkez veya yayılım ifadesi içermeli."
           },
           "odev": "",
@@ -8124,7 +8124,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Grubunuzun sonuç cümlesi araştırma sorusunu cevaplıyor mu? Kontrol listesinden iki ölçütü işaretleyin.",
+            "soru": "Grubunuzun sonuç cümlesi araştırma sorusunu cevaplıyor mu? Kontrol listesinden iki ölçütü işaretleyiniz.",
             "cevap": "Açık uçlu; kontrol listesi: merkez, yayılım, belirsizlik ifadesi, evrene uygun genelleme."
           },
           "odev": "",
@@ -8260,7 +8260,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Hangi grubun araştırması size en ikna edici geldi? Bir istatistiksel gerekçeyle açıklayın.",
+            "soru": "Hangi grubun araştırması size en ikna edici geldi? Bir istatistiksel gerekçeyle açıklayınız.",
             "cevap": "Açık uçlu (ör. örneklemi büyük ve rastgele, sonuç cümlesinde belirsizlik var)."
           },
           "odev": "",
@@ -8365,7 +8365,7 @@
             "soru": "İki kutu grafiğini karşılaştırırken hangi üç özelliğe bakarsınız?",
             "cevap": "Merkez (ortanca), yayılım (çeyrekler açıklığı/açıklık) ve uç değerler (dağılımın biçimi)."
           },
-          "odev": "6.2'ye hazırlık: Bir gazete/haber sitesinde istatistik içeren bir haber bulun.",
+          "odev": "6.2'ye hazırlık: Bir gazete/haber sitesinde istatistik içeren bir haber bulunuz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8423,7 +8423,7 @@
             "soru": "Bir televizyon programı izleyicilerine SMS ile 'Okullar 08.00'de mi başlamalı?' diye soruyor. Sonuç neden yanlı olabilir?",
             "cevap": "Yalnızca o programı izleyen ve SMS göndermeyi seçen kişiler katılır; evreni (tüm veliler/öğrenciler) temsil etmez (gönüllü yanıt yanlılığı)."
           },
-          "odev": "Haberinizdeki istatistiğin örneklemini ve olası yanlılığını yazın.",
+          "odev": "Haberinizdeki istatistiğin örneklemini ve olası yanlılığını yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8530,7 +8530,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bugün çürüttüğünüz bir iddiayı ve gerekçenizi yazın.",
+            "soru": "Bugün çürüttüğünüz bir iddiayı ve gerekçenizi yazınız.",
             "cevap": "Açık uçlu; istatistiksel bir gerekçe (örneklem, merkez ölçüsü, yayılım, grafik) içermeli."
           },
           "odev": "",
@@ -8588,7 +8588,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Radar örneğinde yalnızca ortalamaya bakmak neden eksik bir değerlendirmedir?",
+            "soru": "Radar öncesi ve sonrası araç hızlarını karşılaştırırken yalnızca ortalamaya bakmak neden eksik bir değerlendirmedir?",
             "cevap": "Radarın amacı aşırı hızı azaltmaktır; bu, dağılımın üst ucunda ve yayılımda görünür. Ortalama bu değişimi gizleyebilir."
           },
           "odev": "Tema değerlendirmesine hazırlık.",
@@ -8761,7 +8761,7 @@
             "soru": "'Bir zar ve iki madenî para birlikte atılıyor' deneyi kaç olaylıdır? Olası tüm çıktı sayısı kaçtır?",
             "cevap": "Üç olaylı; 6 · 2 · 2 = 24 çıktı."
           },
-          "odev": "Günlük hayattan bir olaylı ve iki olaylı birer deney yazın.",
+          "odev": "Günlük hayattan bir olaylı ve iki olaylı birer deney yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8817,10 +8817,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Raptiye 20 atışta 13 kez 'yan' geldi. Yan gelme göreli sıklığı nedir? Bu değer gerçek olasılık mıdır?",
+            "soru": "Bir raptiye 20 kez atılmış ve 13 kez 'yan' gelmiştir. Raptiyenin yan gelmesinin göreli sıklığı nedir? Bu değer gerçek olasılık mıdır?",
             "cevap": "13/20 = 0,65. Gerçek olasılığın bir tahminidir; deneme sayısı az olduğu için değişebilir."
           },
-          "odev": "Evde bir para veya kapakla 30 deneme yapıp göreli sıklığı hesaplayın.",
+          "odev": "Evde bir para veya kapakla 30 deneme yapıp göreli sıklığı hesaplayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8939,7 +8939,7 @@
             "soru": "Deneme sayısı arttıkça göreli sıklıklarda ne gözlediniz?",
             "cevap": "Göreli sıklıklardaki dalgalanma (değişebilirlik) azaldı ve belli bir değere yaklaşmaya başladı."
           },
-          "odev": "'200 atış yeterli mi? Daha çok atış yapamıyorsak ne yapabiliriz?' sorusunu düşünün.",
+          "odev": "'200 atış yeterli mi? Daha çok atış yapamıyorsak ne yapabiliriz?' sorusunu düşününüz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -8994,7 +8994,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Büyük sayılar yasasını kendi cümlenizle yazın.",
+            "soru": "Büyük sayılar yasasını kendi cümlenizle yazınız.",
             "cevap": "Deneme sayısı arttıkça bir olayın göreli sıklığı sabit bir değere (olayın olasılığına) gittikçe yaklaşır."
           },
           "odev": "Kitap s. 211, 2. Sıra Sizde (düzgün dört yüzlü).",
@@ -9053,7 +9053,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir oyuncunun 10 atışta 9 isabeti var, diğerinin 200 atışta 160. Hangisinin isabet oranı tahmini daha güvenilirdir? Neden?",
+            "soru": "Bir basketbolcu 10 atışta 9, başka bir basketbolcu 200 atışta 160 isabet yapmıştır. Hangisinin isabet oranı tahmini daha güvenilirdir? Neden?",
             "cevap": "İkincisinin (0,8). Deneme sayısı çok daha fazla olduğundan göreli sıklık daha kararlıdır."
           },
           "odev": "Araştırma ödevi (deneysel olasılık).",
@@ -9111,7 +9111,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üç madenî para atıldığında tam olarak iki tura gelmesi olayının çıktılarını yazın.",
+            "soru": "Üç madenî para atıldığında tam olarak iki tura gelmesi olayının çıktılarını yazınız.",
             "cevap": "YTT, TYT, TTY (3 çıktı)."
           },
           "odev": "Dört para için ağaç şemasının kaç dalı olur? Neden? (16)",
@@ -9285,7 +9285,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üç madenî para atıldığında en az bir yazı gelme olasılığını tümleyen yoluyla bulun.",
+            "soru": "Üç madenî para atıldığında en az bir yazı gelme olasılığını tümleyen yoluyla bulunuz.",
             "cevap": "Tümleyen: hiç yazı gelmemesi (TTT) 1/8 → 1 − 1/8 = 7/8."
           },
           "odev": "Kitap s. 219 sorular.",
@@ -9343,10 +9343,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir zar atılıyor. A: '3'ten büyük', B: 'çift'. A ve B ayrık mı? P(A ∪ B) kaçtır?",
+            "soru": "Bir zar atılıyor. A: '3'ten büyük', B: 'çift'. A ve B olayları ayrık mıdır? P(A ∪ B) kaçtır?",
             "cevap": "Ayrık değil (4 ve 6 ortak). P = 3/6 + 3/6 − 2/6 = 4/6 = 2/3 ({2, 4, 5, 6})."
           },
-          "odev": "Kitap s. 221, 5. Örnek'i inceleyin.",
+          "odev": "Kitap s. 221, 5. Örnek'i inceleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -9401,7 +9401,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Tablodan rastgele seçilen bir öğrencinin erkek veya gözlüksüz olma olasılığını bulun.",
+            "soru": "48 öğrencilik gözlük tablosundan rastgele seçilen bir öğrencinin erkek veya gözlüksüz olma olasılığını bulunuz.",
             "cevap": "Erkek 20 + gözlüksüz 34 − gözlüksüz erkek 14 = 40 → 40/48 = 5/6."
           },
           "odev": "Kitap s. 222 sorular.",
@@ -9459,7 +9459,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Üç çocuklu bir ailede (kız/erkek eş olasılıklı) en az iki kız çocuk olma olasılığı nedir? Ağaç şemasıyla gösterin.",
+            "soru": "Üç çocuklu bir ailede (kız/erkek eş olasılıklı) en az iki kız çocuk olma olasılığı nedir? Ağaç şemasıyla gösteriniz.",
             "cevap": "8 çıktı; KKE, KEK, EKK, KKK → 4/8 = 1/2."
           },
           "odev": "Kitap s. 225 sorular.",
@@ -9517,10 +9517,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "1500 atışlık simülasyonda 'tam iki tura' göreli sıklığı 0,372 çıktı. Bu sonucu teorik olasılıkla karşılaştırıp yorumlayın.",
+            "soru": "1500 atışlık simülasyonda 'tam iki tura' göreli sıklığı 0,372 çıktı. Bu sonucu teorik olasılıkla karşılaştırıp yorumlayınız.",
             "cevap": "Teorik değer 3/8 = 0,375; fark çok küçük. Çok sayıda tekrarda deneysel olasılık teorik olasılığa yaklaşır."
           },
-          "odev": "Araştırma ödevi sonuçlarınızı teorik değerle (varsa) karşılaştırın.",
+          "odev": "Araştırma ödevi sonuçlarınızı teorik değerle (varsa) karşılaştırınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -9565,7 +9565,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: Kalan Sıra Sizde'ler. Ek: 'Bir ilaç %95 etkili. 100 hastadan kaçında etkisiz olmasını beklersiniz? Bu kesin mi?' (≈ 5; kesin değil)"
+              "yapilacaklar": "Bireysel: Kalan Sıra Sizde'ler. Ek: 'Bir ilacın hastaların %95'inde etkili olduğu bilinmektedir. İlacın 100 hastadan kaçında etkisiz olmasını beklersiniz? Bu sonuç kesin midir?' (≈ 5; kesin değil)"
             },
             {
               "baslangic": 35,
@@ -9575,10 +9575,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "'%30 yağış ihtimali var, demek ki yağmur yağmayacak.' Bu çıkarım doğru mu? Gerekçelendirin.",
+            "soru": "'%30 yağış ihtimali var, demek ki yağmur yağmayacak.' Bu çıkarım doğru mudur? Gerekçelendiriniz.",
             "cevap": "Yanlış. %30 düşük ama sıfır değil; benzer günlerin yaklaşık üçte birinde yağış olmuştur. Yağmur yağabilir."
           },
-          "odev": "Performans görevine hazırlık: Kitap s. 226'yı okuyun.",
+          "odev": "Performans görevine hazırlık: Kitap s. 226'yı okuyunuz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -9628,7 +9628,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Yeni küplerle hangi toplamın en olası olduğunu tahmin edin ve tahmininizin gerekçesini yazın.",
+            "soru": "Yeni küplerle hangi toplamın en olası olduğunu tahmin ediniz ve tahmininizin gerekçesini yazınız.",
             "cevap": "Açık uçlu; tahmin daha sonra tablo ile kontrol edilecek."
           },
           "odev": "",
