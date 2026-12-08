@@ -121,7 +121,7 @@ class HazirDersPlaniTest {
         val satir = mebSatirlari.first { it.ciktiKodu == "9.2.1" }
         val i = HazirPlanUygulayici.uygula(taslak(), listOf(cift(41)), satir)  // T2-D03
         assertEquals("Tema 2: Nicelikler ve Değişimler", i.unite)
-        assertEquals("Referans fonksiyon f(x) = x: Tanım, görüntü, sıfır ve işaret", i.konu)
+        assertEquals("Doğrusal referans fonksiyon f(x) = x: Tanım, görüntü, sıfır ve işaret", i.konu)
         assertEquals("MAT.9.2.1", i.ciktiKodu)
         assertTrue(i.ciktiMetni.startsWith("f(x) = x doğrusal referans"))
         assertEquals(listOf(5, 5, 25, 5), listOf(i.onBilgiSure, i.girisSure, i.gelismeSure, i.sonucSure))
