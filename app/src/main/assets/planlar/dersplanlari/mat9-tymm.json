@@ -96,13 +96,13 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir taksi 30 TL açılış ücreti ve kilometre başına 20 TL ücret almaktadır. Ödenen ücreti gidilen yola (km) bağlı veren Ü(x) fonksiyonunu yazınız. 5 km'lik bir yolculuk için kaç TL ödenir? Bu ilişkinin neden doğrusal olduğunu açıklayınız.",
-            "cevap": "Ü(x) = 20x + 30; Ü(5) = 130 TL. Her km'de ücret aynı miktarda (20 TL) arttığı için doğrusaldır."
+            "soru": "Bir taksi 30 TL açılış ücreti ve kilometre başına 20 TL ücret almaktadır. Ödenen ücreti gidilen yola (km) bağlı veren f(x) fonksiyonunu yazınız. 5 km'lik bir yolculuk için kaç TL ödenir? Bu ilişkinin neden doğrusal olduğunu açıklayınız.",
+            "cevap": "**f(x) = 20x + 30**\nf(5) = 20 · 5 + 30 = 130 TL.\nHer km'de ücret 20 TL arttığı için ücret değişimi sabittir; bu nedenle ilişki doğrusaldır."
           },
           "odev": "Günlük hayattan doğrusal olarak değişen iki nicelik çifti bulup tablo hâlinde yazınız (en az 4 satır).",
           "farklilastirma": {
             "destekleme": "Ön değerlendirmede 3 ve üzeri hatası olan öğrencileri not edin; D2–D4'te bu öğrencilere tablo iskeleti verin.",
-            "zenginlestirme": "Doğrusal olmayan bir örnek de bulmalarını isteyin (ör. kare alanı–kenar)."
+            "zenginlestirme": "Doğrusal olmayan bir örnek de bulmalarını isteyin (örneğin kare alanı–kenar)."
           },
           "olcme_degerlendirme": "Ön değerlendirme kâğıdı not için değil, gruplama ve destekleme listesi için kullanılır.",
           "ogretmen_notu": "Kâğıtları toplayın ve sonuçları sınıf listesine işleyin (✔/✖). Bu liste destekleme gruplarını belirler."
@@ -112,7 +112,7 @@
           "tema_no": 2,
           "sira": 2,
           "yillik_ders_no": 40,
-          "baslik": "Fonksiyon olarak değişim: Bağımlı–bağımsız değişken, tanım ve görüntü kümesi",
+          "baslik": "Bağımlı ve bağımsız değişken, tanım ve görüntü kümesi",
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.2.1",
           "surec_bilesenleri": "a, b",
@@ -139,13 +139,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Tanımı verin: Her x'e tek bir y karşılık geliyorsa bu bir fonksiyondur; x bağımsız, y = f(x) bağımlı değişkendir. Çözümlü örnek: S(t) = 120 − 8t. Tablo (t = 0, 5, 10, 15) → grafik → cebir. Tanım kümesi: [0, 15] (depo 15. dakikada boşalır), görüntü kümesi: [0, 120]. Vurgu: Tanım kümesini bağlam belirler; cebirsel ifade tek başına yetmez."
+              "yapilacaklar": "Tanımı verin: Her x'e tek bir y karşılık geliyorsa bu bir fonksiyondur; x bağımsız, y = f(x) bağımlı değişkendir. Çözümlü örnek: h(t) = 120 − 8t. Tablo (t = 0, 5, 10, 15) → grafik → cebir. Tanım kümesi: [0, 15] (depo 15. dakikada boşalır), görüntü kümesi: [0, 120]. Vurgu: Tanım kümesini bağlam belirler; cebirsel ifade tek başına yetmez."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 'Bir mum 24 cm, saatte 3 cm kısalıyor' için fonksiyon, tablo, tanım ve görüntü kümesi. Tek başına: 'Bir öğrenci 200 TL harçlığından her gün 15 TL harcıyor' durumunda bağımlı/bağımsız değişken, f(x), tanım kümesi (doğal sayı gün sayısı ve harçlığın yettiği gün: 0–13) ve görüntü kümesini yazsınlar. Dolaşırken 'neden 13. günde duruyorsun?' diye sorun."
+              "yapilacaklar": "Birlikte: 'Bir mum 24 cm, saatte 3 cm kısalıyor' için fonksiyon, tablo, tanım ve görüntü kümesi. Tek başına: 'Bir öğrenci 200 TL harçlığından her gün 15 TL harcıyor' durumunda bağımlı/bağımsız değişken, f(x), tanım kümesi (gün sayısı ve harçlığın yettiği son an: tanım kümesi [0, 13]) ve görüntü kümesini yazsınlar. Dolaşırken 'neden 13. günde duruyorsun?' diye sorun."
             },
             {
               "baslangic": 35,
@@ -171,7 +171,7 @@
           "tema_no": 2,
           "sira": 3,
           "yillik_ders_no": 41,
-          "baslik": "Referans fonksiyon f(x) = x: Tanım, görüntü, sıfır ve işaret",
+          "baslik": "Doğrusal referans fonksiyon f(x) = x: Tanım, görüntü, sıfır ve işaret",
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.2.1",
           "surec_bilesenleri": "a, b",
@@ -215,7 +215,7 @@
           ],
           "cikis_karti": {
             "soru": "f(x) = x fonksiyonunun grafiğinin x ekseninin altında kalan kısmı hangi x değerlerine karşılık gelir? Bu değerleri işaret tablosunda gösteriniz.",
-            "cevap": "x < 0. Bu aralıkta f(x) < 0'dır; tabloda 0'ın solu '−'."
+            "cevap": "x < 0 değerleri için; bu aralıkta f(x) < 0 olduğundan grafik x ekseninin altında kalır. İşaret tablosunda sıfırın solundaki aralık “−” ile gösterilir."
           },
           "odev": "Kitap s. 95–97'deki 1. Uygulama sorularını tamamlayınız.",
           "farklilastirma": {
@@ -230,7 +230,7 @@
           "tema_no": 2,
           "sira": 4,
           "yillik_ders_no": 42,
-          "baslik": "Referans fonksiyon: Artanlık, bire birlik ve maksimum–minimum",
+          "baslik": "Doğrusal referans fonksiyon: Artanlık, bire birlik ve maksimum–minimum",
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.2.1",
           "surec_bilesenleri": "a, b",
@@ -321,7 +321,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 2. Uygulama soruları. Tek başına: g(x) = −2x ve h(x) = ½x fonksiyonlarını aynı düzlemde çizin; hangisi artan, hangisi azalan? Sıfırları nedir? (İkisinin de sıfırı 0; g azalan, h artan.)"
+              "yapilacaklar": "Birlikte: 2. Uygulama soruları. Tek başına: g(x) = −3x ve h(x) = ¾x fonksiyonlarını aynı düzlemde çizin; hangisi artan, hangisi azalan? Sıfırları nedir? (İkisinin de sıfırı 0; g azalan, h artan.)"
             },
             {
               "baslangic": 35,
@@ -420,7 +420,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "g(x) = −2x ve h(x) = ½x için hangisi azalan? Sözlü."
+              "yapilacaklar": "g(x) = −3x ve h(x) = ¾x için hangisi azalan? Sözlü."
             },
             {
               "baslangic": 5,
@@ -449,7 +449,7 @@
           ],
           "cikis_karti": {
             "soru": "g(x) = 2(x − 1) fonksiyonunun grafiği, h(x) = 2x fonksiyonunun grafiğinin hangi ötelemesidir? Aynı grafiği dikey ötelemeyle elde etmek için grafik kaç birim kaydırılmalıdır?",
-            "cevap": "2x'in 1 birim sağa ötelemesi. 2(x − 1) = 2x − 2 olduğundan 2 birim aşağı ötelemeyle de elde edilir."
+            "cevap": "h(x) = 2x grafiğinin 1 birim sağa ötelenmesidir. 2(x − 1) = 2x − 2 olduğundan aynı grafik, h grafiğinin 2 birim aşağı ötelenmesiyle de elde edilir."
           },
           "odev": "Kitap s. 102–103, 3. Uygulama'yı tamamlayınız.",
           "farklilastirma": {
@@ -507,7 +507,7 @@
           ],
           "cikis_karti": {
             "soru": "Grafiği (2, 5) noktasından geçen ve eğimi 3 olan doğrusal fonksiyonu a·(x − r) + k biçiminde yazınız; sonra ax + b biçimine çeviriniz.",
-            "cevap": "g(x) = 3(x − 2) + 5 = 3x − 1."
+            "cevap": "Eğim 3 ve grafik (2, 5) noktasından geçtiğinden g(x) = 3(x − 2) + 5 yazılır; parantez açılınca g(x) = 3x − 6 + 5 = 3x − 1 olur."
           },
           "odev": "Kendi seçtiğiniz a, r, k değerleriyle bir fonksiyon yazınız, dönüşüm adımlarını grafikte gösteriniz.",
           "farklilastirma": {
@@ -548,13 +548,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Model: Ücret = (km başı ücret)·x + açılış ücreti. Eğim = km başına artış, y-kesişim = açılış. Çözümlü örnek: Bir spor salonu üyelik için 500 TL kayıt ve aylık 300 TL alıyor: T(x) = 300x + 500. Eğim 300 TL/ay; artan, çünkü 300 > 0. Önerme: 'Açılış ücretiyle başlayan ve birim başına ücret alınan her tarife artan bir doğrusal fonksiyondur.' Kullanışlılık: İki tarifeyi karşılaştırırken eğim uzun vadeyi, sabit terim kısa vadeyi belirler."
+              "yapilacaklar": "Model: Ücret = (km başı ücret)·x + açılış ücreti. Eğim = km başına artış, y-kesişim = açılış. Çözümlü örnek: Bir spor salonu üyelik için 500 TL kayıt ve aylık 300 TL alıyor: g(x) = 300x + 500. Eğim 300 TL/ay; artan, çünkü 300 > 0. Önerme: 'Açılış ücretiyle başlayan ve birim başına ücret alınan her tarife artan bir doğrusal fonksiyondur.' Kullanışlılık: İki tarifeyi karşılaştırırken eğim uzun vadeyi, sabit terim kısa vadeyi belirler."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "İkili çalışma: A tarifesi T₁(x) = 300x + 500, B tarifesi T₂(x) = 350x. (a) Hangisi başlangıçta ucuz? (b) Hangisi uzun vadede ucuz? (c) Kaçıncı ayda eşitlenir? (d) Grafikleri çizin. Cevap: B başta ucuz, A uzun vadede; 50x = 500 → 10. ay."
+              "yapilacaklar": "İkili çalışma: A tarifesi f(x) = 300x + 500, B tarifesi g(x) = 350x. (a) Hangisi başlangıçta ucuz? (b) Hangisi uzun vadede ucuz? (c) Kaçıncı ayda eşitlenir? (d) Grafikleri çizin. Cevap: B başta ucuz, A uzun vadede; 50x = 500 → 10. ay."
             },
             {
               "baslangic": 35,
@@ -564,8 +564,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Yanan bir mumun t saat sonraki boyu B(t) = 30 − 2t cm'dir. 30 ve −2 sayılarının anlamını yazınız. B fonksiyonu artan mıdır, azalan mıdır?",
-            "cevap": "30: mumun başlangıç boyu; −2: saatte 2 cm kısalma. Eğim negatif olduğundan azalan."
+            "soru": "Yanan bir mumun t saat sonraki boyu h(t) = 30 − 2t cm'dir. 30 ve −2 sayılarının anlamını yazınız. h fonksiyonu artan mıdır, azalan mıdır?",
+            "cevap": "30, mumun başlangıçtaki boyunu (cm) gösterir; −2 ise mumun her saat 2 cm kısaldığını gösterir. Eğim negatif olduğundan h(t) azalan bir fonksiyondur."
           },
           "odev": "Evinizdeki bir faturada (elektrik, su, internet) sabit ve değişken ücreti bulup doğrusal model yazınız.",
           "farklilastirma": {
@@ -623,8 +623,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = 4x − 3 ve g(x) = x + 6 fonksiyonlarının grafiklerinin kesişim noktasını bulunuz ve bulduğunuz noktanın iki fonksiyonu da sağladığını kontrol ediniz.",
-            "cevap": "4x − 3 = x + 6 → x = 3; nokta (3, 9). f(3) = 9, g(3) = 9 ✓."
+            "soru": "f(x) = 4x − 3 ve g(x) = x + 6 fonksiyonlarının grafiklerinin kesişim noktasını iki ayrı yolla bulunuz.\n(a) Cebirsel yol: f(x) = g(x) denklemini çözünüz ve bulduğunuz noktanın iki fonksiyonu da sağladığını kontrol ediniz.\n(b) Grafik yolu: Aşağıdaki koordinat düzleminde iki fonksiyonun grafiğini çiziniz, kesişim noktasını işaretleyiniz ve sonucu cebirsel yolla bulduğunuz noktayla karşılaştırınız.",
+            "cevap": "(a) 4x − 3 = x + 6 → 3x = 9 → x = 3 ve f(3) = 4 · 3 − 3 = 9 olduğundan kesişim noktası (3, 9)'dur. Kontrol: g(3) = 3 + 6 = 9 ✓.\n(b) f için (0, −3) ve (1, 1), g için (0, 6) ve (3, 9) noktaları işaretlenip doğrular çizildiğinde grafikler (3, 9) noktasında kesişir; iki yolla bulunan nokta aynıdır."
           },
           "odev": "İki farklı mobil hat tarifesi için kesişim noktasını bulan bir soru yazıp çözünüz.",
           "farklilastirma": {
@@ -665,7 +665,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Sabit fonksiyon g(x) = k: grafiği x eksenine paralel, (0, k)'dan geçen doğru. Tanım kümesi ℝ, görüntü kümesi {k}. Ne artan ne azalan; bire bir değil (yatay doğru testi başarısız). k ≠ 0 ise sıfırı yok; k = 0 ise her x sıfırdır (g(x) = 0, x ekseni). Çözümlü örnek (3. Sıra Sizde tipi): g(x) = (a − 4)x + 7 sabit fonksiyon ise a = 4 ve g(x) = 7."
+              "yapilacaklar": "Sabit fonksiyon g(x) = k: grafiği x eksenine paralel, (0, k)'dan geçen doğru. Tanım kümesi ℝ, görüntü kümesi {k}. Ne artan ne azalan; bire bir değil (yatay doğru testi başarısız). k ≠ 0 ise sıfırı yok; k = 0 ise her x sıfırdır (g(x) = 0, x ekseni). Çözümlü örnek (3. Sıra Sizde tipi): g(x) = (a − 4)x + 7 sabit fonksiyon ise a = 4 ve g(x) = 7. Dikkat kutusu: g(x) = k = 0·x + k olduğundan sabit fonksiyon, eğimi 0 olan doğrusal fonksiyondur; eğimin 0 olması eğimin yok olması demek değildir (yatay doğrunun eğimi 0'dır; eğimi tanımsız olan doğru dikey doğrudur ve fonksiyon grafiği olamaz)."
             },
             {
               "baslangic": 22,
@@ -682,7 +682,7 @@
           ],
           "cikis_karti": {
             "soru": "g: ℝ → ℝ, g(x) = 0 şeklinde tanımlı g fonksiyonunun grafiği nasıldır? Bu fonksiyonun sıfırları nelerdir?",
-            "cevap": "Grafiği x eksenidir; her gerçek sayı bir sıfırıdır."
+            "cevap": "Grafiği x eksenine çakışık yatay doğrudur. Her gerçek sayı için g(x) = 0 olduğundan her gerçek sayı bu fonksiyonun sıfırıdır."
           },
           "odev": "Kitap s. 110, 3. Sıra Sizde.",
           "farklilastirma": {
@@ -717,7 +717,7 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Soru: 'Bir şirketin kârı K(x) = 50x − 2000 (x: satılan ürün). Kaç üründen sonra kâra geçer?' → işaret sorusu."
+              "yapilacaklar": "Soru: 'Bir şirketin kârı k(x) = 50x − 2000 (x: satılan ürün). Kaç üründen sonra kâra geçer?' → işaret sorusu."
             },
             {
               "baslangic": 10,
@@ -740,7 +740,7 @@
           ],
           "cikis_karti": {
             "soru": "h(x) = −3x + 12 fonksiyonunun işaret tablosunu yapınız. h(10) değerini hesaplamadan işaretini belirleyiniz ve gerekçelendiriniz.",
-            "cevap": "Sıfır 4; x < 4 '+', x > 4 '−'. 10 > 4 olduğundan h(10) negatiftir (gerçekte −18)."
+            "cevap": "−3x + 12 = 0 için sıfır x = 4'tür. a = −3 < 0 olduğundan fonksiyon x < 4 için pozitif, x > 4 için negatiftir. 10 > 4 olduğundan h(10) negatiftir (gerçekte h(10) = −18)."
           },
           "odev": "İşaret tablosunu kullanarak 3 kısa soru (öğretmen verir).",
           "farklilastirma": {
@@ -856,7 +856,7 @@
           ],
           "cikis_karti": {
             "soru": "h(x) = ax + b fonksiyonunun a ≠ 0 için tek bir sıfırı olduğunu cebirsel olarak gösteriniz.",
-            "cevap": "ax + b = 0 → ax = −b → a ≠ 0 olduğundan x = −b/a; tek çözüm vardır."
+            "cevap": "ax + b = 0 → ax = −b → a ≠ 0 olduğundan x = −b/a bulunur. Denklemin tek çözümü olduğundan h'nin tek bir sıfırı vardır."
           },
           "odev": "Grup önermelerinden birini tek başınıza temize yazınız (verilen, istenen, adım, gerekçe).",
           "farklilastirma": {
@@ -891,7 +891,7 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Durum: Bir kargo şirketi 1–20 kg arası paketlerde ücret Ü(x) = 15x + 40. 'En ucuz ve en pahalı paket ne kadar?'"
+              "yapilacaklar": "Durum: Bir kargo şirketi 1–20 kg arası paketlerde ücret f(x) = 15x + 40. 'En ucuz ve en pahalı paket ne kadar?'"
             },
             {
               "baslangic": 10,
@@ -903,7 +903,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: f(x) = 3x − 1, (0, 2] için maksimum/minimum/görüntü kümesi (maksimum 5, minimum yok, (−1, 5]). Tek başına: (a) g(x) = −x + 6, [2, 7] (b) h(x) = 4, (−3, 3) (c) Bir otoparkta ücret 1–8 saat için Ü(t) = 20t + 30: en çok kaç TL? Cevaplar: (a) maksimum 4, minimum −1 (b) maksimum = minimum = 4 (c) 190 TL."
+              "yapilacaklar": "Birlikte: f(x) = 3x − 1, (0, 2] için maksimum/minimum/görüntü kümesi (maksimum 5, minimum yok, (−1, 5]). Tek başına: (a) g(x) = −x + 6, [2, 7] (b) h(x) = 4, (−3, 3) (c) Bir otoparkta ücret 1–8 saat için h(t) = 20t + 30: en çok kaç TL? Cevaplar: (a) maksimum 4, minimum −1 (b) maksimum = minimum = 4 (c) 190 TL."
             },
             {
               "baslangic": 35,
@@ -914,7 +914,7 @@
           ],
           "cikis_karti": {
             "soru": "f: [−2, 3) → ℝ, f(x) = −4x + 2 şeklinde tanımlı f fonksiyonunun görüntü kümesini yazınız. Fonksiyonun minimum noktası olup olmadığını açıklayınız.",
-            "cevap": "Azalan; f(−2) = 10 (maksimum), f(3) = −10 alınmaz. Görüntü kümesi (−10, 10]; minimum yoktur."
+            "cevap": "f azalandır. Sol uç −2 dahil olduğundan maksimum değer f(−2) = 10'dur. Sağ uç 3 dahil olmadığından f(3) = −10 alınmaz. Görüntü kümesi (−10, 10]'dur; minimum değer yoktur."
           },
           "odev": "Kitaptaki ilgili alıştırmalar (öğretmenin seçtiği 3 soru).",
           "farklilastirma": {
@@ -962,7 +962,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 5. Uygulama. Tek başına: 4. Sıra Sizde (s. 114, depodaki buğday) veya: Bir otopark ilk 2 saat 60 TL, sonraki her saat 25 TL. (a) Parçalı fonksiyon (b) 5 saat kaç TL? (c) Grafik. Cevap: Ü(t) = 60 (0 < t ≤ 2), 60 + 25(t − 2) (t > 2); 5 saat 135 TL."
+              "yapilacaklar": "Birlikte: 5. Uygulama. Tek başına: 4. Sıra Sizde (s. 114, depodaki buğday) veya: Bir otopark ilk 2 saat 60 TL, sonraki her saat 25 TL. (a) Parçalı fonksiyon (b) 5 saat kaç TL? (c) Grafik. Cevap: h(t) = 60 (0 < t ≤ 2), 60 + 25(t − 2) (t > 2); 5 saat 135 TL."
             },
             {
               "baslangic": 35,
@@ -973,7 +973,7 @@
           ],
           "cikis_karti": {
             "soru": "İlk 100 GB için 200 TL, 100 GB'ı aşan her GB için 0,5 TL ödenen bir internet paketinde ayda 160 GB kullanan bir kişi kaç TL öder? Fonksiyonun hangi parçasını kullandığınızı gerekçelendiriniz.",
-            "cevap": "160 > 100 olduğundan ikinci parça: 200 + 0,5·60 = 230 TL."
+            "cevap": "Kullanım 160 GB olup 100 GB'ı aştığından ikinci parça kullanılır: 200 + 0,5 · 60 = 230 TL."
           },
           "odev": "Ailenizin kullandığı bir tarifeyi (kademeli elektrik/su vb.) parçalı fonksiyonla yazınız.",
           "farklilastirma": {
@@ -1009,7 +1009,7 @@
               "baslangic": 5,
               "bitis": 27,
               "asama": "Çalışma kâğıdı (bireysel)",
-              "yapilacaklar": "Sorular: (1) f(x) = x grafiğinden g(x) = −2(x − 1) + 4'ü elde etme adımlarını yazın; eğim, y-kesişim ve sıfırı bulun. [−2x + 6; −2; (0, 6); 3] (2) h(x) = 3x − 9 için işaret tablosu; h(x) < 0 aralığı. [x < 3] (3) '∀a > 0, ∀b ∈ ℝ için h(x) = ax + b bire birdir.' önermesini ispatlayın. (4) Bir su deposunda 400 L su var; dakikada 25 L boşalıyor. Fonksiyon, tanım kümesi, görüntü kümesi ve maksimum–minimum. [S(t) = 400 − 25t, [0, 16], [0, 400]; maksimum 400, minimum 0]"
+              "yapilacaklar": "Sorular: (1) f(x) = x grafiğinden g(x) = −2(x − 1) + 4'ü elde etme adımlarını yazın; eğim, y-kesişim ve sıfırı bulun. [−2x + 6; −2; (0, 6); 3] (2) h(x) = 3x − 9 için işaret tablosu; h(x) < 0 aralığı. [x < 3] (3) '∀a > 0, ∀b ∈ ℝ için h(x) = ax + b bire birdir.' önermesini ispatlayın. (4) Bir su deposunda 400 L su var; dakikada 25 L boşalıyor. Fonksiyon, tanım kümesi, görüntü kümesi ve maksimum–minimum. [h(t) = 400 − 25t, [0, 16], [0, 400]; maksimum 400, minimum 0]"
             },
             {
               "baslangic": 27,
@@ -1082,7 +1082,7 @@
           ],
           "cikis_karti": {
             "soru": "n(x) = |x| fonksiyonunun bire bir olmadığını bir karşı örnekle gösteriniz.",
-            "cevap": "|−3| = |3| = 3; farklı iki girdinin görüntüsü aynı."
+            "cevap": "|−3| = |3| = 3 olduğundan farklı iki girdi (−3 ve 3) aynı görüntüye sahiptir; bu nedenle n(x) = |x| bire bir değildir."
           },
           "odev": "Kitap s. 122–123 tablolarını tamamlayınız.",
           "farklilastirma": {
@@ -1102,7 +1102,7 @@
           "ogrenme_ciktisi": "MAT.9.2.2",
           "surec_bilesenleri": "a, b",
           "ders_kitabi": "s. 124 (7. Uygulama)",
-          "hedef": "Bir h doğrusal fonksiyonunun grafiğinden |h(x)| grafiğini elde eder; h'nin sıfırının mutlak değer grafiğinin köşe noktası olduğunu gözlemler.",
+          "hedef": "Bir h doğrusal fonksiyonunun grafiğinden |h(x)| grafiğini elde eder; h'nin sıfırının mutlak değer grafiğinin minimum/maksimum noktası olduğunu gözlemler.",
           "materyal": [
             "Kareli kâğıt",
             "GeoGebra"
@@ -1124,13 +1124,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Yöntem: h'nin grafiğini çiz; x ekseninin altında kalan kısmı x eksenine göre yukarı yansıt; üstteki kısım aynen kalır. h'nin sıfırı (x = 2) V'nin köşe (tepe) noktası olur: (2, 0). Çözümlü örnek: |2x − 4|: köşe (2, 0); y eksenini (0, 4)'te keser. Sağ kol eğimi 2, sol kol eğimi −2. Parçalı gösterim: x ≥ 2 ise 2x − 4, x < 2 ise −2x + 4."
+              "yapilacaklar": "Yöntem: h'nin grafiğini çiz; x ekseninin altında kalan kısmı x eksenine göre yukarı yansıt; üstteki kısım aynen kalır. h'nin sıfırı (x = 2) V'nin minimum/maksimum noktası olur: (2, 0). Çözümlü örnek: |2x − 4|: minimum/maksimum noktası (2, 0); y eksenini (0, 4)'te keser. Sağ kol eğimi 2, sol kol eğimi −2. Parçalı gösterim: x ≥ 2 ise 2x − 4, x < 2 ise −2x + 4."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 7. Uygulama. Tek başına: (a) |x + 3| (b) |−x + 1| (c) |3x − 6| fonksiyonlarının köşe noktalarını bulup grafiklerini çizin. Cevap: (−3, 0), (1, 0), (2, 0)."
+              "yapilacaklar": "Birlikte: 7. Uygulama. Tek başına: (a) |x + 3| (b) |−x + 1| (c) |3x − 6| fonksiyonlarının minimum/maksimum noktalarını bulup grafiklerini çizin. Cevap: (−3, 0), (1, 0), (2, 0)."
             },
             {
               "baslangic": 35,
@@ -1140,7 +1140,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = |−2x + 6| fonksiyonunun grafiğinin köşe noktası nedir? Bu noktayı nasıl bulduğunuzu açıklayınız.",
+            "soru": "f(x) = |−2x + 6| fonksiyonunun grafiğinin minimum noktası nedir? Bu noktayı nasıl bulduğunuzu açıklayınız.",
             "cevap": "(3, 0). İçerideki −2x + 6 ifadesinin sıfırı x = 3'tür; mutlak değer burada 0 olur ve en küçük değerini alır."
           },
           "odev": "Kitap s. 124'teki soruları bitiriniz.",
@@ -1170,7 +1170,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "|−2x + 6|'nın köşe noktasını tekrar sorun."
+              "yapilacaklar": "|−2x + 6|'nın minimum/maksimum noktasını tekrar sorun."
             },
             {
               "baslangic": 5,
@@ -1182,7 +1182,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Genelleme: |ax + b| için tanım kümesi ℝ, görüntü kümesi [0, ∞), sıfırı x = −b/a (tek), minimum değeri 0 (köşede), x < −b/a'da azalan, x > −b/a'da artan; bire bir değil. −|ax + b| için her şey ters: görüntü (−∞, 0], maksimum 0. Çözümlü örnek: t(x) = −|x − 5|: sıfır 5; maksimum 0; (−∞, 5]'te artan, [5, ∞)'da azalan. Sapma örneği: S(x) = |x − 18|."
+              "yapilacaklar": "Genelleme: |ax + b| için tanım kümesi ℝ, görüntü kümesi [0, ∞), sıfırı x = −b/a (tek), minimum değeri 0 (minimum noktasında), x < −b/a'da azalan, x > −b/a'da artan; bire bir değil. −|ax + b| için her şey ters: görüntü (−∞, 0], maksimum 0. Çözümlü örnek: t(x) = −|x − 5|: sıfır 5; maksimum 0; (−∞, 5]'te artan, [5, ∞)'da azalan. Sapma örneği: s(x) = |x − 18|."
             },
             {
               "baslangic": 22,
@@ -1201,7 +1201,7 @@
             "soru": "“Her a ≠ 0 ve her b gerçek sayısı için f(x) = |ax + b| fonksiyonunun yalnızca bir sıfırı vardır.” önermesi doğru mudur? Gerekçenizi yazınız.",
             "cevap": "Doğru. |ax + b| = 0 ⟺ ax + b = 0 ⟺ x = −b/a; a ≠ 0 olduğundan tek çözüm."
           },
-          "odev": "5. Örnek'i inceleyiniz; benzer bir sapma örneği (ör. ideal vücut sıcaklığı 36,5 °C) yazınız.",
+          "odev": "5. Örnek'i inceleyiniz; benzer bir sapma örneği (örneğin ideal vücut sıcaklığı 36,5 °C) yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1219,7 +1219,7 @@
           "ogrenme_ciktisi": "MAT.9.2.2",
           "surec_bilesenleri": "a, b",
           "ders_kitabi": "s. 128–130 (9. Uygulama)",
-          "hedef": "|ax + b| grafiğini c birim öteleyerek m(x) grafiğini çizer; köşe noktası, görüntü kümesi ve sıfır sayısının c'ye bağlı değişimini belirler.",
+          "hedef": "|ax + b| grafiğini c birim öteleyerek m(x) grafiğini çizer; minimum/maksimum noktası, görüntü kümesi ve sıfır sayısının c'ye bağlı değişimini belirler.",
           "materyal": [
             "GeoGebra (c sürgüsü)",
             "Kareli kâğıt"
@@ -1241,13 +1241,13 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "m(x) = |ax + b| + c: köşe (−b/a, c); görüntü [c, ∞); minimum c. Sıfır sayısı: c > 0 → yok; c = 0 → 1; c < 0 → 2. Çözümlü örnek: m(x) = |2x − 4| − 2. Köşe (2, −2); görüntü [−2, ∞). Sıfırlar: |2x − 4| = 2 → 2x − 4 = 2 veya −2 → x = 3, x = 1. Grafikte iki kesişimi gösterin. İkinci örnek: m(x) = −|x + 1| + 3: köşe (−1, 3), maksimum 3, sıfırlar: |x + 1| = 3 → x = 2, x = −4."
+              "yapilacaklar": "m(x) = |ax + b| + c: minimum/maksimum noktası (−b/a, c); görüntü [c, ∞); minimum c. Sıfır sayısı: c > 0 → yok; c = 0 → 1; c < 0 → 2. Çözümlü örnek: m(x) = |2x − 4| − 2. Minimum noktası (2, −2); görüntü [−2, ∞). Sıfırlar: |2x − 4| = 2 → 2x − 4 = 2 veya −2 → x = 3, x = 1. Grafikte iki kesişimi gösterin. İkinci örnek: m(x) = −|x + 1| + 3: minimum/maksimum noktası (−1, 3), maksimum 3, sıfırlar: |x + 1| = 3 → x = 2, x = −4."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Birlikte: 9. Uygulama. Tek başına: (a) |x − 3| + 1 (b) −|x| + 4 (c) |2x + 2| − 6 için köşe, görüntü kümesi, sıfırlar. Cevap: (a) (3, 1), [1, ∞), sıfır yok (b) (0, 4), (−∞, 4], ±4 (c) (−1, −6), [−6, ∞), x = 2 ve x = −4."
+              "yapilacaklar": "Birlikte: 9. Uygulama. Tek başına: (a) |x − 3| + 1 (b) −|x| + 4 (c) |2x + 2| − 6 için minimum/maksimum noktası, görüntü kümesi, sıfırlar. Cevap: (a) (3, 1), [1, ∞), sıfır yok (b) (0, 4), (−∞, 4], ±4 (c) (−1, −6), [−6, ∞), x = 2 ve x = −4."
             },
             {
               "baslangic": 35,
@@ -1258,7 +1258,7 @@
           ],
           "cikis_karti": {
             "soru": "m(x) = |x − 2| + c fonksiyonunun iki sıfırı olması için c hangi değerleri almalıdır? Gerekçelendiriniz.",
-            "cevap": "c < 0. Köşe (2, c) x ekseninin altında olmalı ki V iki kolu x eksenini kessin."
+            "cevap": "c < 0 olmalıdır. Minimum noktası (2, c) x ekseninin altında olursa grafiğin iki kolu da x eksenini keser ve iki sıfır oluşur."
           },
           "odev": "Kitap s. 129–130 sorular.",
           "farklilastirma": {
@@ -1316,7 +1316,7 @@
           ],
           "cikis_karti": {
             "soru": "f(x) = |x + 5| fonksiyonunu parçalı gösterimle yazınız ve x = −7 için iki gösterimin aynı değeri verdiğini kontrol ediniz.",
-            "cevap": "x ≥ −5: x + 5; x < −5: −x − 5. x = −7: |−2| = 2 ve −(−7) − 5 = 2 ✓."
+            "cevap": "Parçalı gösterim:\n{{f(x) = @@ x + 5 :: x ≥ −5 @@ −x − 5 :: x < −5}}\nKontrol (x = −7): |−7 + 5| = |−2| = 2 ve −(−7) − 5 = 2 ✓."
           },
           "odev": "6. Örnek'i (s. 131, mama toplama) inceleyiniz.",
           "farklilastirma": {
@@ -1351,19 +1351,19 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Durum: Okul, D-100 karayolu üzerinde 40. km'de. Karayolundaki bir aracın okula uzaklığı (km cinsinden konumu x)? → U(x) = |x − 40|."
+              "yapilacaklar": "Durum: Okul, D-100 karayolu üzerinde 40. km'de. Karayolundaki bir aracın okula uzaklığı (km cinsinden konumu x)? → f(x) = |x − 40|."
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Model yorumlama: U(x) = |x − 40|: minimum 0 (araç okulda), x < 40'ta azalan (okula yaklaşıyor), x > 40'ta artan. 'Okula 15 km'den yakın konumlar?' sorusu |x − 40| < 15 → 25 < x < 55 (2.3'e köprü). 6. Örnek'i (mama toplama) birlikte çözün ve parçalı/mutlak değer gösterim ilişkisini gösterin."
+              "yapilacaklar": "Model yorumlama: f(x) = |x − 40|: minimum 0 (araç okulda), x < 40'ta azalan (okula yaklaşıyor), x > 40'ta artan. 'Okula 15 km'den yakın konumlar?' sorusu |x − 40| < 15 → 25 < x < 55 (2.3'e köprü). 6. Örnek'i (mama toplama) birlikte çözün ve parçalı/mutlak değer gösterim ilişkisini gösterin."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "İkili çalışma: (1) Bir fabrikada ürün ağırlığı ideal 500 g; sapma S(x) = |x − 500|. 495 g ve 508 g ürünler için sapma? Hangisi daha kusurlu? (5 ve 8; 508 g) (2) Kendi bağlamlarını kurup fonksiyonu yazsınlar ve bir nitel özelliği yorumlasınlar."
+              "yapilacaklar": "İkili çalışma: (1) Bir fabrikada ürün ağırlığı ideal 500 g; sapma s(x) = |x − 500|. 495 g ve 508 g ürünler için sapma? Hangisi daha kusurlu? (5 ve 8; 508 g) (2) Kendi bağlamlarını kurup fonksiyonu yazsınlar ve bir nitel özelliği yorumlasınlar."
             },
             {
               "baslangic": 35,
@@ -1373,8 +1373,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir odanın termostatı 22 °C'ye ayarlanmıştır. Oda sıcaklığının ayar değerinden sapmasını veren S(x) fonksiyonunu yazınız. Fonksiyonun minimum değeri kaçtır ve bu değer ne anlama gelir?",
-            "cevap": "S(x) = |x − 22|; minimum 0, oda sıcaklığı tam 22 °C olduğunda sapma yoktur."
+            "soru": "Bir odanın termostatı 22 °C'ye ayarlanmıştır. Oda sıcaklığının ayar değerinden sapmasını veren s(x) fonksiyonunu yazınız. Fonksiyonun minimum değeri kaçtır ve bu değer ne anlama gelir?",
+            "cevap": "Sapma s(x) = |x − 22| ile modellenir. Fonksiyonun minimum değeri 0'dır; oda sıcaklığı tam 22 °C olduğunda sapma yoktur."
           },
           "odev": "Araştırma ödevi (program önerisi): Mutlak değer fonksiyonuyla modellenebilen 2 gerçek yaşam örneği bulunuz; fonksiyonu ve grafiği yazınız. (Teslim: 1 hafta)",
           "farklilastirma": {
@@ -1421,7 +1421,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: 5. Sıra Sizde soruları (s. 132–135). Erken bitirenler: '|h(x)| fonksiyonu bire bir olabilir mi?' (Hayır, a ≠ 0 iken köşenin iki yanındaki noktalar aynı değeri alır.)"
+              "yapilacaklar": "Bireysel: 5. Sıra Sizde soruları (s. 132–135). Erken bitirenler: '|h(x)| fonksiyonu bire bir olabilir mi?' (Hayır, a ≠ 0 iken minimum/maksimum noktasının iki yanındaki noktalar aynı değeri alır.)"
             },
             {
               "baslangic": 35,
@@ -1431,8 +1431,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "h(x) = x − 4 ve f(x) = |h(x)| fonksiyonlarının ortak olan bir nitel özelliğini ve farklı olan bir nitel özelliğini yazınız.",
-            "cevap": "Aynı: sıfırı 4 (ya da tanım kümesi ℝ). Farklı: h bire birdir, |h| değildir (ya da görüntü kümesi ℝ ↔ [0, ∞))."
+            "soru": "g(x) = 2x − 6 ve k(x) = |g(x)| fonksiyonlarının ortak olan bir nitel özelliğini ve farklı olan bir nitel özelliğini yazınız.",
+            "cevap": "İkisinin de tanım kümesi ℝ ve sıfırı x = 3'tür. g bire bir ve görüntü kümesi ℝ iken k bire bir değildir ve görüntü kümesi [0, ∞)'dur."
           },
           "odev": "Kısa sınava hazırlık: 2.2 alıştırmaları (öğretmenin seçtiği 4 soru).",
           "farklilastirma": {
@@ -1467,7 +1467,7 @@
               "baslangic": 5,
               "bitis": 25,
               "asama": "Kısa sınav (bireysel)",
-              "yapilacaklar": "(1) m(x) = |2x + 6| − 4: köşe, görüntü kümesi, sıfırlar, grafik. [(−3, −4); [−4, ∞); x = −1, x = −5] (2) m(x) = −|x − 1| + 2'yi parçalı gösterimle yazın; artan/azalan aralıkları belirtin. [x ≥ 1: −x + 3; x < 1: x + 1; (−∞, 1]'de artan, [1, ∞)'da azalan] (3) 'Her c > 0 için |x| + c fonksiyonunun sıfırı yoktur.' Önermesini gerekçelendirin. [|x| ≥ 0 olduğundan |x| + c ≥ c > 0]"
+              "yapilacaklar": "(1) m(x) = |2x + 6| − 4: minimum/maksimum noktası, görüntü kümesi, sıfırlar, grafik. [(−3, −4); [−4, ∞); x = −1, x = −5] (2) m(x) = −|x − 1| + 2'yi parçalı gösterimle yazın; artan/azalan aralıkları belirtin. [x ≥ 1: −x + 3; x < 1: x + 1; (−∞, 1]'de artan, [1, ∞)'da azalan] (3) 'Her c > 0 için |x| + c fonksiyonunun sıfırı yoktur.' Önermesini gerekçelendirin. [|x| ≥ 0 olduğundan |x| + c ≥ c > 0]"
             },
             {
               "baslangic": 25,
@@ -1523,7 +1523,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Bağlantılar: f(x) = 0 denkleminin çözümü = f'nin sıfırı = grafiğin x eksenini kestiği noktanın apsisi. f(x) = k çözümü = grafiğin y = k yatay doğrusunu kestiği nokta. Çözümlü örnek: S(t) = 120 − 8t; S(t) = 0 → t = 15 dk. 'Depoda 40 L kaldığında?' S(t) = 40 → t = 10. Grafikte iki çözümü gösterin. 10. Uygulama'yı akıllı tahtada yapın (a, b değiştikçe sıfırın değişimi)."
+              "yapilacaklar": "Bağlantılar: f(x) = 0 denkleminin çözümü = f'nin sıfırı = grafiğin x eksenini kestiği noktanın apsisi. f(x) = k çözümü = grafiğin y = k yatay doğrusunu kestiği nokta. Çözümlü örnek: h(t) = 120 − 8t; h(t) = 0 → t = 15 dk. 'Depoda 40 L kaldığında?' h(t) = 40 → t = 10. Grafikte iki çözümü gösterin. 10. Uygulama'yı akıllı tahtada yapın (a, b değiştikçe sıfırın değişimi)."
             },
             {
               "baslangic": 22,
@@ -1540,7 +1540,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir f doğrusal fonksiyonunun grafiği x eksenini (5, 0), y eksenini (0, −10) noktasında kesmektedir. f(x) = 0 denkleminin çözümü nedir? f(x)'in kuralını yazınız.",
-            "cevap": "x = 5. Eğim (0 − (−10))/(5 − 0) = 2; f(x) = 2x − 10."
+            "cevap": "Grafik x eksenini (5, 0) noktasında kestiğinden f(x) = 0 denkleminin çözümü x = 5'tir. Eğim (0 − (−10))/(5 − 0) = 2 olduğundan ve grafik y eksenini (0, −10) noktasında kestiğinden f(x) = 2x − 10'dur."
           },
           "odev": "Kitap s. 138–139 sorular.",
           "farklilastirma": {
@@ -1581,7 +1581,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Yöntem: f(x) < 0 ⟺ grafiğin x ekseni altında kaldığı x'ler ⟺ işaret tablosunda '−' aralığı. Çözümlü örnek 1: 3x − 6 < 0 → sıfır 2, a > 0 → (−∞, 2). Çözümlü örnek 2 (bitki): B(t) = 6t + 22 ≤ 100 → 6t − 78 ≤ 0 → t ≤ 13. Bağlam yorumu: ilk 13 ay. Vurgu (program): f(x) < 0, f(x) < g(x)'in g(x) = 0 özel hâlidir; g(x) = 0'ın grafiği x eksenidir."
+              "yapilacaklar": "Yöntem: f(x) < 0 ⟺ grafiğin x ekseni altında kaldığı x'ler ⟺ işaret tablosunda '−' aralığı. Çözümlü örnek 1: 3x − 6 < 0 → sıfır 2, a > 0 → (−∞, 2). Çözümlü örnek 2 (bitki): h(t) = 6t + 22 ≤ 100 → 6t − 78 ≤ 0 → t ≤ 13. Bağlam yorumu: ilk 13 ay. Vurgu (program): f(x) < 0, f(x) < g(x)'in g(x) = 0 özel hâlidir; g(x) = 0'ın grafiği x eksenidir."
             },
             {
               "baslangic": 22,
@@ -1598,7 +1598,7 @@
           ],
           "cikis_karti": {
             "soru": "−3x + 9 < 0 eşitsizliğini işaret tablosuyla çözünüz. Eşitsizlik cebirsel olarak çözülürken −3'e bölündüğünde eşitsizlik işaretinin yönünün neden değiştiğini tabloyla açıklayınız.",
-            "cevap": "Sıfır 3, a < 0 olduğundan x > 3'te '−'. Çözüm (3, ∞). Tablo sayesinde negatifle bölme kuralını ezberlemeye gerek kalmaz."
+            "cevap": "−3x + 9 = 0 için sıfır x = 3'tür. a = −3 < 0 olduğundan fonksiyon x < 3 için pozitif, x > 3 için negatiftir. Tabloda sıfırın solu “+”, sağı “−” olarak yazılır. Bu nedenle −3x + 9 < 0 eşitsizliğinin çözümü x > 3, yani (3, ∞)'dur. Eşitsizliği −3'e bölerken yön değişir; çünkü a negatif olduğunda işaretler ters sırayla dizilir ve tablo bunu gösterir."
           },
           "odev": "Üç eşitsizliği hem cebirsel (negatifle bölme) hem işaret tablosuyla çözüp karşılaştırınız.",
           "farklilastirma": {
@@ -1656,8 +1656,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "f(x) = −2x + 5 ve g(x) = x − 1 için f(x) > g(x) eşitsizliğinin çözümünü grafikten tahmin ediniz, sonra cebirsel olarak doğrulayınız.",
-            "cevap": "Kesişim x = 2; x < 2'de f üstte. Cebir: −3x + 6 > 0 → x < 2 ✓."
+            "soru": "f(x) = −2x + 5 ve g(x) = x − 1 için f(x) > g(x) eşitsizliğinin çözümünü önce aşağıdaki koordinat düzleminde iki grafiği çizerek tahmin ediniz, sonra cebirsel olarak doğrulayınız.",
+            "cevap": "Grafikler (2, 1) noktasında kesişir; x < 2 için f'nin grafiği g'nin üstündedir. Cebirle: −2x + 5 > x − 1 → −3x + 6 > 0 → x < 2 bulunur ve grafikten yapılan tahmin doğrulanır."
           },
           "odev": "Kitap s. 141–142 (11. Uygulama'nın ilk kısmı).",
           "farklilastirma": {
@@ -1699,7 +1699,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Üç stratejiyi tahtada üç sütunda gösterin. Tablo: hafta 0–6 için değerler; 4. haftada 240–240 eşit; 5. haftada Ayşe fazla. Grafik: A(x) = 30x + 120, C(x) = 300 − 15x; kesişim (4, 240). Cebir: 30x + 120 > 300 − 15x → 45x > 180 → x > 4. Karşılaştırma: Tablo somut ama kesirli cevaplarda yavaş; grafik görsel ama kesin değeri zor gösterir; cebir kesin ve genel. Kontrol: Bir stratejiyle bulunanı diğeriyle doğrula (SDB3.2 esneklik)."
+              "yapilacaklar": "Üç stratejiyi tahtada üç sütunda gösterin. Tablo: hafta 0–6 için değerler; 4. haftada 240–240 eşit; 5. haftada Ayşe fazla. Grafik: f(x) = 30x + 120, g(x) = 300 − 15x; kesişim (4, 240). Cebir: 30x + 120 > 300 − 15x → 45x > 180 → x > 4. Karşılaştırma: Tablo somut ama kesirli cevaplarda yavaş; grafik görsel ama kesin değeri zor gösterir; cebir kesin ve genel. Kontrol: Bir stratejiyle bulunanı diğeriyle doğrula (SDB3.2 esneklik)."
             },
             {
               "baslangic": 22,
@@ -1716,7 +1716,7 @@
           ],
           "cikis_karti": {
             "soru": "x hafta sonra Ayşe'nin parası 120 + 30x TL, Can'ın parası 300 − 15x TL'dir. Ayşe'nin parasının Can'ınkini geçmesi için bulunan x > 4 sonucunu tabloyla nasıl kontrol edersiniz? Bir cümleyle yazınız.",
-            "cevap": "x = 5 için Ayşe 270 TL, Can 225 TL; Ayşe fazla. x = 4'te eşit (240). Bu, x > 4 sonucunu doğrular."
+            "cevap": "Tabloda x = 4 için iki tutar da 240 TL olur (eşitlik); x = 5 için Ayşe'nin parası 270 TL, Can'ınki 225 TL'dir ve Ayşe'nin parası fazladır. Bu durum x > 4 sonucunu doğrular."
           },
           "odev": "Kitap s. 143, 12. Uygulama'yı okuyunuz.",
           "farklilastirma": {
@@ -1773,10 +1773,10 @@
             }
           ],
           "cikis_karti": {
-            "soru": "x yıllık toplam maliyet LED ampul için 150 + 40x TL, klasik ampul için 30 + 100x TL'dir. LED ampulün daha ekonomik olması için bulunan x > 2 sonucunu bir aile için tek cümleyle yorumlayınız.",
-            "cevap": "LED ampul 2 yıldan uzun kullanılırsa toplam maliyeti klasik ampulden daha az olur."
+            "soru": "Bir su arıtma cihazı satın alınırsa 3 000 TL ve yılda 500 TL filtre gideri, kiralanırsa yılda 1 100 TL ödenmektedir. Satın almanın daha ekonomik olması için cihaz kaç yıldan uzun kullanılmalıdır? Sonucu bir cümleyle yorumlayınız.",
+            "cevap": "x yıllık satın alma maliyeti 3 000 + 500x, kiralama maliyeti 1 100x TL'dir. 3 000 + 500x < 1 100x → 3 000 < 600x → x > 5 bulunur. Cihaz 5 yıldan uzun kullanılırsa satın almak kiralamaktan daha ekonomik olur."
           },
-          "odev": "Evinizde iki seçenekli bir harcama durumu (ör. abonman–tek bilet) bulup modelleyiniz.",
+          "odev": "Evinizde iki seçenekli bir harcama durumu (örneğin abonman–tek bilet) bulup modelleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -1833,7 +1833,7 @@
           ],
           "cikis_karti": {
             "soru": "Denge noktasında neden iki fonksiyonun değeri eşittir? Kendi cümlelerinizle açıklayınız.",
-            "cevap": "Denge, alıcıların ödemek istediği fiyatın satıcıların istediği fiyata eşit olduğu, yani iki doğrunun kesiştiği miktar ve fiyattır."
+            "cevap": "Denge noktası, talep ve arz doğrularının kesiştiği noktadır. Bu noktada alıcıların ödemek istediği fiyat ile satıcıların istediği fiyat aynı olduğundan iki fonksiyon aynı p değerini verir."
           },
           "odev": "Proje ödevi için konu düşününüz (kitap s. 149): doğrusal denklem/eşitsizlikle çözülebilen bir yaşam problemi.",
           "farklilastirma": {
@@ -1852,7 +1852,7 @@
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.2.3",
           "surec_bilesenleri": "d, e, f, g",
-          "ders_kitabi": "s. 150 (11. Örnek: şişme bot, 6. Sıra Sizde)",
+          "ders_kitabi": "s. 150 (11. Örnek ve 6. Sıra Sizde)",
           "hedef": "Kurulum maliyeti, birim maliyet ve satış fiyatı verilen problemlerde kâra geçiş noktasını eşitsizlikle bulur.",
           "materyal": [
             "Kitap s. 150"
@@ -1868,19 +1868,19 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "11. Örnek: 'Şişme bot fabrikası kaç bot satınca kâra geçer?' Önce tahmin alın."
+              "yapilacaklar": "Kâğıttaki örnek: 'Kulaklık üreten bir firma kaç kulaklık satınca kâra geçer?' Önce tahmin alın. Kitabın 11. Örneğini (şişme bot) da sınıfta birlikte çözün."
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Model: Gelir G(x) = 2500x, Gider M(x) = 300 000 + 1300x, Kâr K(x) = G(x) − M(x) = 1200x − 300 000. Başabaş: K(x) = 0 → x = 250. Kâr: K(x) > 0 → x > 250 (en az 251 bot). Grafik: G ve M doğrularının kesişimi; sağında gelir üstte. Vurgu: x doğal sayı; çözüm kümesini bağlama göre yorumlayın."
+              "yapilacaklar": "Model: Gelir h(x) = 1900x, Gider k(x) = 240 000 + 1100x, Kâr m(x) = h(x) − k(x) = 800x − 240 000. Başabaş: m(x) = 0 → x = 300. Kâr: m(x) > 0 → x > 300 (en az 301 kulaklık). Grafik: G ve M doğrularının kesişimi; sağında gelir üstte. Vurgu: x doğal sayı; çözüm kümesini bağlama göre yorumlayın."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: 6. Sıra Sizde (spor ayakkabı firması). Ek soru: 'Satış fiyatı 2500 yerine 2300 TL olsaydı başabaş noktası nasıl değişirdi?' (1000x = 300 000 → 300 bot; fiyat düşünce daha çok satmak gerekir)."
+              "yapilacaklar": "Bireysel: 6. Sıra Sizde (spor ayakkabı firması). Ek soru: 'Satış fiyatı 1900 yerine 1700 TL olsaydı başabaş noktası nasıl değişirdi?' (600x = 240 000 → x = 400 kulaklık; fiyat düşünce daha çok satmak gerekir)."
             },
             {
               "baslangic": 35,
@@ -1891,7 +1891,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir kafenin aylık sabit gideri 60 000 TL'dir; bir kahvenin maliyeti 40 TL, satış fiyatı 100 TL'dir. Kafenin zarar etmemesi için ayda en az kaç kahve satılmalıdır?",
-            "cevap": "60x ≥ 60 000 → x ≥ 1000 kahve."
+            "cevap": "Bir kahveden elde edilen kâr 100 − 40 = 60 TL'dir; kâr fonksiyonu k(x) = 60x − 60 000'dir. Zarar etmemek için k(x) ≥ 0 → 60x ≥ 60 000 → x ≥ 1 000 olmalıdır; ayda en az 1 000 kahve satılmalıdır."
           },
           "odev": "Kitap s. 150–151 kalan sorular.",
           "farklilastirma": {
@@ -1944,7 +1944,7 @@
           ],
           "cikis_karti": {
             "soru": "Grubunuzun Kerem Bey'e önerisini tek cümleyle ve bir matematiksel gerekçeyle yazınız.",
-            "cevap": "Ör.: 'A arabası daha avantajlıdır: 120 000 TL daha ucuzdur ve yılda 8 000 TL daha az değer kaybeder; A(x) = 1 200 000 − 12 000x ve B(x) = 1 320 000 − 20 000x değerleri 15. yılda 1 020 000 TL'de eşitlenir, sonrasında A'nın değeri daha yüksektir.'"
+            "cevap": "Örnek cevap: 'A arabası daha avantajlıdır: 120 000 TL daha ucuzdur ve yılda 8 000 TL daha az değer kaybeder; f(x) = 1 200 000 − 12 000x ve g(x) = 1 320 000 − 20 000x değerleri 15. yılda 1 020 000 TL'de eşitlenir, sonrasında A'nın değeri daha yüksektir.'"
           },
           "odev": "",
           "farklilastirma": {
@@ -2003,7 +2003,7 @@
           ],
           "cikis_karti": {
             "soru": "|x − 7| ≤ 3 eşitsizliğinin çözümünü sayı doğrusunda uzaklık kavramıyla açıklayınız.",
-            "cevap": "7'ye uzaklığı en fazla 3 olan sayılar: 4 ≤ x ≤ 10."
+            "cevap": "|x − 7|, x'in 7'ye olan uzaklığını gösterir. Uzaklığı en fazla 3 olan sayılar, 7'nin 3 birim solundan 3 birim sağına kadar uzanır; bu nedenle çözüm 4 ≤ x ≤ 10, yani [4, 10]'dur."
           },
           "odev": "Kitap s. 152 kalan sorular.",
           "farklilastirma": {
@@ -2061,7 +2061,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir sınavda ortalama puan 70, kabul edilen sapma en çok 12 puandır. Bu bilgiyi mutlak değerli eşitsizlikle yazınız ve puanların bulunduğu aralığı bulunuz.",
-            "cevap": "|x − 70| ≤ 12 → 58 ≤ x ≤ 82."
+            "cevap": "Ortalama 70 ve kabul edilen en çok sapma 12 puan olduğundan |x − 70| ≤ 12 yazılır; −12 ≤ x − 70 ≤ 12 → 58 ≤ x ≤ 82. Puanlar 58 ile 82 arasındadır (58 ve 82 dahil)."
           },
           "odev": "Gerçek bir ürün etiketinde (ilaç, gıda, elektronik) tolerans/aralık bilgisi bulup mutlak değerle yazınız.",
           "farklilastirma": {
@@ -2120,7 +2120,7 @@
           ],
           "cikis_karti": {
             "soru": "|x + 1| = −x − 5 denkleminin çözümü var mı? Grafik çizerek veya cebirsel olarak gerekçelendiriniz.",
-            "cevap": "Yok. Sağ taraf ≥ 0 olmalı → x ≤ −5. x + 1 = −x − 5 → x = −3 (x ≤ −5 değil ✗); x + 1 = x + 5 → çelişki. Çözüm kümesi boş."
+            "cevap": "Çözüm yoktur. Mutlak değer negatif olamayacağından −x − 5 ≥ 0, yani x ≤ −5 olmalıdır. x + 1 = −x − 5 denkleminden x = −3 bulunur; ancak −3 ≤ −5 sağlanmadığından elenir. x + 1 = −(−x − 5) = x + 5 denklemi ise 1 = 5 çelişkisini verir. Bu nedenle çözüm kümesi boştur."
           },
           "odev": "Kitap s. 157–158; 13. Örnek'i inceleyiniz.",
           "farklilastirma": {
@@ -2155,7 +2155,7 @@
               "baslangic": 3,
               "bitis": 38,
               "asama": "Değerlendirme (bireysel)",
-              "yapilacaklar": "(1) f(x) = x'ten g(x) = 3(x + 1) − 6'yı elde etme adımları; eğim, sıfır, işaret tablosu. [3x − 3; 3; 1; x < 1 '−'] (2) Bir su deposu: S(t) = 500 − 20t, [0, 25]. Görüntü kümesi, maksimum–minimum, depo kaçıncı dakikada 200 L'nin altına düşer? [[0, 500]; 500, 0; t > 15] (3) m(x) = |x − 2| − 3: köşe, görüntü kümesi, sıfırlar, parçalı gösterim, grafik. [(2, −3); [−3, ∞); −1 ve 5; x ≥ 2: x − 5; x < 2: −x − 1] (4) Bir fabrikada parçalar 50 ± 0,2 mm olmalı. Mutlak değerli eşitsizlik ve aralık. [|x − 50| ≤ 0,2; [49,8; 50,2]] (5) A firması 400 TL + 25 TL/saat, B firması 55 TL/saat. Kaç saatten fazla çalışmada A ekonomik? Grafik ve cebirle çözüp kontrol edin. [400 + 25x < 55x → x > 13,3̅; 14 saat ve üzeri]"
+              "yapilacaklar": "(1) f(x) = x'ten g(x) = 3(x + 1) − 6'yı elde etme adımları; eğim, sıfır, işaret tablosu. [3x − 3; 3; 1; x < 1 '−'] (2) Bir su deposu: h(t) = 500 − 20t, [0, 25]. Görüntü kümesi, maksimum–minimum, depo kaçıncı dakikada 200 L'nin altına düşer? [[0, 500]; 500, 0; t > 15] (3) m(x) = |x − 2| − 3: minimum/maksimum noktası, görüntü kümesi, sıfırlar, parçalı gösterim, grafik. [(2, −3); [−3, ∞); −1 ve 5; x ≥ 2: x − 5; x < 2: −x − 1] (4) Bir fabrikada parçalar 50 ± 0,2 mm olmalı. Mutlak değerli eşitsizlik ve aralık. [|x − 50| ≤ 0,2; [49,8; 50,2]] (5) A firması 400 TL + 25 TL/saat, B firması 55 TL/saat. Kaç saatten fazla çalışmada A ekonomik? Grafik ve cebirle çözüp kontrol edin. [400 + 25x < 55x → x > 13,3̅; 14 saat ve üzeri]"
             },
             {
               "baslangic": 38,
@@ -2170,7 +2170,7 @@
             "destekleme": "",
             "zenginlestirme": ""
           },
-          "olcme_degerlendirme": "Her soru 3 basamak × 2 puan; toplam 30 puan. Sonuçları 1. dönem 2. ortak yazılıya hazırlık için kullanın.",
+          "olcme_degerlendirme": "Sınav 50 puan üzerinden değerlendirilir (her soru 10 puan: yöntem 4, işlem 3, gerekçe/sonuç 3). Puan, 2. performans (ders içi) notunun %50'sini oluşturur.",
           "ogretmen_notu": ""
         },
         {
@@ -2193,7 +2193,7 @@
               "baslangic": 0,
               "bitis": 10,
               "asama": "Genel geri bildirim",
-              "yapilacaklar": "Kâğıtları dağıtın. En sık üç hatayı tahtada anonim örneklerle gösterin (ör. f(x + 1)'i sağa öteleme sanmak; |f(x)| = g(x)'te kontrol yapmamak; maksimum–minimum'de açık uç)."
+              "yapilacaklar": "Kâğıtları dağıtın. En sık üç hatayı tahtada anonim örneklerle gösterin (örneğin f(x + 1)'i sağa öteleme sanmak; |f(x)| = g(x)'te kontrol yapmamak; maksimum–minimum'de açık uç)."
             },
             {
               "baslangic": 10,
@@ -2205,7 +2205,7 @@
               "baslangic": 28,
               "bitis": 35,
               "asama": "Zenginleştirme / destekleme",
-              "yapilacaklar": "Destek grubu: öğretmenle 2 ek soru (işaret tablosu, köşe noktası). Zenginleştirme grubu: 'f(x) = |x − 1| + |x − 3| fonksiyonunun grafiği nasıldır?' araştırması (üç parçalı fonksiyon; [1, 3]'te sabit 2)."
+              "yapilacaklar": "Destek grubu: öğretmenle 2 ek soru (işaret tablosu, minimum/maksimum noktası). Zenginleştirme grubu: 'f(x) = |x − 1| + |x − 3| fonksiyonunun grafiği nasıldır?' araştırması (üç parçalı fonksiyon; [1, 3]'te sabit 2)."
             },
             {
               "baslangic": 35,
@@ -2215,8 +2215,8 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bu temadan bir sonraki temaya taşımak istediğiniz bir yöntemi (ör. işaret tablosu, kontrol etme) ve nedenini yazınız.",
-            "cevap": "Açık uçlu; yansıtma amaçlıdır."
+            "soru": "Bu temadan bir sonraki temaya taşımak istediğiniz bir yöntemi (örneğin işaret tablosu, kontrol etme) ve nedenini yazınız.",
+            "cevap": "Öğrenciye özgü cevaptır; yansıtma amaçlıdır."
           },
           "odev": "",
           "farklilastirma": {
@@ -2295,7 +2295,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Yırtma etkinliği ile 'iç açıların toplamı 180°dir' önermesini ispatlamış olduk mu? Gerekçelendiriniz.",
+            "soru": "Yırtma etkinliği ile 'iç açıların toplamı 180°'dir' önermesini ispatlamış olduk mu? Gerekçelendiriniz.",
             "cevap": "Hayır. Sonlu sayıda üçgende doğruladık; ispat, tüm üçgenler için geçerli olduğunu genel bir akıl yürütmeyle göstermelidir."
           },
           "odev": "Paralel iki doğru ve keseninde oluşan açı çeşitlerini şekil çizerek özetleyiniz.",
@@ -2337,7 +2337,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "İspat (iki sütun): Verilen: ABC üçgeni. İstenen: m(A) + m(B) + m(C) = 180°. Çizim: A'dan BC'ye paralel d doğrusu (Paralel postulatı: Bir doğruya dışındaki bir noktadan yalnız bir paralel çizilir). d üzerinde A'nın iki yanında oluşan açılar x ve y. x = m(B) (iç ters açılar), y = m(C) (iç ters açılar). x + m(A) + y = 180° (doğru açı). Yerine koyunca m(A) + m(B) + m(C) = 180° ∎. Vurgu: Her satırın gerekçesi var."
+              "yapilacaklar": "İspat (iki sütun): Verilen: ABC üçgeni. İstenen: m(A) + m(B) + m(C) = 180°. Çizim: A'dan BC'ye paralel d doğrusu (Paralellik ilkesi: Bir doğruya dışındaki bir noktadan yalnız bir paralel çizilir). d üzerinde A'nın iki yanında oluşan açılar x ve y. x = m(B) (iç ters açılar), y = m(C) (iç ters açılar). x + m(A) + y = 180° (doğru açı). Yerine koyunca m(A) + m(B) + m(C) = 180° ∎. Vurgu: Her satırın gerekçesi var."
             },
             {
               "baslangic": 22,
@@ -2353,7 +2353,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "İspatta 'paralel postulatı' neden gerekliydi? Bir cümleyle yazınız.",
+            "soru": "İspatta 'paralellik ilkesi' neden gerekliydi? Bir cümleyle yazınız.",
             "cevap": "A noktasından BC'ye paralel tek bir doğru çizebileceğimizi garanti eder; iç ters açı eşitliklerini bu doğru üzerinden kurarız."
           },
           "odev": "İspatı şekli kendiniz çizerek, kitaba bakmadan defterinize yazınız.",
@@ -2412,7 +2412,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir üçgenin iki dış açısı 110° ve 140° ise üçüncü dış açı ve bu köşedeki iç açı kaç derecedir?",
-            "cevap": "Üçüncü dış açı 360 − 250 = 110°; iç açı 70°."
+            "cevap": "Dış açıların toplamı 360° olduğundan üçüncü dış açı 360° − (110° + 140°) = 110°'dir. Bu köşedeki iç açı 180° − 110° = 70°'dir."
           },
           "odev": "'Dörtgenin dış açıları toplamı da 360° midir?' Çizerek ve hesaplayarak araştırınız.",
           "farklilastirma": {
@@ -2470,7 +2470,7 @@
           ],
           "cikis_karti": {
             "soru": "Dış açı teoremini kullanarak 'Bir üçgenin dış açısı, komşu olmayan iç açıların her birinden büyüktür' önermesini gerekçelendiriniz.",
-            "cevap": "Dış açı = A + B ve A, B > 0 olduğundan dış açı > A ve dış açı > B."
+            "cevap": "Dış açı teoremine göre dış açı = m(A) + m(B)'dir. m(A) > 0 ve m(B) > 0 olduğundan dış açı m(A)'dan da m(B)'den de büyüktür."
           },
           "odev": "Kitap s. 179'daki kalan sorular.",
           "farklilastirma": {
@@ -2586,7 +2586,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir ikizkenar üçgenin taban açılarından birinin ölçüsü tepe açısının ölçüsünün 2 katıdır. Açıları bulunuz ve gerekçelendiriniz.",
-            "cevap": "Tepe x, tabanlar 2x: 5x = 180 → x = 36°; açılar 36°, 72°, 72°."
+            "cevap": "Tepe açısı x ise taban açılarının her biri 2x olur: x + 2x + 2x = 180° ⇒ 5x = 180° ⇒ x = 36°. Açılar 36°, 72° ve 72°'dir."
           },
           "odev": "Kitaptaki açı alıştırmalarından 3 soru.",
           "farklilastirma": {
@@ -2705,7 +2705,7 @@
             "soru": "Neden dik üçgende hipotenüs her zaman en uzun kenardır? Açı–kenar ilişkisiyle açıklayınız.",
             "cevap": "Diğer iki açının toplamı 90° olduğundan her biri 90°'den küçüktür; en büyük açı dik açıdır ve karşısındaki kenar (hipotenüs) en uzundur."
           },
-          "odev": "Gerçek yaşamdan bir açı–kenar ilişkisi durumu (ör. merdiven, çatı) çizip açıklayınız.",
+          "odev": "Gerçek yaşamdan bir açı–kenar ilişkisi durumu (örneğin merdiven, çatı) çizip açıklayınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -3008,7 +3008,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "İkili çalışma: Kareli kâğıda basit bir motif (ör. 'L' harfi) çizip önce öteleme, sonra yansıma ile 4 kopya oluştursunlar. 'Kopyalar orijinalle eş mi?' sorusuna yazılı cevap versinler."
+              "yapilacaklar": "İkili çalışma: Kareli kâğıda basit bir motif (örneğin 'L' harfi) çizip önce öteleme, sonra yansıma ile 4 kopya oluştursunlar. 'Kopyalar orijinalle eş mi?' sorusuna yazılı cevap versinler."
             },
             {
               "baslangic": 35,
@@ -3425,7 +3425,7 @@
           ],
           "cikis_karti": {
             "soru": "Tasarımınızda kullanacağınız iki dönüşümü ve her birinin şeklin hangi özelliğini koruduğunu yazınız.",
-            "cevap": "Ör.: Öteleme (kenar, açı ve yönelim korunur), dönme (kenar, açı korunur; merkez sabit)."
+            "cevap": "Örnek: Öteleme (kenar, açı ve yönelim korunur), dönme (kenar, açı korunur; merkez sabit)."
           },
           "odev": "",
           "farklilastirma": {
@@ -3945,7 +3945,7 @@
           ],
           "cikis_karti": {
             "soru": "Oluşturduğunuz benzer üçgenin hangi benzerlik koşulunu sağladığını ve benzerlik oranını yazınız.",
-            "cevap": "Ör.: K.K.K.; kenarlar 4, 5, 6 → 8, 10, 12; k = 2."
+            "cevap": "Örnek: K.K.K.; kenarlar 4, 5, 6 → 8, 10, 12; k = 2."
           },
           "odev": "",
           "farklilastirma": {
@@ -4173,7 +4173,7 @@
           ],
           "cikis_karti": {
             "soru": "Bir üçgene benzer üçgen oluşturmanın iki yolunu yazınız ve her birinin hangi problemde işe yaradığını belirtiniz.",
-            "cevap": "Ör.: Kenara paralel çizmek ([DE] // [BC]; kenar oranları), dik üçgende hipotenüse yükseklik çizmek (uzunluk bağıntıları)."
+            "cevap": "Örnek: Kenara paralel çizmek ([DE] // [BC]; kenar oranları), dik üçgende hipotenüse yükseklik çizmek (uzunluk bağıntıları)."
           },
           "odev": "",
           "farklilastirma": {
@@ -4525,7 +4525,7 @@
             "soru": "Pisagor ispatında p + k = a eşitliği neden doğrudur?",
             "cevap": "H noktası BC hipotenüsü üzerindedir; BH ve HC parçaları yan yana gelerek BC'yi oluşturur."
           },
-          "odev": "Pisagor teoreminin farklı bir ispatını araştırıp (ör. Garfield ispatı) bir sayfada anlatınız. (Zenginleştirme)",
+          "odev": "Pisagor teoreminin farklı bir ispatını araştırıp (örneğin Garfield ispatı) bir sayfada anlatınız. (Zenginleştirme)",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -4741,7 +4741,7 @@
           ],
           "cikis_karti": {
             "soru": "Bugün çözdüğünüz problemlerden birinde hangi strateji kartını kullandınız ve neden?",
-            "cevap": "Ör.: S2; çünkü şekilde ortak açılı iki üçgen vardı (A.A. benzerlik), kenarlar arası oran kurulabiliyordu."
+            "cevap": "Örnek: S2; çünkü şekilde ortak açılı iki üçgen vardı (A.A. benzerlik), kenarlar arası oran kurulabiliyordu."
           },
           "odev": "Kitap s. 80, 16. Sıra Sizde (tahterevalli).",
           "farklilastirma": {
@@ -4841,7 +4841,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "33. Örnek'i (masa–perde) çözün. Ardından sınıfça bir 'strateji haritası' çıkarın: Problem türü → işe yarayan strateji → işe yaramayan deneme. Ör.: 'Paralel ışık + yükseklik → benzer dik üçgen (işe yarar); doğrudan Pisagor (eksik bilgi, işe yaramaz).' Çıkarımların genellenip genellenemeyeceğini tartışın (SDB3.3)."
+              "yapilacaklar": "33. Örnek'i (masa–perde) çözün. Ardından sınıfça bir 'strateji haritası' çıkarın: Problem türü → işe yarayan strateji → işe yaramayan deneme. Örnek: 'Paralel ışık + yükseklik → benzer dik üçgen (işe yarar); doğrudan Pisagor (eksik bilgi, işe yaramaz).' Çıkarımların genellenip genellenemeyeceğini tartışın (SDB3.3)."
             },
             {
               "baslangic": 22,
@@ -4917,7 +4917,7 @@
           ],
           "cikis_karti": {
             "soru": "Karma problem kâğıdındaki hangi soru size en zor geldi? Hangi adımda takıldığınızı yazınız.",
-            "cevap": "Açık uçlu; tema değerlendirmesi öncesi tekrar ihtiyacını belirlemek için kullanılır."
+            "cevap": "Öğrenciye özgü cevaptır; tema değerlendirmesi öncesi tekrar ihtiyacını belirlemek için kullanılır."
           },
           "odev": "Karma kâğıdı tamamlayınız; tema değerlendirmesine hazırlanınız.",
           "farklilastirma": {
@@ -4991,7 +4991,7 @@
               "baslangic": 0,
               "bitis": 10,
               "asama": "Genel geri bildirim",
-              "yapilacaklar": "En sık üç hatayı anonim örneklerle tahtada gösterin (ör. Tales'te |AD|/|DB| ile |DE|/|BC|'yi eşlemek, dönmede yön hatası, Öklid'de p ve k'yi karıştırmak)."
+              "yapilacaklar": "En sık üç hatayı anonim örneklerle tahtada gösterin (örneğin Tales'te |AD|/|DB| ile |DE|/|BC|'yi eşlemek, dönmede yön hatası, Öklid'de p ve k'yi karıştırmak)."
             },
             {
               "baslangic": 10,
@@ -5014,7 +5014,7 @@
           ],
           "cikis_karti": {
             "soru": "Bu temada öğrendiğiniz bir teoremin günlük hayatta işe yaradığı bir durumu yazınız.",
-            "cevap": "Açık uçlu (ör. gölgeyle yükseklik ölçmek: benzerlik/Tales)."
+            "cevap": "Öğrenciye özgü cevaptır. Örneğin gölgeyle bir direğin yüksekliği ölçülür; bu ölçüm benzerliğe ve Tales teoremine dayanır."
           },
           "odev": "",
           "farklilastirma": {
@@ -5102,9 +5102,9 @@
           ],
           "cikis_karti": {
             "soru": "Kendi cümlenizle 'algoritma' kavramını tanımlayınız ve günlük hayattan bir örnek veriniz.",
-            "cevap": "Bir işi yapmak için sonlu sayıda, belirli sırayla izlenen açık adımlar dizisi. Ör.: ATM'den para çekme adımları."
+            "cevap": "Bir işi yapmak için sonlu sayıda, belirli sırayla izlenen açık adımlar dizisi. Örnek: ATM'den para çekme adımları."
           },
-          "odev": "Gün içinde uyguladığınız bir algoritmayı (ör. okula gitme rotası seçimi) adım adım yazınız.",
+          "odev": "Gün içinde uyguladığınız bir algoritmayı (örneğin okula gitme rotası seçimi) adım adım yazınız.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5278,7 +5278,7 @@
             "soru": "Tekrarlı çıkarma algoritmasında 'n ≥ b iken' koşulu yerine 'n > b iken' yazılırsa 12'nin 3'e bölümünden kalan kaç bulunur? Hatanın nerede olduğunu açıklayınız.",
             "cevap": "n: 12 → 9 → 6 → 3; 3 > 3 yanlış olduğundan durur ve kalan 3 yazar (yanlış; doğrusu 0). Koşul ≥ olmalıdır."
           },
-          "odev": "Tekrarlı toplama ile çarpma yapan bir algoritma yazınız (ör. 4 × 6).",
+          "odev": "Tekrarlı toplama ile çarpma yapan bir algoritma yazınız (örneğin 4 × 6).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -5444,7 +5444,7 @@
           ],
           "cikis_karti": {
             "soru": "En büyük sayıyı bulan hatalı algoritmadaki hatayı hangi girdiyle fark ettiniz? Neden bu girdiyi seçtiğinizi açıklayınız.",
-            "cevap": "Ör.: n = 0 veya sınır değerler; döngü koşulu ve karar sınırları en çok bu girdilerde bozulur."
+            "cevap": "Örnek: n = 0 veya sınır değerler; döngü koşulu ve karar sınırları en çok bu girdilerde bozulur."
           },
           "odev": "",
           "farklilastirma": {
@@ -5644,7 +5644,7 @@
           "hedef": "En az deneme gerektiren arama problemlerinde üçlü bölme ve ikili arama stratejilerini geliştirir ve kullanır.",
           "materyal": [
             "Kitap s. 114",
-            "Eşit kütleli 9 nesne (ör. silgi) ve basit terazi (isteğe bağlı)"
+            "Eşit kütleli 9 nesne (örneğin silgi) ve basit terazi (isteğe bağlı)"
           ],
           "akis": [
             {
@@ -5740,7 +5740,7 @@
             "soru": "Tokalaşma probleminde çizge stratejisinin tablo stratejisine göre bir avantajını yazınız.",
             "cevap": "Çizge, kimin kimle tokalaştığını görsel olarak gösterir; tekrar sayımı ve eksik sayımı kolayca fark ettirir."
           },
-          "odev": "Sosyal ağda (ör. bir grup sohbeti) mesajların yayılımını bir çizgeyle modelleyiniz.",
+          "odev": "Sosyal ağda (örneğin bir grup sohbeti) mesajların yayılımını bir çizgeyle modelleyiniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6260,7 +6260,7 @@
             "soru": "'Öğrenci veya 65 yaş üstü ve hafta içi' kuralında parantez nereye konursa cumartesi günü bir öğrenci indirim alır?",
             "cevap": "'Öğrenci ∨ (65 yaş üstü ∧ hafta içi)' yorumunda alır; '(öğrenci ∨ 65 yaş üstü) ∧ hafta içi' yorumunda almaz."
           },
-          "odev": "Okulunuzdaki bir kuralı (ör. sınava giriş koşulları) bağlaçlarla sembolleştiriniz.",
+          "odev": "Okulunuzdaki bir kuralı (örneğin sınava giriş koşulları) bağlaçlarla sembolleştiriniz.",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6377,7 +6377,7 @@
             "soru": "Vavien devresinde neden 'veya' değil 'ya da' bağlacı uygundur?",
             "cevap": "İki anahtar da değiştirildiğinde lamba ilk durumuna döner; 'veya' iki koşul birlikte doğruyken de doğru verirdi, 'ya da' yalnızca biri doğruyken doğrudur."
           },
-          "odev": "Evdeki bir elektrikli cihazın çalışma koşullarını bağlaçlarla yazınız (ör. çamaşır makinesi: kapak kapalı ve su var).",
+          "odev": "Evdeki bir elektrikli cihazın çalışma koşullarını bağlaçlarla yazınız (örneğin çamaşır makinesi: kapak kapalı ve su var).",
           "farklilastirma": {
             "destekleme": "",
             "zenginlestirme": ""
@@ -6539,7 +6539,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: 8. Örnek'in soruları. Ek: Hipotezdeki 've' yerine 'veya' olsaydı önerme doğru olur muydu? Karşı örnek bulun (ör. 124: c çift ama 1 + 2 + 4 = 7, 6'ya bölünmez)."
+              "yapilacaklar": "Bireysel: 8. Örnek'in soruları. Ek: Hipotezdeki 've' yerine 'veya' olsaydı önerme doğru olur muydu? Karşı örnek bulun (örneğin 124: c çift ama 1 + 2 + 4 = 7, 6'ya bölünmez)."
             },
             {
               "baslangic": 35,
@@ -6893,7 +6893,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "60 değerli bir veri seti gösterin (ör. 60 öğrencinin günlük ekran süresi, dakika). Nokta grafiği çok kalabalık; sütun grafiği her değeri ayrı gösterir. Sorular: 'Öğrencilerin çoğu hangi aralıkta?' (histogram ihtiyacı), 'Ortadaki yarı nereden nereye?' (kutu grafiği ihtiyacı), 'Değerler ortalamanın etrafında ne kadar dağınık?' (standart sapma ihtiyacı). Bu tema boyunca bu üç aracı öğreneceğimizi söyleyin."
+              "yapilacaklar": "60 değerli bir veri seti gösterin (örneğin 60 öğrencinin günlük ekran süresi, dakika). Nokta grafiği çok kalabalık; sütun grafiği her değeri ayrı gösterir. Sorular: 'Öğrencilerin çoğu hangi aralıkta?' (histogram ihtiyacı), 'Ortadaki yarı nereden nereye?' (kutu grafiği ihtiyacı), 'Değerler ortalamanın etrafında ne kadar dağınık?' (standart sapma ihtiyacı). Bu tema boyunca bu üç aracı öğreneceğimizi söyleyin."
             },
             {
               "baslangic": 22,
@@ -7027,7 +7027,7 @@
           ],
           "cikis_karti": {
             "soru": "'Okulumuzdaki öğrenciler spor yapmayı sever mi?' sorusunu nicel veri gerektiren bir istatistiksel araştırma sorusuna dönüştürünüz.",
-            "cevap": "Ör.: 'Okulumuzdaki 9. sınıf öğrencileri haftada kaç saat spor yapar?'"
+            "cevap": "Örnek: 'Okulumuzdaki 9. sınıf öğrencileri haftada kaç saat spor yapar?'"
           },
           "odev": "Grup sorunuzu ölçütlere göre son hâline getiriniz.",
           "farklilastirma": {
@@ -7204,7 +7204,7 @@
           ],
           "cikis_karti": {
             "soru": "Grubunuzun planında veriyi 'nasıl kaydedeceğinizi' bir cümleyle yazınız.",
-            "cevap": "Açık uçlu; ör. 'Her öğrencinin cevabını isim olmadan numara ile elektronik tabloya gireceğiz.'"
+            "cevap": "Öğrenciye özgü cevaptır; örneğin 'Her öğrencinin cevabını isim olmadan numara ile elektronik tabloya gireceğiz.'"
           },
           "odev": "Plan taslağını tamamlayınız; veri toplama aracını (anket formu) hazırlayınız.",
           "farklilastirma": {
@@ -7262,7 +7262,7 @@
           ],
           "cikis_karti": {
             "soru": "Veri toplarken dürüstlük ilkesi neden önemlidir? Bir örnekle yazınız.",
-            "cevap": "Uydurma veya değiştirilmiş veriler yanlış sonuca götürür; ör. ölçemediğimiz öğrencilerin süresini tahminle yazmak ortalamayı saptırır."
+            "cevap": "Uydurma veya değiştirilmiş veriler yanlış sonuca götürür; örneğin ölçemediğimiz öğrencilerin süresini tahminle yazmak ortalamayı saptırır."
           },
           "odev": "Veri toplamaya başlayınız (son teslim: D21).",
           "farklilastirma": {
@@ -7421,7 +7421,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Histogram adımları: (1) Açıklık = 180 − 25 = 155. (2) Sınıf sayısı seç (5–8), ör. 6 → genişlik ≈ 155/6 ≈ 26 → kolaylık için 30. (3) Aralıklar: [20, 50), [50, 80), [80, 110), [110, 140), [140, 170), [170, 200). (4) Sıklıklar: 4, 10, 9, 4, 2, 1 (toplam 30). (5) Histogram: sütunlar bitişik (veri sürekli), x ekseni aralıklar, y ekseni sıklık. Sütun grafiğinden farkı: sütunlar arasında boşluk yoktur, x ekseni sayısal ölçektir."
+              "yapilacaklar": "Histogram adımları: (1) Açıklık = 180 − 25 = 155. (2) Sınıf sayısı seç (5–8), örneğin 6 → genişlik ≈ 155/6 ≈ 26 → kolaylık için 30. (3) Aralıklar: [20, 50), [50, 80), [80, 110), [110, 140), [140, 170), [170, 200). (4) Sıklıklar: 4, 10, 9, 4, 2, 1 (toplam 30). (5) Histogram: sütunlar bitişik (veri sürekli), x ekseni aralıklar, y ekseni sıklık. Sütun grafiğinden farkı: sütunlar arasında boşluk yoktur, x ekseni sayısal ölçektir."
             },
             {
               "baslangic": 22,
@@ -7446,7 +7446,7 @@
             "zenginlestirme": ""
           },
           "olcme_degerlendirme": "",
-          "ogretmen_notu": "Sıklıkları öğrencilerle çetele tutarak sayın ve toplamın 30 olduğunu kontrol ettirin. Aralıkların sol ucu dâhil, sağ ucu hariçtir (ör. 80 değeri [80, 110) aralığına girer)."
+          "ogretmen_notu": "Sıklıkları öğrencilerle çetele tutarak sayın ve toplamın 30 olduğunu kontrol ettirin. Aralıkların sol ucu dâhil, sağ ucu hariçtir (örneğin 80 değeri [80, 110) aralığına girer)."
         },
         {
           "id": "MAT9-T6-D12",
@@ -7778,7 +7778,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel/ikili: Hazır bir veri seti (ör. iki ilin 12 aylık ortalama sıcaklıkları) ile ortalama ve standart sapmaları bulup 'Hangi ilin iklimi daha değişkendir?' sorusunu yanıtlasınlar."
+              "yapilacaklar": "Bireysel/ikili: Hazır bir veri seti (örneğin iki ilin 12 aylık ortalama sıcaklıkları) ile ortalama ve standart sapmaları bulup 'Hangi ilin iklimi daha değişkendir?' sorusunu yanıtlasınlar."
             },
             {
               "baslangic": 35,
@@ -8024,7 +8024,7 @@
           ],
           "cikis_karti": {
             "soru": "Milli park ziyaretçi verilerinin analizinde hangi grafiği seçtiniz? Nedenini açıklayınız.",
-            "cevap": "Açık uçlu; karşılaştıran araştırma sorusunda yan yana kutu grafiği veya histogram, gerekçesiyle."
+            "cevap": "Öğrenciye özgü cevaptır; karşılaştıran araştırma sorusunda yan yana kutu grafiği veya histogram, gerekçesiyle."
           },
           "odev": "Grup analizi için verileri elektronik tabloya giriniz.",
           "farklilastirma": {
@@ -8072,7 +8072,7 @@
           ],
           "cikis_karti": {
             "soru": "Grubunuzun analizinde şimdiye kadar bulduğunuz bir sonucu tek cümleyle yazınız.",
-            "cevap": "Açık uçlu; merkez veya yayılım ifadesi içermeli."
+            "cevap": "Öğrenciye özgü cevaptır; merkez veya yayılım ifadesi içermeli."
           },
           "odev": "",
           "farklilastirma": {
@@ -8125,7 +8125,7 @@
           ],
           "cikis_karti": {
             "soru": "Grubunuzun sonuç cümlesi araştırma sorusunu cevaplıyor mu? Kontrol listesinden iki ölçütü işaretleyiniz.",
-            "cevap": "Açık uçlu; kontrol listesi: merkez, yayılım, belirsizlik ifadesi, evrene uygun genelleme."
+            "cevap": "Öğrenciye özgü cevaptır; kontrol listesi: merkez, yayılım, belirsizlik ifadesi, evrene uygun genelleme."
           },
           "odev": "",
           "farklilastirma": {
@@ -8172,7 +8172,7 @@
           ],
           "cikis_karti": {
             "soru": "Sunumda grubunuzdan kim hangi bölümü anlatacak?",
-            "cevap": "Görev dağılımı kaydı."
+            "cevap": "Gruba özgü cevaptır; her öğrencinin anlatacağı bölüm açıkça yazılmalıdır."
           },
           "odev": "",
           "farklilastirma": {
@@ -8261,7 +8261,7 @@
           ],
           "cikis_karti": {
             "soru": "Hangi grubun araştırması size en ikna edici geldi? Bir istatistiksel gerekçeyle açıklayınız.",
-            "cevap": "Açık uçlu (ör. örneklemi büyük ve rastgele, sonuç cümlesinde belirsizlik var)."
+            "cevap": "Öğrenciye özgü cevaptır. Örneğin örneklemi büyük ve rastgele seçilmiş, sonuç cümlesinde belirsizlik dili kullanılmış bir araştırma daha ikna edicidir."
           },
           "odev": "",
           "farklilastirma": {
@@ -8334,7 +8334,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "En sık iki hatayı tahtada gösterin (ör. çeyrek bulurken sıralamamak; standart sapmayı 'ortalama' sanmak)."
+              "yapilacaklar": "En sık iki hatayı tahtada gösterin (örneğin çeyrek bulurken sıralamamak; standart sapmayı 'ortalama' sanmak)."
             },
             {
               "baslangic": 5,
@@ -8531,7 +8531,7 @@
           ],
           "cikis_karti": {
             "soru": "Bugün çürüttüğünüz bir iddiayı ve gerekçenizi yazınız.",
-            "cevap": "Açık uçlu; istatistiksel bir gerekçe (örneklem, merkez ölçüsü, yayılım, grafik) içermeli."
+            "cevap": "Öğrenciye özgü cevaptır; istatistiksel bir gerekçe (örneklem, merkez ölçüsü, yayılım, grafik) içermeli."
           },
           "odev": "",
           "farklilastirma": {
@@ -8748,7 +8748,7 @@
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Bireysel: 1. Sıra Sizde tablosu (deney – olay sayısı – açıklama). Ör.: 'Bir kişinin hava, kara ya da demir yolu ile seyahati ve bir otel seçimi' → iki olaylı."
+              "yapilacaklar": "Bireysel: 1. Sıra Sizde tablosu (deney – olay sayısı – açıklama). Örnek: 'Bir kişinin hava, kara ya da demir yolu ile seyahati ve bir otel seçimi' → iki olaylı."
             },
             {
               "baslangic": 35,
@@ -8878,7 +8878,7 @@
           ],
           "cikis_karti": {
             "soru": "Grubunuzun 25 atışında en sık gelen toplam neydi? Tahmininizle uyuştu mu?",
-            "cevap": "Açık uçlu; genellikle 6, 7 veya 8 civarı."
+            "cevap": "Öğrenciye özgü cevaptır; genellikle 6, 7 veya 8 civarı."
           },
           "odev": "Gruplar sıklık tablolarını saklar (D4'te birleştirilecek).",
           "farklilastirma": {
@@ -9095,7 +9095,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "4. Uygulama: Üç hilesiz para. Ağaç şeması: her dalda Y/T → 8 dal: YYY, YYT, YTY, YTT, TYY, TYT, TTY, TTT. Sistematik liste aynı sıralamayla. Kindi'nin ağaç şeması kullanımı ve istatistik–olasılık alanına katkısı. Vurgu: Sistematik olmazsak çıktı unuturuz (ör. YTY'yi atlamak)."
+              "yapilacaklar": "4. Uygulama: Üç hilesiz para. Ağaç şeması: her dalda Y/T → 8 dal: YYY, YYT, YTY, YTT, TYY, TYT, TTY, TTT. Sistematik liste aynı sıralamayla. Kindi'nin ağaç şeması kullanımı ve istatistik–olasılık alanına katkısı. Vurgu: Sistematik olmazsak çıktı unuturuz (örneğin YTY'yi atlamak)."
             },
             {
               "baslangic": 22,
@@ -9629,7 +9629,7 @@
           ],
           "cikis_karti": {
             "soru": "Yeni küplerle hangi toplamın en olası olduğunu tahmin ediniz ve tahmininizin gerekçesini yazınız.",
-            "cevap": "Açık uçlu; tahmin daha sonra tablo ile kontrol edilecek."
+            "cevap": "Öğrenciye özgü cevaptır; tahmin daha sonra tablo ile kontrol edilecek."
           },
           "odev": "",
           "farklilastirma": {
@@ -9725,7 +9725,7 @@
           ],
           "cikis_karti": {
             "soru": "9. sınıf matematiğinde en çok işinize yarayacağını düşündüğünüz beceri nedir? Neden?",
-            "cevap": "Açık uçlu (ör. gerekçe yazmak, grafik okumak, algoritma kurmak)."
+            "cevap": "Öğrenciye özgü cevaptır. Örneğin gerekçe yazmak, grafik okumak ya da algoritma kurmak gibi bir beceri seçilip nedeni açıklanır."
           },
           "odev": "",
           "farklilastirma": {

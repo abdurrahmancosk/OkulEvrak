@@ -187,10 +187,42 @@ class HazirDersPlaniTest {
                 assertTrue(f.name, f.length() > 1000 && f.readBytes().copyOf(5).decodeToString() == "%PDF-")
             }
         }
-        // Kâğıdı olmayan bir ders adı bulunmaz (yalnızca hazır plan id'leri)
+        // Kâğıdı olmayan bir ders adı bulunmaz: her dosya ya hazır plan id'sidir ya da bir derse bağlı ek kâğıttır (-EA1, -QZ1, -OS1, -GN)
         val idler = planlar.dersler.map { it.id }.toSet()
-        klasor.list()!!.forEach { assertTrue(it, it.substringBeforeLast('_') in idler) }
-        assertEquals(2 * 168, klasor.list()!!.size)
+        val ekDeseni = Regex("""(MAT9-T[2-7]-D\d\d)-(EA\d|QZ\d|OS\d|GN)""")
+        val tumu = klasor.list()!!.toSet()
+        val ekler = mutableSetOf<String>()
+        tumu.forEach {
+            val kimlik = it.substringBeforeLast('_')
+            if (kimlik !in idler) {
+                val m = ekDeseni.matchEntire(kimlik)
+                assertTrue(it, m != null && m.groupValues[1] in idler)
+                ekler += kimlik
+            }
+        }
+        // Her ek kâğıdın hem öğrenci kâğıdı hem cevap anahtarı vardır ve geçerli PDF'tir
+        ekler.forEach { e ->
+            CalismaKagitlari.Tur.entries.forEach { t ->
+                val f = java.io.File(klasor, CalismaKagitlari.dosyaAdi(e, t))
+                assertTrue(f.name, f.length() > 1000 && f.readBytes().copyOf(5).decodeToString() == "%PDF-")
+            }
+        }
+        assertEquals(2 * (168 + ekler.size), tumu.size)
+        assertEquals(34, ekler.size)
         assertEquals("MAT9-T2-D05 Cevap anahtarı.pdf", CalismaKagitlari.gorunenAd("MAT9-T2-D05", CalismaKagitlari.Tur.CEVAP))
+    }
+
+    @Test
+    fun ekKagitlarDerseBaglanirVeAdlandirilir() {
+        val dosyalar = java.io.File("src/main/assets/${CalismaKagitlari.KLASOR}").list()!!.toSet()
+        assertEquals(listOf("Ek alıştırma 5", "Örnek yazılı sınav"), CalismaKagitlari.ekler(dosyalar, "MAT9-T2-D36").map { it.ad })
+        assertEquals(listOf("MAT9-T2-D36-EA5", "MAT9-T2-D36-OS1"), CalismaKagitlari.ekler(dosyalar, "MAT9-T2-D36").map { it.id })
+        assertEquals(listOf("Kavram kâğıdı"), CalismaKagitlari.ekler(dosyalar, "MAT9-T2-D06").map { it.ad })
+        assertEquals(listOf("Mini quiz"), CalismaKagitlari.ekler(dosyalar, "MAT9-T5-D21").map { it.ad })
+        assertEquals(listOf("Ek alıştırma 3", "Örnek yazılı sınav"), CalismaKagitlari.ekler(dosyalar, "MAT9-T7-D15").map { it.ad })
+        assertTrue(CalismaKagitlari.ekler(dosyalar, "MAT9-T2-D01").isEmpty())  // eki olmayan ders
+        // Ders kimliği başka bir dersin önekiyle karışmaz
+        assertTrue(CalismaKagitlari.ekler(setOf("MAT9-T2-D10-EA1_ogrenci.pdf"), "MAT9-T2-D1").isEmpty())
+        assertEquals("MAT9-T2-D09-EA1 Öğrenci kâğıdı.pdf", CalismaKagitlari.gorunenAd("MAT9-T2-D09-EA1", CalismaKagitlari.Tur.OGRENCI))
     }
 }

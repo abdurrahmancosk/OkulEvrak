@@ -235,6 +235,18 @@ private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (St
                             }
                         }
                     }
+                    // Ek kâğıtlar (ek alıştırma, mini quiz, örnek yazılı sınav): her biri için öğrenci kâğıdı ve cevap anahtarı
+                    CalismaKagitlari.ekler(baglam, d.id).forEach { ek ->
+                        Text(
+                            (if (dersler.size > 1) "${d.sira}. ders · " else "") + ek.ad,
+                            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, ek.id, it) }.forEach { t ->
+                                FilledTonalButton(onClick = { onKagit(ek.id, t) }) { Text(t.ad) }
+                            }
+                        }
+                    }
                 }
             } else {
                 Text("Bu derse denk gelen hazır plan yok (Tema 1 ya da okul temelli planlama).", style = MaterialTheme.typography.bodyMedium)

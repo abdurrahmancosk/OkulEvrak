@@ -6,6 +6,8 @@ import java.io.File
 /**
  * Hazır ders planlarının öğrenci çalışma kâğıtları ve cevap anahtarları: `assets/planlar/kagitlar/<ders id>_ogrenci.pdf`
  * ve `<ders id>_cevap.pdf` (ör. MAT9-T2-D01). Tema 2–7'nin 168 dersinin hepsi için vardır; dosyası olmayan derste düğme çıkmaz.
+ * Bazı derslerde ek kâğıtlar da vardır (ek alıştırma, mini quiz, örnek yazılı sınav, kavram kâğıdı): `<ders id>-EA1_ogrenci.pdf`,
+ * `-QZ1`, `-OS1`, `-GN` (ör. MAT9-T2-D09-EA1). Ek kâğıdın kimliği de bir "ders id"si gibi işlenir; aynı ekranda açılır.
  * Görüntüleme ve paylaşma için dosya önbelleğe kopyalanır (PdfRenderer dosya ister); uygulama güncellenince yenilenir.
  * Üst bantta okul başlığı için yer tutucu vardır; telefondaki Profil ve logolarla `KagitBasligi` doldurur.
  */
@@ -20,6 +22,33 @@ object CalismaKagitlari {
     fun gorunenAd(dersId: String, tur: Tur) = "$dersId ${tur.ad}.pdf"
 
     private var liste: Set<String>? = null
+
+    /** Bir derse bağlı ek kâğıt: [id] dosya adının başıdır (ör. MAT9-T2-D09-EA1), [ad] düğmede görünen addır. */
+    data class Ek(val id: String, val ad: String)
+
+    /** "EA1" → "Ek alıştırma 1", "QZ1" → "Mini quiz", "OS1" → "Örnek yazılı sınav", "GN" → "Kavram kâğıdı". */
+    internal fun ekAdi(kod: String): String = when {
+        kod.startsWith("EA") -> "Ek alıştırma ${kod.removePrefix("EA")}".trim()
+        kod.startsWith("QZ") -> "Mini quiz"
+        kod.startsWith("OS") -> "Örnek yazılı sınav"
+        kod.startsWith("GN") -> "Kavram kâğıdı"
+        else -> kod
+    }
+
+    /** [dersId] dersine bağlı ek kâğıtlar (öğrenci kâğıdı olanlar), dosya adı sırasıyla; yoksa boş liste. */
+    fun ekler(context: Context, dersId: String): List<Ek> {
+        val l = liste ?: runCatching { context.assets.list(KLASOR)?.toSet() }.getOrNull().orEmpty().also { liste = it }
+        return ekler(l, dersId)
+    }
+
+    internal fun ekler(dosyalar: Set<String>, dersId: String): List<Ek> {
+        val onek = "$dersId-"
+        val sonek = "_${Tur.OGRENCI.ek}.pdf"
+        return dosyalar.filter { it.startsWith(onek) && it.endsWith(sonek) }
+            .map { it.removeSuffix(sonek) }
+            .sorted()
+            .map { Ek(it, ekAdi(it.removePrefix(onek))) }
+    }
 
     fun varMi(context: Context, dersId: String, tur: Tur): Boolean {
         val l = liste ?: runCatching { context.assets.list(KLASOR)?.toSet() }.getOrNull().orEmpty().also { liste = it }
