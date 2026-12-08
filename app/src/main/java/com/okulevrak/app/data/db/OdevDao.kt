@@ -18,6 +18,7 @@ import com.okulevrak.app.data.model.ProjeKonusu
 import com.okulevrak.app.data.model.Seviye
 import com.okulevrak.app.data.model.SinifOgrencisi
 import com.okulevrak.app.data.model.TahtaKaydi
+import com.okulevrak.app.data.model.TemaSinavi
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -110,6 +111,15 @@ interface OdevDao {
 
     @Query("DELETE FROM DonemNotu WHERE yilId = :yilId AND ogrenciId = :ogrenciId AND donem = :donem AND olcek = :olcek")
     suspend fun donemNotuSil(yilId: Long, ogrenciId: Long, donem: Int, olcek: DonemOlcegi)
+
+    @Query("SELECT * FROM TemaSinavi WHERE yilId = :yilId AND donem = :donem")
+    fun temaSinavlari(yilId: Long, donem: Int): Flow<List<TemaSinavi>>
+
+    @Upsert
+    suspend fun temaSinaviKaydet(s: TemaSinavi)
+
+    @Query("DELETE FROM TemaSinavi WHERE yilId = :yilId AND ogrenciId = :ogrenciId AND temaNo = :temaNo")
+    suspend fun temaSinaviSil(yilId: Long, ogrenciId: Long, temaNo: Int)
 
     @Query("DELETE FROM ProjeDegerlendirmesi WHERE odevId = :odevId AND ogrenciId = :ogrenciId")
     suspend fun projeDegerlendirmesiSil(odevId: Long, ogrenciId: Long)

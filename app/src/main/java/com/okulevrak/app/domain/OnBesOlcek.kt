@@ -1,5 +1,6 @@
 package com.okulevrak.app.domain
 
+import com.okulevrak.app.data.model.DavranisTuru
 import com.okulevrak.app.data.model.OdevDurumu
 
 /**
@@ -88,7 +89,7 @@ object OnBesOlcek {
     ).flatMap { (grup, adlar) -> adlar.map { Olcut(it, grup) } }
 
     /** Performans notunun veri kaynakları (her biri ölçütlerin bir bölümünü belirler). */
-    enum class Kaynak { TAHTA, ODEV, KITAP, GEC, AKIS, UYKU, OGRETMEN_SAYGI, ARKADAS_SAYGI }
+    enum class Kaynak { TAHTA, ODEV, KITAP }
 
     /**
      * 1. performans (performans ödevi): 20 ölçütün dağılımı tahta %50 (10), ödev %30 (6), kitap %20 (4).
@@ -104,16 +105,35 @@ object OnBesOlcek {
     )
 
     /**
-     * 2. performans (ders içi): beş olumsuz kayıt türü eşit paylıdır, her biri 4 ölçüt.
-     * Dizinler [PERFORMANS] listesindeki sıradır.
+     * 2. performans (ders içi) iki yarıdan oluşur ve 20 ölçütlü ölçeği kullanmaz:
+     * - Tema sonu sınavları: 50 puan üzerinden değerlendirilen sınavların ortalaması ([sinavPuani]).
+     * - Ders içi davranış: öğrenci 50 puanla başlar; beş olumsuz kayıt türünün (geç gelme, dersin akışını bozma,
+     *   derste uyuma, öğretmene saygısızlık, arkadaşa saygısızlık) her biri eşit ağırlıkla 10 puan taşır ve her
+     *   olumsuz kayıt, kendi türünün payından [KAYIT_KESINTISI] puan düşürür ([davranisPuani]).
+     * Toplam en çok 100'dür.
      */
-    val IKINCI_PERFORMANS: Map<Kaynak, List<Int>> = mapOf(
-        Kaynak.GEC to listOf(4, 17, 19, 2),
-        Kaynak.AKIS to listOf(18, 6, 8, 16),
-        Kaynak.UYKU to listOf(5, 9, 13, 14),
-        Kaynak.OGRETMEN_SAYGI to listOf(3, 15, 7, 12),
-        Kaynak.ARKADAS_SAYGI to listOf(10, 11, 0, 1),
+    const val SINAV_EN_COK = 50
+    const val DAVRANIS_EN_COK = 50
+    const val DAVRANIS_TUR_SAYISI = 5
+    const val TUR_PUANI = DAVRANIS_EN_COK / DAVRANIS_TUR_SAYISI
+    const val KAYIT_KESINTISI = 2
+
+    /** Ders içi davranış sayılan beş olumsuz kayıt türü (sıra sabittir). */
+    val OLUMSUZ_TURLER: List<DavranisTuru> = listOf(
+        DavranisTuru.GEC_GELDI, DavranisTuru.AKISI_BOZDU, DavranisTuru.UYUDU,
+        DavranisTuru.OGRETMENE_SAYGISIZ, DavranisTuru.ARKADASA_SAYGISIZ,
     )
+
+    /** Bir olumsuz kayıt türünün kalan puanı: 10 − 2 × kayıt sayısı, en az 0. */
+    fun turPuani(kayit: Int): Int = (TUR_PUANI - KAYIT_KESINTISI * kayit.coerceAtLeast(0)).coerceAtLeast(0)
+
+    /** Davranış puanı (0–50): [OLUMSUZ_TURLER] sırasıyla her türün kayıt sayısı verilir. */
+    fun davranisPuani(kayitSayilari: List<Int>): Int =
+        (0 until DAVRANIS_TUR_SAYISI).sumOf { turPuani(kayitSayilari.getOrElse(it) { 0 }) }
+
+    /** Tema sınavı puanlarının (her biri 0–50) ortalaması, yuvarlanmış; sınav girilmemişse null. */
+    fun sinavPuani(puanlar: List<Int>): Int? =
+        if (puanlar.isEmpty()) null else Math.round(puanlar.map { it.coerceIn(0, SINAV_EN_COK) }.average()).toInt()
 
     /** Puan = 20 ölçütün düzeylerinin toplamı; en az 20, en çok 100. */
     fun puan(duzeyler: List<Int>): Int = duzeyler.sumOf { it.coerceIn(EN_AZ_DUZEY, EN_COK_DUZEY) }
@@ -146,15 +166,6 @@ object OnBesOlcek {
         oran >= 0.80 -> 4
         oran >= 0.60 -> 3
         oran >= 0.40 -> 2
-        else -> 1
-    }
-
-    /** Olumsuz kayıt sayısından düzey (az olan daha iyi). */
-    fun sayiDuzeyi(kayit: Int): Int = when {
-        kayit <= 0 -> 5
-        kayit == 1 -> 4
-        kayit == 2 -> 3
-        kayit <= 4 -> 2
         else -> 1
     }
 

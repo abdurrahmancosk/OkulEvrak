@@ -30,11 +30,26 @@ class OnBesOlcekTest {
     }
 
     @Test
-    fun ikinciPerformans_besKaynakEsitPay() {
-        val d = OnBesOlcek.IKINCI_PERFORMANS
-        assertEquals(5, d.size)
-        d.values.forEach { assertEquals(4, it.size) }
-        assertEquals((0 until 20).toList(), d.values.flatten().sorted())
+    fun ikinciPerformans_yarisiSinav_yarisiDavranis_besTurEsitAgirlik() {
+        assertEquals(100, OnBesOlcek.SINAV_EN_COK + OnBesOlcek.DAVRANIS_EN_COK)
+        assertEquals(5, OnBesOlcek.OLUMSUZ_TURLER.size)
+        assertEquals(10, OnBesOlcek.TUR_PUANI)
+        // Hiç olumsuz kayıt yok: 50 puan cepte
+        assertEquals(50, OnBesOlcek.davranisPuani(listOf(0, 0, 0, 0, 0)))
+        // Her kayıt kendi türünden 2 puan düşürür; bir tür en çok 10 puan götürür
+        assertEquals(8, OnBesOlcek.turPuani(1))
+        assertEquals(0, OnBesOlcek.turPuani(5))
+        assertEquals(0, OnBesOlcek.turPuani(9))
+        assertEquals(50 - 2 - 6 - 10, OnBesOlcek.davranisPuani(listOf(1, 3, 7, 0, 0)))
+        assertEquals(0, OnBesOlcek.davranisPuani(listOf(5, 5, 5, 5, 5)))
+    }
+
+    @Test
+    fun sinavPuani_ortalama_yuvarlanir_ve_bosNull() {
+        assertNull(OnBesOlcek.sinavPuani(emptyList()))
+        assertEquals(41, OnBesOlcek.sinavPuani(listOf(40, 42)))
+        assertEquals(46, OnBesOlcek.sinavPuani(listOf(45, 47, 46)))
+        assertEquals(50, OnBesOlcek.sinavPuani(listOf(50, 99)))  // sınav puanı 50'yi aşamaz
     }
 
     @Test
@@ -60,15 +75,6 @@ class OnBesOlcekTest {
         assertEquals(3, OnBesOlcek.oranDuzeyi(0.6))
         assertEquals(2, OnBesOlcek.oranDuzeyi(0.4))
         assertEquals(1, OnBesOlcek.oranDuzeyi(0.39))
-    }
-
-    @Test
-    fun sayiDuzeyi_gecVeAkis() {
-        assertEquals(5, OnBesOlcek.sayiDuzeyi(0))
-        assertEquals(4, OnBesOlcek.sayiDuzeyi(1))
-        assertEquals(3, OnBesOlcek.sayiDuzeyi(2))
-        assertEquals(2, OnBesOlcek.sayiDuzeyi(4))
-        assertEquals(1, OnBesOlcek.sayiDuzeyi(5))
     }
 
     @Test

@@ -151,4 +151,24 @@ class GocTest {
         db.execSQL("INSERT INTO DonemNotu (yilId, ogrenciId, donem, olcek, toplam, duzeyler, elleGirildi, eokulIslendi) VALUES (1, 1, 1, 'DERS_ICI', 72, '3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3', 0, 0)")
         db.query("SELECT toplam FROM DonemNotu").use { c -> c.moveToFirst(); assertEquals(72, c.getInt(0)) }
     }
+
+    @Test
+    fun surum11den12ye() {
+        yardimci.createDatabase("goc12.db", 11).apply {
+            execSQL("INSERT INTO EgitimYili (id, ad, baslangic, bitis, aktif) VALUES (1, '2026-2027', 20710, 20994, 1)")
+            execSQL("INSERT INTO Sinif (id, ad, seviye) VALUES (3, '9-A', 'S9')")
+            execSQL("INSERT INTO SinifOgrencisi (id, sinifId, okulNo, adSoyad, tahtaBaslangic) VALUES (1, 3, '101', 'Deniz Aksoy', 0)")
+            execSQL("INSERT INTO DonemNotu (yilId, ogrenciId, donem, olcek, toplam, duzeyler, elleGirildi, eokulIslendi) VALUES (1, 1, 1, 'DERS_ICI', 72, '3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3', 0, 1)")
+            execSQL("INSERT INTO DonemNotu (yilId, ogrenciId, donem, olcek, toplam, duzeyler, elleGirildi, eokulIslendi) VALUES (1, 1, 1, 'PERFORMANS_ODEV', 80, '4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4', 0, 1)")
+            close()
+        }
+        val db = yardimci.runMigrationsAndValidate("goc12.db", 12, true, *OkulEvrakDatabase.GOCLER)
+        // Eski ölçekle hesaplanmış ders içi notu silinir; 1. performans korunur
+        db.query("SELECT olcek, toplam FROM DonemNotu").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst(); assertEquals("PERFORMANS_ODEV", c.getString(0)); assertEquals(80, c.getInt(1))
+        }
+        db.execSQL("INSERT INTO TemaSinavi (yilId, ogrenciId, temaNo, donem, puan) VALUES (1, 1, 2, 1, 42)")
+        db.query("SELECT puan FROM TemaSinavi").use { c -> c.moveToFirst(); assertEquals(42, c.getInt(0)) }
+    }
 }
