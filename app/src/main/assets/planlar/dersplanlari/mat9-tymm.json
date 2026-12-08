@@ -5444,7 +5444,7 @@
           ],
           "cikis_karti": {
             "soru": "En büyük sayıyı bulan hatalı algoritmadaki hatayı hangi girdiyle fark ettiniz? Neden bu girdiyi seçtiğinizi açıklayınız.",
-            "cevap": "Örnek: n = 0 veya sınır değerler; döngü koşulu ve karar sınırları en çok bu girdilerde bozulur."
+            "cevap": "Örnek: Tüm elemanları negatif olan bir liste (ör. −3, −7, −1); başlangıç değeri 0 atandığı için algoritma listede olmayan 0 sonucunu üretir."
           },
           "odev": "",
           "farklilastirma": {
