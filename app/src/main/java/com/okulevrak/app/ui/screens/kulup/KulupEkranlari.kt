@@ -391,7 +391,6 @@ private fun EtkinliklerSekmesi(v: KulupVerisi) {
                     Text(Bicim.tarihGunlu(e.tarih), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(e.baslik, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (e.aciklama.isNotBlank()) Text(e.aciklama, style = MaterialTheme.typography.bodyMedium)
-                    Text("Afiş, sunum ve video hazır: dokunup açın", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(listOfNotNull(
                         e.katilimciSayisi.takeIf { it > 0 }?.let { "$it öğrenci" },
                         e.toplumHizmetiSaati.takeIf { it > 0 }?.let { "$it saat toplum hizmeti" },
@@ -406,7 +405,6 @@ private fun EtkinliklerSekmesi(v: KulupVerisi) {
         mevcut = duzenlenen,
         varsayilanTarih = bugun,
         varsayilanKatilim = v.ogrenciler.size,
-        kulupAd = v.kulup.ad,
         plan = v.plan,
         onKaydet = { e -> kapsam.launch { dao.etkinlikKaydet(e.copy(kulupId = v.kulup.id)) } },
         onSil = { duzenlenen?.let { e -> kapsam.launch { dao.etkinlikSil(e.id) } } },

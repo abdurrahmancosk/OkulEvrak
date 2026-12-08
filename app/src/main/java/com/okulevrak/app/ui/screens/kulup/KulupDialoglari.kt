@@ -1,21 +1,15 @@
 package com.okulevrak.app.ui.screens.kulup
 
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -23,13 +17,6 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,8 +30,6 @@ import com.okulevrak.app.data.model.KulupOgrencisi
 import com.okulevrak.app.data.model.KulupPlanSatiri
 import com.okulevrak.app.kulup.EtkinlikOnerileri
 import com.okulevrak.app.kulup.KulupBelgeleri
-import com.okulevrak.app.kulup.UrunDeposu
-import com.okulevrak.app.kulup.UrunTuru
 import com.okulevrak.app.kulup.OgrenciListesi
 import com.okulevrak.app.ui.Bicim
 import com.okulevrak.app.ui.SecimAlani
@@ -181,7 +166,6 @@ internal fun EtkinlikDialog(
     mevcut: KulupEtkinlik?,
     varsayilanTarih: LocalDate,
     varsayilanKatilim: Int,
-    kulupAd: String,
     plan: List<KulupPlanSatiri>,
     onKaydet: (KulupEtkinlik) -> Unit,
     onSil: () -> Unit,
@@ -194,15 +178,6 @@ internal fun EtkinlikDialog(
     var saat by remember { mutableStateOf(mevcut?.toplumHizmetiSaati?.takeIf { it > 0 }?.toString().orEmpty()) }
     var tarihSec by remember { mutableStateOf(false) }
     val oneriler = EtkinlikOnerileri.alternatifler(plan.filter { it.ay == tarih.monthValue }.flatMap { it.etkinlik.lines() }, baslik)
-    var urun by remember { mutableStateOf(EtkinlikOnerileri.urunTuru(mevcut?.baslik.orEmpty()) ?: UrunTuru.AFIS) }
-    val baglam = androidx.compose.ui.platform.LocalContext.current
-    val kapsam = rememberCoroutineScope()
-    var afis by remember { mutableStateOf<Bitmap?>(null) }
-    var slaytlar by remember { mutableStateOf<List<Bitmap>?>(null) }
-    var video by remember { mutableStateOf<java.io.File?>(null) }
-    /** Hazırlanıyorsa ilerleme (0..1); hazırlanmıyorsa null. */
-    var hazirlik by remember { mutableStateOf<Float?>(null) }
-    var bilgi by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onKapat,
         title = { Text(if (mevcut == null) "Etkinlik ekle" else "Etkinlik") },
@@ -218,57 +193,8 @@ internal fun EtkinlikDialog(
                             SuggestionChip(onClick = {
                                 baslik = o.baslik
                                 if (aciklama.isBlank()) aciklama = o.aciklama
-                            }, label = { Text(o.baslik + if (o.urun != null) " · ${o.urun.ad}" else "", maxLines = 2) })
+                            }, label = { Text(o.baslik, maxLines = 2) })
                         }
-                    }
-                }
-                if (mevcut != null) {
-                    val e = mevcut.copy(baslik = baslik, aciklama = aciklama)
-                    Text("Ürünler", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Etkinliğin konusuna uygun afiş (PDF), sunum (PowerPoint) ve video (MP4) hazırlanır; MEB ve okul logoları eklenir.",
-                        style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        UrunTuru.entries.forEach { t ->
-                            FilterChip(selected = urun == t, enabled = hazirlik == null, onClick = { urun = t }, label = { Text(t.ad) })
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(enabled = hazirlik == null, onClick = {
-                            val t = urun
-                            kapsam.launch {
-                                hazirlik = 0f
-                                runCatching {
-                                    withContext(Dispatchers.IO) {
-                                        when (t) {
-                                            UrunTuru.AFIS -> afis = UrunDeposu.ilkSayfa(UrunDeposu.uret(baglam, kulupAd, e))
-                                            UrunTuru.SUNUM -> slaytlar = UrunDeposu.slaytlar(baglam, kulupAd, e)
-                                            UrunTuru.VIDEO -> video = UrunDeposu.uret(baglam, kulupAd, e, t) { p -> ensureActive(); hazirlik = p }
-                                        }
-                                    }
-                                }.onFailure { if (it !is kotlinx.coroutines.CancellationException) bilgi = "${t.ad} hazırlanamadı." }
-                                hazirlik = null
-                            }
-                        }) { Text("${urun.ad} göster") }
-                        OutlinedButton(enabled = hazirlik == null, onClick = {
-                            val t = urun
-                            kapsam.launch {
-                                hazirlik = 0f
-                                runCatching {
-                                    withContext(Dispatchers.IO) {
-                                        val f = UrunDeposu.uret(baglam, kulupAd, e, t) { p -> ensureActive(); hazirlik = p }
-                                        UrunDeposu.indir(baglam, f, UrunDeposu.dosyaAdi(baslik, t), t)
-                                    }
-                                    bilgi = "${t.ad} İndirilenler/OkulEvrak klasörüne kaydedildi."
-                                }.onFailure { if (it !is kotlinx.coroutines.CancellationException) bilgi = "${t.ad} indirilemedi." }
-                                hazirlik = null
-                            }
-                        }) { Text("İndir") }
-                    }
-                    hazirlik?.let { p ->
-                        if (urun == UrunTuru.VIDEO) {
-                            LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth())
-                            Text("Video hazırlanıyor… %${(p * 100).toInt()}", style = MaterialTheme.typography.bodySmall)
-                        } else Text("${urun.ad} hazırlanıyor…", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 OutlinedTextField(aciklama, { aciklama = it }, label = { Text("Açıklama (nasıl yapıldı, sonuç)") }, minLines = 2,
@@ -291,59 +217,4 @@ internal fun EtkinlikDialog(
         dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
     if (tarihSec) TarihSecDialog(tarih, { tarih = it }, { tarihSec = false })
-    afis?.let { b ->
-        AlertDialog(
-            onDismissRequest = { afis = null },
-            title = { Text("Afiş") },
-            text = { Image(b.asImageBitmap(), contentDescription = "Afiş", modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { afis = null }) { Text("Kapat") } },
-        )
-    }
-    slaytlar?.let { l ->
-        AlertDialog(
-            onDismissRequest = { slaytlar = null },
-            title = { Text("Sunum (${l.size} slayt)") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    l.forEachIndexed { i, b -> Image(b.asImageBitmap(), contentDescription = "Slayt ${i + 1}", modifier = Modifier.fillMaxWidth()) }
-                    Text("İndirilen dosya PowerPoint ile açılır ve düzenlenebilir.", style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = { TextButton(onClick = { slaytlar = null }) { Text("Kapat") } },
-        )
-    }
-    video?.let { f ->
-        AlertDialog(
-            onDismissRequest = { video = null },
-            title = { Text("Video") },
-            text = { VideoOynatici(f) },
-            confirmButton = { TextButton(onClick = { video = null }) { Text("Kapat") } },
-        )
-    }
-    bilgi?.let { m ->
-        AlertDialog(onDismissRequest = { bilgi = null }, text = { Text(m) },
-            confirmButton = { TextButton(onClick = { bilgi = null }) { Text("Tamam") } })
-    }
-}
-
-/** MP4 dosyasını döngüyle oynatır; dokununca durur ya da devam eder. */
-@Composable
-private fun VideoOynatici(dosya: java.io.File) {
-    androidx.compose.ui.viewinterop.AndroidView(
-        factory = { c ->
-            android.widget.VideoView(c).apply {
-                setVideoPath(dosya.path)
-                setOnPreparedListener { it.isLooping = true; start() }
-                setOnTouchListener { v, olay ->
-                    if (olay.action == android.view.MotionEvent.ACTION_UP) {
-                        if (isPlaying) pause() else start()
-                        v.performClick()
-                    }
-                    true
-                }
-            }
-        },
-        onRelease = { it.stopPlayback() },
-        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-    )
 }

@@ -35,6 +35,8 @@ class OkulEvrakApp : Application() {
         super.onCreate()
         Bildirimler.kanallariOlustur(this)
         uygulamaKapsami.launch {
+            // Afiş/sunum/video özelliği kaldırıldı (0.22.0): eskiden üretilen dosyalar silinir
+            runCatching { java.io.File(filesDir, "urunler").deleteRecursively() }
             ilkAcilisHazirla()
             gomuluPlanlariUygula()
             planlariBirKezOtomatikAta()
