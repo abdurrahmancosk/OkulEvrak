@@ -1833,7 +1833,7 @@
           ],
           "cikis_karti": {
             "soru": "Denge noktasında neden iki fonksiyonun değeri eşittir? Kendi cümlelerinizle açıklayınız.",
-            "cevap": "Denge noktası, talep ve arz doğrularının kesiştiği noktadır. Bu noktada alıcıların ödemek istediği fiyat ile satıcıların istediği fiyat aynı olduğundan iki fonksiyon aynı p değerini verir."
+            "cevap": "Denge noktası, talep ve arz doğrularının kesiştiği noktadır. Bu noktada alıcıların ödemek istediği fiyat ile satıcıların istediği fiyat aynı olduğundan iki fonksiyon aynı y değerini verir."
           },
           "odev": "Proje ödevi için konu düşününüz (kitap s. 149): doğrusal denklem/eşitsizlikle çözülebilen bir yaşam problemi.",
           "farklilastirma": {
