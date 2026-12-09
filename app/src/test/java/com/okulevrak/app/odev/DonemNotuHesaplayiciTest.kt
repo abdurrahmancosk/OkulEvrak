@@ -20,6 +20,7 @@ import com.okulevrak.app.data.model.Sinif
 import com.okulevrak.app.data.model.SinifOgrencisi
 import com.okulevrak.app.data.model.TahtaKaydi
 import com.okulevrak.app.data.model.TahtaSonucu
+import com.okulevrak.app.data.model.TemaSinavi
 import com.okulevrak.app.domain.DonemNotuHesaplayici
 import com.okulevrak.app.domain.ProjeOlcegi
 import kotlinx.coroutines.flow.first
@@ -64,6 +65,9 @@ class DonemNotuHesaplayiciTest {
     private suspend fun davranis(k: Kurulum, tur: DavranisTuru, gun: LocalDate = tarih) =
         db.odevDao().davranisEkle(DavranisKaydi(yilId = k.yil.id, sinifId = k.sinifId, ogrenciId = k.ogr, tarih = gun, dersNo = 2, tur = tur))
 
+    private suspend fun sinav(k: Kurulum, tema: Int, puan: Int, donem: Int = 1) =
+        db.odevDao().temaSinaviKaydet(TemaSinavi(yilId = k.yil.id, ogrenciId = k.ogr, temaNo = tema, donem = donem, puan = puan))
+
     private suspend fun notlar(k: Kurulum) = db.odevDao().donemNotlari(k.yil.id, 1).first()
 
     @Test
@@ -78,13 +82,14 @@ class DonemNotuHesaplayiciTest {
         tahta(k, TahtaSonucu.COZDU)
         davranis(k, DavranisTuru.GEC_GELDI)
         davranis(k, DavranisTuru.GEC_GELDI, LocalDate.of(2026, 12, 4))
+        sinav(k, 2, 42)
 
         DonemNotuHesaplayici.yenile(dao, k.yil, k.sinifId, 1)
         // Tahta, ödev ve kitap hepsi tam: 50 + 30 + 20 = 100
         assertEquals(100, notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.toplam)
-        // Geç gelme 2 kayıt → düzey 3 (4 ölçüt: 12); diğer dört kaynak tam (4 × 4 × 5 = 80)
+        // Sınav 42 + davranış: geç gelme 2 kayıt → 10 − 4 = 6; diğer dört tür tam (4 × 10 = 40) → 46. Toplam 88.
         val ders = notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }
-        assertEquals(92, ders.toplam)
+        assertEquals(88, ders.toplam)
         assertFalse(ders.elleGirildi)
         assertEquals(100, ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(notlar(k).single { it.olcek == DonemOlcegi.PERFORMANS_ODEV }.duzeyler)))
 
@@ -115,13 +120,47 @@ class DonemNotuHesaplayiciTest {
     }
 
     @Test
-    fun dersIci_besOlumsuzKaynakEsitPay_saygisizlikDahil() = runBlocking {
+    fun dersIci_yarisiSinav_yarisiDavranis_besTurEsitAgirlik() = runBlocking {
         val k = kurulum()
+        sinav(k, 2, 40)
+        sinav(k, 3, 44)
         davranis(k, DavranisTuru.OGRETMENE_SAYGISIZ)
         repeat(3) { davranis(k, DavranisTuru.ARKADASA_SAYGISIZ) }
         DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
-        // Öğretmene 1 kayıt → 4 (16); arkadaşa 3 kayıt → 2 (8); geç, akış, uyku yok → 5 × 3 × 4 = 60. Toplam 84.
-        assertEquals(84, notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }.toplam)
+        // Sınav ortalaması (40 + 44) / 2 = 42. Öğretmene 1 kayıt → 8; arkadaşa 3 kayıt → 4; diğer üç tür tam (30) → 42.
+        val ders = notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }
+        assertEquals(84, ders.toplam)
+        assertEquals("42,0,0,0,1,3", ders.duzeyler)
+    }
+
+    @Test
+    fun dersIci_sinavYoksa_notYazilmaz_olumsuzKayitVarsaBile() = runBlocking {
+        val k = kurulum()
+        repeat(2) { davranis(k, DavranisTuru.UYUDU) }
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        assertTrue(notlar(k).none { it.olcek == DonemOlcegi.DERS_ICI })
+    }
+
+    @Test
+    fun dersIci_olumsuzKayitYoksa_davranisYarisiTam() = runBlocking {
+        val k = kurulum()
+        sinav(k, 2, 35)
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        // Hiç olumsuz kayıt yok: 50 puan cepte → 35 + 50
+        assertEquals(85, notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }.toplam)
+    }
+
+    @Test
+    fun dersIci_sinavDonemineGore_ve_enAzdanSifira() = runBlocking {
+        val k = kurulum()
+        sinav(k, 2, 50, donem = 2)
+        repeat(6) { davranis(k, DavranisTuru.AKISI_BOZDU) }
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        assertTrue(notlar(k).none { it.olcek == DonemOlcegi.DERS_ICI })  // sınav 2. dönemde
+        sinav(k, 2, 50, donem = 1)
+        DonemNotuHesaplayici.yenile(db.odevDao(), k.yil, k.sinifId, 1)
+        // Akışı bozma türü 6 kayıtla 0'a iner (eksiye düşmez): 50 + 40
+        assertEquals(90, notlar(k).single { it.olcek == DonemOlcegi.DERS_ICI }.toplam)
     }
 
     @Test

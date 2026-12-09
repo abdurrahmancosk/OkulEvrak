@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -16,6 +18,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,12 +32,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.okulevrak.app.data.model.DonemNotu
 import com.okulevrak.app.data.model.DonemOlcegi
 import com.okulevrak.app.data.model.EgitimYili
 import com.okulevrak.app.data.model.ProjeDegerlendirmesi
+import com.okulevrak.app.data.model.SinifOgrencisi
+import com.okulevrak.app.data.model.TemaSinavi
+import com.okulevrak.app.domain.OnBesOlcek
 import com.okulevrak.app.domain.DonemHesabi
 import com.okulevrak.app.domain.DonemNotuHesaplayici
 import com.okulevrak.app.domain.ProjeOlcegi
@@ -59,12 +66,18 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
     val o = yil
     var donem by remember { mutableStateOf(1) }
     var duzenle by remember { mutableStateOf<Pair<com.okulevrak.app.data.model.SinifOgrencisi, DonemOlcegi>?>(null) }
-
-    LaunchedEffect(o?.id, sinifId, donem) {
-        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) }
-    }
+    var sinavAcik by remember { mutableStateOf(false) }
+    var sinavTema by remember { mutableStateOf(2) }
 
     val ogrenciler by remember(sinifId) { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val tumSinavlar by remember(o?.id, donem) { o?.let { dao.temaSinavlari(it.id, donem) } ?: flowOf(emptyList()) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val sinavlar = tumSinavlar.filter { s -> ogrenciler.any { it.id == s.ogrenciId } }
+
+    // Notlar açılışta, dönem değişince ve bir tema sınavı puanı girilince/değişince yeniden hesaplanır.
+    LaunchedEffect(o?.id, sinifId, donem, sinavlar) {
+        o?.let { DonemNotuHesaplayici.yenile(dao, it, sinifId, donem) }
+    }
     val notlar by remember(o?.id, donem) { o?.let { dao.donemNotlari(it.id, donem) } ?: flowOf(emptyList()) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val projeler by remember(o?.id, sinifId, donem) {
@@ -95,8 +108,45 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
         }
         item {
             Text("1. performans (performans ödevi): tahtaya kalkma ve özgün soru %50, ödev kontrolü %30, kitap kontrolü %20. " +
-                "2. performans (ders içi): geç gelme, akışı bozma, uyuma, öğretmene ve arkadaşa saygısızlık eşit paylı. " +
-                "Notlar kayıtlardan hesaplanır; toplam girilmez.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                "2. performans (ders içi): yarısı tema sınavları (50 üzerinden, ortalama), yarısı ders içi davranış " +
+                "(50 puanla başlar; geç gelme, akışı bozma, uyuma, öğretmene ve arkadaşa saygısızlık eşit ağırlıklıdır, " +
+                "her olumsuz kayıt 2 puan düşürür, her tür en çok 10 puan). Notlar kayıtlardan hesaplanır; toplam girilmez.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        item {
+            Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Tema sınavı puanları", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text("Her sınav 50 puan üzerinden girilir; $donem. dönemdeki sınavların ortalaması 2. performansın yarısıdır. " +
+                                "Girilen ${sinavlar.size} puan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(onClick = { sinavAcik = !sinavAcik }) { Text(if (sinavAcik) "Kapat" else "Puan gir") }
+                    }
+                    if (sinavAcik) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (1..7).forEach { t -> FilterChip(selected = sinavTema == t, onClick = { sinavTema = t }, label = { Text("Tema $t") }) }
+                        }
+                    }
+                }
+            }
+        }
+        if (sinavAcik) {
+            items(ogrenciler, key = { "sinav-${it.id}" }) { ogr ->
+                val kayit = sinavlar.firstOrNull { it.ogrenciId == ogr.id && it.temaNo == sinavTema }
+                SinavSatiri(
+                    ogr = ogr, puan = kayit?.puan,
+                    onPuan = { yeni ->
+                        val y = o ?: return@SinavSatiri
+                        kapsam.launch {
+                            if (yeni == null) dao.temaSinaviSil(y.id, ogr.id, sinavTema)
+                            else dao.temaSinaviKaydet(TemaSinavi(yilId = y.id, ogrenciId = ogr.id, temaNo = sinavTema, donem = donem, puan = yeni))
+                        }
+                    },
+                )
+            }
         }
 
         item {
@@ -131,7 +181,8 @@ fun DonemNotlariSekmesi(sinifId: Long, snackbar: SnackbarHostState) {
                     Text("${ogr.okulNo} · ${ogr.adSoyad}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     NotSatiri("1. performans (performans ödevi)", perf1, onTikla = { duzenle = ogr to DonemOlcegi.PERFORMANS_ODEV })
-                    NotSatiri("2. performans (ders içi)", perf2, onTikla = { duzenle = ogr to DonemOlcegi.DERS_ICI })
+                    NotSatiri("2. performans (ders içi)", perf2, onTikla = { duzenle = ogr to DonemOlcegi.DERS_ICI },
+                        ayrinti = ikinciAyrinti(perf2))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Proje", style = MaterialTheme.typography.bodyMedium)
                         Text(proje?.let { "${ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler))} · ${ProjeOlcegi.derece(ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler)).toDouble())}" } ?: "—",
@@ -186,10 +237,11 @@ private fun EokulTablosu(satirlar: List<EokulSatiri>) {
 }
 
 @Composable
-private fun NotSatiri(baslik: String, n: DonemNotu?, onTikla: () -> Unit) {
+private fun NotSatiri(baslik: String, n: DonemNotu?, onTikla: () -> Unit, ayrinti: String? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(baslik, style = MaterialTheme.typography.bodyMedium)
+            if (ayrinti != null) Text(ayrinti, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(n?.let { "${it.toplam} · ${ProjeOlcegi.derece(it.toplam.toDouble())}${if (it.eokulIslendi) " ✓" else ""}" } ?: "—",
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
@@ -213,4 +265,34 @@ private fun NotDuzenleDialog(baslik: String, mevcut: DonemNotu?, onEokul: (Boole
         },
         confirmButton = { TextButton(onClick = onKapat) { Text("Tamam") } },
     )
+}
+
+/** 2. performansın ayrıntısı: "Sınav 42/50 · Davranış 40/50"; not yoksa tema sınavı girilmediği söylenir. */
+private fun ikinciAyrinti(n: DonemNotu?): String {
+    val sinav = n?.duzeyler?.split(',')?.firstOrNull()?.trim()?.toIntOrNull() ?: return "Tema sınavı puanı girilmedi"
+    return "Sınav $sinav/${OnBesOlcek.SINAV_EN_COK} · Davranış ${n.toplam - sinav}/${OnBesOlcek.DAVRANIS_EN_COK}"
+}
+
+/** Bir öğrencinin seçili temadaki sınav puanı (0–50); boş bırakılırsa kayıt silinir. */
+@Composable
+private fun SinavSatiri(ogr: SinifOgrencisi, puan: Int?, onPuan: (Int?) -> Unit) {
+    var metin by remember(ogr.id, puan) { mutableStateOf(puan?.toString() ?: "") }
+    Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${ogr.okulNo} · ${ogr.adSoyad}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            OutlinedTextField(
+                value = metin,
+                onValueChange = { yeni ->
+                    val temiz = yeni.filter { it.isDigit() }.take(2)
+                    val sayi = temiz.toIntOrNull()?.coerceAtMost(OnBesOlcek.SINAV_EN_COK)
+                    metin = sayi?.toString() ?: ""
+                    onPuan(sayi)
+                },
+                singleLine = true,
+                suffix = { Text("/${OnBesOlcek.SINAV_EN_COK}") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.width(110.dp),
+            )
+        }
+    }
 }

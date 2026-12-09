@@ -14,19 +14,13 @@ import kotlinx.coroutines.flow.first
  * 1. performans (performans ödevi): tahta ve soru çözme %50 (özgün sorular dahil), ödev kontrolü %30,
  * kitap kontrolü %20. Her kaynağın düzeyi kendi ölçütlerine yazılır; puan 20 ölçütün toplamıdır.
  *
- * 2. performans (ders içi): geç gelme, dersin akışını bozma, derste uyuma, öğretmene ve arkadaşa
- * saygısızlık kayıtları eşit paylıdır (her biri 4 ölçüt).
+ * 2. performans (ders içi): yarısı (50 puan) dönemdeki tema sonu sınavlarının ortalamasıdır (sınavlar 50 puan
+ * üzerinden girilir). Diğer yarısı (50 puan) ders içi davranıştır: öğrenci 50 puanla başlar, beş olumsuz kayıt
+ * türü (geç gelme, dersin akışını bozma, derste uyuma, öğretmene ve arkadaşa saygısızlık) eşit ağırlıklıdır
+ * (her biri 10 puan) ve her olumsuz kayıt kendi türünün payından 2 puan düşürür. Hiç tema sınavı girilmemiş
+ * öğrencinin 2. performans notu yazılmaz. [DonemNotu.duzeyler]: sınav puanı ve beş türün kayıt sayısı.
  */
 object DonemNotuHesaplayici {
-
-    /** Ders içi kayıtlardan düzey. */
-    private fun dersIciDuzeyleri(davranislar: List<DavranisTuru>): Map<OnBesOlcek.Kaynak, Int> = mapOf(
-        OnBesOlcek.Kaynak.GEC to OnBesOlcek.sayiDuzeyi(davranislar.count { it == DavranisTuru.GEC_GELDI }),
-        OnBesOlcek.Kaynak.AKIS to OnBesOlcek.sayiDuzeyi(davranislar.count { it == DavranisTuru.AKISI_BOZDU }),
-        OnBesOlcek.Kaynak.UYKU to OnBesOlcek.sayiDuzeyi(davranislar.count { it == DavranisTuru.UYUDU }),
-        OnBesOlcek.Kaynak.OGRETMEN_SAYGI to OnBesOlcek.sayiDuzeyi(davranislar.count { it == DavranisTuru.OGRETMENE_SAYGISIZ }),
-        OnBesOlcek.Kaynak.ARKADAS_SAYGI to OnBesOlcek.sayiDuzeyi(davranislar.count { it == DavranisTuru.ARKADASA_SAYGISIZ }),
-    )
 
     /** e-Okul'a işlendi işareti (her öğrenci ve her not için ayrı). */
     suspend fun eokulIsaretle(dao: OdevDao, yilId: Long, donem: Int, ogrenciId: Long, olcek: DonemOlcegi, islendi: Boolean) {
@@ -46,6 +40,7 @@ object DonemNotuHesaplayici {
         val tahtaKayitlari = dao.tahtaKayitlari(yil.id, sinifId).first().filter { it.tarih in aralik }
         val davranislar = dao.davranislar(yil.id, sinifId).first().filter { it.tarih in aralik }
         val mevcut = dao.donemNotlari(yil.id, donem).first()
+        val sinavlar = dao.temaSinavlari(yil.id, donem).first().groupBy { it.ogrenciId }
 
         for (o in ogrenciler) {
             val odev = OnBesOlcek.odevOrani(odevKontrolleri.filter { it.ogrenciId == o.id }.map { it.durum })
@@ -64,32 +59,33 @@ object DonemNotuHesaplayici {
                 },
                 OnBesOlcek.BIRINCI_PERFORMANS,
             )
-            val ikinci = OnBesOlcek.duzeyler(
-                dersIciDuzeyleri(ogrenciDavranis.map { it.tur }),
-                OnBesOlcek.IKINCI_PERFORMANS,
-            )
+            // 2. performans: tema sınavı ortalaması (0–50) + davranış puanı (0–50, olumsuz kayıt yoksa 50).
+            val sinav = OnBesOlcek.sinavPuani((sinavlar[o.id] ?: emptyList()).map { it.puan })
+            val kayitSayilari = OnBesOlcek.OLUMSUZ_TURLER.map { tur -> ogrenciDavranis.count { it.tur == tur } }
+            val davranis = OnBesOlcek.davranisPuani(kayitSayilari)
+            val ikinciToplam = (sinav ?: 0) + davranis
+            val ikinciAyrinti = ProjeOlcegi.duzeyleriYaz(listOf(sinav ?: 0) + kayitSayilari)
 
-            // Veri yoksa not yazılmaz (e-Okul metninde "—"). 2. performans: sınıfta o dönem hiç ders içi kaydı
-            // yoksa bu kayıtlar tutulmuyor demektir; kayıtsız öğrenci "hiç olumsuz davranmadı" sayılmaz.
+            // Veri yoksa not yazılmaz (e-Okul metninde "—"). 2. performans için dönemde en az bir tema sınavı girilmelidir.
             val birinciVar = tahta != null || odev != null || kitap != null
-            val ikinciVar = davranislar.isNotEmpty()
+            val ikinciVar = sinav != null
             val notlar = listOf(
-                Triple(DonemOlcegi.PERFORMANS_ODEV, birinciVar, birinci),
-                Triple(DonemOlcegi.DERS_ICI, ikinciVar, ikinci),
+                Triple(DonemOlcegi.PERFORMANS_ODEV, birinciVar, OnBesOlcek.puan(birinci) to ProjeOlcegi.duzeyleriYaz(birinci)),
+                Triple(DonemOlcegi.DERS_ICI, ikinciVar, ikinciToplam to ikinciAyrinti),
             )
-            for ((olcek, veriVar, duzeyler) in notlar) {
+            for ((olcek, veriVar, sonuc) in notlar) {
                 val eski = mevcut.firstOrNull { it.ogrenciId == o.id && it.olcek == olcek }
                 if (!veriVar) {
                     if (eski != null) dao.donemNotuSil(yil.id, o.id, donem, olcek)
                     continue
                 }
-                val yeniToplam = OnBesOlcek.puan(duzeyler)
+                val (yeniToplam, duzeyler) = sonuc
                 val degisti = eski == null || eski.toplam != yeniToplam
                 dao.donemNotuKaydet(
                     DonemNotu(
                         yilId = yil.id, ogrenciId = o.id, donem = donem, olcek = olcek,
                         toplam = yeniToplam,
-                        duzeyler = ProjeOlcegi.duzeyleriYaz(duzeyler),
+                        duzeyler = duzeyler,
                         elleGirildi = false,
                         eokulIslendi = if (degisti) false else (eski?.eokulIslendi ?: false),
                     ),
