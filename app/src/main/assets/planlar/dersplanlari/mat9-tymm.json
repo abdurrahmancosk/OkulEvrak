@@ -349,12 +349,12 @@
           "tema_no": 1,
           "sira": 6,
           "yillik_ders_no": 6,
-          "baslik": "Kök kavramı ve n-inci kök",
+          "baslik": "Kök kavramı ve n'inci kök",
           "ders_turu": "Konu dersi",
           "ogrenme_ciktisi": "MAT.9.1.1",
           "surec_bilesenleri": "a, b",
           "ders_kitabi": "s. 25–27 (6. ve 7. Uygulama)",
-          "hedef": "n-inci dereceden kök kavramını açıklar; çift ve tek dereceli köklerin tanımlı olduğu sayıları belirler.",
+          "hedef": "n'inci dereceden kök kavramını açıklar; çift ve tek dereceli köklerin tanımlı olduğu sayıları belirler.",
           "materyal": [
             "Kareli kâğıt",
             "Hesap makinesi"
@@ -1799,7 +1799,7 @@
           ],
           "cikis_karti": {
             "soru": "Tam sayılar kümesi bölme işlemine göre kapalı mıdır? Karşıt örnekle gösteriniz.",
-            "cevap": "Hayır. Örneğin 1 ÷ 2 = 1/2 tam sayı değildir."
+            "cevap": "Hayır. Örneğin 1 : 2 = 1/2 tam sayı değildir."
           },
           "odev": "Karma sorulardan altı tanesini çözüp her cevapta kullandığınız özelliği yazınız.",
           "farklilastirma": {
