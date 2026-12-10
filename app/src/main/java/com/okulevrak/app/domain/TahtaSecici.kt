@@ -43,7 +43,25 @@ object TahtaSecici {
         var adaylar = derste.filter { sayilar.getValue(it) <= en + FARK }
         val son = kayitlar.lastOrNull { it.sonuc != TahtaSonucu.DERSTE_YOK }?.ogrenciId
         if (adaylar.size > 1) adaylar = adaylar.filter { it.id != son }
-        return adaylar[rastgele.nextInt(adaylar.size)]
+        return bekleyeneAgirlikli(adaylar, kayitlar, rastgele)
+    }
+
+    /**
+     * Aynı sayıdaki adaylar arasında sıra rastgele kalır ama uzun süredir kalkmayanın şansı artar: ağırlık = 1 + son kalkışından bu
+     * yana geçen ders sayısı (hiç kalkmamışsa sınıfın bütün dersleri). Böylece ders ve hafta fark etmeksizin geçen ders kalkmayan
+     * bu ders daha olası, yeni kalkan ise en az olasıdır.
+     */
+    private fun bekleyeneAgirlikli(adaylar: List<SinifOgrencisi>, kayitlar: List<TahtaKaydi>, rastgele: Random): SinifOgrencisi {
+        if (adaylar.size == 1) return adaylar[0]
+        val dersler = kayitlar.filter { it.sonuc != TahtaSonucu.DERSTE_YOK }.map { it.tarih to (it.dersNo ?: -1) }.distinct().sortedWith(compareBy({ it.first }, { it.second }))
+        val sira = dersler.withIndex().associate { it.value to it.index }
+        val agirlik = adaylar.map { o ->
+            val son = kayitlar.filter { it.ogrenciId == o.id && kalkisSayilir(it) }.maxOfOrNull { sira[it.tarih to (it.dersNo ?: -1)] ?: -1 } ?: -1
+            1 + (dersler.size - 1 - son)
+        }
+        var x = rastgele.nextInt(agirlik.sum())
+        for (i in adaylar.indices) { x -= agirlik[i]; if (x < 0) return adaylar[i] }
+        return adaylar.last()
     }
 
     /** Bir öğrencinin tahta özeti. */

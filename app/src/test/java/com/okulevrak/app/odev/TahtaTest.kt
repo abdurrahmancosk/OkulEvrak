@@ -84,6 +84,16 @@ class TahtaTest {
     }
 
     @Test
+    fun haftadaHerkesEsitYakinKalkar() = runBlocking {
+        // 24 öğrenci; haftada 4 ders, derste 6 soru: iki haftada (48 soru) herkes tam 2 kez kalkar, hiç kimse hiç kalkmadan kalmaz
+        val liste = ogrenciler(24)
+        val r = Random(3)
+        repeat(48) { sec(r, dersNo = 1 + it / 6 % 4) }
+        val sayilar = db.odevDao().sinifinTahtaKayitlari(sinif).groupingBy { it.ogrenciId }.eachCount()
+        liste.forEach { assertEquals(it.adSoyad, 2, sayilar[it.id]) }
+    }
+
+    @Test
     fun sonucIslenmedenYeniOgrenciSecilemez() = runBlocking {
         ogrenciler(5)
         val ilk = TahtaSecici.kaldir(db.odevDao(), yil, sinif, gun, 2, Random(1)) as TahtaSecici.Sonuc.Secildi
