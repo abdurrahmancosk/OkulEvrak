@@ -35,6 +35,8 @@ import com.okulevrak.app.ui.screens.diger.BildirimEkrani
 import com.okulevrak.app.ui.screens.diger.DersSaatleriEkrani
 import com.okulevrak.app.ui.screens.diger.DigerEkrani
 import com.okulevrak.app.ui.screens.diger.ZilEkrani
+import com.okulevrak.app.ui.screens.diger.DersKagidiEkrani
+import com.okulevrak.app.ui.screens.diger.DersKagitlariEkrani
 import com.okulevrak.app.ui.screens.diger.TutanakEkrani
 import com.okulevrak.app.ui.screens.diger.TutanaklarEkrani
 import com.okulevrak.app.ui.screens.diger.YedekEkrani
@@ -249,6 +251,10 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                 composable(DigerSayfa.TUTANAK.rota) { TutanaklarEkrani(onGeri = { nav.popBackStack() }, onAc = { nav.navigate("diger/tutanak/$it") }) }
                 composable("diger/tutanak/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
                     TutanakEkrani(id = e.arguments!!.getLong("id"), onGeri = { nav.popBackStack() })
+                }
+                composable(DigerSayfa.DERS_KAGITLARI.rota) { DersKagitlariEkrani(onGeri = { nav.popBackStack() }, onAc = { nav.navigate("diger/derskagidi/$it") }) }
+                composable("diger/derskagidi/{kod}", arguments = listOf(navArgument("kod") { type = NavType.StringType })) { e ->
+                    DersKagidiEkrani(kod = e.arguments!!.getString("kod")!!, onGeri = { nav.popBackStack() })
                 }
                 composable(DigerSayfa.PAKET.rota) {
                     PaketEkrani(

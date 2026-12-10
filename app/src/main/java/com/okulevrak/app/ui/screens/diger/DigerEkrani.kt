@@ -53,6 +53,7 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
     BILDIRIM("diger/bildirim", "Bildirimler", "Ders öncesi, nöbet ve pansiyon hatırlatmaları", Icons.Outlined.Notifications),
     ZIL("diger/zil", "Okul zili", "Ders başlangıç ve bitişlerinde zil", Icons.Outlined.NotificationsActive),
     TUTANAK("diger/tutanak", "Toplantı tutanakları", "Zümre, şube ve öğretmenler kurulu tutanakları", Icons.Outlined.Description),
+    DERS_KAGITLARI("diger/derskagitlari", "Ders kâğıtları", "Hazırlık sınıfı çalışma kâğıtları, quizler ve sınavlar (PDF ve Word)", Icons.Outlined.Description),
     YEDEK("diger/yedek", "Yedekleme", "Bütün verileri tek dosyaya yedekle, geri yükle", Icons.Outlined.Backup),
     PAKET("diger/paket", "Kurulum paketi içe aktar", "Hazır verileri tek dosyadan yükleyin", Icons.Outlined.FileOpen),
 }
@@ -60,13 +61,17 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
 @Composable
 fun DigerEkrani(onAc: (DigerSayfa) -> Unit) {
     val okul = OkulTema.renkler
+    val baglam = androidx.compose.ui.platform.LocalContext.current
+    val sayfalar = androidx.compose.runtime.remember {
+        DigerSayfa.entries.filter { it != DigerSayfa.DERS_KAGITLARI || com.okulevrak.app.belge.DersKagitlari.mevcut(baglam) }
+    }
     EkranIskeleti(baslik = "Diğer") { ic ->
         LazyColumn(
             Modifier.fillMaxSize().padding(ic),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            itemsIndexed(DigerSayfa.entries) { i, s ->
+            itemsIndexed(sayfalar) { i, s ->
                 val r = okul.sira(i)
                 Card(
                     onClick = { onAc(s) },

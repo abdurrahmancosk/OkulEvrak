@@ -33,6 +33,10 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 `app/src/main/assets/kisisel/kurulum.json` (gitignore'da) varsa APK'ya gömülür; uygulama açılışta içindeki yıllık planları, planı olmayan sınıflara bir kez ekler (`PlanBirlestirici`, diğer verilere dokunmaz). Kullanıcının okul planları (Matematik Uygulamaları I/II, üçüncü taraf PDF'lerden) bu yolla gelir; herkese açık depoya **konmaz**. Kullanıcının kurulum paketi elinizde değilse bu klasörü boş bırakın: bir kez uygulanan planlar telefondaki veritabanında kalır.
 
+## Ders kâğıtları (hazırlık sınıfı)
+
+Hazırlık sınıfı çalışma kâğıtları, ek alıştırmalar, quizler, etkinlik kâğıtları, tema değerlendirmeleri ve örnek yazılı sınavlar (Tema 1–5; öğrenci kâğıdı + cevap anahtarı, PDF ve Word) kişiye özel APK'ya `app/src/main/assets/kisisel/derskagitlari/` ile gömülür (gitignore'da; okul adı, logo ve öğretmen adı belgelerde basılıdır, **depoya konmaz**). Biçim: `liste.json` (`tema`, `kod`, `baslik`, `tur`, `ogrenci`, `anahtar`), `pdf/<ad>.pdf`, `docx/<ad>.docx` (`belge/DersKagitlari`). Dosyalar veritabanına girmez, telefona kopyalanmaz, yedeğe eklenmez; Diğer › Ders kâğıtları ekranı (`DersKagitlariEkranlari`) açarken önbelleğe çıkarır, PDF'i uygulama içinde gösterir, PDF/Word paylaştırır. Gömülü dosya yoksa Diğer menüsünde bu satır görünmez. Belgeler uygulama dışında (Python, reportlab/python-docx) üretilir; üretim betikleri depoda değildir.
+
 ## Veritabanı
 
 Şema sürümü 10. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.

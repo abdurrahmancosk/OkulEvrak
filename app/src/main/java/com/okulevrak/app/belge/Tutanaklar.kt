@@ -81,6 +81,11 @@ object Tutanaklar {
             while (secenek.outWidth / ornek > genislik * 2) ornek *= 2
             return listOfNotNull(BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = ornek }))
         }
+        return pdfSayfalari(f, genislik, enFazla)
+    }
+
+    /** Bir PDF dosyasının sayfa görüntüleri. */
+    fun pdfSayfalari(f: File, genislik: Int = 1600, enFazla: Int = 40): List<Bitmap> {
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
             PdfRenderer(pfd).use { r ->
                 (0 until minOf(r.pageCount, enFazla)).map { i ->
