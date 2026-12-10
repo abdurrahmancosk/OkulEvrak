@@ -311,7 +311,7 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Tahtaya 149 600 000 km (Dünya–Güneş) ve 0,000 000 1 yazın. Hangisinin yazımının daha kolay olduğunu tartıştırın."
+              "yapilacaklar": "Tahtaya 149 600 000 km (Dünya–Güneş) ve 0,0000001 yazın. Hangisinin yazımının daha kolay olduğunu tartıştırın."
             },
             {
               "baslangic": 10,
@@ -333,7 +333,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "0,000 528 sayısını bilimsel gösterimle yazınız.",
+            "soru": "0,000528 sayısını bilimsel gösterimle yazınız.",
             "cevap": "5,28 · 10⁻⁴"
           },
           "odev": "Ders kitabındaki 3. Sıra Sizde sorularından üç tanesini bilimsel gösterimle yazarak çözünüz.",
@@ -625,7 +625,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "x, 2 ile 5 arasında ve 5 dâhil olmak üzere 2'den büyük gerçek sayıdır. Bu aralığı aralık gösterimiyle yazınız.",
+            "soru": "x gerçek sayısı 2'den büyük ve 5'ten küçük ya da 5'e eşittir. Bu aralığı aralık gösterimiyle yazınız.",
             "cevap": "(2, 5]"
           },
           "odev": "Ders kitabındaki aralık gösterimi tablosunu boş bırakılan yerlerden başlayarak eksiksiz doldurunuz.",
@@ -997,7 +997,7 @@
           "ogrenme_ciktisi": "MAT.9.1.3",
           "surec_bilesenleri": "a, b, c",
           "ders_kitabi": "s. 57–60 (Konuya Başlarken, 16. ve 17. Uygulama)",
-          "hedef": "N, Z, Q ve R kümelerinin sıralı küme olduğunu açıklar; her kümede arada olma özelliğini örneklerle belirler.",
+          "hedef": "ℕ, ℤ, ℚ ve ℝ kümelerinin sıralı küme olduğunu açıklar; her kümede arada olma özelliğini örneklerle belirler.",
           "materyal": [
             "Sayı doğrusu çizili kâğıt",
             "Kareli kâğıt"
@@ -1019,7 +1019,7 @@
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Sıralı küme tanımını yapın: kümedeki iki elemanın karşılaştırılabilmesi. Her kümede arada olma özelliğini (N ve Z'de yok, Q ve R'de var) tabloyla gösterin."
+              "yapilacaklar": "Sıralı küme tanımını yapın: kümedeki iki elemanın karşılaştırılabilmesi. Her kümede arada olma özelliğini (ℕ ve ℤ'de yok, ℚ ve ℝ'de var) tabloyla gösterin."
             },
             {
               "baslangic": 22,
@@ -1038,7 +1038,7 @@
             "soru": "1 ile 2 arasında bir doğal sayı var mıdır? Gerekçenizi yazınız.",
             "cevap": "Hayır. Ardışık iki doğal sayı arasında doğal sayı bulunmaz; ancak 1 ile 2 arasında sonsuz çoklukta rasyonel sayı vardır."
           },
-          "odev": "17. Uygulama tablosunda N, Z, Q ve R için birer karşı örnek yazarak arada olma özelliğini açıklayınız.",
+          "odev": "17. Uygulama tablosunda ℕ, ℤ, ℚ ve ℝ için birer karşı örnek yazarak arada olma özelliğini açıklayınız.",
           "farklilastirma": {
             "destekleme": "Arada olma kavramını karıştıran öğrencilere önce ardışık iki tam sayı (4 ve 5) arasını sorun, sonra 4 ile 5 arasındaki ondalık sayıları yazdırın.",
             "zenginlestirme": "Herhangi iki gerçek sayı arasında sonsuz çoklukta gerçek sayı olduğunu kendi örnekleriyle tartıştırın."
@@ -1056,7 +1056,7 @@
           "ogrenme_ciktisi": "MAT.9.1.3",
           "surec_bilesenleri": "a, b, c",
           "ders_kitabi": "s. 60–62 (18. Uygulama, 14. Sıra Sizde)",
-          "hedef": "N, Z, Q ve R kümeleri arasındaki kapsama ilişkisini Venn şeması ve alt küme sembolüyle gösterir.",
+          "hedef": "ℕ, ℤ, ℚ ve ℝ kümeleri arasındaki kapsama ilişkisini Venn şeması ve alt küme sembolüyle gösterir.",
           "materyal": [
             "Venn şeması için büyük kâğıt",
             "Renkli kalem"
@@ -1072,13 +1072,13 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Tahtaya 2 ∈ N, 2 ∈ Z, 2 ∈ Q, 2 ∈ R yazın. Her doğal sayının hangi kümelerde de olduğunu sorun."
+              "yapilacaklar": "Tahtaya 2 ∈ ℕ, 2 ∈ ℤ, 2 ∈ ℚ, 2 ∈ ℝ yazın. Her doğal sayının hangi kümelerde de olduğunu sorun."
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Kapsama ilişkisini kurun: N ⊂ Z ⊂ Q ⊂ R. Venn şemasını iç içe çemberlerle çizin; ardından √2 gibi irrasyonel sayının yalnızca R içinde olduğunu gösterin."
+              "yapilacaklar": "Kapsama ilişkisini kurun: ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ. Venn şemasını iç içe çemberlerle çizin; ardından √2 gibi irrasyonel sayının yalnızca ℝ içinde olduğunu gösterin."
             },
             {
               "baslangic": 22,
@@ -1095,15 +1095,15 @@
           ],
           "cikis_karti": {
             "soru": "−7 sayısı hangi sayı kümelerinin elemanıdır? Kapsama ilişkisine göre yazınız.",
-            "cevap": "−7 ∈ Z, −7 ∈ Q, −7 ∈ R'dir; doğal sayı değildir."
+            "cevap": "−7 ∈ ℤ, −7 ∈ ℚ, −7 ∈ ℝ'dir; doğal sayı değildir."
           },
           "odev": "√5, 0, −12/4 ve 3,5 sayılarının hangi kümelerin elemanı olduğunu Venn şemasında gösteriniz.",
           "farklilastirma": {
-            "destekleme": "İrrasyonel sayıyı kapsama ilişkisine oturtmakta zorlanan öğrencilere Q ile R'nin farkını (irrasyonel sayılar) iki renkle gösterin.",
-            "zenginlestirme": "Q ⊂ R ve Z ⊂ Q kapsama ilişkilerinin neden her zaman geçerli olduğunu tartıştırın."
+            "destekleme": "İrrasyonel sayıyı kapsama ilişkisine oturtmakta zorlanan öğrencilere ℚ ile ℝ'nin farkını (irrasyonel sayılar) iki renkle gösterin.",
+            "zenginlestirme": "ℚ ⊂ ℝ ve ℤ ⊂ ℚ kapsama ilişkilerinin neden her zaman geçerli olduğunu tartıştırın."
           },
           "olcme_degerlendirme": "Çıkış kartı ve Venn şemasının doğru kurulması izlenir.",
-          "ogretmen_notu": "N, Z, Q ve R kümelerinin tanımlarını bu dersin başında her öğrencinin defterine yazdırın."
+          "ogretmen_notu": "ℕ, ℤ, ℚ ve ℝ kümelerinin tanımlarını bu dersin başında her öğrencinin defterine yazdırın."
         },
         {
           "id": "MAT9-T1-D19",
@@ -1131,19 +1131,19 @@
               "baslangic": 5,
               "bitis": 10,
               "asama": "Giriş ve bağlam",
-              "yapilacaklar": "Öğrencilerden N, Z, Q ve R kümelerinin toplama, çıkarma, çarpma ve bölme işlemlerine göre kapalılığını tahmin etmelerini isteyin."
+              "yapilacaklar": "Öğrencilerden ℕ, ℤ, ℚ ve ℝ kümelerinin toplama, çıkarma, çarpma ve bölme işlemlerine göre kapalılığını tahmin etmelerini isteyin."
             },
             {
               "baslangic": 10,
               "bitis": 22,
               "asama": "Açık anlatım ve çözümlü örnek",
-              "yapilacaklar": "Karşıt örnekle kapalılığı çürütün: √2 · √2 = 2 ∈ Q olduğundan irrasyonel sayılar çarpmaya göre kapalı değildir. Ders kitabının 20. ÖRNEK'ini birlikte çözün."
+              "yapilacaklar": "Karşıt örnekle kapalılığı çürütün: √2 · √2 = 2 ∈ ℚ olduğundan irrasyonel sayılar çarpmaya göre kapalı değildir. Ders kitabının 20. ÖRNEK'ini birlikte çözün."
             },
             {
               "baslangic": 22,
               "bitis": 35,
               "asama": "Rehberli ve bağımsız uygulama",
-              "yapilacaklar": "Ders kitabının 21. ÖRNEK'indeki A = {x : x = 2k, k ∈ Z} kümesini dört işleme göre inceleyin; ardından 15. Sıra Sizde'yi sınıfla çözün."
+              "yapilacaklar": "Ders kitabının 21. ÖRNEK'indeki A = {x : x = 2k, k ∈ ℤ} kümesini dört işleme göre inceleyin; ardından 15. Sıra Sizde'yi sınıfla çözün."
             },
             {
               "baslangic": 35,
@@ -1153,7 +1153,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "A = {x : x = 3k, k ∈ Z} kümesi toplama işlemine göre kapalı mıdır? Gerekçenizi yazınız.",
+            "soru": "A = {x : x = 3k, k ∈ ℤ} kümesi toplama işlemine göre kapalı mıdır? Gerekçenizi yazınız.",
             "cevap": "Evet. (3k₁) + (3k₂) = 3(k₁ + k₂) olup k₁ + k₂ bir tam sayı olduğundan sonuç yine A'dadır."
           },
           "odev": "Ders kitabındaki 15. Sıra Sizde ve 3. Sıra Sizde sorularını çözünüz; her cevabı karşıt örnek ya da genelleme ile gerekçelendiriniz.",
@@ -1184,7 +1184,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Son derslerdeki kümeleri (N, Z, Q, R) ve kapsama ilişkisini tahtada hızlıca hatırlatın."
+              "yapilacaklar": "Son derslerdeki kümeleri (ℕ, ℤ, ℚ, ℝ) ve kapsama ilişkisini tahtada hızlıca hatırlatın."
             },
             {
               "baslangic": 5,
@@ -1533,7 +1533,7 @@
               "baslangic": 0,
               "bitis": 5,
               "asama": "Hatırlatma",
-              "yapilacaklar": "Öğrencileri üçerli gruplara ayırın. Her gruba N, Z, Q, R kümelerinden ve işlem özelliklerinden oluşan bir kart seti verin."
+              "yapilacaklar": "Öğrencileri üçerli gruplara ayırın. Her gruba ℕ, ℤ, ℚ, ℝ kümelerinden ve işlem özelliklerinden oluşan bir kart seti verin."
             },
             {
               "baslangic": 5,
@@ -1621,7 +1621,7 @@
             }
           ],
           "cikis_karti": {
-            "soru": "Bir sayının 1,2 · 10⁶ ile 3 · 10⁶ arasında olduğunu aralık olarak yazınız.",
+            "soru": "Bir sayı 1,2 · 10⁶ ile 3 · 10⁶ arasındadır (uç değerler dâhil). Bu sayının ait olduğu aralığı yazınız.",
             "cevap": "[1,2 · 10⁶, 3 · 10⁶]"
           },
           "odev": "Performans görevi raporunu tamamlayıp gerekçesini iki paragrafta yazınız.",
