@@ -1,5 +1,6 @@
 package com.okulevrak.app.data.plan
 
+import com.okulevrak.app.gunlukplan.HazirDersPlanlari
 import com.okulevrak.app.gunlukplan.KitapKaynaklari
 import com.okulevrak.app.data.model.OkulTuru
 import com.okulevrak.app.data.model.Seviye
@@ -30,6 +31,12 @@ class PlanKatalogu(private val ac: (String) -> InputStream) {
     val kitaplar: KitapKaynaklari by lazy {
         runCatching { KitapKaynaklari.ayristir(ac("planlar/kitaplar.json").use { it.readBytes().toString(Charsets.UTF_8) }) }
             .getOrDefault(KitapKaynaklari.BOS)
+    }
+
+    /** 9. sınıf Matematik hazır ders planları (Tema 2–7; günlük planı doldurur). */
+    val dersPlanlari: HazirDersPlanlari by lazy {
+        runCatching { HazirDersPlanlari.ayristir(ac(HazirDersPlanlari.DOSYA).use { it.readBytes().toString(Charsets.UTF_8) }) }
+            .getOrDefault(HazirDersPlanlari.BOS)
     }
 
     val kayitlar: List<Kayit> by lazy {

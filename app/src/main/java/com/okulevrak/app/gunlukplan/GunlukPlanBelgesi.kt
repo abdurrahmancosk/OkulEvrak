@@ -27,12 +27,13 @@ object GunlukPlanBelgesi {
         Oge.Satir(if (i.ciktiEtiketi == "KAZANIM") "KAZANIM AÇIKLAMASI" else "SÜREÇ BİLEŞENLERİ", Metin.duz(i.surecBilesenleri)),
         Oge.Satir("BECERİLER", Metin.duz(i.beceriler, etiketleriKalin = true)),
         Oge.Satir("KAYNAK", Metin.duz(i.kaynak)),
-        Oge.Satir("ÖĞRENME-ÖĞRETME YAŞANTILARI", Metin(listOf(
+        Oge.Satir("ÖĞRENME-ÖĞRETME YAŞANTILARI", Metin(listOfNotNull(
             adim("Ön bilgi / köprü kurma", i.onBilgiSure, i.onBilgi),
-            adim("Giriş (dikkat çekme)", i.girisSure, i.giris),
+            // Hazır planlarda sınav/atölye derslerinin ayrı bir giriş aşaması yoktur (0 dk, boş): yazılmaz
+            adim("Giriş (dikkat çekme)", i.girisSure, i.giris).takeUnless { i.girisSure == 0 && i.giris.isBlank() },
             adim("Gelişme (işleniş)", i.gelismeSure, i.gelisme),
             adim("Sonuç (özet, pekiştirme)", i.sonucSure, i.sonuc),
-        ))),
+        ).flatten())),
         Oge.Ikili("YÖNTEM VE TEKNİKLER", Metin.duz(i.yontem), "ARAÇ-GEREÇ", Metin.duz(i.aracGerec)),
         Oge.Satir("ÖLÇME VE DEĞERLENDİRME", Metin.duz(i.olcme)),
         Oge.Satir("FARKLILAŞTIRMA", Metin.duz(i.farklilastirma, etiketleriKalin = true)),
@@ -48,8 +49,11 @@ object GunlukPlanBelgesi {
         else -> Metin(listOf(listOf(Parca(i.ciktiKodu + " ", kalin = true), Parca(i.ciktiMetni.trim()))))
     }
 
-    private fun adim(ad: String, dakika: Int, metin: String) =
-        listOf(Parca("$ad ($dakika dk): ", kalin = true), Parca(metin.trim().ifEmpty { "—" }))
+    /** Aşama başlığı ilk paragrafta; metindeki satır sonları (hazır planlarda alt aşamalar) ayrı paragraf olur. */
+    private fun adim(ad: String, dakika: Int, metin: String): List<List<Parca>> {
+        val satirlar = metin.trim().ifEmpty { "—" }.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        return listOf(listOf(Parca("$ad ($dakika dk): ", kalin = true), Parca(satirlar.first()))) + satirlar.drop(1).map { listOf(Parca(it)) }
+    }
 
     /** Dosya adı: "Günlük plan 9-C 2026-12-02 (3-4. ders)". */
     fun dosyaAdi(i: GunlukPlanIcerik, tarih: java.time.LocalDate, saatler: List<Int>): String {

@@ -448,6 +448,23 @@ data class DonemNotu(
     val eokulIslendi: Boolean = false,
 )
 
+/**
+ * Bir öğrencinin bir tema sonu sınavından aldığı puan (0–50). [donem], puanın hangi dönemin 2. performans
+ * notuna girdiğini belirler. 2. performans notunun yarısı (50 puan) bu puanların ortalamasından gelir.
+ */
+@Entity(
+    primaryKeys = ["yilId", "ogrenciId", "temaNo"],
+    foreignKeys = [ForeignKey(SinifOgrencisi::class, ["id"], ["ogrenciId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("ogrenciId")],
+)
+data class TemaSinavi(
+    val yilId: Long,
+    val ogrenciId: Long,
+    val temaNo: Int,
+    val donem: Int,
+    val puan: Int,
+)
+
 enum class OdevDurumu { YAPTI, YARIM, YAPMADI, KONTROLDE_YOK, VERILISTE_YOK }
 
 @Entity(

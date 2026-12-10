@@ -1,9 +1,6 @@
 package com.okulevrak.app.ui.screens.kulup
 
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -20,12 +17,6 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,8 +30,6 @@ import com.okulevrak.app.data.model.KulupOgrencisi
 import com.okulevrak.app.data.model.KulupPlanSatiri
 import com.okulevrak.app.kulup.EtkinlikOnerileri
 import com.okulevrak.app.kulup.KulupBelgeleri
-import com.okulevrak.app.kulup.UrunDeposu
-import com.okulevrak.app.kulup.UrunTuru
 import com.okulevrak.app.kulup.OgrenciListesi
 import com.okulevrak.app.ui.Bicim
 import com.okulevrak.app.ui.SecimAlani
@@ -177,7 +166,6 @@ internal fun EtkinlikDialog(
     mevcut: KulupEtkinlik?,
     varsayilanTarih: LocalDate,
     varsayilanKatilim: Int,
-    kulupAd: String,
     plan: List<KulupPlanSatiri>,
     onKaydet: (KulupEtkinlik) -> Unit,
     onSil: () -> Unit,
@@ -190,11 +178,6 @@ internal fun EtkinlikDialog(
     var saat by remember { mutableStateOf(mevcut?.toplumHizmetiSaati?.takeIf { it > 0 }?.toString().orEmpty()) }
     var tarihSec by remember { mutableStateOf(false) }
     val oneriler = EtkinlikOnerileri.alternatifler(plan.filter { it.ay == tarih.monthValue }.flatMap { it.etkinlik.lines() }, baslik)
-    val urun = com.okulevrak.app.kulup.UrunTuru.AFIS
-    val baglam = androidx.compose.ui.platform.LocalContext.current
-    val kapsam = rememberCoroutineScope()
-    var afis by remember { mutableStateOf<Bitmap?>(null) }
-    var bilgi by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onKapat,
         title = { Text(if (mevcut == null) "Etkinlik ekle" else "Etkinlik") },
@@ -210,32 +193,8 @@ internal fun EtkinlikDialog(
                             SuggestionChip(onClick = {
                                 baslik = o.baslik
                                 if (aciklama.isBlank()) aciklama = o.aciklama
-                            }, label = { Text(o.baslik + if (o.urun != null) " · ${o.urun.ad}" else "", maxLines = 2) })
+                            }, label = { Text(o.baslik, maxLines = 2) })
                         }
-                    }
-                }
-                if (mevcut != null) {
-                    Text("Bu etkinliğin konusuna uygun ${urun.ad.lowercase()} hazırlanır.", style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = {
-                            kapsam.launch {
-                                runCatching {
-                                    val f = withContext(Dispatchers.IO) { UrunDeposu.uret(baglam, kulupAd, mevcut.copy(baslik = baslik, aciklama = aciklama)) }
-                                    afis = withContext(Dispatchers.IO) { UrunDeposu.ilkSayfa(f) }
-                                }.onFailure { bilgi = "Afiş hazırlanamadı." }
-                            }
-                        }) { Text("Afişi göster") }
-                        OutlinedButton(onClick = {
-                            kapsam.launch {
-                                runCatching {
-                                    withContext(Dispatchers.IO) {
-                                        val f = UrunDeposu.uret(baglam, kulupAd, mevcut.copy(baslik = baslik, aciklama = aciklama))
-                                        UrunDeposu.indir(baglam, f, UrunDeposu.dosyaAdi(baslik))
-                                    }
-                                    bilgi = "Afiş İndirilenler/OkulEvrak klasörüne kaydedildi."
-                                }.onFailure { bilgi = "Afiş indirilemedi." }
-                            }
-                        }) { Text("Afişi indir") }
                     }
                 }
                 OutlinedTextField(aciklama, { aciklama = it }, label = { Text("Açıklama (nasıl yapıldı, sonuç)") }, minLines = 2,
@@ -258,16 +217,4 @@ internal fun EtkinlikDialog(
         dismissButton = { TextButton(onClick = onKapat) { Text("Vazgeç") } },
     )
     if (tarihSec) TarihSecDialog(tarih, { tarih = it }, { tarihSec = false })
-    afis?.let { b ->
-        AlertDialog(
-            onDismissRequest = { afis = null },
-            title = { Text("Afiş") },
-            text = { Image(b.asImageBitmap(), contentDescription = "Afiş", modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { afis = null }) { Text("Kapat") } },
-        )
-    }
-    bilgi?.let { m ->
-        AlertDialog(onDismissRequest = { bilgi = null }, text = { Text(m) },
-            confirmButton = { TextButton(onClick = { bilgi = null }) { Text("Tamam") } })
-    }
 }

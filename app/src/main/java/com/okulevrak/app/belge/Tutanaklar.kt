@@ -84,7 +84,7 @@ object Tutanaklar {
         return pdfSayfalari(f, genislik, enFazla)
     }
 
-    /** Bir PDF dosyasının sayfa görüntüleri. */
+    /** PDF dosyasının sayfa görüntüleri (uygulama içi görüntüleme). */
     fun pdfSayfalari(f: File, genislik: Int = 1600, enFazla: Int = 40): List<Bitmap> {
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
             PdfRenderer(pfd).use { r ->
