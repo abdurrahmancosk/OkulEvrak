@@ -141,6 +141,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         dersNo = e.arguments!!.getInt("no"),
                         onGeri = { nav.popBackStack() },
                         onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}") },
+                        onHazirlikKagidi = { kod -> nav.navigate("diger/derskagidi/$kod") },
                     )
                 }
                 composable(
