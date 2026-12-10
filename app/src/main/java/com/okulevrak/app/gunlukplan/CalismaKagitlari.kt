@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * Hazır ders planlarının öğrenci çalışma kâğıtları ve cevap anahtarları: `assets/planlar/kagitlar/<ders id>_ogrenci.pdf`
- * ve `<ders id>_cevap.pdf` (ör. MAT9-T2-D01). Tema 2–7'nin 168 dersinin hepsi için vardır; dosyası olmayan derste düğme çıkmaz.
+ * ve `<ders id>_cevap.pdf` (ör. MAT9-T2-D01). Tema 1–7 kâğıtları vardır; dosyası olmayan derste düğme çıkmaz.
  * Bazı derslerde ek kâğıtlar da vardır (ek alıştırma, mini quiz, örnek yazılı sınav, kavram kâğıdı): `<ders id>-EA1_ogrenci.pdf`,
  * `-QZ1`, `-OS1`, `-GN` (ör. MAT9-T2-D09-EA1). Ek kâğıdın kimliği de bir "ders id"si gibi işlenir; aynı ekranda açılır.
  * Görüntüleme ve paylaşma için dosya önbelleğe kopyalanır (PdfRenderer dosya ister); uygulama güncellenince yenilenir.

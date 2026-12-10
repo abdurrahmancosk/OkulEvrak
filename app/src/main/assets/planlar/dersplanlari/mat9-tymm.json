@@ -8,7 +8,7 @@
   "ders_suresi_dk": 40,
   "haftalik_ders_saati": 6,
   "yillik_toplam": "216 saat (206 saat tema + 10 saat okul temelli planlama)",
-  "kapsam": "Tema 2–7, 168 ders (yıllık 39.–206. dersler). Tema 1 (38 ders) dâhil değildir.",
+  "kapsam": "Tema 1–7, 206 ders (yıllık 1.–206. dersler). Tema 1: 38 ders, Tema 2–7: 168 ders.",
   "ders_yapisi": "Varsayılan akış: 0–5 hatırlatma, 5–10 giriş ve bağlam, 10–22 açık anlatım ve çözümlü örnek, 22–35 rehberli ve bağımsız uygulama, 35–40 çıkış kartı. Değerlendirme, deney, performans görevi ve sunum derslerinde akış derse özeldir.",
   "olcme_ilkesi": "Açık uçlu sorular üç basamakla puanlanır: yöntem, işlem, gerekçe/sonuç. Çıkış kartları not için değil, bir sonraki dersin hatırlatma sorusunu seçmek içindir.",
   "kullanim_notu": "Kitap sayfa ve etkinlik numaraları MEB Matematik 9 Ders Kitabı 1. Kitap (2026, 204 s.) ve 2. Kitap (237 s.) PDF'lerine göredir. Ders sayıları programdaki tema saatleriyle birebir eşleşir; tatil ve okul temelli planlama saatlerine göre kaydırılabilir.",
@@ -21,6 +21,2262 @@
     "Geri bildirim ve yansıtma"
   ],
   "temalar": [
+    {
+      "no": 1,
+      "ad": "Sayılar",
+      "ders_saati": 38,
+      "ders_kitabi": "Matematik 9 Ders Kitabı 1. Kitap, s. 10–84",
+      "ogrenme_ciktilari": [
+        {
+          "kod": "MAT.9.1.1",
+          "metin": "Gerçek sayıların üslü ve köklü gösterimleriyle yapılan işlemlere dair muhakeme yapabilme"
+        },
+        {
+          "kod": "MAT.9.1.2",
+          "metin": "Gerçek sayı aralıklarının gösteriminde ve aralıklarla ilgili işlemlerde küme sembol ve işlemlerinden yararlanabilme"
+        },
+        {
+          "kod": "MAT.9.1.3",
+          "metin": "Farklı sayı kümelerinin özellikleri hakkında muhakeme yapabilme"
+        },
+        {
+          "kod": "MAT.9.1.4",
+          "metin": "Gerçek sayıların işlem özelliklerini cebirsel olarak ifade etmede analojik akıl yürütebilme"
+        }
+      ],
+      "beceriler": "Alan becerileri: MAB1 Matematiksel Muhakeme, MAB3 Matematiksel Temsil (MAB3.1 Matematiksel Temsillerden Yararlanma); beceriler arası: MAB2 Matematiksel Problem Çözme; kavramsal: KB2.16.3 Analojik Akıl Yürütme; eğilim: E1.1, E3.6, E3.7; sosyal-duygusal: SDB2.1, SDB2.2; değer: D3, D17; okuryazarlık: OB3",
+      "dagilim": "1.1 Üslü ve köklü gösterimler: 9 ders (s. 13–36) · 1.2 Aralıklar ve küme sembolleri: 8 ders (s. 37–55) · 1.3 Sayı kümeleri: 4 ders (s. 57–66) · 1.4 İşlem özellikleri: 6 ders (s. 67–80) · Ön değerlendirme ve ölçme: 11 ders",
+      "olcme_plani": "Ön değerlendirme (D1) · 1.1, 1.2, 1.3, 1.4 sonlarında kısa değerlendirmeler · Tema sonu ortak yazılı formatında değerlendirme (taslak; ders sırası onaylanınca netleşecek)",
+      "dersler": [
+        {
+          "id": "MAT9-T1-D01",
+          "tema_no": 1,
+          "sira": 1,
+          "yillik_ders_no": 1,
+          "baslik": "Ön değerlendirme ve köprü: sayı gösterimleri",
+          "ders_turu": "Ön değerlendirme",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 10–12 (Ön değerlendirme)",
+          "hedef": "Tema 1'e giriş için sayı gösterimleri hakkındaki ön bilgileri yoklar ve sınıf düzeyini belirler.",
+          "materyal": [
+            "Ön değerlendirme çalışma kâğıdı (5 soru)",
+            "Kareli kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Selamlaşma ve temanın amacı: 'Bu temada sayıları farklı gösterimlerle okuyacağız.' Tahtaya üç gösterim yazın: 0,25; 1/4; 2⁻²."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Ön değerlendirme kâğıdını dağıtın (10 dakika): üs kuralları, kök ve aralık gösterimi sorularını içerir."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Kâğıtları toplamadan cevapları birlikte konuşun; öğrenciler kendi kâğıdına doğru/yanlış işareti koysun."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının giriş metnini okutun; sayı kümelerinin neden genişletildiğini tartıştırın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "0,25 sayısı ile 2⁻² aynı sayı mıdır? Gerekçenizi yazınız.",
+            "cevap": "Evet; 2⁻² = 1/4 = 0,25'tir."
+          },
+          "odev": "Günlük hayattan bir sayı gösterimi örneği bulup yazınız.",
+          "farklilastirma": {
+            "destekleme": "Ön değerlendirmede üç ve üzeri hata yapan öğrencileri not edin; 2. derste bu öğrencilere kural kartı verin.",
+            "zenginlestirme": "Gösterimlerin neden birbirine çevrilebildiğini tartıştırın."
+          },
+          "olcme_degerlendirme": "Ön değerlendirme kâğıdı not için değil, destekleme listesi için kullanılır.",
+          "ogretmen_notu": "Kâğıtları toplayın ve sonuçları sınıf listesine işleyin."
+        },
+        {
+          "id": "MAT9-T1-D02",
+          "tema_no": 1,
+          "sira": 2,
+          "yillik_ders_no": 2,
+          "baslik": "Tam sayı kuvveti ve üslü ifade tanımı",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 13–15 (Konuya Başlarken, 1. Uygulama, 1. Sıra Sizde)",
+          "hedef": "Gerçek sayının tam sayı kuvvetini tanımlar; a^n, a^0 ve a^(-n) ifadelerinin anlamını açıklar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi (isteğe bağlı)"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Önceki bilgi: 3 · 3 · 3 · 3 ifadesini kısaca yazdırın (3⁴). Taban ve üssü öğrencilere ayırt ettirin."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya (−3)⁴ ve (−3)⁻⁴ yazın. Farkı önce öğrencilere tahmin ettirin, sonra birlikte hesaplayın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Tanımları yazın: a ≠ 0 ve n pozitif tam sayı için a⁻ⁿ = 1/aⁿ; a ≠ 0 için a⁰ = 1; b ≠ 0 için 0ᵇ = 0. 1. Sıra Sizde'yi ortak çözün."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabındaki 1. Sıra Sizde'yi sınıfa çözdürün. İşaret hatalarını (−x)ⁿ ile −xⁿ farkı üzerinden tartıştırın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "(−2)⁴ ile −2⁴ aynı sayı mıdır? Gerekçenizi yazınız.",
+            "cevap": "Hayır. (−2)⁴ = 16, −2⁴ = −(2⁴) = −16'dır. Parantez yoksa üs yalnızca 2'ye uygulanır."
+          },
+          "odev": "Ders kitabı s. 15–16'daki alıştırmaların tamamını çözünüz; a⁰ ve a⁻ⁿ kurallarını birer örnekle açıklayınız.",
+          "farklilastirma": {
+            "destekleme": "Çarpım ve üs ilişkisinde zorlanan öğrencilere 2³ = 2 · 2 · 2 gibi açık yazılmış örnekler verin.",
+            "zenginlestirme": "a için a⁰ tanımsız olan değeri (a = 0) ve nedenini tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartındaki parantez ayrımı ve tanım kurallarının kullanımı izlenir.",
+          "ogretmen_notu": "Sıra Sizde 1'in sonucu sonraki derslerde kullanılacağı için çözümü sınıfa mutlaka açın."
+        },
+        {
+          "id": "MAT9-T1-D03",
+          "tema_no": 1,
+          "sira": 3,
+          "yillik_ders_no": 3,
+          "baslik": "Tabanları ya da üsleri aynı olan üslü ifadelerde çarpma, bölme ve üssünü alma",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 17–22 (3.–5. Uygulama, 1.–4. ÖRNEK, 2. Sıra Sizde)",
+          "hedef": "Tabanları ve üsleri aynı üslü ifadelerde çarpma ile bölme kurallarını, üslü gösterimin üssünü alma kuralını ((aᵐ)ⁿ = aᵐⁿ) genelleştirir ve uygular.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Tablo çalışma kâğıdı"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Üslü ifadenin açık hâlini hatırlatın: 2³ ve 2⁴ ifadelerini çarpan sayısı olarak okutun."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 2³ · 2⁴ ve 2⁷ : 2³ yazın. Öğrencilerden açık hâllerini yazarak sonucu bulmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Kuralları kurun: x ≠ 0 için xᵃ · xᵇ = xᵃ⁺ᵇ ve xᵃ : xᵇ = xᵃ⁻ᵇ. Üsler aynıysa aⁿ · bⁿ = (a·b)ⁿ ve aⁿ : bⁿ = (a/b)ⁿ olduğunu gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 3. ve 4. Uygulama tablolarını sınıfla doldurun. Her işlemde kuralın hangisine uyduğunu sorun."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "x⁷ : x² işleminin sonucunu üslü gösterimle yazınız (x ≠ 0).",
+            "cevap": "x⁵"
+          },
+          "odev": "Bu dersteki kurallarla beş soru çözünüz; en az üçünde tabanların aynı olmadığı durumlar bulunsun. Bir soruda (x²)³ biçiminde üssünü alma işlemi bulunsun.",
+          "farklilastirma": {
+            "destekleme": "Tabanları aynı olmayan işlemlerde önce 2³ · 3³ = 6³ gibi üsleri aynı olan örnekleri yaptırın.",
+            "zenginlestirme": "xᵃ · xᵇ = xᵃ⁺ᵇ kuralını çarpanların sayısını yazarak ispatlatın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve ödevdeki en az üç soru birlikte değerlendirilir.",
+          "ogretmen_notu": "Kuralları tahtada tutun; 4. dersteki negatif üs kuralı bunun devamıdır."
+        },
+        {
+          "id": "MAT9-T1-D04",
+          "tema_no": 1,
+          "sira": 4,
+          "yillik_ders_no": 4,
+          "baslik": "Negatif ve sıfır üs; üslü ifadelerde toplama ve çıkarma",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 13–16 (Negatif üs, 2. Uygulama)",
+          "hedef": "Negatif ve sıfır üslü ifadeleri yorumlar; tabanı ve üssü aynı olan üslü ifadeleri ortak çarpan parantezine alarak toplar ve çıkarır.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi (isteğe bağlı)"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Önceki dersin kuralını hatırlatın: xᵃ : xᵇ = xᵃ⁻ᵇ. 5² : 5⁴ işlemini iki yolla yaptırın: açık yazarak ve kuralla."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "5² : 5⁴ işleminin açık yazıldığında 1/5² çıktığını gösterin. Negatif üs bu sonucun kısa yazımıdır."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "a ≠ 0 için a⁻ⁿ = 1/aⁿ ve a⁰ = 1 kurallarını birlikte hatırlatın. Toplama ve çıkarmayı ortak çarpan parantezi ile yapın: 3 · 5¹⁰ + 5¹⁰ = 4 · 5¹⁰."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 2. Uygulama tablosunu sınıfla doldurun (5 · 7¹² − 2 · 7¹², −7 · 11⁵ + 4 · 11⁵ gibi). Ortak çarpanın yalnızca taban ve üs aynıysa alınabildiğini vurgulayın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "2⁻³ ifadesini kesir olarak yazınız.",
+            "cevap": "2⁻³ = 1/2³ = 1/8'dir."
+          },
+          "odev": "Tabanı aynı on toplama ve çıkarma işlemini ortak çarpan parantezine alarak yapınız; üçünde negatif üs kullanınız.",
+          "farklilastirma": {
+            "destekleme": "Ortak çarpanı görmekte zorlanan öğrencilere parantezi açarak kontrol ettirin: (3 + 1) · 5¹⁰ = 3 · 5¹⁰ + 5¹⁰.",
+            "zenginlestirme": "a⁰ = 1 kuralının neden a ≠ 0 için geçerli olduğunu xᵃ : xᵃ bölmesinden çıkartın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 2. Uygulama tablosunun doğru doldurulması izlenir.",
+          "ogretmen_notu": "Ön değerlendirmede görülen negatif üs hatalarını bu derste ayrıca tekrar edin."
+        },
+        {
+          "id": "MAT9-T1-D05",
+          "tema_no": 1,
+          "sira": 5,
+          "yillik_ders_no": 5,
+          "baslik": "Bilimsel gösterim",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 23–25 (5. ÖRNEK, 3. Sıra Sizde)",
+          "hedef": "Çok büyük ve çok küçük sayıları a · 10ⁿ (1 ≤ |a| < 10) biçiminde yazar; bilimsel gösterimle işlem yapar.",
+          "materyal": [
+            "Hesap makinesi",
+            "Kareli kâğıt",
+            "Gezegen uzaklıkları gibi bilgi kartları"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "10³ ve 10⁻² değerlerini sayıya çevirtin (1000 ve 0,01). Öğrenciler 10'un kuvvetinin ondalık virgülü nasıl kaydırdığını söylesin."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 149 600 000 km (Dünya–Güneş) ve 0,000 000 1 yazın. Hangisinin yazımının daha kolay olduğunu tartıştırın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Tanım: n tam sayı, a gerçek sayı ve 1 ≤ |a| < 10 olmak üzere a · 10ⁿ biçimine bilimsel gösterim denir. Dünya–Güneş uzaklığını 1,496 · 10⁸ km olarak birlikte yazın."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabındaki 5. ÖRNEK'i birlikte çözün. Bilimsel gösterimle çarpma ve bölmenin üssü nasıl değiştirdiğini tartıştırın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "0,000 528 sayısını bilimsel gösterimle yazınız.",
+            "cevap": "5,28 · 10⁻⁴"
+          },
+          "odev": "Ders kitabındaki 3. Sıra Sizde sorularından üç tanesini bilimsel gösterimle yazarak çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Virgül kaydırmakta zorlanan öğrencilere önce sayıyı 10'un katı olarak yazdırın: 45 000 = 4,5 · 10⁴.",
+            "zenginlestirme": "Bir mikrobun çapını ve bir gezegenin çapını bilimsel gösterimle karşılaştırtın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve ödevde bilimsel gösterimin doğru kurulması izlenir.",
+          "ogretmen_notu": "Araştırma ödevini (s. 23) ev ödevi olarak verebilirsiniz."
+        },
+        {
+          "id": "MAT9-T1-D06",
+          "tema_no": 1,
+          "sira": 6,
+          "yillik_ders_no": 6,
+          "baslik": "Kök kavramı ve n-inci kök",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 25–27 (6. ve 7. Uygulama)",
+          "hedef": "n-inci dereceden kök kavramını açıklar; çift ve tek dereceli köklerin tanımlı olduğu sayıları belirler.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Karekök kavramını hatırlatın: 5² = 25 ise √25 = 5'tir. 4'ün karekökünü sorun; hem 2 hem −2 diyen öğrencileri tartıştırın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 3³ = 27 ve (−3)³ = −27 yazın. Üçüncü dereceden kökü ³√27 = 3 ve ³√(−27) = −3 ile gösterin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Tanım: n ≥ 2 tam sayı için n√a = b ise bⁿ = a'dır. n çift iken a ≥ 0 olmalıdır (√(−4) gerçek sayı değildir); n tek iken her gerçek a için kök tanımlıdır."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabındaki hazırlık sorularından ⁴√81, ³√(−8) ve ⁵√32 değerlerini hesaplatın. Çift ve tek dereceli kökleri ayırt etmelerini sağlayın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "√(−9) ifadesi neden gerçek sayı değildir?",
+            "cevap": "Derecesi çift olan kökte kök içindeki sayı negatif olamaz; hiçbir gerçek sayının karesi −9 değildir."
+          },
+          "odev": "Ders kitabındaki kök hesaplama sorularından beş tanesini (ör. ⁴√16, ³√(−125)) çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Çift ve tek dereceyi karıştıran öğrencilere 2¹…2⁵ ve (−2)¹…(−2)⁵ kuvvet tablosu yazdırın.",
+            "zenginlestirme": "⁴√(a⁴) = |a| eşitliğinin neden doğru olduğunu tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve uygulama sorularında çift–tek derece ayrımı kontrol edilir.",
+          "ogretmen_notu": "Bu dersteki kök tanımı 7. dersteki üslü gösterime dönüşümün temelidir."
+        },
+        {
+          "id": "MAT9-T1-D07",
+          "tema_no": 1,
+          "sira": 7,
+          "yillik_ders_no": 7,
+          "baslik": "Köklerin üslü gösterimi ve köklü ifadelerde işlemler",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 28–33 (6.–7. ÖRNEK, 8. Uygulama, 9. Uygulama)",
+          "hedef": "x^(m/n) = ⁿ√(xᵐ) dönüşümünü yapar; köklü ifadelerde çarpma, bölme ve kökün kökünü alma işlemlerini üslü gösterimle yapar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Tablo 1 ve Tablo 2 için hazır kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Üslü gösterimde çarpma ve üssün üssü kurallarını hatırlatın: (xᵃ)ᵇ = xᵃᵇ."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 2^(1/2) ve √2 yazın. Öğrencilere iki gösterimin aynı sayıyı verip vermediğini sorun."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Kural: x > 0, m tam sayı ve n ≥ 2 için x^(m/n) = ⁿ√(xᵐ). ⁿ√a · ⁿ√b = ⁿ√(ab), ⁿ√a : ⁿ√b = ⁿ√(a/b) ve ᵐ√(ⁿ√a) = ᵐⁿ√a kurallarını üslü gösterimle doğrulatın."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabındaki Tablo 1 ve Tablo 2'yi sınıfla doldurun. Örnek: ³√4 · ³√2 = ³√8 = 2 ve √18 : √2 = √9 = 3 işlemlerini birlikte yapın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "√(2³) ifadesini üslü gösterimle yazınız.",
+            "cevap": "2^(3/2)"
+          },
+          "odev": "Tablo 1 ve Tablo 2'deki boş yerleri doldurarak beş köklü ifadeyi üslü gösterime çeviriniz.",
+          "farklilastirma": {
+            "destekleme": "Üslü gösterime çevirmekte zorlanan öğrencilere önce kökün içindeki üssü (3) pay, kök derecesini (2) payda olarak yazdırın.",
+            "zenginlestirme": "Dereceleri farklı iki kökün çarpımını (√2 · ³√3) üslü gösterimle yazıp ortak payda bulmalarını isteyin."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve tablodaki dönüşüm doğruluğu izlenir.",
+          "ogretmen_notu": "Dereceleri farklı köklerle çarpmayı bu derste yalnızca tanıtın; ayrıntısını 1.1 ölçme dersinden önce pekiştirin."
+        },
+        {
+          "id": "MAT9-T1-D08",
+          "tema_no": 1,
+          "sira": 8,
+          "yillik_ders_no": 8,
+          "baslik": "Paydası köklü olan ifadelerde eşlenik ile rasyonelleştirme",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, c",
+          "ders_kitabi": "s. 32–34 (Eşlenik, 8. Sıra Sizde)",
+          "hedef": "Paydası köklü olan kesirlerin paydasını eşlenik ile rasyonelleştirir.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Kesir kavramını hatırlatın: payı ve paydayı aynı sayıyla çarpmak kesrin değerini değiştirmez."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 1/√2 yazın. Öğrencilere √2 ≈ 1,41 ve 1/√2 ≈ 0,71 değerlerini hesaplatıp paydanın neden rasyonel yapıldığını tartıştırın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Payda ile paydanın eşleniğini çarpın. (a − b)(a + b) = a² − b² özdeşliğini hatırlatın. 1/(√3 − 1) = (√3 + 1)/2 örneğini birlikte yapın."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabındaki eşlenik tablolarını doldurun. 2/(√5 + √3) ifadesini öğrencilere rasyonelleştirtin ve cevapları karşılaştırın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "1/√5 ifadesinin paydasını rasyonel yapınız.",
+            "cevap": "√5/5"
+          },
+          "odev": "Paydası köklü beş kesri rasyonelleştiriniz; en az üçünde eşlenik kullanınız.",
+          "farklilastirma": {
+            "destekleme": "Eşlenik işaretini değiştirmeyi unutan öğrencilere (a − b)(a + b) = a² − b² açılımını tahtada iki kez yazdırın.",
+            "zenginlestirme": "1/(√a + √b) ifadesini a ve b pozitif gerçek sayılar için rasyonelleştirmeyi genelleştirin."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve uygulama sorularında işaret hatası ile eşlenik seçimi izlenir.",
+          "ogretmen_notu": "Eşlenik kullanımı 1.4 dersindeki cebirsel ifadelerde de geçecektir."
+        },
+        {
+          "id": "MAT9-T1-D09",
+          "tema_no": 1,
+          "sira": 9,
+          "yillik_ders_no": 9,
+          "baslik": "1.1 kısa değerlendirme",
+          "ders_turu": "Ölçme ve değerlendirme",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 35–36 (Kontrol Noktası, Alıştırmalar)",
+          "hedef": "Üslü ve köklü gösterim kazanımlarını (üs kuralları, bilimsel gösterim, kök tanımı, eşlenik) değerlendirir.",
+          "materyal": [
+            "1.1 değerlendirme kâğıdı",
+            "Kareli kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Son derslerde karıştırılan kuralları (üs kuralları, bilimsel gösterim, kök tanımı) birlikte listeleyin."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilere süreyi (40 dakika) ve hesap makinesi kullanım kapsamını açıklayın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Değerlendirme kâğıdını dağıtın. İlk üç soru kavramsal, son iki soru uygulama düzeyindedir."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler kâğıdı tamamlar; kâğıtlar toplanır. Hatalı sorular sınıf listesine işlenerek destekleme grubu oluşturulur."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": null,
+          "odev": "Değerlendirme kâğıdında yapamadığınız soruları ders kitabındaki ilgili örneklerden çözerek tekrar ediniz.",
+          "farklilastirma": {
+            "destekleme": "Üs kurallarında üç ve üzeri hata yapan öğrenciler için 1.2 dersinden önce ek çalışma kâğıdı hazırlayın.",
+            "zenginlestirme": "Son soruyu, bilimsel gösterimle yazılmış iki sayının oranını bulacak şekilde yeniden kurgulamalarını isteyin."
+          },
+          "olcme_degerlendirme": "Kâğıdın sonucu 1.1 kazanımlarının karşılanıp karşılanmadığını gösterir; sonuçlar destekleme için kullanılır.",
+          "ogretmen_notu": "Kâğıt sonuçlarını not için değil, gruplama ve destekleme için kullanın."
+        },
+        {
+          "id": "MAT9-T1-D10",
+          "tema_no": 1,
+          "sira": 10,
+          "yillik_ders_no": 10,
+          "baslik": "Gerçek sayı aralıklarının gösterimi",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 37–39 (Konuya Başlarken, 10. Uygulama)",
+          "hedef": "Açık, kapalı ve yarı açık gerçek sayı aralıklarını cebirsel temsil, sayı doğrusu, aralık ve küme gösterimleriyle ifade eder.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Akıllı tahtada sayı doğrusu"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Önceki bilgi: 1 ile 6 arasındaki doğal sayıları listeleyin. Sonra aynı durumu 'ile 6 arasındaki tüm gerçek sayılar' diye sorun."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 165 cm ile 178 cm arasında boy için tek bir sayı doğrusu çizin. Öğrencilere uç değerlerin dahil olup olmadığını sorun."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Dört gösterimi birlikte kurun: 'x ∈ [a, b]' kapalı, '(a, b)' açık, '[a, b)' yarı açık aralıktır. Her biri için sayı doğrusunda dolu veya boş daire kullanımını gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının aralık tablosunu sınıfla doldurun. Öğrencilere her gösterimi bir cümleyle sözel olarak ifade ettirin."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "x, 2 ile 5 arasında ve 5 dâhil olmak üzere 2'den büyük gerçek sayıdır. Bu aralığı aralık gösterimiyle yazınız.",
+            "cevap": "(2, 5]"
+          },
+          "odev": "Ders kitabındaki aralık gösterimi tablosunu boş bırakılan yerlerden başlayarak eksiksiz doldurunuz.",
+          "farklilastirma": {
+            "destekleme": "Açık ve kapalı uç ayrımında zorlanan öğrencilere her uç için 'dâhil mi?' sorusunu yazılı olarak sorun.",
+            "zenginlestirme": "Doğal sayılar ile gerçek sayılar aralıklarını karşılaştırarak aralıkların neden sonsuz çoklukta sayı içerdiğini tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve tablo doldurma etkinliğinde dört gösterim doğru kullanılıyor mu izlenir.",
+          "ogretmen_notu": "Sonsuz gösterimini (∞, −∞) bu derste tanıtmayın; 15. derste işlenecektir."
+        },
+        {
+          "id": "MAT9-T1-D11",
+          "tema_no": 1,
+          "sira": 11,
+          "yillik_ders_no": 11,
+          "baslik": "Gerçek sayı aralıklarında birleşim, kesişim ve fark",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 39–41 (11. Uygulama, 9. Sıra Sizde)",
+          "hedef": "İki gerçek sayı aralığının birleşimini, kesişimini ve farkını sayı doğrusunda gösterip aralık olarak yazar.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Renkli kalem"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Macera odası, nefeskesen ve dönen şato biletlerinin boy kurallarını okutun (140–180 cm). Biletlerden birinin tek başına yeterli olup olmadığını sorun."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "İki aralığı (140, 180] ve [160, 200) aynı sayı doğrusunda farklı renklerle gösterin. Ortak kısmın hangi aralık olduğunu sorun."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Birleşim (her iki aralıktaki sayılar), kesişim (her ikisinde ortak sayılar) ve fark (A'da olup B'de olmayan sayılar) tanımlarını yazın. Sonuçları aralık olarak ifade edin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 10. Uygulama sorularını birlikte çözün. Zaman aralıkları örneğinde (resim kursu 10.00–14.00, bale kursu 11.00–…) işlemi sayı doğrusunda gösterin."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "A = [1, 5) ve B = [3, 8) için A ∩ B kümesini aralık olarak yazınız.",
+            "cevap": "[3, 5)"
+          },
+          "odev": "A = (−1, 4] ve B = [2, 7) aralıkları için A ∪ B, A ∩ B ve A − B kümelerini sayı doğrusunda gösterip aralık olarak yazınız.",
+          "farklilastirma": {
+            "destekleme": "Kesişim ile birleşimi karıştıran öğrencilere önce iki aralığı ayrı ayrı renklendirtin, sonra ortak bölgeyi işaretletin.",
+            "zenginlestirme": "Üç aralığın birleşimini ve kesişimini içeren bir gerçek yaşam problemi kurdurun."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 10. Uygulama'daki işlemler doğru yapıldı mı izlenir.",
+          "ogretmen_notu": "Açık ve kapalı uç kombinasyonlarında ortak uçların dâhil olup olmadığını her işlemde tekrar sorun."
+        },
+        {
+          "id": "MAT9-T1-D12",
+          "tema_no": 1,
+          "sira": 12,
+          "yillik_ders_no": 12,
+          "baslik": "Küme sembolleri ve aralıkların sayı doğrusunda gösterimi",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 42–44 (12. Uygulama, 15. ÖRNEK, 10. Sıra Sizde)",
+          "hedef": "Gerçek sayı aralıklarını küme sembolleriyle (∪, ∩, ∖, ∈) gösterir ve sayı doğrusunda işaretler.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Küme sembolleri kartı"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Küme ve eleman kavramını hatırlatın: A = {1, 2, 3} kümesinin elemanlarını sorun. ∈ sembolünün anlamını kendi cümlelerinizle açıklatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya A = {x ∈ ℝ : 2 < x ≤ 5} yazın. Öğrencilerden bu kümenin sayı doğrusu gösterimini çizmelerini isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Küme sembollerini tanımlayın: ∪ birleşim, ∩ kesişim, ∖ fark. Küme gösteriminin aralık gösterimine nasıl çevrildiğini örnekle kurun."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 11. Sıra Sizde sorularını sınıfla çözün. Her soruda cebirsel temsil, sayı doğrusu ve küme gösterimini karşılaştırtın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "B = {x ∈ ℝ : −1 ≤ x < 4} kümesini aralık olarak yazınız.",
+            "cevap": "[−1, 4)"
+          },
+          "odev": "11. Sıra Sizde sorularından ikisini hem küme hem aralık gösteriminde yazınız.",
+          "farklilastirma": {
+            "destekleme": "Küme gösterimini okumakta zorlanan öğrencilere '∈ ℝ' ve 'x' ifadesinin ne anlama geldiğini kelime kelime açtırın.",
+            "zenginlestirme": "Bir kümenin tümleyenini (ℝ ∖ A) sayı doğrusunda göstererek küme gösterimini genelleştirtin."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 11. Sıra Sizde'de küme gösterimi doğruluğu izlenir.",
+          "ogretmen_notu": "Kitaptaki 11. Sıra Sizde sorusunun cevabını tahtada göstermeden önce öğrencilere sayı doğrusunda tahmin ettirin."
+        },
+        {
+          "id": "MAT9-T1-D13",
+          "tema_no": 1,
+          "sira": 13,
+          "yillik_ders_no": 13,
+          "baslik": "Aralıklarla işlemlerde küme sembollerinin kullanımı",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 45–46 (13. Uygulama, 11. Sıra Sizde)",
+          "hedef": "Gerçek yaşam durumlarındaki aralıkları küme sembolleriyle ifade eder ve bu aralıklar üzerinde işlem yapar.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Saat göstergeli örnek kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Bir gün içindeki zaman aralığını sorun: 'resim kursu 10.00 ile 14.00 arasında' ifadesini sayı doğrusunda gösterin."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Dilan Hanım örneğini birlikte okutun. Kursların ortak zaman aralığını bulmak için hangi kümenin kesişiminin alınması gerektiğini tartıştırın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Her gerçek yaşam durumunu önce sözel olarak, sonra küme ve aralık gösterimiyle ifade ettirin. Birleşim ve kesişim sembollerini bu örneklerle pekiştirin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 12. Sıra Sizde sorularını (çamaşır makinesi ve buzdolabı yükseklikleri) öğrenciler gruplar hâlinde çözsün."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "Resim kursu 10.00–14.00 ve bale kursu 11.00–13.00 saat aralıklarında çalışıyor. İkisinin birlikte devam ettiği zaman aralığını yazınız.",
+            "cevap": "[11.00, 13.00]"
+          },
+          "odev": "12. Sıra Sizde sorularından birini hem küme hem aralık gösteriminde çözüp sınıfta kısaca anlatınız.",
+          "farklilastirma": {
+            "destekleme": "Zaman aralıklarını gerçek sayıya çevirmekte zorlanan öğrencilere saatleri ondalık olarak yazdırın (10.30 = 10,5).",
+            "zenginlestirme": "Yükseklik değerlerinde iki ürünün sığabildiği ortak aralığı bulup küme gösterimiyle yazdırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve grup çalışmasının sunumu izlenir.",
+          "ogretmen_notu": "Gerçek yaşam örneklerinde sayıların birimleri (cm, saat) ile işlem sonuçlarını uyumlu tutun."
+        },
+        {
+          "id": "MAT9-T1-D14",
+          "tema_no": 1,
+          "sira": 14,
+          "yillik_ders_no": 14,
+          "baslik": "Mutlak değerli eşitsizliklerin aralık gösterimi",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 47–50 (14. ve 15. Uygulama)",
+          "hedef": "|x − a| ≤ b ve |x − a| ≥ b biçimindeki eşitsizlikleri sayı doğrusunda yorumlar ve aralık olarak yazar.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "İp modeli için bir şerit"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Sayı doğrusunda bir noktanın 1'e uzaklığının 3'ten küçük olduğunu sorun. Bu sayıların hangi aralıkta olduğunu öğrencilere bulutlandırın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Uzunluğu 3 birim olan ipin bir ucunu 1'e sabitleyip diğer ucunu iki yöne uzatarak sayı doğrusunda kapsadığı aralığı işaretleyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Kuralı kurun: |x − a| < b ise (a − b, a + b) ve |x − a| ≤ b ise [a − b, a + b]. |x − a| > b ise (−∞, a − b) ∪ (a + b, ∞)."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 15. Uygulama sorularını birlikte çözün. Her çözümü sayı doğrusu üzerinde doğrulatın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "|x − 3| < 2 eşitsizliğinin aralık gösterimini yazınız.",
+            "cevap": "(1, 5)"
+          },
+          "odev": "|x + 2| ≤ 4 ve |x − 5| > 1 eşitsizliklerinin çözüm aralıklarını sayı doğrusunda gösteriniz.",
+          "farklilastirma": {
+            "destekleme": "Mutlak değerin uzaklığı gösterdiğini tekrar hatırlatın; öğrencilere önce iki uç noktayı bulmalarını söyleyin.",
+            "zenginlestirme": "|x − a| > b eşitsizliğinin çözümünde neden birleşim kullanıldığını tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve uygulamalarda uç noktaların doğru yazılması izlenir.",
+          "ogretmen_notu": "İp modeli bu dersin çekirdeğidir; sınıfta gerçek bir ip ile gösterim yapabilirsiniz."
+        },
+        {
+          "id": "MAT9-T1-D15",
+          "tema_no": 1,
+          "sira": 15,
+          "yillik_ders_no": 15,
+          "baslik": "Açık–kapalı uçlar, sonsuz gösterimi ve aralık kontrolü",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 51–54 (17.–18. ÖRNEK, 13. Sıra Sizde, Kontrol Noktası)",
+          "hedef": "Sonsuz uçlu aralıkları yazar; aralık gösterimleriyle ilgili kuralları kontrol noktası sorularında uygular.",
+          "materyal": [
+            "Kontrol noktası kâğıdı",
+            "Sayı doğrusu çizili kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Sayı doğrusunda 'en az 5' ve '5'ten büyük' ifadelerini karşılaştırtın. Uç değerin dâhil olup olmamasının farkını tartıştırın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Sonsuz (∞, −∞) ile açık uç arasındaki bağlantıyı açıklayın; sonsuzun bir sayı olmadığını ve her zaman açık uçla yazıldığını vurgulayın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Kontrol noktası özetini tahtaya yazın: tablo ile aralık tanımı, mutlak değerli eşitsizlik ve küme gösterimi arasındaki ilişkileri gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Kontrol noktası sorularını öğrenciler bireysel çözer; sonuçlar kısa sözlü tartışmayla kontrol edilir."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "x ≥ −2 koşulunu sağlayan gerçek sayılar kümesini aralık olarak yazınız.",
+            "cevap": "[−2, ∞)"
+          },
+          "odev": "Ders kitabındaki kontrol noktası sorularını çözünüz; her cevabı sayı doğrusu üzerinde doğrulayınız.",
+          "farklilastirma": {
+            "destekleme": "Sonsuz ucu kapalı yazan öğrencilere ∞ her zaman açık yazılır kuralını tahtada tekrarlatın.",
+            "zenginlestirme": "Gerçek yaşam durumlarından (ör. asgari yaş, en fazla bütçe) sonsuz uçlu aralıklar örneği bulduran bir çalışma yaptırın."
+          },
+          "olcme_degerlendirme": "Kontrol noktası sorularının doğru cevap oranı ve çıkış kartı izlenir.",
+          "ogretmen_notu": "Kontrol noktası bu ders boyunca bir kez çözülür; ölçme dersinde aynı soru tipi tekrar kullanılmamalıdır."
+        },
+        {
+          "id": "MAT9-T1-D16",
+          "tema_no": 1,
+          "sira": 16,
+          "yillik_ders_no": 16,
+          "baslik": "1.2 kısa değerlendirme",
+          "ders_turu": "Ölçme ve değerlendirme",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 55–56 (1.2 Alıştırmalar)",
+          "hedef": "Gerçek sayı aralıkları, küme sembolleri, birleşim–kesişim–fark ve mutlak değerli aralık gösterimini değerlendirir.",
+          "materyal": [
+            "1.2 değerlendirme kâğıdı",
+            "Sayı doğrusu çizili kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Son derslerde karıştırılan gösterimleri (açık–kapalı uç, küme sembolü, mutlak değer) tahtada karşılaştırın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilere süreyi (40 dakika) açıklayın; hesap makinesi kullanılmayacağını belirtin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Değerlendirme kâğıdını dağıtın. İlk iki soru gösterim, son iki soru işlem ve mutlak değer uygulamasıdır."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Kâğıtlar toplanır; hatalı kazanımlar sınıf listesine işlenir ve 1.3'e geçmeden destekleme yapılır."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": null,
+          "odev": "Değerlendirme kâğıdında yanlış yaptığınız soruları ders kitabındaki ilgili örneklerden çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Mutlak değerli eşitsizlik sorularında hata yapan öğrenciler için ek sayı doğrusu çalışma kâğıdı hazırlayın.",
+            "zenginlestirme": "Son soruyu, bir ipin uzunluğu ve gerilme payı üzerinden kurdurarak mutlak değerli aralık yazdırın."
+          },
+          "olcme_degerlendirme": "Kâğıdın sonucu 1.2 kazanımlarının karşılanıp karşılanmadığını gösterir.",
+          "ogretmen_notu": "Kâğıt sonuçlarını not için değil, destekleme için kullanın."
+        },
+        {
+          "id": "MAT9-T1-D17",
+          "tema_no": 1,
+          "sira": 17,
+          "yillik_ders_no": 17,
+          "baslik": "Doğal, tam, rasyonel ve gerçek sayı kümeleri; sıralılık ve arada olma",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.3",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 57–60 (Konuya Başlarken, 16. ve 17. Uygulama)",
+          "hedef": "N, Z, Q ve R kümelerinin sıralı küme olduğunu açıklar; her kümede arada olma özelliğini örneklerle belirler.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Kareli kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Konumsal yazım kavramını kısaca tanıtın: Babil tabletindeki 1,4142 örneği, sayının değerinin konumuna bağlı olduğunu gösterir."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 3 ve 4 yazın. Aralarında doğal sayı olup olmadığını sorun; sonra 3 ile 4 arasında kaç rasyonel sayı olduğunu tartıştırın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Sıralı küme tanımını yapın: kümedeki iki elemanın karşılaştırılabilmesi. Her kümede arada olma özelliğini (N ve Z'de yok, Q ve R'de var) tabloyla gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "17. Uygulama'daki karşılaştırma tablosunu sınıfla doldurun. Her kümeden seçilen sayılarla arada olma sorularını çözdürün."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "1 ile 2 arasında bir doğal sayı var mıdır? Gerekçenizi yazınız.",
+            "cevap": "Hayır. Ardışık iki doğal sayı arasında doğal sayı bulunmaz; ancak 1 ile 2 arasında sonsuz çoklukta rasyonel sayı vardır."
+          },
+          "odev": "17. Uygulama tablosunda N, Z, Q ve R için birer karşı örnek yazarak arada olma özelliğini açıklayınız.",
+          "farklilastirma": {
+            "destekleme": "Arada olma kavramını karıştıran öğrencilere önce ardışık iki tam sayı (4 ve 5) arasını sorun, sonra 4 ile 5 arasındaki ondalık sayıları yazdırın.",
+            "zenginlestirme": "Herhangi iki gerçek sayı arasında sonsuz çoklukta gerçek sayı olduğunu kendi örnekleriyle tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 17. Uygulama tablosunun doğru doldurulması izlenir.",
+          "ogretmen_notu": "Konumsal yazım bölümünü kısa tutun; asıl hedef arada olma özelliğidir."
+        },
+        {
+          "id": "MAT9-T1-D18",
+          "tema_no": 1,
+          "sira": 18,
+          "yillik_ders_no": 18,
+          "baslik": "Sayı kümeleri arasındaki kapsama ilişkisi",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.3",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 60–62 (18. Uygulama, 14. Sıra Sizde)",
+          "hedef": "N, Z, Q ve R kümeleri arasındaki kapsama ilişkisini Venn şeması ve alt küme sembolüyle gösterir.",
+          "materyal": [
+            "Venn şeması için büyük kâğıt",
+            "Renkli kalem"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Önceki dersteki kümeleri hatırlatın: 2 doğal sayıdır, −3 doğal sayı değildir. Bu sayıların hangi kümelerde olduğunu tahtada sıralatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 2 ∈ N, 2 ∈ Z, 2 ∈ Q, 2 ∈ R yazın. Her doğal sayının hangi kümelerde de olduğunu sorun."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Kapsama ilişkisini kurun: N ⊂ Z ⊂ Q ⊂ R. Venn şemasını iç içe çemberlerle çizin; ardından √2 gibi irrasyonel sayının yalnızca R içinde olduğunu gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabındaki kümeler arası gösterim sorularını öğrenciler çiftler hâlinde çözsün ve Venn şemasını doldursun."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "−7 sayısı hangi sayı kümelerinin elemanıdır? Kapsama ilişkisine göre yazınız.",
+            "cevap": "−7 ∈ Z, −7 ∈ Q, −7 ∈ R'dir; doğal sayı değildir."
+          },
+          "odev": "√5, 0, −12/4 ve 3,5 sayılarının hangi kümelerin elemanı olduğunu Venn şemasında gösteriniz.",
+          "farklilastirma": {
+            "destekleme": "İrrasyonel sayıyı kapsama ilişkisine oturtmakta zorlanan öğrencilere Q ile R'nin farkını (irrasyonel sayılar) iki renkle gösterin.",
+            "zenginlestirme": "Q ⊂ R ve Z ⊂ Q kapsama ilişkilerinin neden her zaman geçerli olduğunu tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve Venn şemasının doğru kurulması izlenir.",
+          "ogretmen_notu": "N, Z, Q ve R kümelerinin tanımlarını bu dersin başında her öğrencinin defterine yazdırın."
+        },
+        {
+          "id": "MAT9-T1-D19",
+          "tema_no": 1,
+          "sira": 19,
+          "yillik_ders_no": 19,
+          "baslik": "Sayı kümelerinin dört işleme göre kapalılığı",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.3",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 63–65 (19. Uygulama, 20. ve 21. ÖRNEK, 15. Sıra Sizde)",
+          "hedef": "Bir kümenin dört işleme göre kapalı olup olmadığını genelleme ve karşıt örnekle belirler.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Kapalılığın tanımını yapın: bir kümedeki iki elemanın işlem sonucu yine o kümede ise küme o işleme göre kapalıdır."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilerden N, Z, Q ve R kümelerinin toplama, çıkarma, çarpma ve bölme işlemlerine göre kapalılığını tahmin etmelerini isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Karşıt örnekle kapalılığı çürütün: √2 · √2 = 2 ∈ Q olduğundan irrasyonel sayılar çarpmaya göre kapalı değildir. Ders kitabının 20. ÖRNEK'ini birlikte çözün."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 21. ÖRNEK'indeki A = {x : x = 2k, k ∈ Z} kümesini dört işleme göre inceleyin; ardından 15. Sıra Sizde'yi sınıfla çözün."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "A = {x : x = 3k, k ∈ Z} kümesi toplama işlemine göre kapalı mıdır? Gerekçenizi yazınız.",
+            "cevap": "Evet. (3k₁) + (3k₂) = 3(k₁ + k₂) olup k₁ + k₂ bir tam sayı olduğundan sonuç yine A'dadır."
+          },
+          "odev": "Ders kitabındaki 15. Sıra Sizde ve 3. Sıra Sizde sorularını çözünüz; her cevabı karşıt örnek ya da genelleme ile gerekçelendiriniz.",
+          "farklilastirma": {
+            "destekleme": "Genelleme ile karşıt örnek arasındaki farkı karıştıran öğrencilere önce tek bir karşıt örnek bulmalarını isteyin.",
+            "zenginlestirme": "Bir kümenin bölme işlemine göre kapalılığını bulan ve ispatlayan bir problem kurdurun."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 21. ÖRNEK'in çözümünde gerekçelendirme düzeyi izlenir.",
+          "ogretmen_notu": "Bu derste işlem özelliklerini (değişme, birleşme vb.) henüz işlemeyin; 1.4 dersinde işlenecektir."
+        },
+        {
+          "id": "MAT9-T1-D20",
+          "tema_no": 1,
+          "sira": 20,
+          "yillik_ders_no": 20,
+          "baslik": "1.3 kısa değerlendirme",
+          "ders_turu": "Ölçme ve değerlendirme",
+          "ogrenme_ciktisi": "MAT.9.1.3",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 65–66 (Kontrol Noktası, Alıştırmalar)",
+          "hedef": "Sayı kümeleri, kapsama ilişkisi, arada olma ve dört işleme göre kapalılık kazanımlarını değerlendirir.",
+          "materyal": [
+            "1.3 değerlendirme kâğıdı",
+            "Venn şeması çizilecek kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Son derslerdeki kümeleri (N, Z, Q, R) ve kapsama ilişkisini tahtada hızlıca hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilere süreyi (40 dakika) açıklayın; kâğıdın üç bölümü olduğunu söyleyin: kümeler, kapsama, kapalılık."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Değerlendirme kâğıdını dağıtın. İlk iki soru tanım ve kapsama, son iki soru karşıt örnek ve kapalılık uygulamasıdır."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Kâğıtlar toplanır; hatalı kazanımlar sınıf listesine işlenir ve 1.4'e geçmeden destekleme yapılır."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": null,
+          "odev": "Değerlendirme kâğıdında yanlış yaptığınız soruları ders kitabındaki ilgili örneklerden çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Kapalılıkta karşıt örnek bulamayan öğrencilere ek olarak bir karşıt örnek kâğıdı verin.",
+            "zenginlestirme": "Son soruyu, kendi seçtiğiniz bir kümenin hangi işlemlere göre kapalı olduğunu gerekçesiyle açıklayacak şekilde kurgulatın."
+          },
+          "olcme_degerlendirme": "Kâğıdın sonucu 1.3 kazanımlarının karşılanıp karşılanmadığını gösterir.",
+          "ogretmen_notu": "Kâğıt sonuçlarını not için değil, destekleme için kullanın."
+        },
+        {
+          "id": "MAT9-T1-D21",
+          "tema_no": 1,
+          "sira": 21,
+          "yillik_ders_no": 21,
+          "baslik": "Değişme ve birleşme özellikleri",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 67–69 (Konuya Başlarken, 20. ve 21. Uygulama)",
+          "hedef": "Gerçek sayılarda toplama ve çarpma için değişme ve birleşme özelliklerini cebirsel olarak ifade eder.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi (isteğe bağlı)"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Önceki bilgi: 3 + 5 ve 5 + 3 sonuçlarını hesaplatın. Sonra 2 − 5 ve 5 − 2 için aynı işlemi sorun; sonuçların neden farklı olduğunu tartıştırın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya (2 + 3) + 4 ve 2 + (3 + 4) yazın. Sonuçların aynı olup olmadığını sorun; çarpma için de benzer bir örnek kurun."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Özellikleri yazın: ∀a, b ∈ ℝ için a + b = b + a ve a · b = b · a (değişme). ∀a, b, c ∈ ℝ için (a + b) + c = a + (b + c) ve (a · b) · c = a · (b · c) (birleşme). Çıkarma ve bölmenin değişme özelliği olmadığını gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 17. ve 18. Uygulama tablolarını sınıfla doldurun. Her özelliği kendi örnekleriyle doğrulatın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "Çıkarma işlemi için değişme özelliği geçerli midir? Karşıt örnekle gösteriniz.",
+            "cevap": "Hayır. Örneğin 5 − 2 = 3 iken 2 − 5 = −3'tür; sonuçlar eşit değildir."
+          },
+          "odev": "Değişme ve birleşme özelliklerini kullanarak beş işlemi kolaylaştırınız (ör. 25 · 7 · 4).",
+          "farklilastirma": {
+            "destekleme": "Özelliklerin hangi işlemlerde geçerli olduğunu karıştıran öğrencilere her işlem için bir karşıt örnek bulmalarını isteyin.",
+            "zenginlestirme": "Üç gerçek sayının toplamında birleşme özelliğini kullanarak zihinden hesaplama stratejileri üretmelerini isteyin."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 17.–18. Uygulama tablolarında karşıt örnek kullanımı izlenir.",
+          "ogretmen_notu": "Özellikleri ezberletmek yerine her birinin bir örneğini bulduran etkinlik yapın."
+        },
+        {
+          "id": "MAT9-T1-D22",
+          "tema_no": 1,
+          "sira": 22,
+          "yillik_ders_no": 22,
+          "baslik": "Dağılma özelliği ve birim eleman",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 70–72 (22. ve 23. Uygulama)",
+          "hedef": "Çarpmanın toplama ve çıkarma üzerine dağılma özelliğini ve toplama ile çarpmanın birim elemanlarını cebirsel olarak ifade eder.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Alan modeli için kareli kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Önceki dersin özelliklerini hatırlatın. 3 · (4 + 5) ile 3 · 4 + 3 · 5 değerlerini hesaplatın ve sonuçları karşılaştırtın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Alan modeli ile dağılmayı gösterin: 3 × 9 dikdörtgenini 3 × 4 ve 3 × 5 olarak iki parçaya bölün."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Özellikleri yazın: ∀a, b, c ∈ ℝ için a · (b + c) = a · b + a · c ve (b + c) · a = b · a + c · a. Toplama için birim eleman 0 (a + 0 = a), çarpma için birim eleman 1 (a · 1 = a) olduğunu belirtin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 24. Uygulama sorularını sınıfla çözün; dağılma özelliğinin çıkarma için de geçerli olduğunu gösterin."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "3 · (x − 2) ifadesini dağılma özelliğiyle açınız.",
+            "cevap": "3x − 6"
+          },
+          "odev": "Dağılma özelliğini kullanarak on ifadeyi açınız; en az üçünde çıkarma içeren parantez bulunsun.",
+          "farklilastirma": {
+            "destekleme": "Parantezin önündeki sayıyı yalnızca ilk terimle çarpan öğrencilere alan modelini tekrar gösterin.",
+            "zenginlestirme": "Dağılma özelliğinin çarpma işleminin toplama üzerine dağılması olduğunu, tersinin (toplamanın çarpma üzerine dağılması) geçerli olmadığını tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 24. Uygulama'da dağılma kullanımı izlenir.",
+          "ogretmen_notu": "Birim elemanları bu derste tanımlayın; ters eleman 23. derste işlenecektir."
+        },
+        {
+          "id": "MAT9-T1-D23",
+          "tema_no": 1,
+          "sira": 23,
+          "yillik_ders_no": 23,
+          "baslik": "Ters eleman ve yutan eleman",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 73–74 (22. ÖRNEK, 16. Sıra Sizde, Kontrol Noktası)",
+          "hedef": "Toplama ve çarpma işlemlerinin ters elemanını ve çarpmanın yutan elemanını cebirsel olarak ifade eder.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Birim elemanı hatırlatın: a + 0 = a ve a · 1 = a. 'Hangi sayıyı eklersek sonuç 0 olur?' sorusunu sınıfa sorun."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya a + (−a) = 0 ve a · (1/a) = 1 (a ≠ 0) yazın. Öğrencilerden bu eşitliklerdeki sayıların ne olduğunu bulmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Özellikleri yazın: a + (−a) = 0 için toplamanın tersi −a'dır; a ≠ 0 için a · (1/a) = 1 olup çarpmanın tersi 1/a'dır. a · 0 = 0 olduğundan 0 çarpmanın yutan elemanıdır."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 16. ve 17. Sıra Sizde sorularını çözün. Gerçek sayılarda sıfırın çarpmaya göre tersinin olmadığını ayrıca vurgulayın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "−4 sayısının toplama işlemine göre tersi nedir?",
+            "cevap": "4'tür; çünkü −4 + 4 = 0'dır."
+          },
+          "odev": "16. ve 17. Sıra Sizde sorularından seçtiğiniz üç soruyu çözünüz; her cevapta hangi özelliği kullandığınızı yazınız.",
+          "farklilastirma": {
+            "destekleme": "Çarpmanın tersini (1/a) toplamanın tersiyle (−a) karıştıran öğrencilere iki tanımı yan yana yazdırın.",
+            "zenginlestirme": "a ≠ 0 koşulu olmadan 1/a ifadesinin neden tanımsız olduğunu tartıştırın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve 16.–17. Sıra Sizde cevaplarında ters ve yutan eleman kullanımı izlenir.",
+          "ogretmen_notu": "Yutan eleman yalnızca çarpma için vardır; toplamada böyle bir eleman olmadığını açıkça belirtin."
+        },
+        {
+          "id": "MAT9-T1-D24",
+          "tema_no": 1,
+          "sira": 24,
+          "yillik_ders_no": 24,
+          "baslik": "Özelliklerle sadeleştirme ve ispat",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 75–79 (24.–25. Uygulama, 17. Sıra Sizde, 23.–24. ÖRNEK)",
+          "hedef": "İşlem özelliklerini kullanarak cebirsel ifadeleri sadeleştirir ve basit bir önermeyi cebirsel olarak ispatlar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "İspat şablonu kâğıdı"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Üç özelliği (değişme, birleşme, dağılma) tahtada yan yana yazın. Hangi özelliğin hangi adımda kullanıldığını sorun."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "22. ÖRNEK'teki 'Her tek doğal sayının karesi tek sayıdır.' önermesini birlikte ele alın. Tek doğal sayının 2k + 1 biçiminde yazıldığını hatırlatın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "İspat adımlarını birlikte kurun: (2k + 1)² = 4k² + 4k + 1 = 2(2k² + 2k) + 1; sonuç tek sayıdır. Her adımda kullanılan özelliği yanına yazdırın."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Ders kitabının 23. ve 24. ÖRNEK'lerini öğrenciler gruplar hâlinde çözsün; her grup bir adımı tahtada açıklasın."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "Çift doğal sayıların toplamının çift olduğunu cebirsel olarak gösteriniz.",
+            "cevap": "2a + 2b = 2(a + b) olur ve a + b doğal sayı olduğundan toplam çifttir."
+          },
+          "odev": "Ders kitabındaki 24. Uygulama sorularından üçünü cebirsel adımlarla çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Cebirsel ispatta adım atlayan öğrencilere şablon kâğıdı verin: tanım, ifade, dönüşüm, sonuç.",
+            "zenginlestirme": "Tek sayıların çarpımının tek olduğunu cebirsel olarak ispatlatın."
+          },
+          "olcme_degerlendirme": "Çıkış kartı ve ispat adımlarının doğruluğu ile gerekçelendirme düzeyi izlenir.",
+          "ogretmen_notu": "Her ispat adımına gerekçe yazılmasını isteyin."
+        },
+        {
+          "id": "MAT9-T1-D25",
+          "tema_no": 1,
+          "sira": 25,
+          "yillik_ders_no": 25,
+          "baslik": "1.4 kısa değerlendirme",
+          "ders_turu": "Ölçme ve değerlendirme",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 80 (Alıştırmalar)",
+          "hedef": "Değişme, birleşme, dağılma, birim ve ters eleman özelliklerini cebirsel olarak ifade etme kazanımını değerlendirir.",
+          "materyal": [
+            "1.4 değerlendirme kâğıdı",
+            "Kareli kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Son derslerdeki özellikleri (değişme, birleşme, dağılma, birim ve ters eleman) tahtada hızlıca listeleyin."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilere süreyi (40 dakika) açıklayın; ispat sorularında adımların yazılması gerektiğini belirtin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Değerlendirme kâğıdını dağıtın. İlk iki soru özellik tanıma, son iki soru cebirsel ifade ve ispat düzeyindedir."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Kâğıtlar toplanır; hatalı kazanımlar sınıf listesine işlenir ve grup uygulamasından önce destekleme yapılır."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": null,
+          "odev": "Değerlendirme kâğıdında yanlış yaptığınız soruları ders kitabındaki ilgili örneklerden çözünüz.",
+          "farklilastirma": {
+            "destekleme": "İspat sorusunda hata yapan öğrenciler için adım adım şablonlu ek çalışma kâğıdı hazırlayın.",
+            "zenginlestirme": "Son soruyu, bir özellikle ilgili kendi önermesini ispatlayacak şekilde kurgulatın."
+          },
+          "olcme_degerlendirme": "Kâğıdın sonucu 1.4 kazanımlarının karşılanıp karşılanmadığını gösterir.",
+          "ogretmen_notu": "Kâğıt sonuçlarını not için değil, destekleme için kullanın."
+        },
+        {
+          "id": "MAT9-T1-D26",
+          "tema_no": 1,
+          "sira": 26,
+          "yillik_ders_no": 26,
+          "baslik": "Grup uygulaması: sayı kümeleri ve işlem özellikleri",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 67–80 (grup çalışması)",
+          "hedef": "Sayı kümeleri ile işlem özelliklerini birlikte kullanarak grup olarak bir önermeyi doğrular ve sonucu sınıfla paylaşır.",
+          "materyal": [
+            "Grup kâğıdı",
+            "Kareli kâğıt",
+            "Renkli kalem"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Öğrencileri üçerli gruplara ayırın. Her gruba N, Z, Q, R kümelerinden ve işlem özelliklerinden oluşan bir kart seti verin."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Gruplara bir önerme verin: 'Her rasyonel sayının toplama işlemine göre tersi rasyoneldir.' Önermenin doğruluğunu ve gerekçesini tartıştırın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Gruplar önermeyi karşıt örnek ya da cebirsel ispatla doğrular. Her grup bulgusunu bir dakikada sınıfa anlatır."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğretmen sonuçları özetler: hangi kümede hangi özelliklerin geçerli olduğunu tahtada tabloyla gösterir."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "Her doğal sayının toplama işlemine göre tersi doğal sayı mıdır? Gerekçenizi yazınız.",
+            "cevap": "Hayır. 3'ün toplama işlemine göre tersi −3'tür ve −3 doğal sayı değildir."
+          },
+          "odev": "Grup çalışmasında bulduğunuz önermeyi bir örnek ve bir ispatla birlikte defterinize yazınız.",
+          "farklilastirma": {
+            "destekleme": "Grup içinde katkısı az olan öğrencilere kartlardan birini okuyup açıklama görevi verin.",
+            "zenginlestirme": "Gruplara kendi önermelerini yazdırıp diğer gruplara doğrulatın."
+          },
+          "olcme_degerlendirme": "Grup sunumunun doğruluğu ve gerekçelendirme düzeyi gözlemlenerek kaydedilir.",
+          "ogretmen_notu": "Grup çalışması 1.4 ölçmesinden sonra yapılır."
+        },
+        {
+          "id": "MAT9-T1-D27",
+          "tema_no": 1,
+          "sira": 27,
+          "yillik_ders_no": 27,
+          "baslik": "Performans görevi: bilimsel gösterim ve aralık problemi",
+          "ders_turu": "Performans görevi",
+          "ogrenme_ciktisi": "MAT.9.1.1–4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 82 (Ölçme ve değerlendirme)",
+          "hedef": "Bilimsel gösterim ve gerçek sayı aralıklarını birlikte kullanarak gerçek yaşam problemi çözer ve sonucu açıklar.",
+          "materyal": [
+            "Performans görevi yönergesi",
+            "Hesap makinesi",
+            "Kareli kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Performans görevinin amacını ve değerlendirme ölçütlerini (doğruluk, gerekçe, sunum) açıklayın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Grupları oluşturun ve her gruba bir problem durumu (ör. bir bölgenin nüfus ve yükseklik aralıkları) verin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Gruplar problemi çözer: bilimsel gösterimle büyük değerleri yazar, aralıkla sınırları belirler ve küme gösterimiyle sonucu ifade eder."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Her grup sonucunu üç dakikada sunar; sınıf ölçütlere göre kısa geri bildirim verir."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "Bir sayının 1,2 · 10⁶ ile 3 · 10⁶ arasında olduğunu aralık olarak yazınız.",
+            "cevap": "[1,2 · 10⁶, 3 · 10⁶]"
+          },
+          "odev": "Performans görevi raporunu tamamlayıp gerekçesini iki paragrafta yazınız.",
+          "farklilastirma": {
+            "destekleme": "Problemi okumakta zorlanan gruplara ilk adımı birlikte yapıp kalanı bırakın.",
+            "zenginlestirme": "Kendi gerçek yaşam problemini kurup diğer gruplara çözdürün."
+          },
+          "olcme_degerlendirme": "Performans görevi ölçütleri (doğruluk, gösterim, gerekçe, sunum) ile değerlendirilir.",
+          "ogretmen_notu": "Performans görevinin ölçüt tablosu sınıfa dağıtılmadan önce hazırlanmalıdır."
+        },
+        {
+          "id": "MAT9-T1-D28",
+          "tema_no": 1,
+          "sira": 28,
+          "yillik_ders_no": 28,
+          "baslik": "Karma üslü ve köklü ifadeler (pekiştirme 1)",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 13–36 (1.1 karma alıştırmalar)",
+          "hedef": "Üs kuralları, kök dönüşümleri ve bilimsel gösterimi birlikte kullanarak karma işlemleri yapar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "1.1 kurallarını kısaca hatırlatın: üs kuralları, kök tanımı, bilimsel gösterim."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya karma bir ifade yazın (ör. (2³ · 2⁻⁵)² : √(2⁴)). Öğrencilerden önce üs kurallarını, sonra kök dönüşümünü kullanmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Adımları birlikte yapın; her adımda hangi kuralın kullanıldığını yanına yazdırın."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler çiftler hâlinde karma soruları çözer; yanlış adımları birlikte bulur."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "(3²)³ : 3⁴ işleminin sonucunu üslü gösterimle yazınız.",
+            "cevap": "3²"
+          },
+          "odev": "Karma üslü ve köklü ifadelerden sekiz soru çözünüz; her soruda kullandığınız kuralları yazınız.",
+          "farklilastirma": {
+            "destekleme": "Üs ve kök kurallarını karıştıran öğrencilere kural kartı verin.",
+            "zenginlestirme": "Bir karma ifadeyi iki farklı yolla çözüp sonuçları karşılaştırtın."
+          },
+          "olcme_degerlendirme": "Karma soruların doğru çözüm oranı ve adım gerekçeleri izlenir.",
+          "ogretmen_notu": "Pekiştirme dersi yeni kavram içermez; zayıf öğrencileri destekleme gruplarına yönlendirin."
+        },
+        {
+          "id": "MAT9-T1-D29",
+          "tema_no": 1,
+          "sira": 29,
+          "yillik_ders_no": 29,
+          "baslik": "Karma aralık ve küme işlemleri (pekiştirme 2)",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 37–56 (1.2 karma alıştırmalar)",
+          "hedef": "Aralıklarla birleşim, kesişim ve fark işlemlerini küme sembolleriyle birlikte yapar.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Renkli kalem"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Aralık gösterimlerini ve küme sembollerini hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya iki aralık yazın (ör. A = (−2, 4], B = [1, 6)). Öğrencilerden A ∩ B ve A ∪ B'yi sayı doğrusunda bulmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Adımları birlikte yapın; mutlak değerli bir aralığı da ekleyerek kesişim hesabını gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler çiftler hâlinde karma soruları çözer ve sonuçlarını sunar."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "A = [0, 5) ve B = (2, 8] için A ∩ B kümesini aralık olarak yazınız.",
+            "cevap": "(2, 5)"
+          },
+          "odev": "Birleşim, kesişim ve fark içeren altı soru çözüp sayı doğrusunda gösteriniz.",
+          "farklilastirma": {
+            "destekleme": "Açık–kapalı uç karışıklığı yaşayan öğrencilere her uç için dâhil mi sorusunu yazdırın.",
+            "zenginlestirme": "Üç aralığın karma işlemini içeren bir problem kurdurun."
+          },
+          "olcme_degerlendirme": "Karma soruların doğru çözüm oranı ve sayı doğrusu gösterimi izlenir.",
+          "ogretmen_notu": "Pekiştirme dersi yeni kavram içermez."
+        },
+        {
+          "id": "MAT9-T1-D30",
+          "tema_no": 1,
+          "sira": 30,
+          "yillik_ders_no": 30,
+          "baslik": "Sayı kümeleri ve cebirsel özellikler (pekiştirme 3)",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.3–4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 57–81 (1.3 ve 1.4 karma alıştırmalar)",
+          "hedef": "Sayı kümelerini, kapalılığı ve işlem özelliklerini birlikte kullanarak karma sorular çözer.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Kart seti"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Kümelerin kapsama ilişkisini ve kapalılığı hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya bir önerme yazın (ör. 'Tam sayıların çarpma işlemine göre tersi tam sayıdır.'). Öğrencilerden doğruluğunu karşıt örnekle ya da ispatla göstermelerini isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Değişme, birleşme ve dağılma özelliklerini kullanarak bir ifadeyi sadeleştirin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler çiftler hâlinde karma soruları çözer; sonuçlar sınıfta kontrol edilir."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "Tam sayılar kümesi bölme işlemine göre kapalı mıdır? Karşıt örnekle gösteriniz.",
+            "cevap": "Hayır. Örneğin 1 ÷ 2 = 1/2 tam sayı değildir."
+          },
+          "odev": "Karma sorulardan altı tanesini çözüp her cevapta kullandığınız özelliği yazınız.",
+          "farklilastirma": {
+            "destekleme": "Kapalılık ile ispatı karıştıran öğrencilere önce karşıt örnek aramalarını söyleyin.",
+            "zenginlestirme": "Bir önermeyi hem karşıt örnekle hem ispatla çürütmeyi deneyin."
+          },
+          "olcme_degerlendirme": "Karma soruların doğru çözüm oranı ve gerekçelendirme düzeyi izlenir.",
+          "ogretmen_notu": "Pekiştirme dersi yeni kavram içermez."
+        },
+        {
+          "id": "MAT9-T1-D31",
+          "tema_no": 1,
+          "sira": 31,
+          "yillik_ders_no": 31,
+          "baslik": "Tema sonu ortak yazılı değerlendirme",
+          "ders_turu": "Ölçme ve değerlendirme",
+          "ogrenme_ciktisi": "MAT.9.1.1–4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 82 (Ölçme ve değerlendirme)",
+          "hedef": "Tema 1'in tüm kazanımlarını ortak yazılı formatında değerlendirir.",
+          "materyal": [
+            "Tema sonu yazılı kâğıdı",
+            "Hesap makinesi (kapsama göre)"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Yazılının kapsamını, süresini ve hesap makinesi kullanımını açıklayın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Kâğıdı dağıtın ve sınav kurallarını hatırlatın."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Öğrenciler kâğıdı tamamlar; süre sonunda kâğıtlar toplanır."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Kâğıtlar kazanım bazında değerlendirilir; sonuçlar destekleme listesine işlenir."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": null,
+          "odev": "Yazılıda yanlış yaptığınız soruları ders kitabından çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Puanı düşük kazanımlar için ek çalışma kâğıdı hazırlayın.",
+            "zenginlestirme": "Son soruyu, Tema 1'i özetleyen kendi sorusunu kurdurarak değerlendirin."
+          },
+          "olcme_degerlendirme": "Yazılı kâğıdı kazanım bazında değerlendirilir.",
+          "ogretmen_notu": "Yazılı formatı ortak yazılı şablonuna göre hazırlanmalıdır."
+        },
+        {
+          "id": "MAT9-T1-D32",
+          "tema_no": 1,
+          "sira": 32,
+          "yillik_ders_no": 32,
+          "baslik": "Ek alıştırma seti: sayı gösterimleri",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1–4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 13–82 (ek alıştırmalar)",
+          "hedef": "Tema 1 gösterimlerini (üslü, köklü, bilimsel, aralık, küme) karışık alıştırmalarla pekiştirir.",
+          "materyal": [
+            "Ek alıştırma kâğıdı",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Gösterimlerin birbirine nasıl çevrildiğini hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilere karışık bir alıştırma kâğıdı dağıtın; ilk üç soruyu birlikte çözün."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Öğrenciler kalan soruları bireysel çözer."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Yanlış çözülen sorular sınıfta kısaca tartışılır."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "0,00075 sayısını bilimsel gösterimle yazınız.",
+            "cevap": "7,5 · 10⁻⁴"
+          },
+          "odev": "Ek alıştırma kâğıdının tamamını çözünüz.",
+          "farklilastirma": {
+            "destekleme": "Gösterim çevirmelerinde zorlanan öğrencilere adım adım örnek kâğıdı verin.",
+            "zenginlestirme": "Gösterim çevirme için kendi kuralını yazmalarını isteyin."
+          },
+          "olcme_degerlendirme": "Alıştırma kâğıdının doğru çözüm oranı izlenir.",
+          "ogretmen_notu": "Ek alıştırma yeni kavram içermez."
+        },
+        {
+          "id": "MAT9-T1-D33",
+          "tema_no": 1,
+          "sira": 33,
+          "yillik_ders_no": 33,
+          "baslik": "Üslü ve köklü ifadelerle ondalık sayı dönüşümleri",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.1",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 13–36 (1.1 ondalık ve bilimsel gösterim)",
+          "hedef": "Ondalık sayıları üslü ve bilimsel gösterimle yazar ve tersine dönüşüm yapar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Ondalık sayının basamak değerlerini hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya 0,0034 ve 56 000 yazın. Öğrencilerden bu sayıları 10'un kuvvetleriyle yazmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Dönüşümü birlikte yapın: 0,0034 = 3,4 · 10⁻³, 56 000 = 5,6 · 10⁴."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler çiftler hâlinde dönüşüm sorularını çözer."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "4,2 · 10⁻² sayısını ondalık olarak yazınız.",
+            "cevap": "0,042"
+          },
+          "odev": "Dört ondalık sayıyı bilimsel gösterime, dört bilimsel gösterimi ondalık sayıya çeviriniz.",
+          "farklilastirma": {
+            "destekleme": "Virgül kaydırma yönünü karıştıran öğrencilere sayı doğrusunda 10'un kuvvetlerini gösterin.",
+            "zenginlestirme": "Çok küçük ve çok büyük iki sayının oranını bilimsel gösterimle bulduran bir problem kurdurun."
+          },
+          "olcme_degerlendirme": "Dönüşüm sorularının doğru çözüm oranı izlenir.",
+          "ogretmen_notu": "Bu konu 5. derste işlenmiş olup pekiştirme amaçlıdır."
+        },
+        {
+          "id": "MAT9-T1-D34",
+          "tema_no": 1,
+          "sira": 34,
+          "yillik_ders_no": 34,
+          "baslik": "Aralık–küme eşleştirme ve mantık",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.2",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 37–56 (1.2 aralık–küme eşleştirme)",
+          "hedef": "Aralık ve küme gösterimlerini birbiriyle eşleştirir ve eşleştirmeleri gerekçelendirir.",
+          "materyal": [
+            "Eşleştirme kartları",
+            "Sayı doğrusu çizili kâğıt"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Aralık ve küme gösterimlerinin farkını hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Kartlardaki aralık, küme ve sayı doğrusu gösterimlerini öğrencilere eşleştirtin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Eşleştirmeleri sınıfta tartışın; yanlış eşleştirmelerin nedenini sorun."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler kendi eşleştirmelerini bir kâğıda yazar."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "[2, 7) aralığını küme gösterimiyle yazınız.",
+            "cevap": "{x ∈ ℝ : 2 ≤ x < 7}"
+          },
+          "odev": "Beş aralığı küme gösterimiyle, beş küme gösterimini aralıkla yazınız.",
+          "farklilastirma": {
+            "destekleme": "Açık–kapalı uç ayrımında zorlanan öğrencilere her uç için dâhil mi sorusunu sorun.",
+            "zenginlestirme": "Bir kümenin tümleyenini bulup eşleştirin."
+          },
+          "olcme_degerlendirme": "Eşleştirme doğruluğu ve gerekçe düzeyi izlenir.",
+          "ogretmen_notu": "Pekiştirme niteliğindedir."
+        },
+        {
+          "id": "MAT9-T1-D35",
+          "tema_no": 1,
+          "sira": 35,
+          "yillik_ders_no": 35,
+          "baslik": "Gerçek sayıların sayı doğrusunda yerleşimi",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.3",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 57–66 (1.3 sayı doğrusu yerleşimi)",
+          "hedef": "Doğal, tam, rasyonel ve irrasyonel sayıları sayı doğrusunda yerleştirir ve sıralar.",
+          "materyal": [
+            "Sayı doğrusu çizili kâğıt",
+            "Hesap makinesi"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Sayı doğrusunda sıfırın ve birimin yerini hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya −2, 1/3, √2, 0,75 ve 3 yazın. Öğrencilerden bu sayıları sayı doğrusunda yerleştirmelerini isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Sıralama ve yerleşimi birlikte kontrol edin; irrasyonel sayının yaklaşık değerini hesap makinesiyle gösterin."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler çiftler hâlinde başka bir sayı kümesi için yerleşimi yapar."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "√2 ile 2 arasında bulunan tam sayı var mıdır? Gerekçenizi yazınız.",
+            "cevap": "Hayır. √2 ≈ 1,41 olduğundan 1 ile 2 arasında tam sayı yoktur."
+          },
+          "odev": "Dört farklı sayıyı sayı doğrusunda yerleştiriniz ve sıralayınız.",
+          "farklilastirma": {
+            "destekleme": "Negatif sayıların sayı doğrusundaki yerini karıştıran öğrencilere önce sıfırı işaretletin.",
+            "zenginlestirme": "İki irrasyonel sayı arasında bir rasyonel sayı bulduran bir çalışma yaptırın."
+          },
+          "olcme_degerlendirme": "Yerleşim ve sıralama doğruluğu izlenir.",
+          "ogretmen_notu": "Pekiştirme niteliğindedir."
+        },
+        {
+          "id": "MAT9-T1-D36",
+          "tema_no": 1,
+          "sira": 36,
+          "yillik_ders_no": 36,
+          "baslik": "İşlem özellikleri ile genel ispat",
+          "ders_turu": "Konu dersi",
+          "ogrenme_ciktisi": "MAT.9.1.4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 67–81 (1.4 ispat)",
+          "hedef": "İşlem özelliklerini kullanarak genel bir cebirsel ifadeyi ispatlar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "İspat şablonu kâğıdı"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Değişme, birleşme ve dağılma özelliklerini hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya bir genel önerme yazın: 'Her a, b gerçek sayısı için (a + b)² − (a − b)² = 4ab.' Öğrencilerden önce deneme yapmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Dağılma ve birleşme özelliklerini kullanarak ispatı birlikte kurun."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler çiftler hâlinde başka bir genel önermeyi ispatlar."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "(a + 1)(a − 1) = a² − 1 eşitliğini özelliklerle açıklayınız.",
+            "cevap": "Dağılma özelliğiyle a·a − a·1 + 1·a − 1·1 = a² − 1 olur; ortadaki terimler birbirini götürür."
+          },
+          "odev": "İki genel önermeyi cebirsel adımlarla ispatlayınız.",
+          "farklilastirma": {
+            "destekleme": "Adım atlayan öğrencilere şablon kâğıdını yeniden verin.",
+            "zenginlestirme": "Üç terimli bir çarpımın açılımını cebirsel olarak ispatlatın."
+          },
+          "olcme_degerlendirme": "İspat adımlarının doğruluğu ve gerekçe düzeyi izlenir.",
+          "ogretmen_notu": "Pekiştirme niteliğindedir."
+        },
+        {
+          "id": "MAT9-T1-D37",
+          "tema_no": 1,
+          "sira": 37,
+          "yillik_ders_no": 37,
+          "baslik": "Değerlendirme geri bildirimi ve yansıtma",
+          "ders_turu": "Geri bildirim ve yansıtma",
+          "ogrenme_ciktisi": "MAT.9.1.1–4",
+          "surec_bilesenleri": "a, b, c",
+          "ders_kitabi": "s. 82 (Ölçme ve değerlendirme)",
+          "hedef": "Tema 1 değerlendirmesinden çıkan sonuçları yorumlar ve kendi öğrenmesini yansıtır.",
+          "materyal": [
+            "Kişisel yansıtma kâğıdı",
+            "Sınıf sonuç tablosu"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Sınıf sonuç tablosunu gösterin; genel başarı ve zorlanılan kazanımları birlikte okuyun."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Öğrencilere yansıtma sorularını yazdırın: en çok zorlandığınız konu, nasıl çözdünüz?"
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Öğrenciler kâğıdı bireysel doldurur."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Kâğıtlar toplanır; bir sonraki temanın hazırlığı için not alınır."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": null,
+          "odev": "Yansıtma kâğıdındaki sorulara iki paragraflık yanıt yazınız.",
+          "farklilastirma": {
+            "destekleme": "Yansıtma yapmakta zorlanan öğrencilere örnek cümleler verin.",
+            "zenginlestirme": "Sınıfın kendi çalışma planını önermesini isteyin."
+          },
+          "olcme_degerlendirme": "Yansıtma kâğıtları öğrenme farkındalığını gösterir.",
+          "ogretmen_notu": "Yansıtma kâğıtları not için değil, geri bildirim için kullanılır."
+        },
+        {
+          "id": "MAT9-T1-D38",
+          "tema_no": 1,
+          "sira": 38,
+          "yillik_ders_no": 38,
+          "baslik": "Tema köprüsü: sayılardan fonksiyona geçiş",
+          "ders_turu": "Geri bildirim ve yansıtma",
+          "ogrenme_ciktisi": "MAT.9.1.1–4",
+          "surec_bilesenleri": "a, b",
+          "ders_kitabi": "s. 82–84 (Tema köprüsü)",
+          "hedef": "Sayılarla kurulan ilişkilerin fonksiyon kavramına nasıl bağlandığını açıklar.",
+          "materyal": [
+            "Kareli kâğıt",
+            "Tablo kâğıdı"
+          ],
+          "akis": [
+            {
+              "baslangic": 0,
+              "bitis": 5,
+              "asama": "Hatırlatma",
+              "yapilacaklar": "Tema 1'de sayılar, aralıklar ve işlemler üzerine konuştuğumuzu hatırlatın."
+            },
+            {
+              "baslangic": 5,
+              "bitis": 10,
+              "asama": "Giriş ve bağlam",
+              "yapilacaklar": "Tahtaya bir tablo yazın: x değerleri ve x'e karşılık gelen 2x + 1 değerleri. Öğrencilerden ilişkiyi bulmalarını isteyin."
+            },
+            {
+              "baslangic": 10,
+              "bitis": 22,
+              "asama": "Açık anlatım ve çözümlü örnek",
+              "yapilacaklar": "Bu ilişkinin bir fonksiyon olduğunu ve Tema 2'de inceleneceğini açıklayın."
+            },
+            {
+              "baslangic": 22,
+              "bitis": 35,
+              "asama": "Rehberli ve bağımsız uygulama",
+              "yapilacaklar": "Öğrenciler kendi tablolarını oluşturur ve sınıfta paylaşır."
+            },
+            {
+              "baslangic": 35,
+              "bitis": 40,
+              "asama": "Çıkış kartı",
+              "yapilacaklar": "Tek soruluk çıkış kartını tahtaya yazın; öğrenciler gerekçesiyle yanıtlayıp kâğıdı teslim etsin. Kartlara ders sonunda göz gezdirin; en sık hatayı bir sonraki dersin hatırlatma sorusu yapın."
+            }
+          ],
+          "cikis_karti": {
+            "soru": "x = 1, 2, 3 için y = 3x değerlerini bulup tablo yazınız.",
+            "cevap": "(1, 3), (2, 6), (3, 9)"
+          },
+          "odev": "Günlük hayattan bir sayısal ilişki bulup tablosunu yazınız.",
+          "farklilastirma": {
+            "destekleme": "Tablo kurmakta zorlanan öğrencilere iskelet tablo verin.",
+            "zenginlestirme": "Bir ilişkinin fonksiyon olup olmadığını tartıştırın."
+          },
+          "olcme_degerlendirme": "Tablo ve ilişki yorumu gözlemlenir.",
+          "ogretmen_notu": "Tema 2'ye geçişte bu dersi kısa tutun."
+        }
+      ]
+    },
     {
       "no": 2,
       "ad": "Nicelikler ve Değişimler",

@@ -33,11 +33,11 @@ class HazirDersPlaniTest {
 
     @Test
     fun verininButunlugu() {
-        assertEquals(listOf(2, 3, 4, 5, 6, 7), planlar.temalar.map { it.no })
-        assertEquals(listOf(38, 12, 36, 30, 34, 18), planlar.temalar.map { it.dersSaati })
-        assertEquals(168, planlar.dersler.size)
-        assertEquals((39..206).toList(), planlar.dersler.map { it.yillikNo })
-        assertEquals(168, planlar.dersler.map { it.id }.toSet().size)
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 7), planlar.temalar.map { it.no })
+        assertEquals(listOf(38, 38, 12, 36, 30, 34, 18), planlar.temalar.map { it.dersSaati })
+        assertEquals(206, planlar.dersler.size)
+        assertEquals((1..206).toList(), planlar.dersler.map { it.yillikNo })
+        assertEquals(206, planlar.dersler.map { it.id }.toSet().size)
         planlar.temalar.forEach { t ->
             assertEquals(t.dersSaati, t.dersler.size)
             assertEquals((1..t.dersSaati).toList(), t.dersler.map { it.sira })
@@ -173,15 +173,20 @@ class HazirDersPlaniTest {
         assertEquals(41, sira)
         assertEquals("MAT9-T2-D03", planlar.bul(sira)!!.id)
         assertEquals("MAT9-T2-D01", planlar.bul(sira + -2)!!.id)  // sınıf iki ders geride
-        assertNull(planlar.bul(sira - 3))  // Tema 1: hazır plan yok
+        assertEquals("MAT9-T1-D38", planlar.bul(sira - 3)!!.id)  // Tema 1 dahil tüm yıllık dersler
         assertEquals("hazirplan.kayma.1", HazirPlanSirasi.kaymaAnahtari(GunDersi(saatler[0], c9, null).sinifDers.id))
     }
 
     @Test
     fun herHazirDersinOgrenciKagidiVeCevapAnahtariVar() {
         val klasor = java.io.File("src/main/assets/${CalismaKagitlari.KLASOR}")
-        assertEquals(168, planlar.dersler.size)  // Tema 2–7
-        planlar.dersler.forEach { d ->
+        assertEquals(206, planlar.dersler.size)  // Tema 1–7
+        // Kâğıdı olmayan dersler (generator KAGITSIZ listesi) açıkça işaretli; bunların dosyası olmaz
+        val kagitsiz = setOf(26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38).map { "MAT9-T1-D%02d".format(it) }.toSet()
+        kagitsiz.forEach { id -> CalismaKagitlari.Tur.entries.forEach { t ->
+            assertTrue(id, !java.io.File(klasor, CalismaKagitlari.dosyaAdi(id, t)).exists())
+        } }
+        planlar.dersler.filter { it.id !in kagitsiz }.forEach { d ->
             CalismaKagitlari.Tur.entries.forEach { t ->
                 val f = java.io.File(klasor, CalismaKagitlari.dosyaAdi(d.id, t))
                 assertTrue(f.name, f.length() > 1000 && f.readBytes().copyOf(5).decodeToString() == "%PDF-")
@@ -189,7 +194,7 @@ class HazirDersPlaniTest {
         }
         // Kâğıdı olmayan bir ders adı bulunmaz: her dosya ya hazır plan id'sidir ya da bir derse bağlı ek kâğıttır (-EA1, -QZ1, -OS1, -GN)
         val idler = planlar.dersler.map { it.id }.toSet()
-        val ekDeseni = Regex("""(MAT9-T[2-7]-D\d\d)-(EA\d|QZ\d|OS\d|GN)""")
+        val ekDeseni = Regex("""(MAT9-T[1-7]-D\d\d)-(EA\d|QZ\d|OS\d|GN)""")
         val tumu = klasor.list()!!.toSet()
         val ekler = mutableSetOf<String>()
         tumu.forEach {
@@ -207,8 +212,8 @@ class HazirDersPlaniTest {
                 assertTrue(f.name, f.length() > 1000 && f.readBytes().copyOf(5).decodeToString() == "%PDF-")
             }
         }
-        assertEquals(2 * (168 + ekler.size), tumu.size)
-        assertEquals(34, ekler.size)
+        assertEquals(2 * (195 + ekler.size), tumu.size)  // Tema 1: 27 kâğıtlı ders, Tema 2–7: 168 ders
+        assertEquals(38, ekler.size)
         assertEquals("MAT9-T2-D05 Cevap anahtarı.pdf", CalismaKagitlari.gorunenAd("MAT9-T2-D05", CalismaKagitlari.Tur.CEVAP))
     }
 

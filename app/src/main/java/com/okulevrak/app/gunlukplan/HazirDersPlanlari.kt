@@ -5,8 +5,8 @@ import org.json.JSONObject
 
 /**
  * Hazır (dakika dakika) ders planları: `assets/planlar/dersplanlari/mat9-tymm.json`. 9. sınıf Matematik
- * (TYMM) Tema 2–7, 168 ders; her ders 40 dakikalık akış, çıkış kartı, ödev ve farklılaştırma içerir.
- * Dersler yıllık ders sırasıyla ([HazirDers.yillikNo], 39–206) bulunur; Tema 1 (1–38) için hazır plan yoktur.
+ * (TYMM) Tema 1–7, 206 ders; her ders 40 dakikalık akış, çıkış kartı, ödev ve farklılaştırma içerir.
+ * Dersler yıllık ders sırasıyla ([HazirDers.yillikNo], 1–206) bulunur.
  */
 class HazirDersPlanlari(val temalar: List<HazirTema>) {
 

@@ -27,8 +27,8 @@ object HazirPlanSirasi {
     private fun sayilir(p: PlanSatiri?) = p != null && !p.ozelSatir && !p.tatilMi
 
     /**
-     * Yıllık plan hazır planlarla aynı sırayı izliyor mu? Hazır planın ilk temasından önceki saatler (Tema 1 = 38)
-     * ve toplam saat (206) tutmalı. Başka sınıf/ders planlarında (ör. Matematik Uygulamaları) hazır plan kullanılmaz.
+     * Yıllık plan hazır planlarla aynı sırayı izliyor mu? Hazır planın ilk temasından önceki saatler
+     * (Tema 1 başlıyorsa 0) ve toplam saat (206) tutmalı. Başka sınıf/ders planlarında (ör. Matematik Uygulamaları) hazır plan kullanılmaz.
      */
     fun uygunMu(satirlar: List<PlanSatiri>, planlar: HazirDersPlanlari): Boolean {
         if (planlar.dersler.isEmpty()) return false
