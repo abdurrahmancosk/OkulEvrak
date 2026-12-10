@@ -37,6 +37,10 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 Hazırlık sınıfı çalışma kâğıtları, ek alıştırmalar, quizler, etkinlik kâğıtları, tema değerlendirmeleri ve örnek yazılı sınavlar (Tema 1–5; öğrenci kâğıdı + cevap anahtarı, PDF ve Word) kişiye özel APK'ya `app/src/main/assets/kisisel/derskagitlari/` ile gömülür (gitignore'da; okul adı, logo ve öğretmen adı belgelerde basılıdır, **depoya konmaz**). Biçim: `liste.json` (`tema`, `kod`, `baslik`, `tur`, `ogrenci`, `anahtar`), `pdf/<ad>.pdf`, `docx/<ad>.docx` (`belge/DersKagitlari`). Dosyalar veritabanına girmez, telefona kopyalanmaz, yedeğe eklenmez; Diğer › Ders kâğıtları ekranı (`DersKagitlariEkranlari`) açarken önbelleğe çıkarır, PDF'i uygulama içinde gösterir, PDF/Word paylaştırır. Gömülü dosya yoksa Diğer menüsünde bu satır görünmez. Belgeler uygulama dışında (Python, reportlab/python-docx) üretilir; üretim betikleri depoda değildir. Günlük plan ekranında hazırlık sınıfı dersinde (yıllık planın çıktı kodları `H.x.y`; `HazirlikKagitSirasi.uygunMu`) o dersin kâğıtları listelenir: kâğıtlar MEB hazırlık planıyla birebir sıralıdır (20+20+26+32+6 = 104 ders), eşleşme 9. sınıftaki gibi yıllık ders sırası + kayma (`HazirPlan.hazirlikSira`); ders kâğıdı, ek alıştırma, quiz, etkinlik, tema değerlendirmesi ve yazılı sınav "Aç" ile `diger/derskagidi/{kod}` ekranına gider.
 
+## Hesap tablosu
+
+`tablo/` (`FormulMotoru`, `Tablo`, `TabloDeposu`) ve `ui/screens/diger/HesapTablosuEkrani.kt`: internetsiz, formüllü (A1 adresleri, + - * / ^, TOPLA, ORTALAMA, MAK, MİN, EĞİM, KESİM, EĞER…) tablo; sütun/çizgi/nokta/daire grafiği ve en uygun doğru (y = mx + n, R²). Tablolar `Ayar` tablosunda (`tablo.liste`, `tablo.<id>`) tutulur, şema değişmez, yedeğe kendiliğinden girer. Grafik diyalog değil ekran içi moddur (Robolectric'te diyaloglar takılıyor).
+
 ## Veritabanı
 
 Şema sürümü 12. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.

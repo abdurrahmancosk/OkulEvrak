@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -54,6 +55,7 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
     ZIL("diger/zil", "Okul zili", "Ders başlangıç ve bitişlerinde zil", Icons.Outlined.NotificationsActive),
     TUTANAK("diger/tutanak", "Toplantı tutanakları", "Zümre, şube ve öğretmenler kurulu tutanakları", Icons.Outlined.Description),
     DERS_KAGITLARI("diger/derskagitlari", "Ders kâğıtları", "Hazırlık sınıfı çalışma kâğıtları, quizler ve sınavlar (PDF ve Word)", Icons.Outlined.Description),
+    HESAP_TABLOSU("diger/hesaptablosu", "Hesap tablosu", "Formüllü tablo ve grafik (sütun, çizgi, nokta, daire); internet gerekmez", Icons.Outlined.TableChart),
     YEDEK("diger/yedek", "Yedekleme", "Bütün verileri tek dosyaya yedekle, geri yükle", Icons.Outlined.Backup),
     PAKET("diger/paket", "Kurulum paketi içe aktar", "Hazır verileri tek dosyadan yükleyin", Icons.Outlined.FileOpen),
 }

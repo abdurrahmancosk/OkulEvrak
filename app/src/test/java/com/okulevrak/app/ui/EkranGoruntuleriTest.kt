@@ -237,6 +237,28 @@ class EkranGoruntuleriTest {
     }
 
     @Test
+    fun hesapTablosu() {
+        val t = com.okulevrak.app.tablo.Tablo.dogrusalSablon("deneme", "y = 2x + 3 değer tablosu")
+        runBlocking { com.okulevrak.app.tablo.TabloDeposu(db.ayarDao()).kaydet(t, 1L) }
+        baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
+        bekle("HZ-B")
+        git("diger/hesaptablosu", "Hesap tabloları")
+        bekle("değer tablosu")
+        kaydet("40-hesap-tablolari")
+        git("diger/hesaptablosu/deneme", "Aşağı doldur")
+        kaydet("41-hesap-tablosu")
+        compose.onNodeWithContentDescription("Grafik").performClick()
+        bekle("En uygun doğru")
+        kaydet("42-hesap-grafik-nokta")
+        compose.onNodeWithText("Sütun").performClick()
+        compose.waitForIdle()
+        kaydet("43-hesap-grafik-sutun")
+        compose.onNodeWithText("Daire").performClick()
+        compose.waitForIdle()
+        kaydet("44-hesap-grafik-daire")
+    }
+
+    @Test
     fun nobetEkrani() {
         baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
         bekle("HZ-B")
