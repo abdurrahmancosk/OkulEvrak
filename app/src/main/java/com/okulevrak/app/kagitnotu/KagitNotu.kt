@@ -75,6 +75,9 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
 
     fun ekle(sayfa: Int, v: Vurus) = degistir(sayfa, vuruslar(sayfa) + v)
 
+    /** Birkaç vuruştan oluşan nesne (koordinat sistemi gibi) tek geri al adımı. */
+    fun ekleCok(sayfa: Int, v: List<Vurus>) { if (v.isNotEmpty()) degistir(sayfa, vuruslar(sayfa) + v) }
+
     /** [silinecek] sırasındaki vuruşları siler (tek geri al adımı). */
     fun sil(sayfa: Int, silinecek: Set<Int>) {
         if (silinecek.isEmpty()) return

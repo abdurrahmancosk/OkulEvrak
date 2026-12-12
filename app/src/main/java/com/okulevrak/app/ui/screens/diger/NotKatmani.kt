@@ -23,6 +23,16 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.HorizontalRule
+import androidx.compose.material.icons.outlined.ArrowRightAlt
+import androidx.compose.material.icons.outlined.CropSquare
+import androidx.compose.material.icons.outlined.PanoramaFishEye
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.ChangeHistory
+import androidx.compose.material.icons.outlined.Landscape
+import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,18 +60,22 @@ import com.okulevrak.app.kagitnotu.VurusTuru
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 enum class NotAraci(val etiket: String) {
     KALEM("Tükenmez"), DOLMA("Dolma kalem"), FOSFORLU("Fosforlu"),
     SILGI("Silgi"), ALAN_SILGI("Alan silgisi"), KEMENT("Kement"),
     CIZGI("Düz çizgi"), DIKDORTGEN("Dikdörtgen"), ELIPS("Elips"), OK("Ok"), LAZER("Lazer"),
+    DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
 }
 
 /** Kalem ayarları: araç, renk, kalınlık ve kement seçimi. */
 class NotAyari {
     var arac by mutableStateOf(NotAraci.KALEM)
     private var kalemRenk by mutableIntStateOf(RENKLER[1])
+    val kalemRengi: Int get() = kalemRenk
+    val fosforRengi: Int get() = fosforRenk
     private var kalemKalinlik by mutableFloatStateOf(0.004f)
     private var fosforRenk by mutableIntStateOf(FOSFORLAR[0])
     private var fosforKalinlik by mutableFloatStateOf(0.004f)
@@ -105,19 +119,55 @@ private fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
     }
 }
 
-/** (a→b) sürüklemesinden şeklin çokgen noktaları (normalleştirilmiş). */
-private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<Offset> = when (arac) {
-    NotAraci.DIKDORTGEN -> listOf(a, Offset(b.x, a.y), b, Offset(a.x, b.y), a)
-    NotAraci.ELIPS -> {
-        val cx = (a.x + b.x) / 2; val cy = (a.y + b.y) / 2; val rx = abs(b.x - a.x) / 2; val ry = abs(b.y - a.y) / 2
-        List(49) { i -> val t = i * 2 * Math.PI / 48; Offset(cx + rx * cos(t).toFloat(), cy + ry * sin(t).toFloat()) }
+/** (a→b) sürüklemesinden şeklin çokgenleri (normalleştirilmiş; her biri ayrı vuruş). */
+private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<List<Offset>> {
+    val x0 = minOf(a.x, b.x); val x1 = maxOf(a.x, b.x); val y0 = minOf(a.y, b.y); val y1 = maxOf(a.y, b.y)
+    fun ok(bas: Offset, uc: Offset, boy: Float = 0.02f): List<Offset> {
+        val ang = atan2(uc.y - bas.y, uc.x - bas.x)
+        fun k(d: Double) = Offset(uc.x - boy * cos(ang + d).toFloat(), uc.y - boy * sin(ang + d).toFloat())
+        return listOf(k(0.45), uc, k(-0.45))
     }
-    NotAraci.OK -> {
-        val ang = atan2(b.y - a.y, b.x - a.x); val boy = 0.025f
-        fun uc(d: Double) = Offset(b.x - boy * cos(ang + d).toFloat(), b.y - boy * sin(ang + d).toFloat())
-        listOf(a, b, uc(0.45), b, uc(-0.45))
+    return when (arac) {
+        NotAraci.DIKDORTGEN -> listOf(listOf(a, Offset(b.x, a.y), b, Offset(a.x, b.y), a))
+        NotAraci.ELIPS -> {
+            val cx = (a.x + b.x) / 2; val cy = (a.y + b.y) / 2; val rx = abs(b.x - a.x) / 2; val ry = abs(b.y - a.y) / 2
+            listOf(List(49) { i -> val t = i * 2 * Math.PI / 48; Offset(cx + rx * cos(t).toFloat(), cy + ry * sin(t).toFloat()) })
+        }
+        NotAraci.DAIRE -> {
+            val r = hypot(b.x - a.x, b.y - a.y)
+            listOf(List(49) { i -> val t = i * 2 * Math.PI / 48; Offset(a.x + r * cos(t).toFloat(), a.y + r * sin(t).toFloat()) })
+        }
+        NotAraci.UCGEN -> listOf(listOf(Offset((x0 + x1) / 2, y0), Offset(x1, y1), Offset(x0, y1), Offset((x0 + x1) / 2, y0)))
+        NotAraci.DIK_UCGEN -> listOf(listOf(Offset(x0, y0), Offset(x0, y1), Offset(x1, y1), Offset(x0, y0)))
+        NotAraci.OK -> listOf(listOf(a, b), ok(a, b))
+        NotAraci.KOORDINAT -> {
+            val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
+            val kenar = listOf(listOf(Offset(x0, cy), Offset(x1, cy)), listOf(Offset(cx, y1), Offset(cx, y0)),
+                ok(Offset(x0, cy), Offset(x1, cy)), ok(Offset(cx, y1), Offset(cx, y0)))
+            val adim = 0.03f; val t = 0.007f
+            val isaretler = ArrayList<List<Offset>>()
+            var u = cx + adim; while (u < x1 - 0.02f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
+            u = cx - adim; while (u > x0 + 0.01f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u -= adim }
+            var w = cy + adim; while (w < y1 - 0.01f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w += adim }
+            w = cy - adim; while (w > y0 + 0.02f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w -= adim }
+            kenar + isaretler
+        }
+        NotAraci.SAYI_DOGRUSU -> {
+            val cy = a.y; val adim = 0.04f; val t = 0.008f
+            val ucl = listOf(listOf(Offset(x0, cy), Offset(x1, cy)), ok(Offset(x0, cy), Offset(x1, cy)), ok(Offset(x1, cy), Offset(x0, cy)))
+            val isaret = ArrayList<List<Offset>>()
+            var u = x0 + adim; while (u < x1 - 0.02f) { isaret.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
+            ucl + isaret
+        }
+        NotAraci.IZGARA -> {
+            val adim = 0.03f
+            val l = ArrayList<List<Offset>>()
+            var u = x0; while (u <= x1) { l.add(listOf(Offset(u, y0), Offset(u, y1))); u += adim }
+            var w = y0; while (w <= y1) { l.add(listOf(Offset(x0, w), Offset(x1, w))); w += adim }
+            l
+        }
+        else -> listOf(listOf(a, b))
     }
-    else -> listOf(a, b)
 }
 
 /**
@@ -127,7 +177,7 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<Offset> =
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Unit, modifier: Modifier = Modifier) {
-    var canli by remember(sayfa) { mutableStateOf<Vurus?>(null) }
+    var canli by remember(sayfa) { mutableStateOf<List<Vurus>>(emptyList()) }
     var silinecek by remember(sayfa) { mutableStateOf<Set<Int>>(emptySet()) }
     var silOnizleme by remember(sayfa) { mutableStateOf<List<Vurus>?>(null) }
     var kement by remember(sayfa) { mutableStateOf<List<Offset>>(emptyList()) }
@@ -158,13 +208,16 @@ fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Un
                         NotAraci.ALAN_SILGI -> { calisan = NotDurumu.alanSil(calisan, n.x, n.y, 0.012f); silOnizleme = calisan }
                         NotAraci.KEMENT -> if (tasiyor) tasima = Offset(n.x - ilkN.x, n.y - ilkN.y) else kement = kement + n
                         NotAraci.LAZER -> lazer = (lazer + n).takeLast(25)
-                        NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK -> {
-                            val nk = sekilNoktalari(arac, ilkN, n)
-                            canli = Vurus(VurusTuru.KALEM, ayar.renk, ayar.kalinlik, FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f })
+                        NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE, NotAraci.UCGEN, NotAraci.DIK_UCGEN,
+                        NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA -> {
+                            canli = sekilNoktalari(arac, ilkN, n).map { nk ->
+                                Vurus(VurusTuru.KALEM, ayar.renk, if (arac == NotAraci.IZGARA) ayar.kalinlik * 0.4f else ayar.kalinlik,
+                                    FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f })
+                            }
                         }
                         else -> {
                             xs.add(n.x); ys.add(n.y); ps.add(if (p <= 0f) 0.5f else p.coerceIn(0f, 1f))
-                            canli = Vurus(tur, ayar.renk, ayar.kalinlik, xs.toFloatArray(), ys.toFloatArray(), ps.toFloatArray())
+                            canli = listOf(Vurus(tur, ayar.renk, ayar.kalinlik, xs.toFloatArray(), ys.toFloatArray(), ps.toFloatArray()))
                         }
                     }
                 }
@@ -189,9 +242,9 @@ fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Un
                         kement = emptyList()
                     }
                     NotAraci.LAZER -> lazer = emptyList()
-                    else -> canli?.let { durum.ekle(sayfa, it) }
+                    else -> durum.ekleCok(sayfa, canli)
                 }
-                canli = null
+                canli = emptyList()
                 onDegisti()
             }
         },
@@ -213,7 +266,7 @@ fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Un
             if (b != null) drawRect(Color(0xFFFF9800), Offset((b[0] + t.x) * g - 8f, (b[1] + t.y) * g - 8f),
                 Size((b[2] - b[0]) * g + 16f, (b[3] - b[1]) * g + 16f), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
         }
-        canli?.let { vurusCiz(it) }
+        canli.forEach { vurusCiz(it) }
         if (kement.size > 1) drawPath(Path().apply { moveTo(kement[0].x * g, kement[0].y * g); kement.drop(1).forEach { lineTo(it.x * g, it.y * g) } },
             Color(0xFFFF9800), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
         lazer.forEachIndexed { i, o -> drawCircle(Color.Red.copy(alpha = (i + 1) / lazer.size.toFloat() * 0.7f), if (i == lazer.lastIndex) 16f else 7f, Offset(o.x * g, o.y * g)) }
@@ -254,11 +307,12 @@ private fun AracAyarlari(ayar: NotAyari, renkler: List<Int>, kalinlikGoster: Boo
 }
 
 @Composable
-private fun SimgeDugmesi(simge: androidx.compose.ui.graphics.vector.ImageVector, ad: String, secili: Boolean = false, etkin: Boolean = true, onTikla: () -> Unit) {
+private fun SimgeDugmesi(simge: androidx.compose.ui.graphics.vector.ImageVector, ad: String, secili: Boolean = false, etkin: Boolean = true, renk: Int? = null, onTikla: () -> Unit) {
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
     Box(Modifier.size(44.dp).clip(CircleShape).background(if (secili) cs.primaryContainer else Color.Transparent)
         .clickable(enabled = etkin, onClick = onTikla), contentAlignment = androidx.compose.ui.Alignment.Center) {
         androidx.compose.material3.Icon(simge, ad, tint = if (!etkin) cs.onSurface.copy(alpha = 0.3f) else if (secili) cs.onPrimaryContainer else cs.onSurface)
+        if (renk != null) Box(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 3.dp).size(18.dp, 4.dp).clip(CircleShape).background(Color(renk)))
     }
 }
 
@@ -288,7 +342,7 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
             SimgeDugmesi(Icons.Outlined.Redo, "Yinele", etkin = durum.yinelenebilir) { durum.yinele(); ayar.secimiTemizle(); kaydet() }
             Box(Modifier.padding(horizontal = 6.dp).size(1.dp, 28.dp).background(cs.outlineVariant))
             Box {
-                SimgeDugmesi(Icons.Outlined.Edit, "Kalem", grup(ayar.arac) == "kalem") { sec("kalem", NotAraci.KALEM) }
+                SimgeDugmesi(Icons.Outlined.Edit, "Kalem", grup(ayar.arac) == "kalem", renk = ayar.kalemRengi) { sec("kalem", NotAraci.KALEM) }
                 androidx.compose.material3.DropdownMenu(expanded = acik == "kalem", onDismissRequest = { acik = null }) {
                     androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 10.dp)) {
                         androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.KALEM, onClick = { ayar.arac = NotAraci.KALEM },
@@ -301,7 +355,7 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
                 }
             }
             Box {
-                SimgeDugmesi(Icons.Outlined.Highlight, "Fosforlu kalem", grup(ayar.arac) == "fosfor") { sec("fosfor", NotAraci.FOSFORLU) }
+                SimgeDugmesi(Icons.Outlined.Highlight, "Fosforlu kalem", grup(ayar.arac) == "fosfor", renk = ayar.fosforRengi) { sec("fosfor", NotAraci.FOSFORLU) }
                 androidx.compose.material3.DropdownMenu(expanded = acik == "fosfor", onDismissRequest = { acik = null }) {
                     AracAyarlari(ayar, NotAyari.FOSFORLAR)
                 }
@@ -322,10 +376,21 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
             Box {
                 SimgeDugmesi(Icons.Outlined.Category, "Şekiller", grup(ayar.arac) == "sekil") { sec("sekil", NotAraci.CIZGI) }
                 androidx.compose.material3.DropdownMenu(expanded = acik == "sekil", onDismissRequest = { acik = null }) {
-                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 10.dp).width(260.dp)) {
-                        listOf(NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK).forEach { a ->
-                            androidx.compose.material3.FilterChip(selected = ayar.arac == a, onClick = { ayar.arac = a },
-                                label = { androidx.compose.material3.Text(a.etiket) }, modifier = Modifier.padding(end = 6.dp))
+                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 8.dp).width(300.dp), maxItemsInEachRow = 4) {
+                        listOf(
+                            NotAraci.CIZGI to Icons.Outlined.HorizontalRule, NotAraci.OK to Icons.Outlined.ArrowRightAlt,
+                            NotAraci.DIKDORTGEN to Icons.Outlined.CropSquare, NotAraci.ELIPS to Icons.Outlined.PanoramaFishEye,
+                            NotAraci.DAIRE to Icons.Outlined.RadioButtonUnchecked, NotAraci.UCGEN to Icons.Outlined.ChangeHistory,
+                            NotAraci.DIK_UCGEN to Icons.Outlined.Landscape, NotAraci.KOORDINAT to Icons.Outlined.Timeline,
+                            NotAraci.SAYI_DOGRUSU to Icons.Outlined.Straighten, NotAraci.IZGARA to Icons.Outlined.GridOn,
+                        ).forEach { (a, simge) ->
+                            androidx.compose.foundation.layout.Column(Modifier.width(70.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                .background(if (ayar.arac == a) cs.primaryContainer else Color.Transparent).clickable { ayar.arac = a }.padding(vertical = 6.dp),
+                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                                androidx.compose.material3.Icon(simge, a.etiket)
+                                androidx.compose.material3.Text(a.etiket, style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
+                                    maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
                         }
                     }
                     AracAyarlari(ayar, NotAyari.RENKLER)
