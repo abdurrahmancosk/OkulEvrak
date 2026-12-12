@@ -109,7 +109,7 @@ class NotAyari {
     }
 }
 
-private fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
+internal fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
     val g = size.width
     if (v.nokta == 0) return
     val renk = Color(v.renk)

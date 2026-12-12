@@ -44,6 +44,12 @@ object NotPdf {
             nesneleriCiz(cv, d.vuruslar(i), d.nesneler(i), GEN)
             kapat()
             d.cozumler(i).sortedBy { it.id }.forEach { c -> cozumSayfasi(ac, kapat, b, c); adet++ }
+            d.bosSayfalar(i).forEach { bs ->
+                val bc = ac(GEN.toInt(), 842); adet++
+                bc.drawColor(android.graphics.Color.WHITE)
+                nesneleriCiz(bc, d.vuruslar(bs.anahtar), d.nesneler(bs.anahtar), GEN)
+                kapat()
+            }
         }
         return adet
     }

@@ -85,11 +85,12 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
     val girdi by nav.currentBackStackEntryAsState()
     val aktifRota = girdi?.destination?.route.orEmpty()
 
-    CompositionLocalProvider(LocalDepo provides depo) {
+    val tahtaModu = remember { mutableStateOf(false) }
+    CompositionLocalProvider(LocalDepo provides depo, LocalTahtaModu provides tahtaModu) {
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp,
+                if (!tahtaModu.value) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest, tonalElevation = 0.dp,
                     modifier = Modifier.shadow(8.dp)) {
                     Sekme.entries.forEach { s ->
                         NavigationBarItem(

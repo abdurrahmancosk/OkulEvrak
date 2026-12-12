@@ -110,4 +110,22 @@ class KagitNotuTest {
         assertTrue("B şubesinde çözüm görünmez", depo.yukle(1, 12, "K").cozumler().isEmpty())
         y.cozumSil(k.id); assertTrue(y.bos)
     }
+
+    @Test
+    fun bosSayfalarKaydedilirVeSilinir() {
+        val depo = KagitNotlari(gecici.newFolder("bos"))
+        val d = NotDurumu()
+        val b1 = d.bosSayfaEkle(0); val b2 = d.bosSayfaEkle(0); val b3 = d.bosSayfaEkle(2)
+        d.ekle(b1.anahtar, cizgi(0f, 0f, 1f, 1f))
+        depo.kaydet(1, 21, "K", d)
+        val y = depo.yukle(1, 21, "K")
+        assertEquals(listOf(b1.id, b2.id), y.bosSayfalar(0).map { it.id })
+        assertEquals(1, y.bosSayfalar(2).size)
+        assertEquals(1, y.vuruslar(b1.anahtar).size)
+        assertTrue("B şubesinde boş sayfa yok", depo.yukle(1, 22, "K").bosSayfalar().isEmpty())
+        y.bosSayfaSil(b1.id)
+        assertEquals(listOf(b2.id), y.bosSayfalar(0).map { it.id })
+        assertTrue(y.vuruslar(b1.anahtar).isEmpty())
+        assertEquals(b3.id + 1, y.bosSayfaEkle(2).id.coerceAtLeast(b3.id + 1))
+    }
 }

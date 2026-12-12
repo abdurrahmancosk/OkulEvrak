@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.width
@@ -25,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Share
@@ -132,14 +136,34 @@ fun DersKagidiEkrani(
     val k = remember(kod) { DersKagitlari.liste(baglam).firstOrNull { it.kod == kod } }
     var anahtar by rememberSaveable { mutableStateOf(false) }
     val zum = remember { YakinlastirmaDurumu() }
+    val tahta = com.okulevrak.app.ui.LocalTahtaModu.current
+    TahtaModuEtkisi(tahta.value)
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { tahta.value = false } }
+    androidx.activity.compose.BackHandler(tahta.value && acikCozum == null) { tahta.value = false }
+    val konumlar = remember { HashMap<Int, Float>() }              // sayfa anahtarı → içerikte üst konum (px)
+    var girisSayisi by remember { mutableStateOf(0) }
+    var kucukAcik by remember { mutableStateOf(false) }
+    var bekleyenKaydir by remember { mutableStateOf<Int?>(null) }
+    var bosSil by remember { mutableStateOf<Int?>(null) }
+    val dolgu = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.toPx() }
+    var sayfaListesi by remember { mutableStateOf<List<SayfaGirisi>>(emptyList()) }
+    val gecerliGiris = remember {
+        androidx.compose.runtime.derivedStateOf {
+            // Geçerli sayfa: görünümün ortasındaki sayfa
+            val orta = (-zum.kayma.y + zum.gorunum.height / 2f) / zum.olcek
+            sayfaListesi.indices.lastOrNull { (konumlar[sayfaListesi[it].anahtar] ?: 0f) <= orta } ?: 0
+        }
+    }
     val snackbar = remember { SnackbarHostState() }
     EkranIskeleti(
         baslik = k?.baslik ?: "Ders kâğıdı",
         geri = onGeri,
         snackbar = snackbar,
+        ustCubuk = !tahta.value,
         eylemler = {
             if (k != null) {
                 val ad = if (anahtar) k.anahtar else k.ogrenci
+                if (sinifDers != null) IconButton(onClick = { tahta.value = true }) { Icon(Icons.Outlined.Fullscreen, contentDescription = "Tahta modu") }
                 IconButton(onClick = { kapsam.launch { zum.fling?.cancel(); zum.olcegeGit(if (zum.olcek > 1.05f) 1f else 2f) } }) {
                     Icon(if (zum.olcek > 1.05f) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (zum.olcek > 1.05f) "Sığdır" else "Yakınlaştır")
                 }
@@ -198,14 +222,14 @@ fun DersKagidiEkrani(
         }
         val kaydet = { sinifDers?.let { notlar.kaydet(it.yilId, it.id, kagitKimligi, durum) }; Unit }
         Column(Modifier.fillMaxSize().padding(ic)) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            if (!tahta.value) Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(selected = !anahtar, onClick = { anahtar = false }, label = { Text("Öğrenci kâğıdı") })
                 FilterChip(selected = anahtar, onClick = { anahtar = true }, label = { Text("Cevap anahtarı") })
                 if (sinifDers != null) Text("Not: ${sinifDers.sinifAd}", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
             }
-            if (sinifDers == null) Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
+            if (sinifDers == null && !tahta.value) Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp))
         val resimAl = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
@@ -219,6 +243,15 @@ fun DersKagidiEkrani(
                     durum.nesneEkle(h[0].toInt(), com.okulevrak.app.kagitnotu.Nesne.Resim((h[1] - gen / 2).coerceIn(0f, 1f - gen), h[2].coerceAtLeast(0f), gen, oran, veri)); kaydet()
                 }
             }
+        }
+        bosSil?.let { id ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { bosSil = null },
+                title = { Text("Sayfa silinsin mi?") },
+                text = { Text("Bu boş sayfa ve üzerindeki yazılar silinir. Kâğıdın kendi sayfaları silinemez.") },
+                confirmButton = { TextButton(onClick = { durum.bosSayfaSil(id); kaydet(); bosSil = null }) { Text("Sil") } },
+                dismissButton = { TextButton(onClick = { bosSil = null }) { Text("Vazgeç") } },
+            )
         }
         soruHedef?.let { h ->
             var yon by remember(h) { mutableStateOf(0) }
@@ -303,33 +336,51 @@ fun DersKagidiEkrani(
                             androidx.activity.compose.BackHandler { acikCozum = null }
                             CozumPenceresi(acik, s[acik.sayfa.coerceIn(0, s.lastIndex)], ayar, kaydet, cozumZum,
                                 onKapat = { acikCozum = null }, onSil = { cozumSilSor = true })
-                        } else YakinlastirmaKutusu(zum, Modifier.fillMaxSize()) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                s.forEachIndexed { i, sayfa ->
-                                    Box(Modifier.fillMaxWidth().shadow(2.dp).background(Color.White)) {
-                                        Image(sayfa, "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
-                                        if (sinifDers != null) {
-                                            NotKatmani(i, durum, ayar, onDegisti = kaydet, modifier = Modifier.matchParentSize(),
-                                                onMetin = { sf, x, y, sira -> metinHedef = listOf(sf.toFloat(), x, y, sira.toFloat()) },
-                                                onResim = { sf, x, y, sira ->
-                                                    if (sira >= 0) resimHedef = listOf(sf.toFloat(), x, y, sira.toFloat())
-                                                    else { resimSecici = listOf(sf.toFloat(), x, y); resimAl.launch("image/*") }
-                                                },
-                                                onSoru = { sf, x, y, w, h -> soruHedef = listOf(sf.toFloat(), x, y, w, h) })
-                                            @Suppress("UNUSED_EXPRESSION") durum.surum
-                                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
-                                                durum.cozumler(i).forEach { c ->
-                                                    androidx.compose.material3.Surface(
-                                                        onClick = { acikCozum = c.id; cozumZum.sifirla() },
-                                                        shape = RoundedCornerShape(10.dp), color = Color(0xFFEF6C00),
-                                                        modifier = Modifier.offset(maxWidth * (c.x + c.w) - 84.dp, maxWidth * c.y - 14.dp),
-                                                    ) { Text("Çözüm ▸", color = Color.White, style = MaterialTheme.typography.labelLarge,
+                        } else {
+                            YakinlastirmaKutusu(zum, Modifier.fillMaxSize()) {
+                                @Suppress("UNUSED_EXPRESSION") durum.surum
+                                val girisler = buildList {
+                                    s.indices.forEach { i -> add(SayfaGirisi(i, null)); durum.bosSayfalar(i).forEach { add(SayfaGirisi(i, it.id)) } }
+                                }
+                                androidx.compose.runtime.SideEffect { sayfaListesi = girisler; girisSayisi = girisler.size }
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    girisler.forEach { g ->
+                                        val i = g.pdf
+                                        Box(Modifier.fillMaxWidth().shadow(2.dp).background(Color.White)
+                                            .then(if (g.bosId != null) Modifier.aspectRatio(595f / 842f) else Modifier)
+                                            .androidx_konum { konumlar[g.anahtar] = it }) {
+                                            if (g.bosId == null) Image(s[i], "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
+                                            if (sinifDers != null) {
+                                                NotKatmani(g.anahtar, durum, ayar, onDegisti = kaydet, modifier = Modifier.matchParentSize(),
+                                                    onMetin = { sf, x, y, sira -> metinHedef = listOf(sf.toFloat(), x, y, sira.toFloat()) },
+                                                    onResim = { sf, x, y, sira ->
+                                                        if (sira >= 0) resimHedef = listOf(sf.toFloat(), x, y, sira.toFloat())
+                                                        else { resimSecici = listOf(sf.toFloat(), x, y); resimAl.launch("image/*") }
+                                                    },
+                                                    onSoru = { sf, x, y, w, h -> if (g.bosId == null) soruHedef = listOf(sf.toFloat(), x, y, w, h) })
+                                                if (g.bosId == null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
+                                                    durum.cozumler(i).forEach { c ->
+                                                        androidx.compose.material3.Surface(
+                                                            onClick = { acikCozum = c.id; cozumZum.sifirla() },
+                                                            shape = RoundedCornerShape(10.dp), color = Color(0xFFEF6C00),
+                                                            modifier = Modifier.offset(maxWidth * (c.x + c.w) - 84.dp, maxWidth * c.y - 14.dp),
+                                                        ) { Text("Çözüm ▸", color = Color.White, style = MaterialTheme.typography.labelLarge,
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) }
+                                                    }
+                                                } else Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                                                    androidx.compose.material3.Surface(onClick = { bosSil = g.bosId }, shape = RoundedCornerShape(10.dp),
+                                                        color = Color(0xCC444444)) { Text("Sayfayı sil", color = Color.White, style = MaterialTheme.typography.labelLarge,
                                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) }
                                                 }
                                             }
                                         }
                                     }
                                 }
+                            }
+                            androidx.compose.runtime.LaunchedEffect(bekleyenKaydir, girisSayisi) {
+                                val hedef = bekleyenKaydir ?: return@LaunchedEffect
+                                kotlinx.coroutines.delay(150)
+                                konumlar[hedef]?.let { zum.ustuneGit(it - dolgu); bekleyenKaydir = null }
                             }
                         }
                     }
@@ -339,9 +390,29 @@ fun DersKagidiEkrani(
                         .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
                 if (sinifDers != null) NotCubugu(ayar, acikCozum?.let { durum.cozum(it)?.durum } ?: durum, kaydet, onSifirla = { sifirlaSor = true },
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
+                if (tahta.value && s != null && s.isNotEmpty() && acikCozum == null) {
+                    val gidis: (Int) -> Unit = { idx ->
+                        sayfaListesi.getOrNull(idx)?.let { g -> konumlar[g.anahtar]?.let { y -> kapsam.launch { zum.fling?.cancel(); zum.ustuneGit(y - dolgu) } } }
+                    }
+                    androidx.compose.foundation.layout.Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (kucukAcik) KucukResimSeridi(sayfaListesi, s, durum, gecerliGiris.value, onGit = gidis, modifier = Modifier.padding(horizontal = 16.dp))
+                        TahtaCubugu(
+                            gecerli = gecerliGiris.value, toplam = girisSayisi,
+                            onOnceki = { gidis(gecerliGiris.value - 1) }, onSonraki = { gidis(gecerliGiris.value + 1) },
+                            kucukAcik = kucukAcik, onKucuk = { kucukAcik = !kucukAcik },
+                            onSayfaEkle = {
+                                val gec = sayfaListesi.getOrNull(gecerliGiris.value)
+                                if (gec != null) { val bs = durum.bosSayfaEkle(gec.pdf); kaydet(); bekleyenKaydir = com.okulevrak.app.kagitnotu.ANAHTAR_TABAN + bs.id }
+                            },
+                            anahtar = anahtar, onAnahtar = { anahtar = !anahtar }, sube = sinifDers?.sinifAd,
+                            onHizli = if (sinifDers != null) onHizli else null, onCikis = { tahta.value = false },
+                        )
+                    }
+                }
             }
-            if (sinifDers != null) HizliGecisCubugu(onHizli)
-            TextButton(onClick = {
+            if (sinifDers != null && !tahta.value) HizliGecisCubugu(onHizli)
+            if (!tahta.value) TextButton(onClick = {
                 runCatching {
                     val f = DersKagitlari.cikar(baglam, ad, "pdf")
                     val kopya = File(baglam.cacheDir, "paylasim").apply { mkdirs() }.let { File(it, "$ad.pdf") }
@@ -411,3 +482,7 @@ private fun MetinPenceresi(var1: com.okulevrak.app.kagitnotu.Nesne.Metin?, onTam
         },
     )
 }
+
+/** Yerleşimden sonra düzenin üst konumunu (içerik piksel, üst dolgusuz) bildirir. */
+private fun Modifier.androidx_konum(bildir: (Float) -> Unit): Modifier =
+    this.onGloballyPositioned { bildir(it.positionInParent().y) }

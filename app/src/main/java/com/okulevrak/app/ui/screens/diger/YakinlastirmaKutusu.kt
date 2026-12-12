@@ -79,6 +79,13 @@ class YakinlastirmaDurumu {
         }
     }
 
+    /** İçerikte [y] (ölçeksiz piksel) konumunu görünümün üstüne getirir. */
+    suspend fun ustuneGit(y: Float) {
+        val o0 = kayma
+        val hedef = sinirla(Offset(o0.x, -y * olcek))
+        Animatable(0f).animateTo(1f, tween(280)) { kayma = Offset(o0.x + (hedef.x - o0.x) * value, o0.y + (hedef.y - o0.y) * value) }
+    }
+
     companion object { const val EN_COK = 6f }
 }
 

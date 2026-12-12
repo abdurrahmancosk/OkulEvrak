@@ -61,6 +61,8 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Tahta modu: alt gezinme çubuğu ve sistem çubukları gizlenir (kâğıt ekranı açar). */
+val LocalTahtaModu = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.MutableState<Boolean>> { androidx.compose.runtime.mutableStateOf(false) }
 val LocalDepo = staticCompositionLocalOf<Depo> { error("Depo sağlanmadı") }
 
 /** Uygulamanın kullandığı saat; testlerde sabit bir tarihe ayarlanabilir. */
@@ -108,12 +110,13 @@ fun EkranIskeleti(
     eylemler: @Composable RowScope.() -> Unit = {},
     snackbar: SnackbarHostState? = null,
     fab: @Composable () -> Unit = {},
+    ustCubuk: Boolean = true,
     icerik: @Composable (PaddingValues) -> Unit,
 ) {
     val okul = com.okulevrak.app.ui.theme.OkulTema.renkler
     Scaffold(
         topBar = {
-            Box(Modifier.background(okul.baslik)) {
+            if (ustCubuk) Box(Modifier.background(okul.baslik)) {
                 TopAppBar(
                     title = { Text(baslik, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold) },
                     navigationIcon = {

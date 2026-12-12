@@ -70,6 +70,10 @@ sealed class Nesne {
     }
 }
 
+/** Kâğıda eklenen boş (not) sayfası: [sonra] numaralı PDF sayfasından sonra gelir; içeriği sayfa anahtarı [ANAHTAR_TABAN] + [id] altındadır. */
+class BosSayfa(val id: Int, val sonra: Int) { val anahtar: Int get() = ANAHTAR_TABAN + id }
+const val ANAHTAR_TABAN = 1000
+
 /**
  * Soru çözüm penceresi: sayfadaki soru bölgesi ([x], [y], [w], [h]; sayfa genişliği biriminde) ve o soruya ait
  * ayrı çözüm kâğıdı ([durum], tek sayfa: 0). [yon]: 0 sorunun altında, 1 sağında; [alan]: çözüm alanının yükseklik/genişlik oranı.
@@ -86,6 +90,7 @@ class Cozum(
 class NotDurumu(
     baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: Map<Int, List<Nesne>> = emptyMap(),
     baslangicCozum: List<Cozum> = emptyList(),
+    baslangicBos: List<BosSayfa> = emptyList(),
 ) {
     private class Sayfa(val v: List<Vurus>, val n: List<Nesne>)
 
@@ -93,6 +98,7 @@ class NotDurumu(
         (baslangic.keys + baslangicNesne.keys).forEach { put(it, Sayfa(baslangic[it].orEmpty(), baslangicNesne[it].orEmpty())) }
     }
     private val cozumListe = ArrayList<Cozum>(baslangicCozum)
+    private val bosListe = ArrayList<BosSayfa>(baslangicBos)
     private val geri = ArrayDeque<Pair<Int, Sayfa>>()
     private val ileri = ArrayDeque<Pair<Int, Sayfa>>()
 
@@ -104,9 +110,18 @@ class NotDurumu(
     fun nesneler(sayfa: Int): List<Nesne> = sayfalar[sayfa]?.n.orEmpty()
     fun tumu(): Map<Int, List<Vurus>> = sayfalar.mapValues { it.value.v }.filterValues { it.isNotEmpty() }
     fun tumNesneler(): Map<Int, List<Nesne>> = sayfalar.mapValues { it.value.n }.filterValues { it.isNotEmpty() }
-    val bos: Boolean get() = tumu().isEmpty() && tumNesneler().isEmpty() && cozumListe.isEmpty()
+    val bos: Boolean get() = tumu().isEmpty() && tumNesneler().isEmpty() && cozumListe.isEmpty() && bosListe.isEmpty()
 
     fun cozumler(sayfa: Int? = null): List<Cozum> = if (sayfa == null) cozumListe.toList() else cozumListe.filter { it.sayfa == sayfa }
+    fun bosSayfalar(sonra: Int? = null): List<BosSayfa> = (if (sonra == null) bosListe.toList() else bosListe.filter { it.sonra == sonra }).sortedBy { it.id }
+    fun bosSayfaEkle(sonra: Int): BosSayfa {
+        val b = BosSayfa((bosListe.maxOfOrNull { it.id } ?: 0) + 1, sonra); bosListe.add(b); surum++; return b
+    }
+    /** Boş sayfayı içeriğiyle birlikte siler (geri alma geçmişine girmez). */
+    fun bosSayfaSil(id: Int) {
+        bosListe.removeAll { it.id == id }; sayfalar.remove(ANAHTAR_TABAN + id)
+        geri.removeAll { it.first == ANAHTAR_TABAN + id }; ileri.removeAll { it.first == ANAHTAR_TABAN + id }; surum++
+    }
     fun cozum(id: Int): Cozum? = cozumListe.firstOrNull { it.id == id }
     fun sonrakiCozumNo(): Int = (cozumListe.maxOfOrNull { it.id } ?: 0) + 1
     /** Çözüm ekleme/silme geri alma geçmişine girmez (çözümün kendi geçmişi vardır). */
@@ -267,7 +282,7 @@ class KagitNotlari(private val kok: File) {
             }
         }
 
-        fun durumJson(d: NotDurumu): JSONObject = JSONObject(yaz(d.tumu())).put("nesneler", nesneJson(d.tumNesneler())).put("cozumler",
+        fun durumJson(d: NotDurumu): JSONObject = JSONObject(yaz(d.tumu())).put("nesneler", nesneJson(d.tumNesneler())).put("bos", JSONArray().also { a -> d.bosSayfalar().forEach { a.put(JSONObject().put("id", it.id).put("sonra", it.sonra)) } }).put("cozumler",
             JSONArray().also { a -> d.cozumler().forEach { c ->
                 a.put(JSONObject().put("id", c.id).put("s", c.sayfa).put("x", c.x.toDouble()).put("y", c.y.toDouble())
                     .put("w", c.w.toDouble()).put("h", c.h.toDouble()).put("yon", c.yon).put("alan", c.alan.toDouble()).put("ic", durumJson(c.durum)))
@@ -281,7 +296,9 @@ class KagitNotlari(private val kok: File) {
                 Cozum(o.getInt("id"), o.getInt("s"), o.getDouble("x").toFloat(), o.getDouble("y").toFloat(), o.getDouble("w").toFloat(),
                     o.getDouble("h").toFloat(), o.optInt("yon", 0), o.optDouble("alan", 1.0).toFloat(), durumCoz(o.getJSONObject("ic").toString()))
             }
-            return NotDurumu(coz(metin), nesneCoz(metin), cozumler)
+            val bj = j.optJSONArray("bos")
+            val bos = if (bj == null) emptyList() else List(bj.length()) { i -> bj.getJSONObject(i).let { BosSayfa(it.getInt("id"), it.getInt("sonra")) } }
+            return NotDurumu(coz(metin), nesneCoz(metin), cozumler, bos)
         }
 
         fun nesneJson(sayfalar: Map<Int, List<Nesne>>): JSONObject {
