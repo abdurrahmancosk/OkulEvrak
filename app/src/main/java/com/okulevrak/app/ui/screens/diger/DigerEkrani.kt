@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.TableChart
@@ -52,7 +51,6 @@ enum class DigerSayfa(val rota: String, val baslik: String, val aciklama: String
     SINIFLAR("diger/siniflar", "Sınıflar ve dersler", "Girdiğiniz sınıflar, dersler, haftalık saatler", Icons.Outlined.Groups),
     NOBET("diger/nobet", "Nöbet", "Okul ve pansiyon nöbetleri, nöbet listesi yükleme", Icons.Outlined.Shield),
     BILDIRIM("diger/bildirim", "Bildirimler", "Ders öncesi, nöbet ve pansiyon hatırlatmaları", Icons.Outlined.Notifications),
-    ZIL("diger/zil", "Okul zili", "Ders başlangıç ve bitişlerinde zil", Icons.Outlined.NotificationsActive),
     TUTANAK("diger/tutanak", "Toplantı tutanakları", "Zümre, şube ve öğretmenler kurulu tutanakları", Icons.Outlined.Description),
     DERS_KAGITLARI("diger/derskagitlari", "Ders kâğıtları", "Hazırlık sınıfı çalışma kâğıtları, quizler ve sınavlar (PDF ve Word)", Icons.Outlined.Description),
     HESAP_TABLOSU("diger/hesaptablosu", "Hesap tablosu", "Formüllü tablo ve grafik (sütun, çizgi, nokta, daire); internet gerekmez", Icons.Outlined.TableChart),

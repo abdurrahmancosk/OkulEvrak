@@ -7,6 +7,8 @@ Lise matematik öğretmeni için Android uygulaması (Kotlin, Jetpack Compose, R
 
 ## Derleme ve test
 
+- Her APK üretiminde (`assembleRelease`) `app/build.gradle.kts` içindeki `versionCode` 1 artırılır ve `versionName` güncellenir.
+
 ```bash
 ./gradlew testDebugUnitTest      # alan mantığı, paket, Room (Robolectric), ekran görüntüleri
 ./gradlew assembleRelease        # app/build/outputs/apk/release/app-release.apk
@@ -45,11 +47,10 @@ Hazırlık sınıfı çalışma kâğıtları, ek alıştırmalar, quizler, etki
 
 Şema sürümü 12. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
 
-## Pansiyon listeleri ve okul zili
+## Pansiyon listeleri
 
 - Pansiyon (belletmen) listeleri telefonda ML Kit ile okunur (`data/pansiyon/`): kelime kutularından tablo kurulur (`OcrTablo`), tarih sütunu ve öğretmenin adı aranır (`BelletmenListesi`, `AdEslestirici`). Listelerdeki öğretmen adları kişisel veridir; gerçek listeler ve adlar **depoya konmaz**. Test fikstürleri `tools/ocr-ornek/` ile uydurma adlardan üretilmiştir.
 - Kullanıcının kendi nöbet günleri kişisel pakete (`pansiyonListeleri`) yazılır; gömülü paket her listeyi bir kez uygular.
-- Zil sesleri `tools/zil_sesleri.py` ile sentezlenir (`res/raw/`; varsayılan kısa çınlama `zil_cinleme`). Zil, kesin alarm (`setAlarmClock`, `USE_EXACT_ALARM`) ve `ZilServisi` ön plan hizmetiyle çalar. Varsayılan kapsam yalnızca dersi olan saatlerdir (`ZilKapsami.DERSLERIM`); eski kayıtlı "bütün saatler" tercihi bir kez bu varsayılana çekilir (`ZilAyarlari.kapsamiBirKezGuncelle`).
 
 ## Günlük plan
 
@@ -108,5 +109,6 @@ Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/Belg
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.
 - 12. sınıfta yalnızca "12. Sınıf Matematik Ders Kitabı (TUTKU)" kullanılır, Maarif kitabı kullanılmaz.
 - Günlük plan için okul örneği yok; tek ve sabit bir biçim kullanılır (`docs/PLAN.md` §8). Belgeler önce uygulama içinde görüntülenir, indirme isteğe bağlıdır.
+- Okul zili (ders başlangıç ve bitişlerinde çalan zil, ses dosyaları, zil ekranı) kullanıcının isteğiyle **tamamen kaldırıldı** (0.25.9); geri getirmeyin. Eski zil alarmları `HatirlatmaPlanlayici.hepsiniIptal` ile iptal edilir, `zil` bildirim kanalı silinir.
 - Kulüp etkinlikleri için afiş, sunum ve video üretimi (0.19–0.21) kullanıcının isteğiyle **tamamen kaldırıldı** (0.22.0); geri getirmeyin. Telefonda kalan `files/urunler/` açılışta silinir (`OkulEvrakApp`).
-- Pansiyon nöbeti bir gün önce saat 17:00'de hatırlatılır (saat Bildirimler'den değişebilir). Okul zili uygulama kapalıyken de ders başlangıç ve bitişlerinde çalar; kullanıcının kişisel paketinde açık gelir.
+- Pansiyon nöbeti bir gün önce saat 17:00'de hatırlatılır (saat Bildirimler'den değişebilir).
