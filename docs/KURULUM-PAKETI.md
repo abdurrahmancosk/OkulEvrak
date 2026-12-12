@@ -22,7 +22,7 @@ Paket kişisel bilgiler (okul, müdür, öğretmen adı) içerdiği için **depo
 | `sinifOgrencileri[]` | isteğe bağlı: `okulNo`, `adSoyad`, `sinif` (ör. "9-C"); öğretmenin ders verdiği sınıflara ada göre dağıtılır, var olanlar atlanır (ödev, kitap ve ders içi listeler) |
 | `kulupler[]` | `ad`, `ogretmenler[]` (`adSoyad`, `ben`), isteğe bağlı `ogrenciler[]` (`okulNo`, `adSoyad`, `sinif`, `gorev`); öğrenciler kulübe bir kez eklenir, var olanlar atlanır |
 | `pansiyonListeleri[]` | Öğretmenin pansiyon (belletmen) nöbetleri: `ad` (liste adı), `baslangic`, `bitis` (listenin kapsadığı tarihler), `nobetler[]` (`tarih`, `gorev`, isteğe bağlı `birlikte`) |
-| `ayarlar` | Uygulama ayarları, anahtar → değer. Yalnızca `zil.` ve `bildirim.` ile başlayanlar kabul edilir (ör. `"zil.acik": "true"`) |
+| `ayarlar` | Uygulama ayarları, anahtar → değer. Yalnızca `bildirim.` ile başlayanlar kabul edilir (ör. `"bildirim.dersOncesi": "true"`) |
 
 Her program sürümü, bir sonraki sürümün başladığı güne kadar geçerlidir; bitiş tarihi yazılmaz.
 

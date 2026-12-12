@@ -19,12 +19,12 @@ object Bildirimler {
     const val KANAL_DERS = "dersler"
     const val KANAL_NOBET = "nobet"
     const val KANAL_PANSIYON = "pansiyon"
-    const val KANAL_ZIL = "zil"
     const val KANAL_ODEV = "odev"
 
     fun kanallariOlustur(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        nm.deleteNotificationChannel("zil")
         nm.createNotificationChannels(listOf(
             NotificationChannel(KANAL_DERS, "Ders öncesi", NotificationManager.IMPORTANCE_DEFAULT)
                 .apply { description = "Dersten önce sınıf ve deftere yazılacak öğrenme çıktısı" },
@@ -34,8 +34,6 @@ object Bildirimler {
                 .apply { description = "Pansiyon (belletmen) nöbetinden bir gün önce hatırlatma" },
             NotificationChannel(KANAL_ODEV, "Ödev kontrolü", NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = "Ödevin teslim günü, o sınıfın ders saatinde ödevi kontrol etme hatırlatması" },
-            NotificationChannel(KANAL_ZIL, "Okul zili", NotificationManager.IMPORTANCE_LOW)
-                .apply { description = "Zil çalarken görünen ve zili durdurmaya yarayan bildirim"; setSound(null, null) },
         ))
     }
 

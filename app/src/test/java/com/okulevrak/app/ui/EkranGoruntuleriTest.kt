@@ -41,8 +41,6 @@ import com.okulevrak.app.ui.screens.diger.PansiyonOnizleme
 import com.okulevrak.app.data.model.PansiyonNobeti
 import com.okulevrak.app.data.pansiyon.BelletmenListesi
 import com.okulevrak.app.data.pansiyon.OkunanListe
-import com.okulevrak.app.zil.ZilAyarlari
-import org.robolectric.shadows.ShadowAlarmManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -237,6 +235,28 @@ class EkranGoruntuleriTest {
     }
 
     @Test
+    fun hesapTablosu() {
+        val t = com.okulevrak.app.tablo.Tablo.dogrusalSablon("deneme", "y = 2x + 3 değer tablosu")
+        runBlocking { com.okulevrak.app.tablo.TabloDeposu(db.ayarDao()).kaydet(t, 1L) }
+        baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
+        bekle("HZ-B")
+        git("diger/hesaptablosu", "Hesap tabloları")
+        bekle("değer tablosu")
+        kaydet("40-hesap-tablolari")
+        git("diger/hesaptablosu/deneme", "Aşağı doldur")
+        kaydet("41-hesap-tablosu")
+        compose.onNodeWithContentDescription("Grafik").performClick()
+        bekle("En uygun doğru")
+        kaydet("42-hesap-grafik-nokta")
+        compose.onNodeWithText("Sütun").performClick()
+        compose.waitForIdle()
+        kaydet("43-hesap-grafik-sutun")
+        compose.onNodeWithText("Daire").performClick()
+        compose.waitForIdle()
+        kaydet("44-hesap-grafik-daire")
+    }
+
+    @Test
     fun nobetEkrani() {
         baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
         bekle("HZ-B")
@@ -245,23 +265,19 @@ class EkranGoruntuleriTest {
     }
 
     @Test
-    fun pansiyonVeZil() {
+    fun pansiyonVeBildirimler() {
         val kaynak = "2026 Aralık Ayı Belletmen Öğretmen Listesi"
         runBlocking {
             val dao = db.nobetDao()
             dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 3), "Belletmen (Erkek)", "Kemal AKSU", kaynak))
             dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 5), "Belletmen (Erkek)", "Mehmet KARA", kaynak))
             dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 16), "Belletmen (Erkek)", "Abdulkadir KOÇAK", kaynak))
-            ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true))
         }
-        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
         bekle("Yarın pansiyon")
         kaydet("26-bugun-pansiyon-yarin")
         git("diger/nobet", "Liste yükle")
         kaydet("27-nobet-pansiyon")
-        git("diger/zil", "Bugünkü ziller")
-        kaydet("28-zil")
         git("diger/bildirim", "Pansiyon nöbeti")
         kaydet("24-bildirimler")
     }
