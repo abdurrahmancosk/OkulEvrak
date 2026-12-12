@@ -63,6 +63,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.okulevrak.app.kagitnotu.Egri
+import com.okulevrak.app.kagitnotu.SekilTanima
 import com.okulevrak.app.kagitnotu.NotDurumu
 import com.okulevrak.app.kagitnotu.Vurus
 import com.okulevrak.app.kagitnotu.VurusTuru
@@ -101,6 +102,8 @@ class NotAyari {
     var yalnizFosforlu by mutableStateOf(false)
     /** Çizgi lazerin ekranda kalma süresi (saniye). */
     var lazerSuresi by mutableIntStateOf(3)
+    /** Kalemle çizilen düz ve kapalı şekilleri (çizgi, dikdörtgen, daire, elips, üçgen) temizleyerek düzeltme. */
+    var otomatikDuzelt by mutableStateOf(true)
     var kalinlik: Float
         get() = if (arac == NotAraci.FOSFORLU) fosforKalinlik else kalemKalinlik
         set(v) { if (arac == NotAraci.FOSFORLU) fosforKalinlik = v else kalemKalinlik = v }
@@ -402,7 +405,10 @@ fun NotKatmani(
                     else -> {
                         if (!sekilAraci && ayar.secimSayfa == sayfa) ayar.secimiTemizle()
                         val onceki = durum.vuruslar(sayfa).size
-                        durum.ekleCok(sayfa, canli)
+                        // Kalem şekli kapalı ya da düzse temiz şekle çevrilir (kalem bırakıldığında)
+                        val eklenecek = if (ayar.otomatikDuzelt && !sekilAraci && canli.size == 1 && canli[0].tur != VurusTuru.FOSFORLU)
+                            SekilTanima.duzelt(canli[0], grupNo)?.let { listOf(it) } ?: canli else canli
+                        durum.ekleCok(sayfa, eklenecek)
                         // Çizilen şekil kendiliğinden seçilir: çizgisinin üstünden sürüklenerek taşınabilir
                         if (sekilAraci && canli.isNotEmpty()) { ayar.secim = (onceki until onceki + canli.size).toSet(); ayar.secimSayfa = sayfa }
                     }
@@ -551,6 +557,10 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
                             label = { androidx.compose.material3.Text("Dolma kalem") })
                     }
                     AracAyarlari(ayar, NotAyari.RENKLER)
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.material3.Text("Şekilleri düzelt", Modifier.weight(1f))
+                        androidx.compose.material3.Switch(checked = ayar.otomatikDuzelt, onCheckedChange = { ayar.otomatikDuzelt = it })
+                    }
                 }
             }
             Box {
