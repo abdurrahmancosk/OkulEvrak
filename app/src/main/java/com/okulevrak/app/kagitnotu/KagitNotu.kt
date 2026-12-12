@@ -65,9 +65,19 @@ sealed class Nesne {
     abstract fun tasinmis(dx: Float, dy: Float): Nesne
 
     /** [boyut]: yazı yüksekliği (sayfa genişliğine oran). */
-    class Metin(override val x: Float, override val y: Float, val metin: String, val boyut: Float, val renk: Int) : Nesne() {
-        override fun tasinmis(dx: Float, dy: Float) = Metin(x + dx, y + dy, metin, boyut, renk)
-        fun degisik(metin: String = this.metin, boyut: Float = this.boyut, renk: Int = this.renk) = Metin(x, y, metin, boyut, renk)
+    class Metin(
+        override val x: Float, override val y: Float, val metin: String, val boyut: Float, val renk: Int,
+        val kalin: Boolean = false, val egik: Boolean = false,
+        /** Zemin rengi (ARGB; 0: zemin yok). */
+        val zemin: Int = 0,
+        /** Satır kaydırma genişliği (sayfa genişliğine oran); 0: yazı kadar geniş, kaydırma yok. */
+        val genislik: Float = 0f,
+    ) : Nesne() {
+        override fun tasinmis(dx: Float, dy: Float) = Metin(x + dx, y + dy, metin, boyut, renk, kalin, egik, zemin, genislik)
+        fun degisik(
+            metin: String = this.metin, boyut: Float = this.boyut, renk: Int = this.renk, kalin: Boolean = this.kalin,
+            egik: Boolean = this.egik, zemin: Int = this.zemin, genislik: Float = this.genislik,
+        ) = Metin(x, y, metin, boyut, renk, kalin, egik, zemin, genislik)
     }
 
     /** [genislik]: sayfa genişliğine oran; [oran]: yükseklik/genişlik; [veri]: JPEG. */
@@ -347,6 +357,7 @@ class KagitNotlari(private val kok: File) {
                         a.put(when (n) {
                             is Nesne.Metin -> JSONObject().put("t", "m").put("x", n.x.toDouble()).put("y", n.y.toDouble())
                                 .put("s", n.metin).put("b", n.boyut.toDouble()).put("r", n.renk)
+                                .put("k", n.kalin).put("e", n.egik).put("z", n.zemin).put("w", n.genislik.toDouble())
                             is Nesne.Resim -> JSONObject().put("t", "r").put("x", n.x.toDouble()).put("y", n.y.toDouble())
                                 .put("g", n.genislik.toDouble()).put("o", n.oran.toDouble())
                                 .put("d", java.util.Base64.getEncoder().encodeToString(n.veri))
@@ -364,7 +375,8 @@ class KagitNotlari(private val kok: File) {
                 anahtar.toInt() to List(a.length()) { i ->
                     val o = a.getJSONObject(i)
                     if (o.getString("t") == "m") Nesne.Metin(o.getDouble("x").toFloat(), o.getDouble("y").toFloat(), o.getString("s"),
-                        o.getDouble("b").toFloat(), o.getInt("r"))
+                        o.getDouble("b").toFloat(), o.getInt("r"), o.optBoolean("k", false), o.optBoolean("e", false),
+                        o.optInt("z", 0), o.optDouble("w", 0.0).toFloat())
                     else Nesne.Resim(o.getDouble("x").toFloat(), o.getDouble("y").toFloat(), o.getDouble("g").toFloat(),
                         o.getDouble("o").toFloat(), java.util.Base64.getDecoder().decode(o.getString("d")))
                 }

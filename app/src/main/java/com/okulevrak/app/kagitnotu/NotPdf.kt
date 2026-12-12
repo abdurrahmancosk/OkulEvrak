@@ -86,9 +86,21 @@ object NotPdf {
         nesneler.forEach { n ->
             when (n) {
                 is Nesne.Metin -> {
-                    val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = n.renk; textSize = n.boyut * g }
-                    val satirYuk = p.fontSpacing
-                    n.metin.split("\n").forEachIndexed { i, satir -> cv.drawText(satir, n.x * g, n.y * g - p.ascent() + i * satirYuk, p) }
+                    val p = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = n.renk; textSize = n.boyut * g
+                        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT,
+                            when { n.kalin && n.egik -> android.graphics.Typeface.BOLD_ITALIC; n.kalin -> android.graphics.Typeface.BOLD
+                                n.egik -> android.graphics.Typeface.ITALIC; else -> android.graphics.Typeface.NORMAL })
+                    }
+                    val en = if (n.genislik > 0f) (n.genislik * g).toInt().coerceAtLeast(1)
+                        else n.metin.split("\n").maxOf { Math.ceil(p.measureText(it).toDouble()).toInt() }.coerceAtLeast(1)
+                    val duzen = android.text.StaticLayout.Builder.obtain(n.metin, 0, n.metin.length, p, en).build()
+                    if (n.zemin != 0) {
+                        val pay = n.boyut * g * 0.25f
+                        cv.drawRoundRect(RectF(n.x * g - pay, n.y * g - pay, n.x * g + en + pay, n.y * g + duzen.height + pay), pay, pay,
+                            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = n.zemin })
+                    }
+                    cv.save(); cv.translate(n.x * g, n.y * g); duzen.draw(cv); cv.restore()
                 }
                 is Nesne.Resim -> {
                     val b = BitmapFactory.decodeByteArray(n.veri, 0, n.veri.size) ?: return@forEach

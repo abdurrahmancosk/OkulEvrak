@@ -227,6 +227,7 @@ fun NotKatmani(
         android.graphics.BitmapFactory.decodeByteArray(r.veri, 0, r.veri.size).asImageBitmap()
     }
     var nesneTasima by remember(sayfa) { mutableStateOf<Pair<Int, Offset>?>(null) }
+    var metinGenisligi by remember(sayfa) { mutableStateOf<Pair<Int, Float>?>(null) }
     var soruKutusu by remember(sayfa) { mutableStateOf<Pair<Offset, Offset>?>(null) }
     val soruCb by androidx.compose.runtime.rememberUpdatedState(onSoru)
     val metinCb by androidx.compose.runtime.rememberUpdatedState(onMetin)
@@ -266,7 +267,7 @@ fun NotKatmani(
                 }
                 if (arac == NotAraci.METIN || arac == NotAraci.RESIM) {
                     fun boyut(n: Nesne): Pair<Float, Float> = when (n) {
-                        is Nesne.Metin -> olcer.measure(n.metin, androidx.compose.ui.text.TextStyle(fontSize = (n.boyut * g).toSp())).size.let { it.width / g to it.height / g }
+                        is Nesne.Metin -> metinYerlesimi(olcer, n, g, this).let { (if (n.genislik > 0f) n.genislik else it.size.width / g) to it.size.height / g }
                         is Nesne.Resim -> n.genislik to n.genislik * n.oran
                     }
                     val liste = durum.nesneler(sayfa)
@@ -276,6 +277,14 @@ fun NotKatmani(
                         val (w, h) = boyut(n)
                         turuUygun && ilkN.x in n.x - 0.01f..n.x + w + 0.01f && ilkN.y in n.y - 0.01f..n.y + h + 0.01f
                     } ?: -1
+                    // Sağ kenardaki turuncu tutamaç: metnin genişliğini (satır kaydırmayı) ayarlar
+                    val tutamac = if (arac != NotAraci.METIN) -1 else liste.indices.reversed().firstOrNull { i ->
+                        val n = liste[i]
+                        if (n !is Nesne.Metin) false else {
+                            val (w, h) = boyut(n)
+                            ilkN.x in n.x + w - 0.012f..n.x + w + 0.03f && ilkN.y in n.y - 0.01f..n.y + h + 0.01f
+                        }
+                    } ?: -1
                     var son = ilkN
                     var tasindi = false
                     while (true) {
@@ -283,11 +292,19 @@ fun NotKatmani(
                         val c = ev.changes.firstOrNull { it.id == ilk.id } ?: break
                         if (!c.pressed) { c.consume(); break }
                         son = Offset(c.position.x / g, c.position.y / g)
-                        if (vurulan >= 0 && hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
-                        if (tasindi) nesneTasima = vurulan to Offset(son.x - ilkN.x, son.y - ilkN.y)
+                        if (tutamac >= 0) {
+                            if (hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
+                            if (tasindi) metinGenisligi = tutamac to (son.x - liste[tutamac].x).coerceIn(0.06f, 1f - liste[tutamac].x)
+                        } else {
+                            if (vurulan >= 0 && hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
+                            if (tasindi) nesneTasima = vurulan to Offset(son.x - ilkN.x, son.y - ilkN.y)
+                        }
                         c.consume()
                     }
-                    if (tasindi) {
+                    if (tutamac >= 0) {
+                        metinGenisligi?.let { (i, w) -> durum.nesneDegistir(sayfa, i, (liste[i] as Nesne.Metin).degisik(genislik = w)) }
+                        metinGenisligi = null
+                    } else if (tasindi) {
                         val d = Offset(son.x - ilkN.x, son.y - ilkN.y)
                         durum.nesneDegistir(sayfa, vurulan, liste[vurulan].tasinmis(d.x, d.y))
                         nesneTasima = null
@@ -400,7 +417,22 @@ fun NotKatmani(
             val kayik = nesneTasima?.takeIf { it.first == i }?.second ?: Offset.Zero
             val ox = (n.x + kayik.x) * g; val oy = (n.y + kayik.y) * g
             when (n) {
-                is Nesne.Metin -> drawText(olcer, n.metin, Offset(ox, oy), androidx.compose.ui.text.TextStyle(color = Color(n.renk), fontSize = (n.boyut * g).toSp()))
+                is Nesne.Metin -> {
+                    val gecici = metinGenisligi?.takeIf { it.first == i }?.second
+                    val m = if (gecici != null) n.degisik(genislik = gecici) else n
+                    val yer = metinYerlesimi(olcer, m, g, this)
+                    val en = if (m.genislik > 0f) m.genislik * g else yer.size.width.toFloat()
+                    if (m.zemin != 0) {
+                        val pay = m.boyut * g * 0.25f
+                        drawRoundRect(Color(m.zemin), Offset(ox - pay, oy - pay), Size(en + 2 * pay, yer.size.height + 2 * pay),
+                            androidx.compose.ui.geometry.CornerRadius(pay, pay))
+                    }
+                    drawText(yer, topLeft = Offset(ox, oy))
+                    if (ayar.arac == NotAraci.METIN) {   // kutu ve genişlik tutamacı
+                        drawRect(Color(0x55EF6C00), Offset(ox, oy), Size(en, yer.size.height.toFloat()), style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
+                        drawCircle(Color(0xFFEF6C00), 9f, Offset(ox + en, oy + yer.size.height / 2f))
+                    }
+                }
                 is Nesne.Resim -> drawImage(bitmap(n), dstOffset = androidx.compose.ui.unit.IntOffset(ox.toInt(), oy.toInt()),
                     dstSize = androidx.compose.ui.unit.IntSize((n.genislik * g).toInt(), (n.genislik * n.oran * g).toInt()),
                     filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
@@ -585,3 +617,15 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
         }
     }
 }
+
+/** Metin kutusunun yerleşimi: kalın/eğik, [Nesne.Metin.genislik] varsa o genişlikte satır kaydırma. */
+internal fun metinYerlesimi(olcer: androidx.compose.ui.text.TextMeasurer, n: Nesne.Metin, g: Float, yogunluk: androidx.compose.ui.unit.Density): androidx.compose.ui.text.TextLayoutResult =
+    olcer.measure(
+        androidx.compose.ui.text.AnnotatedString(n.metin),
+        androidx.compose.ui.text.TextStyle(
+            color = Color(n.renk), fontSize = with(yogunluk) { (n.boyut * g).toSp() },
+            fontWeight = if (n.kalin) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal,
+            fontStyle = if (n.egik) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
+        ),
+        constraints = if (n.genislik > 0f) androidx.compose.ui.unit.Constraints(maxWidth = (n.genislik * g).toInt().coerceAtLeast(1)) else androidx.compose.ui.unit.Constraints(),
+    )

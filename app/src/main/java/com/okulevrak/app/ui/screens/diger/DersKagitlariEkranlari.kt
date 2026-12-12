@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -293,11 +296,15 @@ fun DersKagidiEkrani(
         metinHedef?.let { h ->
             val sf = h[0].toInt(); val sira = h[3].toInt()
             val var1 = durum.nesneler(sf).getOrNull(sira) as? com.okulevrak.app.kagitnotu.Nesne.Metin
-            MetinPenceresi(var1, onTamam = { m, boyut ->
-                if (var1 != null) durum.nesneDegistir(sf, sira, var1.degisik(metin = m, boyut = boyut, renk = ayar.kalemRengi))
-                else if (m.isNotBlank()) durum.nesneEkle(sf, com.okulevrak.app.kagitnotu.Nesne.Metin(h[1], h[2], m, boyut, ayar.kalemRengi))
+            MetinPenceresi(var1, ayar.kalemRengi, onTamam = { m ->
+                if (var1 != null) durum.nesneDegistir(sf, sira, var1.degisik(m.metin, m.boyut, m.renk, m.kalin, m.egik, m.zemin))
+                else if (m.metin.isNotBlank()) durum.nesneEkle(sf, com.okulevrak.app.kagitnotu.Nesne.Metin(h[1], h[2], m.metin, m.boyut, m.renk, m.kalin, m.egik, m.zemin))
                 kaydet(); metinHedef = null
-            }, onSil = { if (var1 != null) { durum.nesneSil(sf, sira); kaydet() }; metinHedef = null }, onKapat = { metinHedef = null })
+            }, onSil = { if (var1 != null) { durum.nesneSil(sf, sira); kaydet() }; metinHedef = null },
+                onCogalt = if (var1 == null) null else { m ->
+                    durum.nesneEkle(sf, com.okulevrak.app.kagitnotu.Nesne.Metin(var1.x + 0.03f, var1.y + 0.03f, m.metin, m.boyut, m.renk, m.kalin, m.egik, m.zemin, var1.genislik))
+                    kaydet(); metinHedef = null
+                }, onKapat = { metinHedef = null })
         }
         resimHedef?.let { h ->
             val sf = h[0].toInt(); val sira = h[3].toInt()
@@ -457,26 +464,75 @@ private fun resimHazirla(baglam: android.content.Context, uri: android.net.Uri):
     return cikis.toByteArray() to kucuk.height.toFloat() / kucuk.width
 }
 
+/** Metin kutusu ayarları (pencerenin sonucu). */
+private class MetinAyarlari(val metin: String, val boyut: Float, val renk: Int, val kalin: Boolean, val egik: Boolean, val zemin: Int)
+
+private val MATEMATIK_SIMGELERI = listOf("²", "³", "ⁿ", "½", "√", "π", "±", "×", "÷", "≤", "≥", "≠", "≈", "∞", "°", "∠", "△", "⊥", "∥",
+    "∈", "∪", "∩", "∅", "ℝ", "ℤ", "ℕ", "Δ", "α", "β", "θ", "→", "⇒", "⇔", "∑", "∫", "₁", "₂", "|", "′")
+private val ZEMINLER = listOf(0, 0xFFFFF59D.toInt(), 0xFFBBDEFB.toInt(), 0xFFC8E6C9.toInt(), 0xFFF8BBD0.toInt())
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun MetinPenceresi(var1: com.okulevrak.app.kagitnotu.Nesne.Metin?, onTamam: (String, Float) -> Unit, onSil: () -> Unit, onKapat: () -> Unit) {
-    var metin by remember { mutableStateOf(var1?.metin ?: "") }
+private fun MetinPenceresi(
+    var1: com.okulevrak.app.kagitnotu.Nesne.Metin?, varsayilanRenk: Int,
+    onTamam: (MetinAyarlari) -> Unit, onSil: () -> Unit, onCogalt: ((MetinAyarlari) -> Unit)?, onKapat: () -> Unit,
+) {
+    var deger by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(var1?.metin ?: "", androidx.compose.ui.text.TextRange((var1?.metin ?: "").length))) }
     var boyut by remember { mutableStateOf(var1?.boyut ?: 0.028f) }
+    var renk by remember { mutableStateOf(var1?.renk ?: varsayilanRenk) }
+    var kalin by remember { mutableStateOf(var1?.kalin ?: false) }
+    var egik by remember { mutableStateOf(var1?.egik ?: false) }
+    var zemin by remember { mutableStateOf(var1?.zemin ?: 0) }
+    fun ayarlar() = MetinAyarlari(deger.text, boyut, renk, kalin, egik, zemin)
+    fun ekle(t: String) {
+        val sel = deger.selection
+        val yeni = deger.text.replaceRange(sel.min, sel.max, t)
+        deger = androidx.compose.ui.text.input.TextFieldValue(yeni, androidx.compose.ui.text.TextRange(sel.min + t.length))
+    }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onKapat,
         title = { Text(if (var1 == null) "Metin kutusu" else "Metni düzenle") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.OutlinedTextField(metin, { metin = it }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Boyut", Modifier.padding(end = 8.dp))
-                    androidx.compose.material3.Slider(boyut, { boyut = it }, valueRange = 0.015f..0.08f, modifier = Modifier.weight(1f))
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.OutlinedTextField(deger, { deger = it }, modifier = Modifier.fillMaxWidth(), minLines = 3,
+                    label = { Text("Yazı") })
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    MATEMATIK_SIMGELERI.forEach { t ->
+                        androidx.compose.material3.OutlinedButton(onClick = { ekle(t) }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.width(44.dp)) { Text(t) }
+                    }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("S" to 0.02f, "M" to 0.028f, "L" to 0.04f, "XL" to 0.06f).forEach { (ad, b) ->
+                        FilterChip(selected = kotlin.math.abs(boyut - b) < 0.002f, onClick = { boyut = b }, label = { Text(ad) })
+                    }
+                }
+                androidx.compose.material3.Slider(boyut, { boyut = it }, valueRange = 0.012f..0.09f)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilterChip(selected = kalin, onClick = { kalin = !kalin }, label = { Text("Kalın", fontWeight = FontWeight.Bold) })
+                    FilterChip(selected = egik, onClick = { egik = !egik }, label = { Text("İtalik", fontStyle = androidx.compose.ui.text.font.FontStyle.Italic) })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NotAyari.RENKLER.forEach { r -> RenkNoktasi(r, renk == r) { renk = r } }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Zemin", Modifier.padding(end = 8.dp), style = MaterialTheme.typography.labelLarge)
+                    ZEMINLER.forEach { z ->
+                        Box(Modifier.padding(4.dp).size(30.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (z == 0) Color.White else Color(z))
+                            .border(if (zemin == z) 3.dp else 1.dp, if (zemin == z) Color(0xFFFF9800) else Color.Gray, androidx.compose.foundation.shape.CircleShape)
+                            .clickable { zemin = z }, contentAlignment = Alignment.Center) { if (z == 0) Text("∅", style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+                Text("İpucu: kutunun sağ kenarındaki turuncu noktayı sürükleyerek yazıyı alt satıra kaydırabilirsiniz.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        confirmButton = { TextButton(onClick = { onTamam(metin, boyut) }) { Text("Tamam") } },
+        confirmButton = { TextButton(onClick = { onTamam(ayarlar()) }) { Text("Tamam") } },
         dismissButton = {
             Row {
                 if (var1 != null) TextButton(onClick = onSil) { Text("Sil") }
+                if (onCogalt != null) TextButton(onClick = { onCogalt(ayarlar()) }) { Text("Çoğalt") }
                 TextButton(onClick = onKapat) { Text("Vazgeç") }
             }
         },

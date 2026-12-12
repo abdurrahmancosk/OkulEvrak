@@ -80,12 +80,13 @@ class KagitNotuTest {
         val depo = KagitNotlari(gecici.newFolder("nesne"))
         val d = NotDurumu()
         d.ekle(0, Vurus(VurusTuru.KALEM, 1, 0.004f, floatArrayOf(0f, 1f), floatArrayOf(0f, 1f), floatArrayOf(0.5f, 0.5f), true))
-        d.nesneEkle(0, Nesne.Metin(0.2f, 0.3f, "x = 5", 0.03f, 7))
+        d.nesneEkle(0, Nesne.Metin(0.2f, 0.3f, "x = 5", 0.03f, 7, true, true, 0x11223344, 0.35f))
         d.nesneEkle(1, Nesne.Resim(0.1f, 0.1f, 0.4f, 0.75f, byteArrayOf(1, 2, 3)))
         depo.kaydet(1, 5, "K", d)
         val y = depo.yukle(1, 5, "K")
         assertTrue(y.vuruslar(0).single().kesik)
-        assertEquals("x = 5", (y.nesneler(0).single() as Nesne.Metin).metin)
+        val m = y.nesneler(0).single() as Nesne.Metin
+        assertEquals("x = 5", m.metin); assertTrue(m.kalin && m.egik); assertEquals(0x11223344, m.zemin); assertEquals(0.35f, m.genislik, 1e-6f)
         assertArrayEquals(byteArrayOf(1, 2, 3), (y.nesneler(1).single() as Nesne.Resim).veri)
         assertTrue(depo.yukle(1, 6, "K").bos)   // başka şube
         y.nesneSil(0, 0); assertTrue(y.nesneler(0).isEmpty())
