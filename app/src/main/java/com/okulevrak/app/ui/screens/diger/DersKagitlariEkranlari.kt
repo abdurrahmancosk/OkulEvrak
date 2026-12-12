@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Share
@@ -141,6 +142,8 @@ fun DersKagidiEkrani(
     tarih: java.time.LocalDate? = null,
     dersNo: Int? = null,
     onHizli: (HizliGecis) -> Unit = {},
+    /** PDF ekranından PDF'ten bağımsız boş not sayfasına geçiş (null: düğme yok). */
+    onBosSayfa: (() -> Unit)? = null,
 ) {
     val baglam = LocalContext.current
     val depo = com.okulevrak.app.ui.LocalDepo.current
@@ -198,6 +201,7 @@ fun DersKagidiEkrani(
         eylemler = {
             if (k != null) {
                 val ad = k.ad(anahtar)
+                if (onBosSayfa != null && !k.bos) IconButton(onClick = onBosSayfa) { Icon(Icons.Outlined.NoteAdd, contentDescription = "Boş sayfa aç") }
                 if (sinifDers != null) IconButton(onClick = { tahta.value = true }) { Icon(Icons.Outlined.Fullscreen, contentDescription = "Tahta modu") }
                 IconButton(onClick = { kapsam.launch { zum.fling?.cancel(); zum.olcegeGit(if (zum.olcek > 1.05f) 1f else 2f) } }) {
                     Icon(if (zum.olcek > 1.05f) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (zum.olcek > 1.05f) "Sığdır" else "Yakınlaştır")

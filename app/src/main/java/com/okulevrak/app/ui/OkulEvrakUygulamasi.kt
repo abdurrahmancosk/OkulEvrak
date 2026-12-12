@@ -353,6 +353,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                     LaunchedEffect(t) { if (t != null) sinifId = depo.gunProgrami(LocalDate.parse(t)).first()?.dersler?.firstOrNull { it.saat.no == no }?.sinifDers?.sinifId }
                     DersKagidiEkrani(
                         kod = e.arguments!!.getString("kod")!!, onGeri = { nav.popBackStack() },
+                        onBosSayfa = if (t != null && no > 0) ({ nav.navigate("gunlukplan/bos/$t/$no") }) else null,
                         tarih = t?.let { LocalDate.parse(it) }, dersNo = no.takeIf { it > 0 },
                         onHizli = { h ->
                             val id = sinifId ?: return@DersKagidiEkrani

@@ -63,6 +63,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.okulevrak.app.kagitnotu.Egri
+import androidx.compose.ui.graphics.Brush
 import com.okulevrak.app.kagitnotu.SekilTanima
 import com.okulevrak.app.kagitnotu.NotDurumu
 import com.okulevrak.app.kagitnotu.Vurus
@@ -118,6 +119,33 @@ class NotAyari {
         const val EN_INCE = 0.0015f
         const val EN_KALIN = 0.014f
     }
+}
+
+/** Lazer ışığı çizgisi: dış hale (geniş, silik katmanlar), kırmızı gövde ve parlak ince çekirdek. */
+internal fun DrawScope.lazerCizgisiCiz(noktalar: List<Offset>, g: Float, alfa: Float = 1f) {
+    if (noktalar.size < 2) return
+    val yol = Path().apply { moveTo(noktalar[0].x * g, noktalar[0].y * g); noktalar.drop(1).forEach { lineTo(it.x * g, it.y * g) } }
+    val uc = androidx.compose.ui.graphics.StrokeCap.Round
+    val birlesim = androidx.compose.ui.graphics.StrokeJoin.Round
+    drawPath(yol, Color(0xFFFF1A1A).copy(alpha = 0.10f * alfa), style = Stroke(width = 30f, cap = uc, join = birlesim))
+    drawPath(yol, Color(0xFFFF2A2A).copy(alpha = 0.22f * alfa), style = Stroke(width = 16f, cap = uc, join = birlesim))
+    drawPath(yol, Color(0xFFFF4040).copy(alpha = 0.75f * alfa), style = Stroke(width = 6f, cap = uc, join = birlesim))
+    drawPath(yol, Color(0xFFFFE6E6).copy(alpha = 0.95f * alfa), style = Stroke(width = 2f, cap = uc, join = birlesim))
+}
+
+/** Lazer noktası: parlak beyaz merkez, kırmızı gövde ve yumuşak dış hale (radyal geçişler). */
+internal fun DrawScope.lazerNoktasiCiz(merkez: Offset, boy: Float, alfa: Float) {
+    val hale = boy * 2.6f
+    drawCircle(
+        Brush.radialGradient(
+            colorStops = arrayOf(0f to Color(0xFFFF2020).copy(alpha = 0.55f * alfa), 0.4f to Color(0xFFFF2020).copy(alpha = 0.2f * alfa), 1f to Color.Transparent),
+            center = merkez, radius = hale),
+        radius = hale, center = merkez)
+    drawCircle(
+        Brush.radialGradient(
+            colorStops = arrayOf(0f to Color(0xFFFFF8F8).copy(alpha = alfa), 0.45f to Color(0xFFFF3030).copy(alpha = 0.95f * alfa), 1f to Color.Transparent),
+            center = merkez, radius = boy),
+        radius = boy, center = merkez)
 }
 
 internal fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
@@ -472,9 +500,8 @@ fun NotKatmani(
         silgiImleci?.let { drawCircle(Color(0x66000000), ayar.silgiYaricap * g, Offset(it.x * g, it.y * g), style = Stroke(2.5f)) }
         if (kement.size > 1) drawPath(Path().apply { moveTo(kement[0].x * g, kement[0].y * g); kement.drop(1).forEach { lineTo(it.x * g, it.y * g) } },
             Color(0xFFFF9800), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
-        if (cizgiLazer.size > 1) drawPath(Path().apply { moveTo(cizgiLazer[0].x * g, cizgiLazer[0].y * g); cizgiLazer.drop(1).forEach { lineTo(it.x * g, it.y * g) } },
-            Color.Red.copy(alpha = 0.85f), style = Stroke(width = 6f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-        lazer.forEachIndexed { i, o -> drawCircle(Color.Red.copy(alpha = (i + 1) / lazer.size.toFloat() * 0.7f), if (i == lazer.lastIndex) 16f else 7f, Offset(o.x * g, o.y * g)) }
+        if (cizgiLazer.size > 1) lazerCizgisiCiz(cizgiLazer, g)
+        lazer.forEachIndexed { i, o -> lazerNoktasiCiz(Offset(o.x * g, o.y * g), if (i == lazer.lastIndex) 9f else 5f, (i + 1) / lazer.size.toFloat()) }
         if (surum < 0) return@Canvas
     }
 }
