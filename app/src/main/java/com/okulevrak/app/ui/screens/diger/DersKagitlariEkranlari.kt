@@ -117,10 +117,14 @@ fun DersKagidiEkrani(
     val notlar = remember { com.okulevrak.app.kagitnotu.KagitNotlari(File(baglam.filesDir, com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR)) }
     val ayar = remember { NotAyari() }
     var sifirlaSor by remember { mutableStateOf(false) }
+    // Metin kutusu / resim penceresi: (sayfa, x, y, var olan nesnenin sırası ya da -1)
+    var metinHedef by remember { mutableStateOf<List<Float>?>(null) }
+    var resimHedef by remember { mutableStateOf<List<Float>?>(null) }
+    var resimSecici by remember { mutableStateOf<List<Float>?>(null) }
     val kapsam = rememberCoroutineScope()
     val k = remember(kod) { DersKagitlari.liste(baglam).firstOrNull { it.kod == kod } }
     var anahtar by rememberSaveable { mutableStateOf(false) }
-    var yakin by rememberSaveable { mutableStateOf(false) }
+    val zum = remember { YakinlastirmaDurumu() }
     val snackbar = remember { SnackbarHostState() }
     EkranIskeleti(
         baslik = k?.baslik ?: "Ders kâğıdı",
@@ -129,8 +133,8 @@ fun DersKagidiEkrani(
         eylemler = {
             if (k != null) {
                 val ad = if (anahtar) k.anahtar else k.ogrenci
-                IconButton(onClick = { yakin = !yakin }) {
-                    Icon(if (yakin) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (yakin) "Uzaklaştır" else "Yakınlaştır")
+                IconButton(onClick = { kapsam.launch { zum.fling?.cancel(); zum.olcegeGit(if (zum.olcek > 1.05f) 1f else 2f) } }) {
+                    Icon(if (zum.olcek > 1.05f) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (zum.olcek > 1.05f) "Sığdır" else "Yakınlaştır")
                 }
                 IconButton(onClick = {
                     kapsam.launch {
@@ -159,7 +163,11 @@ fun DersKagidiEkrani(
         val ad = if (anahtar) k.anahtar else k.ogrenci
         val sayfalar by produceState<List<ImageBitmap>?>(null, ad) {
             value = withContext(Dispatchers.IO) {
-                runCatching { Tutanaklar.pdfSayfalari(DersKagitlari.cikar(baglam, ad, "pdf")).map { it.asImageBitmap() } }.getOrDefault(emptyList())
+                runCatching {
+                    val f = DersKagitlari.cikar(baglam, ad, "pdf")
+                    val say = runCatching { android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd -> android.graphics.pdf.PdfRenderer(pfd).use { it.pageCount } } }.getOrDefault(1)
+                    Tutanaklar.pdfSayfalari(f, genislik = if (say <= 4) 2200 else 1600).map { it.asImageBitmap() }
+                }.getOrDefault(emptyList())
             }
         }
         val kagitKimligi = "$kod-${if (anahtar) "cevap" else "ogrenci"}"
@@ -178,6 +186,43 @@ fun DersKagidiEkrani(
             if (sinifDers == null) Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp))
+        val resimAl = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+            val h = resimSecici; resimSecici = null
+            if (uri != null && h != null) kapsam.launch {
+                val r = withContext(Dispatchers.IO) { runCatching { resimHazirla(baglam, uri) }.getOrNull() }
+                if (r == null) snackbar.showSnackbar("Resim eklenemedi")
+                else {
+                    val (veri, oran) = r
+                    val gen = 0.4f
+                    durum.nesneEkle(h[0].toInt(), com.okulevrak.app.kagitnotu.Nesne.Resim((h[1] - gen / 2).coerceIn(0f, 1f - gen), h[2].coerceAtLeast(0f), gen, oran, veri)); kaydet()
+                }
+            }
+        }
+        metinHedef?.let { h ->
+            val sf = h[0].toInt(); val sira = h[3].toInt()
+            val var1 = durum.nesneler(sf).getOrNull(sira) as? com.okulevrak.app.kagitnotu.Nesne.Metin
+            MetinPenceresi(var1, onTamam = { m, boyut ->
+                if (var1 != null) durum.nesneDegistir(sf, sira, var1.degisik(metin = m, boyut = boyut, renk = ayar.kalemRengi))
+                else if (m.isNotBlank()) durum.nesneEkle(sf, com.okulevrak.app.kagitnotu.Nesne.Metin(h[1], h[2], m, boyut, ayar.kalemRengi))
+                kaydet(); metinHedef = null
+            }, onSil = { if (var1 != null) { durum.nesneSil(sf, sira); kaydet() }; metinHedef = null }, onKapat = { metinHedef = null })
+        }
+        resimHedef?.let { h ->
+            val sf = h[0].toInt(); val sira = h[3].toInt()
+            val r = durum.nesneler(sf).getOrNull(sira) as? com.okulevrak.app.kagitnotu.Nesne.Resim
+            if (r == null) resimHedef = null else androidx.compose.material3.AlertDialog(
+                onDismissRequest = { resimHedef = null },
+                title = { Text("Resim") },
+                text = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { durum.nesneDegistir(sf, sira, r.boyutlu(r.genislik * 0.85f)); kaydet(); resimHedef = null }) { Text("Küçült") }
+                        TextButton(onClick = { durum.nesneDegistir(sf, sira, r.boyutlu(r.genislik * 1.2f)); kaydet(); resimHedef = null }) { Text("Büyüt") }
+                        TextButton(onClick = { durum.nesneSil(sf, sira); kaydet(); resimHedef = null }) { Text("Sil") }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { resimHedef = null }) { Text("Tamam") } },
+            )
+        }
             if (sifirlaSor && sinifDers != null) androidx.compose.material3.AlertDialog(
                 onDismissRequest = { sifirlaSor = false },
                 title = { Text("Notlar silinsin mi?") },
@@ -188,25 +233,30 @@ fun DersKagidiEkrani(
                 }) { Text("Sil") } },
                 dismissButton = { TextButton(onClick = { sifirlaSor = false }) { Text("Vazgeç") } },
             )
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
+            Box(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
                 val s = sayfalar
                 when {
                     s == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     s.isEmpty() -> BosDurum("Belge açılamadı", "Paylaş düğmesiyle başka bir uygulamada açmayı deneyin.")
-                    else -> {
-                        val gen = if (yakin) maxWidth * 2 else maxWidth - 24.dp
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    else -> YakinlastirmaKutusu(zum, Modifier.fillMaxSize()) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             s.forEachIndexed { i, sayfa ->
-                                Box(Modifier.width(gen).shadow(2.dp).background(Color.White)) {
+                                Box(Modifier.fillMaxWidth().shadow(2.dp).background(Color.White)) {
                                     Image(sayfa, "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
-                                    if (sinifDers != null) NotKatmani(i, durum, ayar, onDegisti = kaydet,
-                                        modifier = Modifier.matchParentSize())
+                                    if (sinifDers != null) NotKatmani(i, durum, ayar, onDegisti = kaydet, modifier = Modifier.matchParentSize(),
+                                        onMetin = { sf, x, y, sira -> metinHedef = listOf(sf.toFloat(), x, y, sira.toFloat()) },
+                                        onResim = { sf, x, y, sira ->
+                                            if (sira >= 0) resimHedef = listOf(sf.toFloat(), x, y, sira.toFloat())
+                                            else { resimSecici = listOf(sf.toFloat(), x, y); resimAl.launch("image/*") }
+                                        })
                                 }
                             }
                         }
                     }
                 }
+                if (s != null && s.isNotEmpty() && zum.olcek > 1.02f) Text("%${(zum.olcek * 100).toInt()}", style = MaterialTheme.typography.labelMedium,
+                    color = Color.White, modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)
+                        .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
                 if (sinifDers != null) NotCubugu(ayar, durum, kaydet, onSifirla = { sifirlaSor = true },
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
             }
@@ -236,4 +286,48 @@ private fun HizliGecisCubugu(onHizli: (HizliGecis) -> Unit) {
         FilterChip(selected = true, onClick = {}, label = { Text("Kâğıt") })
         HizliGecis.entries.forEach { h -> FilterChip(selected = false, onClick = { onHizli(h) }, label = { Text(h.etiket) }) }
     }
+}
+
+/** Seçilen resmi en çok 1280 piksele indirip JPEG'e çevirir; (bayt, yükseklik/genişlik) döner. */
+private fun resimHazirla(baglam: android.content.Context, uri: android.net.Uri): Pair<ByteArray, Float> {
+    val sinir = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    baglam.contentResolver.openInputStream(uri)!!.use { android.graphics.BitmapFactory.decodeStream(it, null, sinir) }
+    var ornek = 1
+    while (maxOf(sinir.outWidth, sinir.outHeight) / ornek > 2560) ornek *= 2
+    val b = baglam.contentResolver.openInputStream(uri)!!.use {
+        android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = ornek })
+    }!!
+    val k = minOf(1f, 1280f / maxOf(b.width, b.height))
+    val kucuk = if (k < 1f) android.graphics.Bitmap.createScaledBitmap(b, (b.width * k).toInt(), (b.height * k).toInt(), true) else b
+    val zemin = android.graphics.Bitmap.createBitmap(kucuk.width, kucuk.height, android.graphics.Bitmap.Config.ARGB_8888)
+    android.graphics.Canvas(zemin).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(kucuk, 0f, 0f, null) }
+    val cikis = java.io.ByteArrayOutputStream()
+    zemin.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, cikis)
+    return cikis.toByteArray() to kucuk.height.toFloat() / kucuk.width
+}
+
+@Composable
+private fun MetinPenceresi(var1: com.okulevrak.app.kagitnotu.Nesne.Metin?, onTamam: (String, Float) -> Unit, onSil: () -> Unit, onKapat: () -> Unit) {
+    var metin by remember { mutableStateOf(var1?.metin ?: "") }
+    var boyut by remember { mutableStateOf(var1?.boyut ?: 0.028f) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onKapat,
+        title = { Text(if (var1 == null) "Metin kutusu" else "Metni düzenle") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.OutlinedTextField(metin, { metin = it }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Boyut", Modifier.padding(end = 8.dp))
+                    androidx.compose.material3.Slider(boyut, { boyut = it }, valueRange = 0.015f..0.08f, modifier = Modifier.weight(1f))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onTamam(metin, boyut) }) { Text("Tamam") } },
+        dismissButton = {
+            Row {
+                if (var1 != null) TextButton(onClick = onSil) { Text("Sil") }
+                TextButton(onClick = onKapat) { Text("Vazgeç") }
+            }
+        },
+    )
 }

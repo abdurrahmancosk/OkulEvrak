@@ -232,3 +232,19 @@ Her aşama sonunda APK yayımlanır ve telefonda denenir.
 - İlk ders programı (121-1, 14–27 Eylül) bulunamadı; şimdilik 121-2 "tahmini" olarak kullanılıyor.
 - Örnek e-Okul kulüp öğrenci listesi (isimler değiştirilmiş) — 9. aşamadan önce gerekli.
 - 12. sınıf TUTKU kitabı Drive'da; günlük plan içeriği için gerekli bölümler oradan okunacak.
+
+## Kâğıt üzerine not ve "çözüm penceresi" (0.26–0.28)
+
+Yapıldı (0.26.x–0.27.0): kalemle not (şubeye özel kayıt: `notlar/<yıl>/<sınıf-ders>/<kâğıt>.json`), araç çubuğu, silgiler, kement, şekiller (koordinat sistemi, sayı doğrusu, ızgara…), kesikli çizgi, metin kutusu, resim, iki parmakla yakınlaştırma, hızlı geçiş.
+
+### Çözüm penceresi (plan, henüz yapılmadı)
+
+Amaç: PDF'te soruya yer yetmediğinde soruyu seçip yanında/altında boş alan açmak; çözüm o soruyla birlikte kaydedilir.
+
+1. **Soru seçimi:** Araç çubuğunda "Soru seç" aracı; kalemle soruyu çevreleyen dikdörtgen çizilir (sayfa, x, y, genişlik, yükseklik; sayfa genişliğine oranlı). Kâğıt PDF'ine dokunulmaz.
+2. **Çözüm alanı:** Seçim sayfada "çözüm kutusu" olarak işaretlenir (turuncu çerçeve). Düğme: "Altına / sağına alan aç" ve alan boyutu (yarım sayfa, tam sayfa, ek sayfa).
+3. **Pencere:** Tam ekran bir çözüm sayfası açılır: üstte seçilen soru görüntüsü (PDF'in o bölgesi, keskin işlenir), altında/sağında sınırsız boş kâğıt. Aynı araçlar (kalem, silgi, şekil, metin, resim, geri al) ve yakınlaştırma burada da çalışır.
+4. **Saklama:** Çözüm, ana notla aynı JSON'da "çözümler" listesinde, soru dikdörtgenine bağlı (yıl + sınıf-ders + kâğıt + çözüm kimliği); şubeye özel, yedeğe kendiliğinden girer. Şema değişmez.
+5. **Kâğıtta görünüm:** Soru yanında "çözüm var" rozeti; dokununca çözüm penceresi açılır. Rozetten silinebilir.
+6. **Dışa aktarma:** Notlu PDF'e çözümler soru sayfasının ardına ek sayfa olarak eklenir.
+7. **Sınama:** Birim: dikdörtgen oranları, şube ayrımı, yedek; el ile: tablette kalemle seçim ve çözüm.

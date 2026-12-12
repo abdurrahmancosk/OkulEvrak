@@ -24,6 +24,8 @@ class Vurus(
     val x: FloatArray,
     val y: FloatArray,
     val basinc: FloatArray,
+    /** Kesikli çizgi (doğru, şekil kenarları). */
+    val kesik: Boolean = false,
 ) {
     val nokta: Int get() = x.size
 
@@ -47,29 +49,55 @@ class Vurus(
     }
 }
 
+/** Sayfaya konan metin kutusu ve resim. Konum sayfa genişliğine oranlıdır (sol üst köşe). */
+sealed class Nesne {
+    abstract val x: Float
+    abstract val y: Float
+    abstract fun tasinmis(dx: Float, dy: Float): Nesne
+
+    /** [boyut]: yazı yüksekliği (sayfa genişliğine oran). */
+    class Metin(override val x: Float, override val y: Float, val metin: String, val boyut: Float, val renk: Int) : Nesne() {
+        override fun tasinmis(dx: Float, dy: Float) = Metin(x + dx, y + dy, metin, boyut, renk)
+        fun degisik(metin: String = this.metin, boyut: Float = this.boyut, renk: Int = this.renk) = Metin(x, y, metin, boyut, renk)
+    }
+
+    /** [genislik]: sayfa genişliğine oran; [oran]: yükseklik/genişlik; [veri]: JPEG. */
+    class Resim(override val x: Float, override val y: Float, val genislik: Float, val oran: Float, val veri: ByteArray) : Nesne() {
+        override fun tasinmis(dx: Float, dy: Float) = Resim(x + dx, y + dy, genislik, oran, veri)
+        fun boyutlu(g: Float) = Resim(x, y, g.coerceIn(0.05f, 1.2f), oran, veri)
+    }
+}
+
 /**
- * Bir kâğıdın tüm sayfalarındaki notlar ve geri al/yinele geçmişi. Saf Kotlin; çizim ve saklama dışarıdadır.
+ * Bir kâğıdın tüm sayfalarındaki notlar (vuruşlar, metin kutuları, resimler) ve geri al/yinele geçmişi.
+ * Saf Kotlin; çizim ve saklama dışarıdadır.
  */
-class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
-    private val sayfalar = HashMap<Int, List<Vurus>>().apply { putAll(baslangic) }
-    private val geri = ArrayDeque<Pair<Int, List<Vurus>>>()
-    private val ileri = ArrayDeque<Pair<Int, List<Vurus>>>()
+class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: Map<Int, List<Nesne>> = emptyMap()) {
+    private class Sayfa(val v: List<Vurus>, val n: List<Nesne>)
+
+    private val sayfalar = HashMap<Int, Sayfa>().apply {
+        (baslangic.keys + baslangicNesne.keys).forEach { put(it, Sayfa(baslangic[it].orEmpty(), baslangicNesne[it].orEmpty())) }
+    }
+    private val geri = ArrayDeque<Pair<Int, Sayfa>>()
+    private val ileri = ArrayDeque<Pair<Int, Sayfa>>()
 
     /** Her değişiklikte artar; Compose'un yeniden çizmesi için. */
     var surum by mutableIntStateOf(0)
         private set
 
-    fun vuruslar(sayfa: Int): List<Vurus> = sayfalar[sayfa].orEmpty()
-    fun tumu(): Map<Int, List<Vurus>> = sayfalar.filterValues { it.isNotEmpty() }
-    val bos: Boolean get() = tumu().isEmpty()
+    fun vuruslar(sayfa: Int): List<Vurus> = sayfalar[sayfa]?.v.orEmpty()
+    fun nesneler(sayfa: Int): List<Nesne> = sayfalar[sayfa]?.n.orEmpty()
+    fun tumu(): Map<Int, List<Vurus>> = sayfalar.mapValues { it.value.v }.filterValues { it.isNotEmpty() }
+    fun tumNesneler(): Map<Int, List<Nesne>> = sayfalar.mapValues { it.value.n }.filterValues { it.isNotEmpty() }
+    val bos: Boolean get() = tumu().isEmpty() && tumNesneler().isEmpty()
     val geriAlinabilir: Boolean get() = geri.isNotEmpty()
     val yinelenebilir: Boolean get() = ileri.isNotEmpty()
 
-    private fun degistir(sayfa: Int, yeni: List<Vurus>) {
-        geri.addLast(sayfa to vuruslar(sayfa))
+    private fun degistir(sayfa: Int, yeniV: List<Vurus> = vuruslar(sayfa), yeniN: List<Nesne> = nesneler(sayfa)) {
+        geri.addLast(sayfa to (sayfalar[sayfa] ?: Sayfa(emptyList(), emptyList())))
         if (geri.size > GECMIS) geri.removeFirst()
         ileri.clear()
-        sayfalar[sayfa] = yeni
+        sayfalar[sayfa] = Sayfa(yeniV, yeniN)
         surum++
     }
 
@@ -87,17 +115,22 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
     /** Toplu değişiklik (alan silgi, taşıma) tek geri al adımı olarak. */
     fun topluDegistir(sayfa: Int, yeni: List<Vurus>) = degistir(sayfa, yeni)
 
-    fun sayfayiTemizle(sayfa: Int) { if (vuruslar(sayfa).isNotEmpty()) degistir(sayfa, emptyList()) }
+    fun nesneEkle(sayfa: Int, n: Nesne) = degistir(sayfa, yeniN = nesneler(sayfa) + n)
+    fun nesneDegistir(sayfa: Int, sira: Int, yeni: Nesne) =
+        degistir(sayfa, yeniN = nesneler(sayfa).mapIndexed { i, n -> if (i == sira) yeni else n })
+    fun nesneSil(sayfa: Int, sira: Int) = degistir(sayfa, yeniN = nesneler(sayfa).filterIndexed { i, _ -> i != sira })
+
+    fun sayfayiTemizle(sayfa: Int) { if (vuruslar(sayfa).isNotEmpty() || nesneler(sayfa).isNotEmpty()) degistir(sayfa, emptyList(), emptyList()) }
 
     fun geriAl(): Int? {
         val (sayfa, onceki) = geri.removeLastOrNull() ?: return null
-        ileri.addLast(sayfa to vuruslar(sayfa)); sayfalar[sayfa] = onceki; surum++
+        ileri.addLast(sayfa to (sayfalar[sayfa] ?: Sayfa(emptyList(), emptyList()))); sayfalar[sayfa] = onceki; surum++
         return sayfa
     }
 
     fun yinele(): Int? {
         val (sayfa, sonraki) = ileri.removeLastOrNull() ?: return null
-        geri.addLast(sayfa to vuruslar(sayfa)); sayfalar[sayfa] = sonraki; surum++
+        geri.addLast(sayfa to (sayfalar[sayfa] ?: Sayfa(emptyList(), emptyList()))); sayfalar[sayfa] = sonraki; surum++
         return sayfa
     }
 
@@ -117,7 +150,7 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
                 if (v.nokta == 1) continue
                 var bas = -1
                 fun kapat(son: Int) {
-                    if (bas >= 0 && son > bas) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, v.x.copyOfRange(bas, son + 1), v.y.copyOfRange(bas, son + 1), v.basinc.copyOfRange(bas, son + 1)))
+                    if (bas >= 0 && son > bas) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, v.x.copyOfRange(bas, son + 1), v.y.copyOfRange(bas, son + 1), v.basinc.copyOfRange(bas, son + 1), v.kesik))
                     bas = -1
                 }
                 for (i in 0 until v.nokta - 1) {
@@ -130,7 +163,7 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
         }
 
         fun tasi(liste: List<Vurus>, secim: Set<Int>, dx: Float, dy: Float): List<Vurus> = liste.mapIndexed { i, v ->
-            if (i !in secim) v else Vurus(v.tur, v.renk, v.kalinlik, FloatArray(v.nokta) { v.x[it] + dx }, FloatArray(v.nokta) { v.y[it] + dy }, v.basinc)
+            if (i !in secim) v else Vurus(v.tur, v.renk, v.kalinlik, FloatArray(v.nokta) { v.x[it] + dx }, FloatArray(v.nokta) { v.y[it] + dy }, v.basinc, v.kesik)
         }
 
         /** Kement çokgeninin içinde en az yarısı kalan vuruşlar. */
@@ -162,7 +195,7 @@ class KagitNotlari(private val kok: File) {
     fun yukle(yilId: Long, sinifDersId: Long, kagit: String): NotDurumu {
         val f = dosya(yilId, sinifDersId, kagit)
         if (!f.exists()) return NotDurumu()
-        return runCatching { NotDurumu(coz(f.readText())) }.getOrDefault(NotDurumu())
+        return runCatching { val m = f.readText(); NotDurumu(coz(m), nesneCoz(m)) }.getOrDefault(NotDurumu())
     }
 
     fun kaydet(yilId: Long, sinifDersId: Long, kagit: String, d: NotDurumu) {
@@ -170,7 +203,7 @@ class KagitNotlari(private val kok: File) {
         if (d.bos) { f.delete(); return }
         f.parentFile?.mkdirs()
         val gecici = File(f.path + ".tmp")
-        gecici.writeText(yaz(d.tumu()))
+        gecici.writeText(JSONObject(yaz(d.tumu())).put("nesneler", nesneJson(d.tumNesneler())).toString())
         if (!gecici.renameTo(f)) { f.delete(); gecici.renameTo(f) }
     }
 
@@ -188,7 +221,7 @@ class KagitNotlari(private val kok: File) {
                     liste.forEach { v ->
                         val n = JSONArray()
                         for (i in 0 until v.nokta) { n.put(v.x[i].toDouble()); n.put(v.y[i].toDouble()); n.put(v.basinc[i].toDouble()) }
-                        a.put(JSONObject().put("t", v.tur.ordinal).put("r", v.renk).put("k", v.kalinlik.toDouble()).put("n", n))
+                        a.put(JSONObject().put("t", v.tur.ordinal).put("r", v.renk).put("k", v.kalinlik.toDouble()).put("n", n).put("d", v.kesik))
                     }
                 })
             }
@@ -206,8 +239,40 @@ class KagitNotlari(private val kok: File) {
                     Vurus(
                         VurusTuru.entries.getOrElse(o.getInt("t")) { VurusTuru.KALEM }, o.getInt("r"), o.getDouble("k").toFloat(),
                         FloatArray(say) { n.getDouble(it * 3).toFloat() }, FloatArray(say) { n.getDouble(it * 3 + 1).toFloat() },
-                        FloatArray(say) { n.getDouble(it * 3 + 2).toFloat() },
+                        FloatArray(say) { n.getDouble(it * 3 + 2).toFloat() }, o.optBoolean("d", false),
                     )
+                }
+            }
+        }
+
+        fun nesneJson(sayfalar: Map<Int, List<Nesne>>): JSONObject {
+            val o = JSONObject()
+            sayfalar.toSortedMap().forEach { (no, liste) ->
+                o.put(no.toString(), JSONArray().also { a ->
+                    liste.forEach { n ->
+                        a.put(when (n) {
+                            is Nesne.Metin -> JSONObject().put("t", "m").put("x", n.x.toDouble()).put("y", n.y.toDouble())
+                                .put("s", n.metin).put("b", n.boyut.toDouble()).put("r", n.renk)
+                            is Nesne.Resim -> JSONObject().put("t", "r").put("x", n.x.toDouble()).put("y", n.y.toDouble())
+                                .put("g", n.genislik.toDouble()).put("o", n.oran.toDouble())
+                                .put("d", java.util.Base64.getEncoder().encodeToString(n.veri))
+                        })
+                    }
+                })
+            }
+            return o
+        }
+
+        fun nesneCoz(metin: String): Map<Int, List<Nesne>> {
+            val s = JSONObject(metin).optJSONObject("nesneler") ?: return emptyMap()
+            return s.keys().asSequence().associate { anahtar ->
+                val a = s.getJSONArray(anahtar)
+                anahtar.toInt() to List(a.length()) { i ->
+                    val o = a.getJSONObject(i)
+                    if (o.getString("t") == "m") Nesne.Metin(o.getDouble("x").toFloat(), o.getDouble("y").toFloat(), o.getString("s"),
+                        o.getDouble("b").toFloat(), o.getInt("r"))
+                    else Nesne.Resim(o.getDouble("x").toFloat(), o.getDouble("y").toFloat(), o.getDouble("g").toFloat(),
+                        o.getDouble("o").toFloat(), java.util.Base64.getDecoder().decode(o.getString("d")))
                 }
             }
         }

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Undo
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Redo
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Highlight
@@ -44,6 +46,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.drawText
+import com.okulevrak.app.kagitnotu.Nesne
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -67,6 +72,7 @@ enum class NotAraci(val etiket: String) {
     KALEM("Tükenmez"), DOLMA("Dolma kalem"), FOSFORLU("Fosforlu"),
     SILGI("Silgi"), ALAN_SILGI("Alan silgisi"), KEMENT("Kement"),
     CIZGI("Düz çizgi"), DIKDORTGEN("Dikdörtgen"), ELIPS("Elips"), OK("Ok"), LAZER("Lazer"),
+    METIN("Metin kutusu"), RESIM("Resim"),
     DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
 }
 
@@ -82,6 +88,7 @@ class NotAyari {
     var renk: Int
         get() = if (arac == NotAraci.FOSFORLU) fosforRenk else kalemRenk
         set(v) { if (arac == NotAraci.FOSFORLU) fosforRenk = v else kalemRenk = v }
+    var kesikli by mutableStateOf(false)
     var kalinlik: Float
         get() = if (arac == NotAraci.FOSFORLU) fosforKalinlik else kalemKalinlik
         set(v) { if (arac == NotAraci.FOSFORLU) fosforKalinlik = v else kalemKalinlik = v }
@@ -110,6 +117,13 @@ private fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
         return
     }
     val a = if (soluk) 0.25f else 1f
+    if (v.kesik && v.nokta > 1) {
+        val w = v.kalinlik * g
+        val yol = Path().apply { moveTo(v.x[0] * g, v.y[0] * g); for (i in 1 until v.nokta) lineTo(v.x[i] * g, v.y[i] * g) }
+        drawPath(yol, renk.copy(alpha = a), style = Stroke(w, cap = StrokeCap.Butt, join = StrokeJoin.Round,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * 5 + 6f, w * 3 + 6f))))
+        return
+    }
     if (v.nokta == 1) { drawCircle(renk.copy(alpha = a), v.kalinlik * g / 2, Offset(v.x[0] * g, v.y[0] * g)); return }
     val (alt, katsayi) = if (v.tur == VurusTuru.DOLMA) 0.25f to 1.5f else 0.8f to 0.4f
     for (i in 0 until v.nokta - 1) {
@@ -176,7 +190,20 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<List<Offs
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Unit, modifier: Modifier = Modifier) {
+fun NotKatmani(
+    sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Unit, modifier: Modifier = Modifier,
+    /** Metin aracıyla dokunuş: (sayfa, x, y, var olan metnin sırası ya da -1). */
+    onMetin: (Int, Float, Float, Int) -> Unit = { _, _, _, _ -> },
+    onResim: (Int, Float, Float, Int) -> Unit = { _, _, _, _ -> },
+) {
+    val olcer = androidx.compose.ui.text.rememberTextMeasurer()
+    val bitmapler = remember { java.util.WeakHashMap<ByteArray, androidx.compose.ui.graphics.ImageBitmap>() }
+    fun bitmap(r: Nesne.Resim) = bitmapler.getOrPut(r.veri) {
+        android.graphics.BitmapFactory.decodeByteArray(r.veri, 0, r.veri.size).asImageBitmap()
+    }
+    var nesneTasima by remember(sayfa) { mutableStateOf<Pair<Int, Offset>?>(null) }
+    val metinCb by androidx.compose.runtime.rememberUpdatedState(onMetin)
+    val resimCb by androidx.compose.runtime.rememberUpdatedState(onResim)
     var canli by remember(sayfa) { mutableStateOf<List<Vurus>>(emptyList()) }
     var silinecek by remember(sayfa) { mutableStateOf<Set<Int>>(emptySet()) }
     var silOnizleme by remember(sayfa) { mutableStateOf<List<Vurus>?>(null) }
@@ -192,6 +219,39 @@ fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Un
                 val g = size.width.toFloat()
                 val arac = if (ilk.type == PointerType.Eraser) NotAraci.SILGI else ayar.arac
                 val ilkN = Offset(ilk.position.x / g, ilk.position.y / g)
+                if (arac == NotAraci.METIN || arac == NotAraci.RESIM) {
+                    fun boyut(n: Nesne): Pair<Float, Float> = when (n) {
+                        is Nesne.Metin -> olcer.measure(n.metin, androidx.compose.ui.text.TextStyle(fontSize = (n.boyut * g).toSp())).size.let { it.width / g to it.height / g }
+                        is Nesne.Resim -> n.genislik to n.genislik * n.oran
+                    }
+                    val liste = durum.nesneler(sayfa)
+                    val vurulan = liste.indices.reversed().firstOrNull { i ->
+                        val n = liste[i]
+                        val turuUygun = (arac == NotAraci.METIN && n is Nesne.Metin) || (arac == NotAraci.RESIM && n is Nesne.Resim)
+                        val (w, h) = boyut(n)
+                        turuUygun && ilkN.x in n.x - 0.01f..n.x + w + 0.01f && ilkN.y in n.y - 0.01f..n.y + h + 0.01f
+                    } ?: -1
+                    var son = ilkN
+                    var tasindi = false
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        val c = ev.changes.firstOrNull { it.id == ilk.id } ?: break
+                        if (!c.pressed) { c.consume(); break }
+                        son = Offset(c.position.x / g, c.position.y / g)
+                        if (vurulan >= 0 && hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
+                        if (tasindi) nesneTasima = vurulan to Offset(son.x - ilkN.x, son.y - ilkN.y)
+                        c.consume()
+                    }
+                    if (tasindi) {
+                        val d = Offset(son.x - ilkN.x, son.y - ilkN.y)
+                        durum.nesneDegistir(sayfa, vurulan, liste[vurulan].tasinmis(d.x, d.y))
+                        nesneTasima = null
+                    } else if (hypot(son.x - ilkN.x, son.y - ilkN.y) <= 0.01f) {
+                        if (arac == NotAraci.METIN) metinCb(sayfa, ilkN.x, ilkN.y, vurulan) else resimCb(sayfa, ilkN.x, ilkN.y, vurulan)
+                    }
+                    onDegisti()
+                    return@awaitEachGesture
+                }
                 val xs = ArrayList<Float>(); val ys = ArrayList<Float>(); val ps = ArrayList<Float>()
                 var sil = emptySet<Int>()
                 var calisan: List<Vurus> = durum.vuruslar(sayfa)
@@ -212,7 +272,7 @@ fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Un
                         NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA -> {
                             canli = sekilNoktalari(arac, ilkN, n).map { nk ->
                                 Vurus(VurusTuru.KALEM, ayar.renk, if (arac == NotAraci.IZGARA) ayar.kalinlik * 0.4f else ayar.kalinlik,
-                                    FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f })
+                                    FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f }, ayar.kesikli)
                             }
                         }
                         else -> {
@@ -253,6 +313,16 @@ fun NotKatmani(sayfa: Int, durum: NotDurumu, ayar: NotAyari, onDegisti: () -> Un
         val liste = silOnizleme ?: durum.vuruslar(sayfa)
         val secili = if (ayar.secimSayfa == sayfa) ayar.secim else emptySet()
         val g = size.width
+        durum.nesneler(sayfa).forEachIndexed { i, n ->
+            val kayik = nesneTasima?.takeIf { it.first == i }?.second ?: Offset.Zero
+            val ox = (n.x + kayik.x) * g; val oy = (n.y + kayik.y) * g
+            when (n) {
+                is Nesne.Metin -> drawText(olcer, n.metin, Offset(ox, oy), androidx.compose.ui.text.TextStyle(color = Color(n.renk), fontSize = (n.boyut * g).toSp()))
+                is Nesne.Resim -> drawImage(bitmap(n), dstOffset = androidx.compose.ui.unit.IntOffset(ox.toInt(), oy.toInt()),
+                    dstSize = androidx.compose.ui.unit.IntSize((n.genislik * g).toInt(), (n.genislik * n.oran * g).toInt()),
+                    filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+            }
+        }
         liste.forEachIndexed { i, v ->
             if (i in secili && tasima != null) return@forEachIndexed
             vurusCiz(v, soluk = i in silinecek)
@@ -328,7 +398,7 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
     var acik by remember { mutableStateOf<String?>(null) }
     fun grup(a: NotAraci) = when (a) {
         NotAraci.KALEM, NotAraci.DOLMA -> "kalem"; NotAraci.FOSFORLU -> "fosfor"; NotAraci.SILGI, NotAraci.ALAN_SILGI -> "silgi"
-        NotAraci.KEMENT -> "kement"; NotAraci.LAZER -> "lazer"; else -> "sekil"
+        NotAraci.KEMENT -> "kement"; NotAraci.LAZER -> "lazer"; NotAraci.METIN -> "metin"; NotAraci.RESIM -> "resim"; else -> "sekil"
     }
     fun sec(g: String, varsayilan: NotAraci) {
         if (grup(ayar.arac) == g) acik = if (acik == g) null else g
@@ -393,9 +463,15 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
                             }
                         }
                     }
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.material3.Text("Kesikli çizgi", Modifier.weight(1f))
+                        androidx.compose.material3.Switch(checked = ayar.kesikli, onCheckedChange = { ayar.kesikli = it })
+                    }
                     AracAyarlari(ayar, NotAyari.RENKLER)
                 }
             }
+            SimgeDugmesi(Icons.Outlined.TextFields, "Metin kutusu", ayar.arac == NotAraci.METIN, renk = ayar.kalemRengi) { ayar.arac = NotAraci.METIN; acik = null }
+            SimgeDugmesi(Icons.Outlined.Image, "Resim ekle", ayar.arac == NotAraci.RESIM) { ayar.arac = NotAraci.RESIM; acik = null }
             SimgeDugmesi(Icons.Outlined.TouchApp, "Lazer işaretçi", grup(ayar.arac) == "lazer") { sec("lazer", NotAraci.LAZER) }
             Box(Modifier.padding(horizontal = 6.dp).size(1.dp, 28.dp).background(cs.outlineVariant))
             if (ayar.secim.isNotEmpty()) SimgeDugmesi(Icons.Outlined.Delete, "Seçiliyi sil") {

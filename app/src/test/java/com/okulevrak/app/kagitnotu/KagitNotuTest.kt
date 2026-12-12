@@ -74,4 +74,21 @@ class KagitNotuTest {
         assertEquals(0.2f, d.vuruslar(0)[0].x[0], 1e-6f)
         d.geriAl(); assertEquals(0.1f, d.vuruslar(0)[0].x[0], 1e-6f)
     }
+
+    @Test
+    fun metinResimKesikliKaydedilir() {
+        val depo = KagitNotlari(gecici.newFolder("nesne"))
+        val d = NotDurumu()
+        d.ekle(0, Vurus(VurusTuru.KALEM, 1, 0.004f, floatArrayOf(0f, 1f), floatArrayOf(0f, 1f), floatArrayOf(0.5f, 0.5f), true))
+        d.nesneEkle(0, Nesne.Metin(0.2f, 0.3f, "x = 5", 0.03f, 7))
+        d.nesneEkle(1, Nesne.Resim(0.1f, 0.1f, 0.4f, 0.75f, byteArrayOf(1, 2, 3)))
+        depo.kaydet(1, 5, "K", d)
+        val y = depo.yukle(1, 5, "K")
+        assertTrue(y.vuruslar(0).single().kesik)
+        assertEquals("x = 5", (y.nesneler(0).single() as Nesne.Metin).metin)
+        assertArrayEquals(byteArrayOf(1, 2, 3), (y.nesneler(1).single() as Nesne.Resim).veri)
+        assertTrue(depo.yukle(1, 6, "K").bos)   // başka şube
+        y.nesneSil(0, 0); assertTrue(y.nesneler(0).isEmpty())
+        y.geriAl(); assertEquals(1, y.nesneler(0).size)
+    }
 }
