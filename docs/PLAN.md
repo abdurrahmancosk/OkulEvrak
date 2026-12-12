@@ -237,7 +237,7 @@ Her aşama sonunda APK yayımlanır ve telefonda denenir.
 
 Yapıldı (0.26.x–0.27.0): kalemle not (şubeye özel kayıt: `notlar/<yıl>/<sınıf-ders>/<kâğıt>.json`), araç çubuğu, silgiler, kement, şekiller (koordinat sistemi, sayı doğrusu, ızgara…), kesikli çizgi, metin kutusu, resim, iki parmakla yakınlaştırma, hızlı geçiş.
 
-### Çözüm penceresi (0.28.0'da yapıldı; notlu PDF dışa aktarma henüz yok)
+### Çözüm penceresi (0.28.0'da yapıldı; notlu PDF dışa aktarma 0.29.0'da: sayfalar + çözüm sayfaları, `kagitnotu/NotPdf`)
 
 Amaç: PDF'te soruya yer yetmediğinde soruyu seçip yanında/altında boş alan açmak; çözüm o soruyla birlikte kaydedilir.
 

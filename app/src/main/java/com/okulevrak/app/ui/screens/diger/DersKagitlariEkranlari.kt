@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Share
@@ -142,6 +143,21 @@ fun DersKagidiEkrani(
                 IconButton(onClick = { kapsam.launch { zum.fling?.cancel(); zum.olcegeGit(if (zum.olcek > 1.05f) 1f else 2f) } }) {
                     Icon(if (zum.olcek > 1.05f) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (zum.olcek > 1.05f) "Sığdır" else "Yakınlaştır")
                 }
+                if (sinifDers != null) IconButton(onClick = {
+                    kapsam.launch {
+                        runCatching {
+                            val kimlik = "$kod-${if (anahtar) "cevap" else "ogrenci"}"
+                            val d = notlar.yukle(sinifDers.yilId, sinifDers.id, kimlik)
+                            if (d.bos) { snackbar.showSnackbar("Bu kâğıtta henüz not yok"); return@runCatching }
+                            val sube = sinifDers.sinifAd.filter { it.isLetterOrDigit() }
+                            withContext(Dispatchers.IO) {
+                                val f = DersKagitlari.cikar(baglam, ad, "pdf")
+                                val sf = Tutanaklar.pdfSayfalari(f, genislik = 1600)
+                                BelgeKaydedici.paylas(baglam, "$ad-$sube-notlu.pdf", BelgeKaydedici.PDF) { out -> com.okulevrak.app.kagitnotu.NotPdf.yaz(sf, d, out) }
+                            }
+                        }.onFailure { snackbar.showSnackbar("Notlu PDF hazırlanamadı") }
+                    }
+                }) { Icon(Icons.Outlined.Draw, contentDescription = "Notlu PDF paylaş") }
                 IconButton(onClick = {
                     kapsam.launch {
                         runCatching {
