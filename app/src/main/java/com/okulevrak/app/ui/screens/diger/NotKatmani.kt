@@ -10,7 +10,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Undo
+import androidx.compose.material.icons.outlined.Redo
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Highlight
+import androidx.compose.material.icons.outlined.AutoFixNormal
+import androidx.compose.material.icons.outlined.Gesture
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,8 +61,16 @@ enum class NotAraci(val etiket: String) {
 /** Kalem ayarları: araç, renk, kalınlık ve kement seçimi. */
 class NotAyari {
     var arac by mutableStateOf(NotAraci.KALEM)
-    var renk by mutableIntStateOf(RENKLER[1])
-    var kalinlik by mutableFloatStateOf(0.004f)
+    private var kalemRenk by mutableIntStateOf(RENKLER[1])
+    private var kalemKalinlik by mutableFloatStateOf(0.004f)
+    private var fosforRenk by mutableIntStateOf(FOSFORLAR[0])
+    private var fosforKalinlik by mutableFloatStateOf(0.004f)
+    var renk: Int
+        get() = if (arac == NotAraci.FOSFORLU) fosforRenk else kalemRenk
+        set(v) { if (arac == NotAraci.FOSFORLU) fosforRenk = v else kalemRenk = v }
+    var kalinlik: Float
+        get() = if (arac == NotAraci.FOSFORLU) fosforKalinlik else kalemKalinlik
+        set(v) { if (arac == NotAraci.FOSFORLU) fosforKalinlik = v else kalemKalinlik = v }
     var secimSayfa by mutableIntStateOf(-1)
     var secim by mutableStateOf<Set<Int>>(emptySet())
     fun secimiTemizle() { secim = emptySet(); secimSayfa = -1 }
@@ -58,6 +78,7 @@ class NotAyari {
     companion object {
         val RENKLER = listOf(0xFF000000.toInt(), 0xFF1565C0.toInt(), 0xFFC62828.toInt(), 0xFF2E7D32.toInt(),
             0xFFEF6C00.toInt(), 0xFF6A1B9A.toInt(), 0xFF00838F.toInt(), 0xFFFFD600.toInt())
+        val FOSFORLAR = listOf(0xFFFFD600.toInt(), 0xFF76FF03.toInt(), 0xFFFF4081.toInt(), 0xFF40C4FF.toInt(), 0xFFFF9100.toInt())
         const val EN_INCE = 0.0015f
         const val EN_KALIN = 0.014f
     }
@@ -212,4 +233,116 @@ private fun kutu(liste: List<Vurus>, secim: Set<Int>): FloatArray? {
 fun RenkNoktasi(renk: Int, secili: Boolean, onTikla: () -> Unit) {
     Box(Modifier.padding(4.dp).size(30.dp).clip(CircleShape).background(Color(renk))
         .border(if (secili) 3.dp else 1.dp, if (secili) Color(0xFFFF9800) else Color.Gray, CircleShape).clickable(onClick = onTikla))
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AracAyarlari(ayar: NotAyari, renkler: List<Int>, kalinlikGoster: Boolean = true) {
+    androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp).width(260.dp)) {
+        if (kalinlikGoster) {
+            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                androidx.compose.material3.Slider(value = ayar.kalinlik, onValueChange = { ayar.kalinlik = it },
+                    valueRange = NotAyari.EN_INCE..NotAyari.EN_KALIN, modifier = Modifier.weight(1f))
+                Box(Modifier.padding(start = 8.dp).size(28.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    val d = (4 + (ayar.kalinlik - NotAyari.EN_INCE) / (NotAyari.EN_KALIN - NotAyari.EN_INCE) * 20).dp
+                    Box(Modifier.size(d).clip(CircleShape).background(Color(ayar.renk)))
+                }
+            }
+        }
+        androidx.compose.foundation.layout.FlowRow { renkler.forEach { r -> RenkNoktasi(r, ayar.renk == r) { ayar.renk = r } } }
+    }
+}
+
+@Composable
+private fun SimgeDugmesi(simge: androidx.compose.ui.graphics.vector.ImageVector, ad: String, secili: Boolean = false, etkin: Boolean = true, onTikla: () -> Unit) {
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    Box(Modifier.size(44.dp).clip(CircleShape).background(if (secili) cs.primaryContainer else Color.Transparent)
+        .clickable(enabled = etkin, onClick = onTikla), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        androidx.compose.material3.Icon(simge, ad, tint = if (!etkin) cs.onSurface.copy(alpha = 0.3f) else if (secili) cs.onPrimaryContainer else cs.onSurface)
+    }
+}
+
+/**
+ * Notein tarzı yüzen araç çubuğu: yalnız simgeler; seçili araca yeniden dokununca ayar paleti açılır
+ * (kalem: tür, kalınlık, renk; fosforlu: kalınlık, renk; silgi: tür; şekil: şekil, kalınlık, renk).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: () -> Unit, modifier: Modifier = Modifier) {
+    @Suppress("UNUSED_EXPRESSION") durum.surum
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    var acik by remember { mutableStateOf<String?>(null) }
+    fun grup(a: NotAraci) = when (a) {
+        NotAraci.KALEM, NotAraci.DOLMA -> "kalem"; NotAraci.FOSFORLU -> "fosfor"; NotAraci.SILGI, NotAraci.ALAN_SILGI -> "silgi"
+        NotAraci.KEMENT -> "kement"; NotAraci.LAZER -> "lazer"; else -> "sekil"
+    }
+    fun sec(g: String, varsayilan: NotAraci) {
+        if (grup(ayar.arac) == g) acik = if (acik == g) null else g
+        else { ayar.arac = varsayilan; acik = null }
+    }
+    androidx.compose.material3.Surface(modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+        color = cs.surface.copy(alpha = 0.96f), shadowElevation = 8.dp, tonalElevation = 2.dp) {
+        androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            SimgeDugmesi(Icons.Outlined.Undo, "Geri al", etkin = durum.geriAlinabilir) { durum.geriAl(); ayar.secimiTemizle(); kaydet() }
+            SimgeDugmesi(Icons.Outlined.Redo, "Yinele", etkin = durum.yinelenebilir) { durum.yinele(); ayar.secimiTemizle(); kaydet() }
+            Box(Modifier.padding(horizontal = 6.dp).size(1.dp, 28.dp).background(cs.outlineVariant))
+            Box {
+                SimgeDugmesi(Icons.Outlined.Edit, "Kalem", grup(ayar.arac) == "kalem") { sec("kalem", NotAraci.KALEM) }
+                androidx.compose.material3.DropdownMenu(expanded = acik == "kalem", onDismissRequest = { acik = null }) {
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 10.dp)) {
+                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.KALEM, onClick = { ayar.arac = NotAraci.KALEM },
+                            label = { androidx.compose.material3.Text("Tükenmez") })
+                        Box(Modifier.size(8.dp))
+                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.DOLMA, onClick = { ayar.arac = NotAraci.DOLMA },
+                            label = { androidx.compose.material3.Text("Dolma kalem") })
+                    }
+                    AracAyarlari(ayar, NotAyari.RENKLER)
+                }
+            }
+            Box {
+                SimgeDugmesi(Icons.Outlined.Highlight, "Fosforlu kalem", grup(ayar.arac) == "fosfor") { sec("fosfor", NotAraci.FOSFORLU) }
+                androidx.compose.material3.DropdownMenu(expanded = acik == "fosfor", onDismissRequest = { acik = null }) {
+                    AracAyarlari(ayar, NotAyari.FOSFORLAR)
+                }
+            }
+            Box {
+                SimgeDugmesi(Icons.Outlined.AutoFixNormal, "Silgi", grup(ayar.arac) == "silgi") { sec("silgi", NotAraci.SILGI) }
+                androidx.compose.material3.DropdownMenu(expanded = acik == "silgi", onDismissRequest = { acik = null }) {
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 10.dp)) {
+                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.SILGI, onClick = { ayar.arac = NotAraci.SILGI },
+                            label = { androidx.compose.material3.Text("Çizgi silgisi") })
+                        Box(Modifier.size(8.dp))
+                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.ALAN_SILGI, onClick = { ayar.arac = NotAraci.ALAN_SILGI },
+                            label = { androidx.compose.material3.Text("Alan silgisi") })
+                    }
+                }
+            }
+            SimgeDugmesi(Icons.Outlined.Gesture, "Kement (seç ve taşı)", grup(ayar.arac) == "kement") { sec("kement", NotAraci.KEMENT) }
+            Box {
+                SimgeDugmesi(Icons.Outlined.Category, "Şekiller", grup(ayar.arac) == "sekil") { sec("sekil", NotAraci.CIZGI) }
+                androidx.compose.material3.DropdownMenu(expanded = acik == "sekil", onDismissRequest = { acik = null }) {
+                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 10.dp).width(260.dp)) {
+                        listOf(NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK).forEach { a ->
+                            androidx.compose.material3.FilterChip(selected = ayar.arac == a, onClick = { ayar.arac = a },
+                                label = { androidx.compose.material3.Text(a.etiket) }, modifier = Modifier.padding(end = 6.dp))
+                        }
+                    }
+                    AracAyarlari(ayar, NotAyari.RENKLER)
+                }
+            }
+            SimgeDugmesi(Icons.Outlined.TouchApp, "Lazer işaretçi", grup(ayar.arac) == "lazer") { sec("lazer", NotAraci.LAZER) }
+            Box(Modifier.padding(horizontal = 6.dp).size(1.dp, 28.dp).background(cs.outlineVariant))
+            if (ayar.secim.isNotEmpty()) SimgeDugmesi(Icons.Outlined.Delete, "Seçiliyi sil") {
+                durum.sil(ayar.secimSayfa, ayar.secim); ayar.secimiTemizle(); kaydet()
+            }
+            Box {
+                SimgeDugmesi(Icons.Outlined.MoreVert, "Diğer") { acik = if (acik == "daha") null else "daha" }
+                androidx.compose.material3.DropdownMenu(expanded = acik == "daha", onDismissRequest = { acik = null }) {
+                    androidx.compose.material3.DropdownMenuItem(text = { androidx.compose.material3.Text("Bu kâğıdın notlarını sil") },
+                        enabled = !durum.bos, onClick = { acik = null; onSifirla() })
+                }
+            }
+        }
+    }
 }

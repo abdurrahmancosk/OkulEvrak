@@ -175,8 +175,7 @@ fun DersKagidiEkrani(
                 if (sinifDers != null) Text("Not: ${sinifDers.sinifAd}", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
             }
-            if (sinifDers != null) NotCubugu(ayar, durum, kaydet, onSifirla = { sifirlaSor = true })
-            else Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
+            if (sinifDers == null) Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp))
             if (sifirlaSor && sinifDers != null) androidx.compose.material3.AlertDialog(
@@ -208,6 +207,8 @@ fun DersKagidiEkrani(
                         }
                     }
                 }
+                if (sinifDers != null) NotCubugu(ayar, durum, kaydet, onSifirla = { sifirlaSor = true },
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
             }
             if (sinifDers != null) HizliGecisCubugu(onHizli)
             TextButton(onClick = {
@@ -234,39 +235,5 @@ private fun HizliGecisCubugu(onHizli: (HizliGecis) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = true, onClick = {}, label = { Text("Kâğıt") })
         HizliGecis.entries.forEach { h -> FilterChip(selected = false, onClick = { onHizli(h) }, label = { Text(h.etiket) }) }
-    }
-}
-
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun NotCubugu(ayar: NotAyari, durum: com.okulevrak.app.kagitnotu.NotDurumu, kaydet: () -> Unit, onSifirla: () -> Unit) {
-    @Suppress("UNUSED_EXPRESSION") durum.surum
-    androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        androidx.compose.foundation.layout.Box {
-            var menu by remember { mutableStateOf(false) }
-            FilterChip(selected = true, onClick = { menu = true }, label = { Text("Araç: ${ayar.arac.etiket} ▾") })
-            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                NotAraci.entries.forEach { a ->
-                    androidx.compose.material3.DropdownMenuItem(text = { Text(a.etiket) }, onClick = { ayar.arac = a; menu = false })
-                }
-            }
-        }
-        listOf(NotAraci.KALEM, NotAraci.DOLMA, NotAraci.FOSFORLU, NotAraci.SILGI, NotAraci.KEMENT).forEach { a ->
-            FilterChip(selected = ayar.arac == a, onClick = { ayar.arac = a }, label = { Text(a.etiket) })
-        }
-        NotAyari.RENKLER.forEach { r -> RenkNoktasi(r, ayar.renk == r) { ayar.renk = r; if (ayar.arac == NotAraci.SILGI || ayar.arac == NotAraci.ALAN_SILGI || ayar.arac == NotAraci.KEMENT || ayar.arac == NotAraci.LAZER) ayar.arac = NotAraci.KALEM } }
-        androidx.compose.material3.Slider(
-            value = ayar.kalinlik, onValueChange = { ayar.kalinlik = it }, valueRange = NotAyari.EN_INCE..NotAyari.EN_KALIN,
-            modifier = Modifier.width(140.dp),
-        )
-        if (ayar.secim.isNotEmpty()) TextButton(onClick = {
-            durum.sil(ayar.secimSayfa, ayar.secim); ayar.secimiTemizle(); kaydet()
-        }) { Text("Seçiliyi sil") }
-        TextButton(onClick = { durum.geriAl(); ayar.secimiTemizle(); kaydet() }, enabled = durum.geriAlinabilir) { Text("Geri al") }
-        TextButton(onClick = { durum.yinele(); ayar.secimiTemizle(); kaydet() }, enabled = durum.yinelenebilir) { Text("Yinele") }
-        TextButton(onClick = onSifirla, enabled = !durum.bos) { Text("Notları sil") }
     }
 }
