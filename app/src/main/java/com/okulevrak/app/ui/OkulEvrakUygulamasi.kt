@@ -151,6 +151,29 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onGeri = { nav.popBackStack() },
                         onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
                         onHazirlikKagidi = { kod -> nav.navigate("diger/derskagidi/$kod?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
+                        onBosSayfa = { nav.navigate("gunlukplan/bos/${e.arguments!!.getString("tarih")}/${e.arguments!!.getInt("no")}") },
+                    )
+                }
+                composable(
+                    "gunlukplan/bos/{tarih}/{no}",
+                    arguments = listOf(navArgument("tarih") { type = NavType.StringType }, navArgument("no") { type = NavType.IntType }),
+                ) { e ->
+                    val t = e.arguments!!.getString("tarih")!!
+                    val no = e.arguments!!.getInt("no")
+                    var sinifId by remember { mutableStateOf<Long?>(null) }
+                    val depo = LocalDepo.current
+                    LaunchedEffect(t) { sinifId = depo.gunProgrami(LocalDate.parse(t)).first()?.dersler?.firstOrNull { it.saat.no == no }?.sinifDers?.sinifId }
+                    DersKagidiEkrani(
+                        kod = "bos", kaynak = com.okulevrak.app.ui.screens.diger.BOS_SAYFA_KAGIDI,
+                        onGeri = { nav.popBackStack() }, tarih = LocalDate.parse(t), dersNo = no.takeIf { it > 0 },
+                        onHizli = { h ->
+                            val id = sinifId ?: return@DersKagidiEkrani
+                            when (h) {
+                                com.okulevrak.app.ui.screens.diger.HizliGecis.TAHTA -> nav.navigate("odev/sinif/$id?sekme=3")
+                                com.okulevrak.app.ui.screens.diger.HizliGecis.ODEV -> nav.navigate("odev/sinif/$id?sekme=0")
+                                com.okulevrak.app.ui.screens.diger.HizliGecis.DAVRANIS -> nav.navigate("odev/davranis/$id?tarih=$t&ders=$no&tur=AKISI_BOZDU")
+                            }
+                        },
                     )
                 }
                 composable(

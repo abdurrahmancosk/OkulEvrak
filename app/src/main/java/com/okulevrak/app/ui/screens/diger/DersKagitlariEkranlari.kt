@@ -121,6 +121,14 @@ class KagitKaynagi(
     val pdf: suspend (anahtar: Boolean) -> File,
     val word: ((anahtar: Boolean) -> File)? = null,
     val surum: Int = 0,
+    /** PDF'i olmayan boş not kâğıdı: tek beyaz sayfa, dışa aktarma ve PDF düğmeleri yok. */
+    val bos: Boolean = false,
+)
+
+/** Derse özgü boş not kâğıdı (PDF'den bağımsız). Notları şubeye özel `bos-ogrenci.json` dosyasında tutulur. */
+val BOS_SAYFA_KAGIDI = KagitKaynagi(
+    baslik = "Boş sayfa", kimlik = "bos", ad = { "Boş sayfa" },
+    pdf = { error("Boş sayfanın PDF'i yok") }, bos = true,
 )
 
 /** Bir ders kâğıdı: öğrenci kâğıdı ve cevap anahtarı; PDF görüntüleme, PDF/Word paylaşma, üzerine not. */
@@ -194,7 +202,7 @@ fun DersKagidiEkrani(
                 IconButton(onClick = { kapsam.launch { zum.fling?.cancel(); zum.olcegeGit(if (zum.olcek > 1.05f) 1f else 2f) } }) {
                     Icon(if (zum.olcek > 1.05f) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (zum.olcek > 1.05f) "Sığdır" else "Yakınlaştır")
                 }
-                if (sinifDers != null) IconButton(onClick = {
+                if (sinifDers != null && !k.bos) IconButton(onClick = {
                     kapsam.launch {
                         runCatching {
                             val kimlik = "${k.kimlik}-${if (anahtar) "cevap" else "ogrenci"}"
@@ -209,7 +217,7 @@ fun DersKagidiEkrani(
                         }.onFailure { snackbar.showSnackbar("Notlu PDF hazırlanamadı") }
                     }
                 }) { Icon(Icons.Outlined.Draw, contentDescription = "Notlu PDF paylaş") }
-                IconButton(onClick = {
+                if (!k.bos) IconButton(onClick = {
                     kapsam.launch {
                         runCatching {
                             withContext(Dispatchers.IO) {
@@ -220,7 +228,7 @@ fun DersKagidiEkrani(
                     }
                 }) { Icon(Icons.Outlined.PictureAsPdf, contentDescription = "PDF paylaş") }
                 val word = k.word
-                if (word != null) IconButton(onClick = {
+                if (word != null && !k.bos) IconButton(onClick = {
                     kapsam.launch {
                         runCatching {
                             withContext(Dispatchers.IO) {
@@ -237,6 +245,8 @@ fun DersKagidiEkrani(
         val ad = k.ad(anahtar)
         val sayfalar by produceState<List<ImageBitmap>?>(null, ad, k.surum) {
             value = withContext(Dispatchers.IO) {
+                if (k.bos) return@withContext listOf(android.graphics.Bitmap.createBitmap(1240, 1754, android.graphics.Bitmap.Config.ARGB_8888)
+                    .apply { eraseColor(android.graphics.Color.WHITE) }.asImageBitmap())
                 runCatching {
                     val f = k.pdf(anahtar)
                     val say = runCatching { android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd -> android.graphics.pdf.PdfRenderer(pfd).use { it.pageCount } } }.getOrDefault(1)
@@ -252,8 +262,8 @@ fun DersKagidiEkrani(
         Column(Modifier.fillMaxSize().padding(ic)) {
             if (!tahta.value) Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = !anahtar, onClick = { anahtar = false }, label = { Text("Öğrenci kâğıdı") })
-                FilterChip(selected = anahtar, onClick = { anahtar = true }, label = { Text("Cevap anahtarı") })
+                if (!k.bos) FilterChip(selected = !anahtar, onClick = { anahtar = false }, label = { Text("Öğrenci kâğıdı") })
+                if (!k.bos) FilterChip(selected = anahtar, onClick = { anahtar = true }, label = { Text("Cevap anahtarı") })
                 if (sinifDers != null) Text("Not: ${sinifDers.sinifAd}", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
             }
@@ -444,7 +454,7 @@ fun DersKagidiEkrani(
                 }
             }
             if (sinifDers != null && !tahta.value) HizliGecisCubugu(onHizli)
-            if (!tahta.value) TextButton(onClick = {
+            if (!tahta.value && !k.bos) TextButton(onClick = {
                 kapsam.launch {
                     runCatching {
                         val kopya = withContext(Dispatchers.IO) {

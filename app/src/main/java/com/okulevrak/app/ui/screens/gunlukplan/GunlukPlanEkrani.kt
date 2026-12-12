@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
@@ -101,7 +102,7 @@ const val GUNLUK_PLAN_BIRLESIK = "gunlukplan.birlesik"
 @Composable
 fun GunlukPlanEkrani(
     tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit = { _, _ -> },
-    onHazirlikKagidi: (String) -> Unit = {},
+    onHazirlikKagidi: (String) -> Unit = {}, onBosSayfa: () -> Unit = {},
 ) {
     val depo = LocalDepo.current
     val kapsam = rememberCoroutineScope()
@@ -128,6 +129,7 @@ fun GunlukPlanEkrani(
         geri = { if (duzenle) duzenle = false else onGeri() },
         snackbar = snackbar,
         eylemler = {
+            if (!duzenle) IconButton(onClick = onBosSayfa) { Icon(Icons.Outlined.NoteAdd, contentDescription = "Boş not sayfası") }
             if (!duzenle && h != null) {
                 IconButton(onClick = { duzenle = true }) { Icon(Icons.Outlined.Edit, contentDescription = "Düzenle") }
                 BelgeEylemleri(yakin, { yakin = it }) { word -> islemler.paylas(GunlukPlanBelgesi.belge(h.icerik), dosyaAdi(h), word) }

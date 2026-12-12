@@ -37,12 +37,14 @@ import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -76,18 +78,18 @@ private val SEKIL_ARACLARI = setOf(NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci
 enum class NotAraci(val etiket: String) {
     KALEM("Tükenmez"), DOLMA("Dolma kalem"), FOSFORLU("Fosforlu"),
     SILGI("Çizgi silgisi"), ALAN_SILGI("Alan silgisi"), KEMENT_SILGI("Kement silgisi"), KEMENT("Kement"),
-    CIZGI("Düz çizgi"), DIKDORTGEN("Dikdörtgen"), ELIPS("Elips"), OK("Ok"), LAZER("Lazer"),
+    CIZGI("Düz çizgi"), DIKDORTGEN("Dikdörtgen"), ELIPS("Elips"), OK("Ok"), LAZER("Nokta lazer"), CIZGI_LAZER("Çizgi lazer"),
     METIN("Metin kutusu"), RESIM("Resim"), SORU_SEC("Soru seç"),
     DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
 }
 
 /** Kalem ayarları: araç, renk, kalınlık ve kement seçimi. */
 class NotAyari {
-    var arac by mutableStateOf(NotAraci.KALEM)
+    var arac by mutableStateOf(NotAraci.DOLMA)
     private var kalemRenk by mutableIntStateOf(RENKLER[1])
     val kalemRengi: Int get() = kalemRenk
     val fosforRengi: Int get() = fosforRenk
-    private var kalemKalinlik by mutableFloatStateOf(0.004f)
+    private var kalemKalinlik by mutableFloatStateOf(EN_INCE)
     private var fosforRenk by mutableIntStateOf(FOSFORLAR[0])
     private var fosforKalinlik by mutableFloatStateOf(0.004f)
     var renk: Int
@@ -97,6 +99,8 @@ class NotAyari {
     /** Silgi yarıçapı (sayfa genişliğine oran) ve yalnız fosforluyu silme seçeneği. */
     var silgiYaricap by mutableFloatStateOf(0.012f)
     var yalnizFosforlu by mutableStateOf(false)
+    /** Çizgi lazerin ekranda kalma süresi (saniye). */
+    var lazerSuresi by mutableIntStateOf(3)
     var kalinlik: Float
         get() = if (arac == NotAraci.FOSFORLU) fosforKalinlik else kalemKalinlik
         set(v) { if (arac == NotAraci.FOSFORLU) fosforKalinlik = v else kalemKalinlik = v }
@@ -238,6 +242,10 @@ fun NotKatmani(
     var kement by remember(sayfa) { mutableStateOf<List<Offset>>(emptyList()) }
     var tasima by remember(sayfa) { mutableStateOf<Offset?>(null) }
     var lazer by remember(sayfa) { mutableStateOf<List<Offset>>(emptyList()) }
+    var cizgiLazer by remember(sayfa) { mutableStateOf<List<Offset>>(emptyList()) }
+    var lazerSayac by remember(sayfa) { mutableIntStateOf(0) }
+    // Çizgi lazer bırakıldıktan sonra seçilen süre kadar görünür, sonra silinir
+    LaunchedEffect(lazerSayac) { if (lazerSayac > 0) { delay(ayar.lazerSuresi * 1000L); cizgiLazer = emptyList() } }
     var silgiImleci by remember(sayfa) { mutableStateOf<Offset?>(null) }
     Canvas(
         modifier.fillMaxSize().pointerInput(sayfa, durum) {
@@ -338,6 +346,7 @@ fun NotKatmani(
                         NotAraci.KEMENT_SILGI -> kement = kement + n
                         NotAraci.KEMENT -> kement = kement + n
                         NotAraci.LAZER -> lazer = (lazer + n).takeLast(25)
+                        NotAraci.CIZGI_LAZER -> cizgiLazer = cizgiLazer + n
                         NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE, NotAraci.UCGEN, NotAraci.DIK_UCGEN,
                         NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA -> {
                             val sonuc = sekilNoktalari(arac, ilkN, n)
@@ -354,6 +363,7 @@ fun NotKatmani(
                         }
                     }
                 }
+                if (arac == NotAraci.CIZGI_LAZER) cizgiLazer = emptyList()
                 hareket(ilk.position, ilk.pressure)
                 while (true) {
                     val ev = awaitPointerEvent()
@@ -388,6 +398,7 @@ fun NotKatmani(
                         kement = emptyList()
                     }
                     NotAraci.LAZER -> lazer = emptyList()
+                    NotAraci.CIZGI_LAZER -> lazerSayac++
                     else -> {
                         if (!sekilAraci && ayar.secimSayfa == sayfa) ayar.secimiTemizle()
                         val onceki = durum.vuruslar(sayfa).size
@@ -455,6 +466,8 @@ fun NotKatmani(
         silgiImleci?.let { drawCircle(Color(0x66000000), ayar.silgiYaricap * g, Offset(it.x * g, it.y * g), style = Stroke(2.5f)) }
         if (kement.size > 1) drawPath(Path().apply { moveTo(kement[0].x * g, kement[0].y * g); kement.drop(1).forEach { lineTo(it.x * g, it.y * g) } },
             Color(0xFFFF9800), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
+        if (cizgiLazer.size > 1) drawPath(Path().apply { moveTo(cizgiLazer[0].x * g, cizgiLazer[0].y * g); cizgiLazer.drop(1).forEach { lineTo(it.x * g, it.y * g) } },
+            Color.Red.copy(alpha = 0.85f), style = Stroke(width = 6f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         lazer.forEachIndexed { i, o -> drawCircle(Color.Red.copy(alpha = (i + 1) / lazer.size.toFloat() * 0.7f), if (i == lazer.lastIndex) 16f else 7f, Offset(o.x * g, o.y * g)) }
         if (surum < 0) return@Canvas
     }
@@ -514,7 +527,7 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
     var acik by remember { mutableStateOf<String?>(null) }
     fun grup(a: NotAraci) = when (a) {
         NotAraci.KALEM, NotAraci.DOLMA -> "kalem"; NotAraci.FOSFORLU -> "fosfor"; NotAraci.SILGI, NotAraci.ALAN_SILGI, NotAraci.KEMENT_SILGI -> "silgi"
-        NotAraci.KEMENT -> "kement"; NotAraci.LAZER -> "lazer"; NotAraci.METIN -> "metin"; NotAraci.SORU_SEC -> "soru"; NotAraci.RESIM -> "resim"; else -> "sekil"
+        NotAraci.KEMENT -> "kement"; NotAraci.LAZER, NotAraci.CIZGI_LAZER -> "lazer"; NotAraci.METIN -> "metin"; NotAraci.SORU_SEC -> "soru"; NotAraci.RESIM -> "resim"; else -> "sekil"
     }
     fun sec(g: String, varsayilan: NotAraci) {
         if (grup(ayar.arac) == g) acik = if (acik == g) null else g
@@ -602,7 +615,26 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
             SimgeDugmesi(Icons.Outlined.TextFields, "Metin kutusu", ayar.arac == NotAraci.METIN, renk = ayar.kalemRengi) { ayar.arac = NotAraci.METIN; acik = null }
             SimgeDugmesi(Icons.Outlined.Image, "Resim ekle", ayar.arac == NotAraci.RESIM) { ayar.arac = NotAraci.RESIM; acik = null }
             SimgeDugmesi(Icons.Outlined.CropFree, "Soru seç (çözüm penceresi)", ayar.arac == NotAraci.SORU_SEC) { ayar.arac = NotAraci.SORU_SEC; acik = null }
-            SimgeDugmesi(Icons.Outlined.TouchApp, "Lazer işaretçi", grup(ayar.arac) == "lazer") { sec("lazer", NotAraci.LAZER) }
+            Box {
+                SimgeDugmesi(Icons.Outlined.TouchApp, "Lazer işaretçi", grup(ayar.arac) == "lazer") { sec("lazer", NotAraci.LAZER) }
+                androidx.compose.material3.DropdownMenu(expanded = acik == "lazer", onDismissRequest = { acik = null }) {
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 10.dp)) {
+                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.LAZER, onClick = { ayar.arac = NotAraci.LAZER },
+                            label = { androidx.compose.material3.Text("Nokta") })
+                        Box(Modifier.size(8.dp))
+                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.CIZGI_LAZER, onClick = { ayar.arac = NotAraci.CIZGI_LAZER },
+                            label = { androidx.compose.material3.Text("Çizgi") })
+                    }
+                    if (ayar.arac == NotAraci.CIZGI_LAZER) androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 10.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.material3.Text("Görünme süresi", Modifier.padding(end = 8.dp), style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+                        listOf(1, 3).forEach { sn ->
+                            androidx.compose.material3.FilterChip(selected = ayar.lazerSuresi == sn, onClick = { ayar.lazerSuresi = sn },
+                                label = { androidx.compose.material3.Text("$sn sn") }, modifier = Modifier.padding(end = 6.dp))
+                        }
+                    }
+                }
+            }
             Box(Modifier.padding(horizontal = 6.dp).size(1.dp, 28.dp).background(cs.outlineVariant))
             if (ayar.secim.isNotEmpty()) SimgeDugmesi(Icons.Outlined.Delete, "Seçiliyi sil") {
                 durum.sil(ayar.secimSayfa, ayar.secim); ayar.secimiTemizle(); kaydet()
