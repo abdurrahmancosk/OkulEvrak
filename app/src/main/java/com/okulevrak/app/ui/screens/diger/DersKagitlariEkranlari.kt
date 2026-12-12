@@ -110,10 +110,25 @@ fun DersKagitlariEkrani(onGeri: () -> Unit, onAc: (String) -> Unit) {
     }
 }
 
-/** Bir ders kâğıdı: öğrenci kâğıdı ve cevap anahtarı; PDF görüntüleme, PDF/Word paylaşma. */
+/**
+ * Üzerine not alınabilen bir kâğıdın kaynağı: gömülü hazırlık kâğıtları da, hazır planın (9–12. sınıf) kâğıtları da
+ * bu arayüzle açılır. [kimlik] not dosyasının adında kullanılır; [ad] uzantısız görünen addır; [word] yoksa Word düğmesi çıkmaz.
+ */
+class KagitKaynagi(
+    val baslik: String,
+    val kimlik: String,
+    val ad: (anahtar: Boolean) -> String,
+    val pdf: suspend (anahtar: Boolean) -> File,
+    val word: ((anahtar: Boolean) -> File)? = null,
+    val surum: Int = 0,
+)
+
+/** Bir ders kâğıdı: öğrenci kâğıdı ve cevap anahtarı; PDF görüntüleme, PDF/Word paylaşma, üzerine not. */
 @Composable
 fun DersKagidiEkrani(
     kod: String,
+    kaynak: KagitKaynagi? = null,
+    baslangicAnahtar: Boolean = false,
     onGeri: () -> Unit,
     tarih: java.time.LocalDate? = null,
     dersNo: Int? = null,
@@ -136,8 +151,17 @@ fun DersKagidiEkrani(
     var cozumSilSor by remember { mutableStateOf(false) }
     val cozumZum = remember { YakinlastirmaDurumu() }
     val kapsam = rememberCoroutineScope()
-    val k = remember(kod) { DersKagitlari.liste(baglam).firstOrNull { it.kod == kod } }
-    var anahtar by rememberSaveable { mutableStateOf(false) }
+    val k = remember(kod, kaynak) {
+        kaynak ?: DersKagitlari.liste(baglam).firstOrNull { it.kod == kod }?.let { ky ->
+            KagitKaynagi(
+                baslik = ky.baslik, kimlik = kod,
+                ad = { a -> if (a) ky.anahtar else ky.ogrenci },
+                pdf = { a -> DersKagitlari.cikar(baglam, if (a) ky.anahtar else ky.ogrenci, "pdf") },
+                word = { a -> DersKagitlari.cikar(baglam, if (a) ky.anahtar else ky.ogrenci, "docx") },
+            )
+        }
+    }
+    var anahtar by rememberSaveable { mutableStateOf(baslangicAnahtar) }
     val zum = remember { YakinlastirmaDurumu() }
     val tahta = com.okulevrak.app.ui.LocalTahtaModu.current
     TahtaModuEtkisi(tahta.value)
@@ -165,7 +189,7 @@ fun DersKagidiEkrani(
         ustCubuk = !tahta.value,
         eylemler = {
             if (k != null) {
-                val ad = if (anahtar) k.anahtar else k.ogrenci
+                val ad = k.ad(anahtar)
                 if (sinifDers != null) IconButton(onClick = { tahta.value = true }) { Icon(Icons.Outlined.Fullscreen, contentDescription = "Tahta modu") }
                 IconButton(onClick = { kapsam.launch { zum.fling?.cancel(); zum.olcegeGit(if (zum.olcek > 1.05f) 1f else 2f) } }) {
                     Icon(if (zum.olcek > 1.05f) Icons.Outlined.ZoomOut else Icons.Outlined.ZoomIn, contentDescription = if (zum.olcek > 1.05f) "Sığdır" else "Yakınlaştır")
@@ -173,12 +197,12 @@ fun DersKagidiEkrani(
                 if (sinifDers != null) IconButton(onClick = {
                     kapsam.launch {
                         runCatching {
-                            val kimlik = "$kod-${if (anahtar) "cevap" else "ogrenci"}"
+                            val kimlik = "${k.kimlik}-${if (anahtar) "cevap" else "ogrenci"}"
                             val d = notlar.yukle(sinifDers.yilId, sinifDers.id, kimlik)
                             if (d.bos) { snackbar.showSnackbar("Bu kâğıtta henüz not yok"); return@runCatching }
                             val sube = sinifDers.sinifAd.filter { it.isLetterOrDigit() }
                             withContext(Dispatchers.IO) {
-                                val f = DersKagitlari.cikar(baglam, ad, "pdf")
+                                val f = k.pdf(anahtar)
                                 val sf = Tutanaklar.pdfSayfalari(f, genislik = 1600)
                                 BelgeKaydedici.paylas(baglam, "$ad-$sube-notlu.pdf", BelgeKaydedici.PDF) { out -> com.okulevrak.app.kagitnotu.NotPdf.yaz(sf, d, out) }
                             }
@@ -189,17 +213,18 @@ fun DersKagidiEkrani(
                     kapsam.launch {
                         runCatching {
                             withContext(Dispatchers.IO) {
-                                val f = DersKagitlari.cikar(baglam, ad, "pdf")
+                                val f = k.pdf(anahtar)
                                 BelgeKaydedici.paylas(baglam, ad + ".pdf", BelgeKaydedici.PDF) { out -> f.inputStream().use { it.copyTo(out) } }
                             }
                         }.onFailure { snackbar.showSnackbar("Paylaşılamadı") }
                     }
                 }) { Icon(Icons.Outlined.PictureAsPdf, contentDescription = "PDF paylaş") }
-                IconButton(onClick = {
+                val word = k.word
+                if (word != null) IconButton(onClick = {
                     kapsam.launch {
                         runCatching {
                             withContext(Dispatchers.IO) {
-                                val f = DersKagitlari.cikar(baglam, ad, "docx")
+                                val f = word(anahtar)
                                 BelgeKaydedici.paylas(baglam, ad + ".docx", BelgeKaydedici.DOCX) { out -> f.inputStream().use { it.copyTo(out) } }
                             }
                         }.onFailure { snackbar.showSnackbar("Paylaşılamadı") }
@@ -209,17 +234,17 @@ fun DersKagidiEkrani(
         },
     ) { ic ->
         if (k == null) return@EkranIskeleti
-        val ad = if (anahtar) k.anahtar else k.ogrenci
-        val sayfalar by produceState<List<ImageBitmap>?>(null, ad) {
+        val ad = k.ad(anahtar)
+        val sayfalar by produceState<List<ImageBitmap>?>(null, ad, k.surum) {
             value = withContext(Dispatchers.IO) {
                 runCatching {
-                    val f = DersKagitlari.cikar(baglam, ad, "pdf")
+                    val f = k.pdf(anahtar)
                     val say = runCatching { android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd -> android.graphics.pdf.PdfRenderer(pfd).use { it.pageCount } } }.getOrDefault(1)
                     Tutanaklar.pdfSayfalari(f, genislik = if (say <= 4) 2200 else 1600).map { it.asImageBitmap() }
                 }.getOrDefault(emptyList())
             }
         }
-        val kagitKimligi = "$kod-${if (anahtar) "cevap" else "ogrenci"}"
+        val kagitKimligi = "${k.kimlik}-${if (anahtar) "cevap" else "ogrenci"}"
         val durum = remember(sinifDers?.id, kagitKimligi) {
             sinifDers?.let { notlar.yukle(it.yilId, it.id, kagitKimligi) } ?: com.okulevrak.app.kagitnotu.NotDurumu()
         }
@@ -420,12 +445,15 @@ fun DersKagidiEkrani(
             }
             if (sinifDers != null && !tahta.value) HizliGecisCubugu(onHizli)
             if (!tahta.value) TextButton(onClick = {
-                runCatching {
-                    val f = DersKagitlari.cikar(baglam, ad, "pdf")
-                    val kopya = File(baglam.cacheDir, "paylasim").apply { mkdirs() }.let { File(it, "$ad.pdf") }
-                    f.copyTo(kopya, overwrite = true)
-                    val uri = FileProvider.getUriForFile(baglam, "${baglam.packageName}.dosyalar", kopya)
-                    if (!BelgeKaydedici.ac(baglam, uri, BelgeKaydedici.PDF)) kapsam.launch { snackbar.showSnackbar("Açacak uygulama bulunamadı") }
+                kapsam.launch {
+                    runCatching {
+                        val kopya = withContext(Dispatchers.IO) {
+                            val f = k.pdf(anahtar)
+                            File(baglam.cacheDir, "paylasim").apply { mkdirs() }.let { File(it, "$ad.pdf") }.also { f.copyTo(it, overwrite = true) }
+                        }
+                        val uri = FileProvider.getUriForFile(baglam, "${baglam.packageName}.dosyalar", kopya)
+                        if (!BelgeKaydedici.ac(baglam, uri, BelgeKaydedici.PDF)) snackbar.showSnackbar("Açacak uygulama bulunamadı")
+                    }
                 }
             }, modifier = Modifier.padding(8.dp)) {
                 Icon(Icons.Outlined.OpenInNew, contentDescription = null)

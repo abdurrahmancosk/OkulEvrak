@@ -15,6 +15,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -147,19 +149,55 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         tarih = LocalDate.parse(e.arguments!!.getString("tarih")),
                         dersNo = e.arguments!!.getInt("no"),
                         onGeri = { nav.popBackStack() },
-                        onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}") },
+                        onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
                         onHazirlikKagidi = { kod -> nav.navigate("diger/derskagidi/$kod?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
                     )
                 }
                 composable(
-                    "gunlukplan/kagit/{ders}/{tur}",
-                    arguments = listOf(navArgument("ders") { type = NavType.StringType }, navArgument("tur") { type = NavType.StringType }),
+                    "gunlukplan/kagit/{ders}/{tur}?tarih={tarih}&no={no}",
+                    arguments = listOf(
+                        navArgument("ders") { type = NavType.StringType }, navArgument("tur") { type = NavType.StringType },
+                        navArgument("tarih") { type = NavType.StringType; nullable = true; defaultValue = null },
+                        navArgument("no") { type = NavType.IntType; defaultValue = -1 },
+                    ),
                 ) { e ->
-                    KagitEkrani(
-                        dersId = e.arguments!!.getString("ders")!!,
-                        tur = CalismaKagitlari.Tur.valueOf(e.arguments!!.getString("tur")!!),
-                        onGeri = { nav.popBackStack() },
-                    )
+                    val dersId = e.arguments!!.getString("ders")!!
+                    val tur = CalismaKagitlari.Tur.valueOf(e.arguments!!.getString("tur")!!)
+                    val t = e.arguments!!.getString("tarih")
+                    val no = e.arguments!!.getInt("no")
+                    if (t == null) KagitEkrani(dersId = dersId, tur = tur, onGeri = { nav.popBackStack() })
+                    else {
+                        // Hazır planın (9–12. sınıf) kâğıtları da şubeye özel not alınabilen aynı ekranda açılır
+                        val baglam = LocalContext.current
+                        val depo = LocalDepo.current
+                        var sinifId by remember { mutableStateOf<Long?>(null) }
+                        LaunchedEffect(t) { sinifId = depo.gunProgrami(LocalDate.parse(t)).first()?.dersler?.firstOrNull { it.saat.no == no }?.sinifDers?.sinifId }
+                        val logoSurum by com.okulevrak.app.belge.BelgeLogolari.surum.collectAsState()
+                        val kaynak = remember(dersId, logoSurum) {
+                            com.okulevrak.app.ui.screens.diger.KagitKaynagi(
+                                baslik = CalismaKagitlari.gorunenAd(dersId, CalismaKagitlari.Tur.OGRENCI).removeSuffix(".pdf").removeSuffix(" Öğrenci kâğıdı"),
+                                kimlik = dersId,
+                                ad = { a -> CalismaKagitlari.gorunenAd(dersId, if (a) CalismaKagitlari.Tur.CEVAP else CalismaKagitlari.Tur.OGRENCI).removeSuffix(".pdf") },
+                                pdf = { a ->
+                                    val baslik = runCatching { com.okulevrak.app.gunlukplan.KagitBasligi.bilgi(baglam, depo) }.getOrNull()
+                                    CalismaKagitlari.dosya(baglam, dersId, if (a) CalismaKagitlari.Tur.CEVAP else CalismaKagitlari.Tur.OGRENCI, baslik)
+                                },
+                                surum = logoSurum,
+                            )
+                        }
+                        DersKagidiEkrani(
+                            kod = dersId, kaynak = kaynak, baslangicAnahtar = tur == CalismaKagitlari.Tur.CEVAP,
+                            onGeri = { nav.popBackStack() }, tarih = LocalDate.parse(t), dersNo = no.takeIf { it > 0 },
+                            onHizli = { h ->
+                                val id = sinifId ?: return@DersKagidiEkrani
+                                when (h) {
+                                    com.okulevrak.app.ui.screens.diger.HizliGecis.TAHTA -> nav.navigate("odev/sinif/$id?sekme=3")
+                                    com.okulevrak.app.ui.screens.diger.HizliGecis.ODEV -> nav.navigate("odev/sinif/$id?sekme=0")
+                                    com.okulevrak.app.ui.screens.diger.HizliGecis.DAVRANIS -> nav.navigate("odev/davranis/$id?tarih=$t&ders=$no&tur=AKISI_BOZDU")
+                                }
+                            },
+                        )
+                    }
                 }
                 composable(Sekme.PLAN.rota) {
                     PlanListesiEkrani(onAc = { id, hafta -> nav.navigate("plan/$id" + (hafta?.let { "?hafta=$it" } ?: "")) })
