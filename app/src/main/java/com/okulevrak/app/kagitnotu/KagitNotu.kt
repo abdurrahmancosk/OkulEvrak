@@ -31,6 +31,13 @@ class Vurus(
 ) {
     val nokta: Int get() = x.size
 
+    /** Çizim önbelleği ([Egri.kontur]); veri değildir. */
+    internal var onbellek: FloatArray? = null
+    internal var onbellekG: Float = 0f
+
+    /** Yumuşatılıp dolu çokgen olarak çizilen serbest çizgi mi (şekiller ve kesikli çizgiler düz çizilir)? */
+    val serbest: Boolean get() = grup == 0 && !kesik && tur != VurusTuru.FOSFORLU && nokta >= 1
+
     /** Vuruşun sınırlayıcı kutusu; silgi için hızlı eleme. */
     fun yakin(px: Float, py: Float, yaricap: Float): Boolean {
         if (nokta == 0) return false
@@ -172,29 +179,60 @@ class NotDurumu(
     }
 
     /** Silgi: (px, py) çevresindeki vuruşların sırası. */
-    fun silgiVurusu(sayfa: Int, px: Float, py: Float, yaricap: Float): Set<Int> =
-        vuruslar(sayfa).withIndex().filter { it.value.yakin(px, py, yaricap) }.map { it.index }.toSet()
+    fun silgiVurusu(sayfa: Int, px: Float, py: Float, yaricap: Float, uygun: (Vurus) -> Boolean = { true }): Set<Int> =
+        vuruslar(sayfa).withIndex().filter { uygun(it.value) && it.value.yakin(px, py, yaricap) }.map { it.index }.toSet()
 
     companion object {
         const val GECMIS = 200
 
-        /** Alan silgisi: (px, py) çevresindeki yarıçap içinde kalan parçalar çıkarılır, vuruş bölünür. */
-        fun alanSil(liste: List<Vurus>, px: Float, py: Float, r: Float): List<Vurus> {
-            if (liste.none { it.yakin(px, py, r) }) return liste
+        /**
+         * Alan silgisi: (px, py) merkezli [r] yarıçaplı daire içinde kalan çizgi parçaları kesilip atılır; vuruş iki (ya da daha çok)
+         * parçaya bölünür. Kesim noktaları doğru üzerinde hesaplanır (seyrek noktalı çizgilerde de yarısı silinebilir).
+         * [uygun] false dönen vuruşlara dokunulmaz.
+         */
+        fun alanSil(liste: List<Vurus>, px: Float, py: Float, r: Float, uygun: (Vurus) -> Boolean = { true }): List<Vurus> {
+            if (liste.none { uygun(it) && it.yakin(px, py, r) }) return liste
             val sonuc = ArrayList<Vurus>()
             for (v in liste) {
-                if (!v.yakin(px, py, r)) { sonuc.add(v); continue }
-                if (v.nokta == 1) continue
-                var bas = -1
-                fun kapat(son: Int) {
-                    if (bas >= 0 && son > bas) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, v.x.copyOfRange(bas, son + 1), v.y.copyOfRange(bas, son + 1), v.basinc.copyOfRange(bas, son + 1), v.kesik, v.grup))
-                    bas = -1
+                if (!uygun(v) || !v.yakin(px, py, r)) { sonuc.add(v); continue }
+                if (v.nokta == 1) { if (hypot(v.x[0] - px, v.y[0] - py) > r) sonuc.add(v); continue }
+                var ax = ArrayList<Float>(); var ay = ArrayList<Float>(); var ap = ArrayList<Float>()
+                fun bitir() {
+                    if (ax.size >= 2) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, ax.toFloatArray(), ay.toFloatArray(), ap.toFloatArray(), v.kesik, v.grup))
+                    ax = ArrayList(); ay = ArrayList(); ap = ArrayList()
                 }
+                fun ekle(x: Float, y: Float, p: Float) { ax.add(x); ay.add(y); ap.add(p) }
                 for (i in 0 until v.nokta - 1) {
-                    val kesik = Vurus(v.tur, v.renk, 0f, floatArrayOf(v.x[i], v.x[i + 1]), floatArrayOf(v.y[i], v.y[i + 1]), floatArrayOf(0f, 0f)).yakin(px, py, r)
-                    if (kesik) kapat(i) else if (bas < 0) bas = i
+                    val x0 = v.x[i]; val y0 = v.y[i]; val x1 = v.x[i + 1]; val y1 = v.y[i + 1]
+                    val dx = x1 - x0; val dy = y1 - y0
+                    val a2 = dx * dx + dy * dy
+                    val b2 = 2 * (dx * (x0 - px) + dy * (y0 - py))
+                    val c2 = (x0 - px) * (x0 - px) + (y0 - py) * (y0 - py) - r * r
+                    var t1 = 2f; var t2 = -2f      // daire içindeki aralık [t1, t2]; boşsa t1 > t2
+                    if (a2 < 1e-12f) { if (c2 <= 0f) { t1 = 0f; t2 = 1f } }
+                    else {
+                        val disc = b2 * b2 - 4 * a2 * c2
+                        if (disc >= 0f) { val sq = kotlin.math.sqrt(disc); t1 = (-b2 - sq) / (2 * a2); t2 = (-b2 + sq) / (2 * a2) }
+                    }
+                    val p0 = v.basinc[i]; val p1 = v.basinc[i + 1]
+                    fun nok(t: Float) = Triple(x0 + dx * t, y0 + dy * t, p0 + (p1 - p0) * t)
+                    if (t1 > 1f || t2 < 0f || t1 > t2) {
+                        // Parça dairenin dışında: tümü kalır
+                        if (ax.isEmpty()) ekle(x0, y0, p0)
+                        ekle(x1, y1, p1)
+                    } else {
+                        if (t1 > 0f) { // başı kalır
+                            if (ax.isEmpty()) ekle(x0, y0, p0)
+                            nok(t1).let { ekle(it.first, it.second, it.third) }
+                        }
+                        bitir()
+                        if (t2 < 1f) { // sonu kalır, yeni parça başlar
+                            nok(t2).let { ekle(it.first, it.second, it.third) }
+                            ekle(x1, y1, p1)
+                        }
+                    }
                 }
-                kapat(v.nokta - 1)
+                bitir()
             }
             return sonuc
         }

@@ -113,6 +113,15 @@ object NotPdf {
             p.pathEffect = DashPathEffect(floatArrayOf(w * 5 + 3f, w * 3 + 3f), 0f)
             cv.drawPath(yol(v, g), p); return
         }
+        if (v.serbest) {
+            val k = Egri.kontur(v, g)
+            if (k.size >= 6) {
+                val yol = Path().apply { moveTo(k[0], k[1]); var i = 2; while (i < k.size - 1) { lineTo(k[i], k[i + 1]); i += 2 }; close() }
+                p.style = Paint.Style.FILL
+                cv.drawPath(yol, p)
+            }
+            return
+        }
         val (alt, katsayi) = if (v.tur == VurusTuru.DOLMA) 0.25f to 1.5f else 0.8f to 0.4f
         for (i in 0 until v.nokta - 1) {
             val b = ((v.basinc[i] + v.basinc[i + 1]) / 2).coerceIn(0f, 1f)

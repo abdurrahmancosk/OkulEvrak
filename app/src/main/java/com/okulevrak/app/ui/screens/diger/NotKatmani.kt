@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.okulevrak.app.kagitnotu.Egri
 import com.okulevrak.app.kagitnotu.NotDurumu
 import com.okulevrak.app.kagitnotu.Vurus
 import com.okulevrak.app.kagitnotu.VurusTuru
@@ -74,7 +75,7 @@ private val SEKIL_ARACLARI = setOf(NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci
 
 enum class NotAraci(val etiket: String) {
     KALEM("Tükenmez"), DOLMA("Dolma kalem"), FOSFORLU("Fosforlu"),
-    SILGI("Silgi"), ALAN_SILGI("Alan silgisi"), KEMENT("Kement"),
+    SILGI("Çizgi silgisi"), ALAN_SILGI("Alan silgisi"), KEMENT_SILGI("Kement silgisi"), KEMENT("Kement"),
     CIZGI("Düz çizgi"), DIKDORTGEN("Dikdörtgen"), ELIPS("Elips"), OK("Ok"), LAZER("Lazer"),
     METIN("Metin kutusu"), RESIM("Resim"), SORU_SEC("Soru seç"),
     DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
@@ -93,6 +94,9 @@ class NotAyari {
         get() = if (arac == NotAraci.FOSFORLU) fosforRenk else kalemRenk
         set(v) { if (arac == NotAraci.FOSFORLU) fosforRenk = v else kalemRenk = v }
     var kesikli by mutableStateOf(false)
+    /** Silgi yarıçapı (sayfa genişliğine oran) ve yalnız fosforluyu silme seçeneği. */
+    var silgiYaricap by mutableFloatStateOf(0.012f)
+    var yalnizFosforlu by mutableStateOf(false)
     var kalinlik: Float
         get() = if (arac == NotAraci.FOSFORLU) fosforKalinlik else kalemKalinlik
         set(v) { if (arac == NotAraci.FOSFORLU) fosforKalinlik = v else kalemKalinlik = v }
@@ -121,6 +125,14 @@ internal fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
         return
     }
     val a = if (soluk) 0.25f else 1f
+    if (v.serbest) {
+        val k = Egri.kontur(v, g)
+        if (k.size >= 6) {
+            val yol = Path().apply { moveTo(k[0], k[1]); var i = 2; while (i < k.size - 1) { lineTo(k[i], k[i + 1]); i += 2 }; close() }
+            drawPath(yol, renk.copy(alpha = a))
+        }
+        return
+    }
     if (v.kesik && v.nokta > 1) {
         val w = v.kalinlik * g
         val yol = Path().apply { moveTo(v.x[0] * g, v.y[0] * g); for (i in 1 until v.nokta) lineTo(v.x[i] * g, v.y[i] * g) }
@@ -225,6 +237,7 @@ fun NotKatmani(
     var kement by remember(sayfa) { mutableStateOf<List<Offset>>(emptyList()) }
     var tasima by remember(sayfa) { mutableStateOf<Offset?>(null) }
     var lazer by remember(sayfa) { mutableStateOf<List<Offset>>(emptyList()) }
+    var silgiImleci by remember(sayfa) { mutableStateOf<Offset?>(null) }
     Canvas(
         modifier.fillMaxSize().pointerInput(sayfa, durum) {
             awaitEachGesture {
@@ -232,7 +245,7 @@ fun NotKatmani(
                 if (ilk.type == PointerType.Touch) return@awaitEachGesture
                 ilk.consume()
                 val g = size.width.toFloat()
-                val arac = if (ilk.type == PointerType.Eraser) NotAraci.SILGI else ayar.arac
+                val arac = if (ilk.type == PointerType.Eraser) (if (ayar.arac == NotAraci.ALAN_SILGI) NotAraci.ALAN_SILGI else NotAraci.SILGI) else ayar.arac
                 val ilkN = Offset(ilk.position.x / g, ilk.position.y / g)
                 if (arac == NotAraci.SORU_SEC) {
                     var son = ilkN
@@ -286,6 +299,8 @@ fun NotKatmani(
                 }
                 val xs = ArrayList<Float>(); val ys = ArrayList<Float>(); val ps = ArrayList<Float>()
                 var sil = emptySet<Int>()
+                val uygun: (Vurus) -> Boolean = { !ayar.yalnizFosforlu || it.tur == VurusTuru.FOSFORLU }
+                val yaricap = ayar.silgiYaricap
                 var calisan: List<Vurus> = durum.vuruslar(sayfa)
                 val secimBox = if (ayar.secimSayfa == sayfa) kutu(durum.vuruslar(sayfa), ayar.secim) else null
                 val sekilAraci = arac in SEKIL_ARACLARI
@@ -301,8 +316,9 @@ fun NotKatmani(
                     val n = Offset(o.x / g, o.y / g)
                     if (tasiyor) { tasima = Offset(n.x - ilkN.x, n.y - ilkN.y); return }
                     when (arac) {
-                        NotAraci.SILGI -> { sil = sil + durum.silgiVurusu(sayfa, n.x, n.y, 0.012f); silinecek = sil }
-                        NotAraci.ALAN_SILGI -> { calisan = NotDurumu.alanSil(calisan, n.x, n.y, 0.012f); silOnizleme = calisan }
+                        NotAraci.SILGI -> { sil = sil + durum.silgiVurusu(sayfa, n.x, n.y, yaricap, uygun); silinecek = sil; silgiImleci = n }
+                        NotAraci.ALAN_SILGI -> { calisan = NotDurumu.alanSil(calisan, n.x, n.y, yaricap, uygun); silOnizleme = calisan; silgiImleci = n }
+                        NotAraci.KEMENT_SILGI -> kement = kement + n
                         NotAraci.KEMENT -> kement = kement + n
                         NotAraci.LAZER -> lazer = (lazer + n).takeLast(25)
                         NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE, NotAraci.UCGEN, NotAraci.DIK_UCGEN,
@@ -348,6 +364,12 @@ fun NotKatmani(
                         ayar.secim = s; ayar.secimSayfa = if (s.isEmpty()) -1 else sayfa
                         kement = emptyList()
                     }
+                    NotAraci.KEMENT_SILGI -> {
+                        val l = durum.vuruslar(sayfa)
+                        val ici = NotDurumu.kementSec(l, FloatArray(kement.size) { kement[it].x }, FloatArray(kement.size) { kement[it].y })
+                        durum.sil(sayfa, ici.filter { uygun(l[it]) }.toSet())
+                        kement = emptyList()
+                    }
                     NotAraci.LAZER -> lazer = emptyList()
                     else -> {
                         if (!sekilAraci && ayar.secimSayfa == sayfa) ayar.secimiTemizle()
@@ -357,7 +379,7 @@ fun NotKatmani(
                         if (sekilAraci && canli.isNotEmpty()) { ayar.secim = (onceki until onceki + canli.size).toSet(); ayar.secimSayfa = sayfa }
                     }
                 }
-                canli = emptyList()
+                canli = emptyList(); silgiImleci = null
                 onDegisti()
             }
         },
@@ -398,6 +420,7 @@ fun NotKatmani(
                 Size((b[2] - b[0]) * g + 16f, (b[3] - b[1]) * g + 16f), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
         }
         canli.forEach { vurusCiz(it) }
+        silgiImleci?.let { drawCircle(Color(0x66000000), ayar.silgiYaricap * g, Offset(it.x * g, it.y * g), style = Stroke(2.5f)) }
         if (kement.size > 1) drawPath(Path().apply { moveTo(kement[0].x * g, kement[0].y * g); kement.drop(1).forEach { lineTo(it.x * g, it.y * g) } },
             Color(0xFFFF9800), style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
         lazer.forEachIndexed { i, o -> drawCircle(Color.Red.copy(alpha = (i + 1) / lazer.size.toFloat() * 0.7f), if (i == lazer.lastIndex) 16f else 7f, Offset(o.x * g, o.y * g)) }
@@ -458,7 +481,7 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
     var acik by remember { mutableStateOf<String?>(null) }
     fun grup(a: NotAraci) = when (a) {
-        NotAraci.KALEM, NotAraci.DOLMA -> "kalem"; NotAraci.FOSFORLU -> "fosfor"; NotAraci.SILGI, NotAraci.ALAN_SILGI -> "silgi"
+        NotAraci.KALEM, NotAraci.DOLMA -> "kalem"; NotAraci.FOSFORLU -> "fosfor"; NotAraci.SILGI, NotAraci.ALAN_SILGI, NotAraci.KEMENT_SILGI -> "silgi"
         NotAraci.KEMENT -> "kement"; NotAraci.LAZER -> "lazer"; NotAraci.METIN -> "metin"; NotAraci.SORU_SEC -> "soru"; NotAraci.RESIM -> "resim"; else -> "sekil"
     }
     fun sec(g: String, varsayilan: NotAraci) {
@@ -494,12 +517,25 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
             Box {
                 SimgeDugmesi(Icons.Outlined.AutoFixNormal, "Silgi", grup(ayar.arac) == "silgi") { sec("silgi", NotAraci.SILGI) }
                 androidx.compose.material3.DropdownMenu(expanded = acik == "silgi", onDismissRequest = { acik = null }) {
-                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 10.dp)) {
-                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.SILGI, onClick = { ayar.arac = NotAraci.SILGI },
-                            label = { androidx.compose.material3.Text("Çizgi silgisi") })
-                        Box(Modifier.size(8.dp))
-                        androidx.compose.material3.FilterChip(selected = ayar.arac == NotAraci.ALAN_SILGI, onClick = { ayar.arac = NotAraci.ALAN_SILGI },
-                            label = { androidx.compose.material3.Text("Alan silgisi") })
+                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 10.dp).width(280.dp), maxItemsInEachRow = 2) {
+                        listOf(NotAraci.SILGI to "Bütün çizgiyi sil", NotAraci.ALAN_SILGI to "Dokunduğun yeri sil", NotAraci.KEMENT_SILGI to "Çevreleyip sil").forEach { (a, aciklama) ->
+                            androidx.compose.foundation.layout.Column(Modifier.width(130.dp).padding(end = 6.dp, bottom = 6.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                .background(if (ayar.arac == a) cs.primaryContainer else Color.Transparent)
+                                .clickable { ayar.arac = a }.padding(8.dp)) {
+                                androidx.compose.material3.Text(a.etiket, style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+                                androidx.compose.material3.Text(aciklama, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.material3.Text("Silgi boyutu", Modifier.padding(end = 8.dp), style = androidx.compose.material3.MaterialTheme.typography.labelLarge)
+                        androidx.compose.material3.Slider(value = ayar.silgiYaricap, onValueChange = { ayar.silgiYaricap = it },
+                            valueRange = 0.004f..0.04f, modifier = Modifier.width(150.dp))
+                    }
+                    androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.material3.Text("Yalnız fosforluyu sil", Modifier.weight(1f))
+                        androidx.compose.material3.Switch(checked = ayar.yalnizFosforlu, onCheckedChange = { ayar.yalnizFosforlu = it })
                     }
                 }
             }

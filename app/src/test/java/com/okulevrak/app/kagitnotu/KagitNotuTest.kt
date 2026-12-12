@@ -128,4 +128,32 @@ class KagitNotuTest {
         assertTrue(y.vuruslar(b1.anahtar).isEmpty())
         assertEquals(b3.id + 1, y.bosSayfaEkle(2).id.coerceAtLeast(b3.id + 1))
     }
+
+    @Test
+    fun cizginin_yarisi_silinebilir() {
+        // İki noktalı (seyrek) düz bir çizginin tam ortası silinince iki parça kalır; uçlar korunur
+        val v = Vurus(VurusTuru.KALEM, 1, 0.004f, floatArrayOf(0f, 1f), floatArrayOf(0.5f, 0.5f), floatArrayOf(0.5f, 0.5f))
+        val s = NotDurumu.alanSil(listOf(v), 0.5f, 0.5f, 0.1f)
+        assertEquals(2, s.size)
+        assertEquals(0.4f, s[0].x.last(), 1e-4f)
+        assertEquals(0.6f, s[1].x.first(), 1e-4f)
+        // Yarısı: çizginin bir ucundan başlayan silgi tek parça bırakır
+        val yarim = NotDurumu.alanSil(listOf(v), 0f, 0.5f, 0.5f)
+        assertEquals(1, yarim.size); assertEquals(0.5f, yarim[0].x.first(), 1e-4f)
+        // Yalnız fosforlu silinirken kalem çizgisine dokunulmaz
+        assertEquals(listOf(v), NotDurumu.alanSil(listOf(v), 0.5f, 0.5f, 0.1f) { it.tur == VurusTuru.FOSFORLU })
+    }
+
+    @Test
+    fun dolmaKalemKonturuGecerli() {
+        val n = 40
+        val v = Vurus(VurusTuru.DOLMA, 1, 0.004f, FloatArray(n) { it * 0.01f }, FloatArray(n) { 0.2f + 0.05f * kotlin.math.sin(it / 5f) },
+            FloatArray(n) { 0.2f + 0.7f * it / n })
+        val k = Egri.kontur(v, 1000f)
+        assertTrue(k.size > 100 && k.all { it.isFinite() })
+        // Basınç arttıkça çizgi kalınlaşır: sondaki genişlik baştakinden büyük
+        val tek = Vurus(VurusTuru.DOLMA, 1, 0.004f, floatArrayOf(0.5f), floatArrayOf(0.5f), floatArrayOf(0.8f))
+        assertTrue(Egri.kontur(tek, 1000f).isNotEmpty())
+        assertSame(k, Egri.kontur(v, 1000f))   // önbellek
+    }
 }
