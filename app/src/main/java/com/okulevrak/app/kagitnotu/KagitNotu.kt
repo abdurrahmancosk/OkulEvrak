@@ -26,6 +26,8 @@ class Vurus(
     val basinc: FloatArray,
     /** Kesikli çizgi (doğru, şekil kenarları). */
     val kesik: Boolean = false,
+    /** Aynı şekle ait vuruşların ortak numarası (0: grupsuz); dokununca bütün şekil seçilir. */
+    val grup: Int = 0,
 ) {
     val nokta: Int get() = x.size
 
@@ -150,7 +152,7 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: M
                 if (v.nokta == 1) continue
                 var bas = -1
                 fun kapat(son: Int) {
-                    if (bas >= 0 && son > bas) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, v.x.copyOfRange(bas, son + 1), v.y.copyOfRange(bas, son + 1), v.basinc.copyOfRange(bas, son + 1), v.kesik))
+                    if (bas >= 0 && son > bas) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, v.x.copyOfRange(bas, son + 1), v.y.copyOfRange(bas, son + 1), v.basinc.copyOfRange(bas, son + 1), v.kesik, v.grup))
                     bas = -1
                 }
                 for (i in 0 until v.nokta - 1) {
@@ -163,7 +165,7 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: M
         }
 
         fun tasi(liste: List<Vurus>, secim: Set<Int>, dx: Float, dy: Float): List<Vurus> = liste.mapIndexed { i, v ->
-            if (i !in secim) v else Vurus(v.tur, v.renk, v.kalinlik, FloatArray(v.nokta) { v.x[it] + dx }, FloatArray(v.nokta) { v.y[it] + dy }, v.basinc, v.kesik)
+            if (i !in secim) v else Vurus(v.tur, v.renk, v.kalinlik, FloatArray(v.nokta) { v.x[it] + dx }, FloatArray(v.nokta) { v.y[it] + dy }, v.basinc, v.kesik, v.grup)
         }
 
         /** Kement çokgeninin içinde en az yarısı kalan vuruşlar. */
@@ -221,7 +223,7 @@ class KagitNotlari(private val kok: File) {
                     liste.forEach { v ->
                         val n = JSONArray()
                         for (i in 0 until v.nokta) { n.put(v.x[i].toDouble()); n.put(v.y[i].toDouble()); n.put(v.basinc[i].toDouble()) }
-                        a.put(JSONObject().put("t", v.tur.ordinal).put("r", v.renk).put("k", v.kalinlik.toDouble()).put("n", n).put("d", v.kesik))
+                        a.put(JSONObject().put("t", v.tur.ordinal).put("r", v.renk).put("k", v.kalinlik.toDouble()).put("n", n).put("d", v.kesik).put("g", v.grup))
                     }
                 })
             }
@@ -239,7 +241,7 @@ class KagitNotlari(private val kok: File) {
                     Vurus(
                         VurusTuru.entries.getOrElse(o.getInt("t")) { VurusTuru.KALEM }, o.getInt("r"), o.getDouble("k").toFloat(),
                         FloatArray(say) { n.getDouble(it * 3).toFloat() }, FloatArray(say) { n.getDouble(it * 3 + 1).toFloat() },
-                        FloatArray(say) { n.getDouble(it * 3 + 2).toFloat() }, o.optBoolean("d", false),
+                        FloatArray(say) { n.getDouble(it * 3 + 2).toFloat() }, o.optBoolean("d", false), o.optInt("g", 0),
                     )
                 }
             }

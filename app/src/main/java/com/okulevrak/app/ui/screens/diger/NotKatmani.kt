@@ -68,6 +68,9 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
+private val SEKIL_ARACLARI = setOf(NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE,
+    NotAraci.UCGEN, NotAraci.DIK_UCGEN, NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA)
+
 enum class NotAraci(val etiket: String) {
     KALEM("Tükenmez"), DOLMA("Dolma kalem"), FOSFORLU("Fosforlu"),
     SILGI("Silgi"), ALAN_SILGI("Alan silgisi"), KEMENT("Kement"),
@@ -134,14 +137,18 @@ private fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
 }
 
 /** (a→b) sürüklemesinden şeklin çokgenleri (normalleştirilmiş; her biri ayrı vuruş). */
-private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<List<Offset>> {
+/** [parcalar]'ın [inceBaslangic] sırasından sonrakiler ince çizilir (çentikler gibi). */
+private class SekilSonucu(val parcalar: List<List<Offset>>, val inceBaslangic: Int = Int.MAX_VALUE)
+
+private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): SekilSonucu {
     val x0 = minOf(a.x, b.x); val x1 = maxOf(a.x, b.x); val y0 = minOf(a.y, b.y); val y1 = maxOf(a.y, b.y)
     fun ok(bas: Offset, uc: Offset, boy: Float = 0.02f): List<Offset> {
         val ang = atan2(uc.y - bas.y, uc.x - bas.x)
         fun k(d: Double) = Offset(uc.x - boy * cos(ang + d).toFloat(), uc.y - boy * sin(ang + d).toFloat())
         return listOf(k(0.45), uc, k(-0.45))
     }
-    return when (arac) {
+    if (arac == NotAraci.KOORDINAT || arac == NotAraci.SAYI_DOGRUSU) return eksenSekli(arac, a, b, x0, x1, y0, y1, ::ok)
+    return SekilSonucu(when (arac) {
         NotAraci.DIKDORTGEN -> listOf(listOf(a, Offset(b.x, a.y), b, Offset(a.x, b.y), a))
         NotAraci.ELIPS -> {
             val cx = (a.x + b.x) / 2; val cy = (a.y + b.y) / 2; val rx = abs(b.x - a.x) / 2; val ry = abs(b.y - a.y) / 2
@@ -154,25 +161,6 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<List<Offs
         NotAraci.UCGEN -> listOf(listOf(Offset((x0 + x1) / 2, y0), Offset(x1, y1), Offset(x0, y1), Offset((x0 + x1) / 2, y0)))
         NotAraci.DIK_UCGEN -> listOf(listOf(Offset(x0, y0), Offset(x0, y1), Offset(x1, y1), Offset(x0, y0)))
         NotAraci.OK -> listOf(listOf(a, b), ok(a, b))
-        NotAraci.KOORDINAT -> {
-            val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
-            val kenar = listOf(listOf(Offset(x0, cy), Offset(x1, cy)), listOf(Offset(cx, y1), Offset(cx, y0)),
-                ok(Offset(x0, cy), Offset(x1, cy)), ok(Offset(cx, y1), Offset(cx, y0)))
-            val adim = 0.03f; val t = 0.007f
-            val isaretler = ArrayList<List<Offset>>()
-            var u = cx + adim; while (u < x1 - 0.02f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
-            u = cx - adim; while (u > x0 + 0.01f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u -= adim }
-            var w = cy + adim; while (w < y1 - 0.01f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w += adim }
-            w = cy - adim; while (w > y0 + 0.02f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w -= adim }
-            kenar + isaretler
-        }
-        NotAraci.SAYI_DOGRUSU -> {
-            val cy = a.y; val adim = 0.04f; val t = 0.008f
-            val ucl = listOf(listOf(Offset(x0, cy), Offset(x1, cy)), ok(Offset(x0, cy), Offset(x1, cy)), ok(Offset(x1, cy), Offset(x0, cy)))
-            val isaret = ArrayList<List<Offset>>()
-            var u = x0 + adim; while (u < x1 - 0.02f) { isaret.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
-            ucl + isaret
-        }
         NotAraci.IZGARA -> {
             val adim = 0.03f
             val l = ArrayList<List<Offset>>()
@@ -181,7 +169,29 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): List<List<Offs
             l
         }
         else -> listOf(listOf(a, b))
+    })
+}
+
+private fun eksenSekli(arac: NotAraci, a: Offset, b: Offset, x0: Float, x1: Float, y0: Float, y1: Float,
+                        ok: (Offset, Offset, Float) -> List<Offset>): SekilSonucu {
+    val adim = if (arac == NotAraci.KOORDINAT) 0.03f else 0.04f
+    val t = 0.0035f   // çentik yarı uzunluğu: yalnız belli olacak kadar kısa
+    val cizgiler = ArrayList<List<Offset>>()
+    val isaretler = ArrayList<List<Offset>>()
+    if (arac == NotAraci.KOORDINAT) {
+        val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
+        cizgiler += listOf(listOf(Offset(x0, cy), Offset(x1, cy)), listOf(Offset(cx, y1), Offset(cx, y0)),
+            ok(Offset(x0, cy), Offset(x1, cy), 0.02f), ok(Offset(cx, y1), Offset(cx, y0), 0.02f))
+        var u = cx + adim; while (u < x1 - 0.02f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
+        u = cx - adim; while (u > x0 + 0.01f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u -= adim }
+        var w = cy + adim; while (w < y1 - 0.01f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w += adim }
+        w = cy - adim; while (w > y0 + 0.02f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w -= adim }
+    } else {
+        val cy = a.y
+        cizgiler += listOf(listOf(Offset(x0, cy), Offset(x1, cy)), ok(Offset(x0, cy), Offset(x1, cy), 0.02f), ok(Offset(x1, cy), Offset(x0, cy), 0.02f))
+        var u = x0 + adim; while (u < x1 - 0.02f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
     }
+    return SekilSonucu(cizgiler + isaretler, cizgiler.size)
 }
 
 /**
@@ -256,23 +266,31 @@ fun NotKatmani(
                 var sil = emptySet<Int>()
                 var calisan: List<Vurus> = durum.vuruslar(sayfa)
                 val secimBox = if (ayar.secimSayfa == sayfa) kutu(durum.vuruslar(sayfa), ayar.secim) else null
-                val tasiyor = arac == NotAraci.KEMENT && secimBox != null &&
-                    ilkN.x in secimBox[0] - 0.015f..secimBox[2] + 0.015f && ilkN.y in secimBox[1] - 0.015f..secimBox[3] + 0.015f
-                if (arac == NotAraci.KEMENT && !tasiyor) ayar.secimiTemizle()
+                val sekilAraci = arac in SEKIL_ARACLARI
+                // Kement: seçim kutusunun içinden sürükleyince taşır. Şekil araçları: seçili şeklin çizgisinin üstünden başlayınca taşır.
+                val tasiyor = secimBox != null && (
+                    (arac == NotAraci.KEMENT && ilkN.x in secimBox[0] - 0.015f..secimBox[2] + 0.015f && ilkN.y in secimBox[1] - 0.015f..secimBox[3] + 0.015f) ||
+                    (sekilAraci && ayar.secim.any { durum.vuruslar(sayfa).getOrNull(it)?.yakin(ilkN.x, ilkN.y, 0.012f) == true }))
+                if ((arac == NotAraci.KEMENT || sekilAraci) && !tasiyor) ayar.secimiTemizle()
+                val grupNo = (durum.vuruslar(sayfa).maxOfOrNull { it.grup } ?: 0) + 1
                 var tur = if (arac == NotAraci.FOSFORLU) VurusTuru.FOSFORLU else if (arac == NotAraci.DOLMA) VurusTuru.DOLMA else VurusTuru.KALEM
 
                 fun hareket(o: Offset, p: Float) {
                     val n = Offset(o.x / g, o.y / g)
+                    if (tasiyor) { tasima = Offset(n.x - ilkN.x, n.y - ilkN.y); return }
                     when (arac) {
                         NotAraci.SILGI -> { sil = sil + durum.silgiVurusu(sayfa, n.x, n.y, 0.012f); silinecek = sil }
                         NotAraci.ALAN_SILGI -> { calisan = NotDurumu.alanSil(calisan, n.x, n.y, 0.012f); silOnizleme = calisan }
-                        NotAraci.KEMENT -> if (tasiyor) tasima = Offset(n.x - ilkN.x, n.y - ilkN.y) else kement = kement + n
+                        NotAraci.KEMENT -> kement = kement + n
                         NotAraci.LAZER -> lazer = (lazer + n).takeLast(25)
                         NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE, NotAraci.UCGEN, NotAraci.DIK_UCGEN,
                         NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA -> {
-                            canli = sekilNoktalari(arac, ilkN, n).map { nk ->
-                                Vurus(VurusTuru.KALEM, ayar.renk, if (arac == NotAraci.IZGARA) ayar.kalinlik * 0.4f else ayar.kalinlik,
-                                    FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f }, ayar.kesikli)
+                            val sonuc = sekilNoktalari(arac, ilkN, n)
+                            canli = sonuc.parcalar.mapIndexed { sira, nk ->
+                                val ince = arac == NotAraci.IZGARA || sira >= sonuc.inceBaslangic
+                                Vurus(VurusTuru.KALEM, ayar.renk, if (ince) ayar.kalinlik * 0.4f else ayar.kalinlik,
+                                    FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f },
+                                    ayar.kesikli && !ince, grupNo)
                             }
                         }
                         else -> {
@@ -290,19 +308,32 @@ fun NotKatmani(
                     hareket(c.position, c.pressure)
                     c.consume()
                 }
-                when (arac) {
+                if (tasiyor) {
+                    tasima?.let { durum.topluDegistir(sayfa, NotDurumu.tasi(durum.vuruslar(sayfa), ayar.secim, it.x, it.y)) }
+                    tasima = null
+                } else when (arac) {
                     NotAraci.SILGI -> { durum.sil(sayfa, sil); silinecek = emptySet() }
                     NotAraci.ALAN_SILGI -> { if (calisan !== durum.vuruslar(sayfa)) durum.topluDegistir(sayfa, calisan); silOnizleme = null }
-                    NotAraci.KEMENT -> if (tasiyor) {
-                        tasima?.let { durum.topluDegistir(sayfa, NotDurumu.tasi(durum.vuruslar(sayfa), ayar.secim, it.x, it.y)) }
-                        tasima = null
-                    } else {
-                        val s = NotDurumu.kementSec(durum.vuruslar(sayfa), FloatArray(kement.size) { kement[it].x }, FloatArray(kement.size) { kement[it].y })
+                    NotAraci.KEMENT -> {
+                        val yol = kement
+                        val tikla = yol.size < 3 || yol.zipWithNext().sumOf { (a, b) -> hypot((b.x - a.x).toDouble(), (b.y - a.y).toDouble()) } < 0.015
+                        val s = if (tikla) {
+                            // Dokunuş: dokunulan şekli (aynı gruptaki bütün vuruşlar) seç
+                            val l = durum.vuruslar(sayfa)
+                            val i = l.indices.reversed().firstOrNull { l[it].yakin(ilkN.x, ilkN.y, 0.012f) }
+                            if (i == null) emptySet() else l.indices.filter { it == i || (l[i].grup != 0 && l[it].grup == l[i].grup) }.toSet()
+                        } else NotDurumu.kementSec(durum.vuruslar(sayfa), FloatArray(kement.size) { kement[it].x }, FloatArray(kement.size) { kement[it].y })
                         ayar.secim = s; ayar.secimSayfa = if (s.isEmpty()) -1 else sayfa
                         kement = emptyList()
                     }
                     NotAraci.LAZER -> lazer = emptyList()
-                    else -> durum.ekleCok(sayfa, canli)
+                    else -> {
+                        if (!sekilAraci && ayar.secimSayfa == sayfa) ayar.secimiTemizle()
+                        val onceki = durum.vuruslar(sayfa).size
+                        durum.ekleCok(sayfa, canli)
+                        // Çizilen şekil kendiliğinden seçilir: çizgisinin üstünden sürüklenerek taşınabilir
+                        if (sekilAraci && canli.isNotEmpty()) { ayar.secim = (onceki until onceki + canli.size).toSet(); ayar.secimSayfa = sayfa }
+                    }
                 }
                 canli = emptyList()
                 onDegisti()
