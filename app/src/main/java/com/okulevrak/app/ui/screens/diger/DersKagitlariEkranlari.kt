@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -121,6 +123,10 @@ fun DersKagidiEkrani(
     var metinHedef by remember { mutableStateOf<List<Float>?>(null) }
     var resimHedef by remember { mutableStateOf<List<Float>?>(null) }
     var resimSecici by remember { mutableStateOf<List<Float>?>(null) }
+    var soruHedef by remember { mutableStateOf<List<Float>?>(null) }      // sayfa, x, y, w, h
+    var acikCozum by remember { mutableStateOf<Int?>(null) }
+    var cozumSilSor by remember { mutableStateOf(false) }
+    val cozumZum = remember { YakinlastirmaDurumu() }
     val kapsam = rememberCoroutineScope()
     val k = remember(kod) { DersKagitlari.liste(baglam).firstOrNull { it.kod == kod } }
     var anahtar by rememberSaveable { mutableStateOf(false) }
@@ -198,6 +204,43 @@ fun DersKagidiEkrani(
                 }
             }
         }
+        soruHedef?.let { h ->
+            var yon by remember(h) { mutableStateOf(0) }
+            var alan by remember(h) { mutableStateOf(1.4f) }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { soruHedef = null },
+                title = { Text("Soru için çözüm alanı") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Alan nerede açılsın?", style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = yon == 0, onClick = { yon = 0 }, label = { Text("Altına") })
+                            FilterChip(selected = yon == 1, onClick = { yon = 1 }, label = { Text("Sağına") })
+                        }
+                        Text("Alan büyüklüğü", style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = alan == 0.7f, onClick = { alan = 0.7f }, label = { Text("Yarım sayfa") })
+                            FilterChip(selected = alan == 1.4f, onClick = { alan = 1.4f }, label = { Text("Tam sayfa") })
+                            FilterChip(selected = alan == 2.8f, onClick = { alan = 2.8f }, label = { Text("İki sayfa") })
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = {
+                    val c = com.okulevrak.app.kagitnotu.Cozum(durum.sonrakiCozumNo(), h[0].toInt(), h[1], h[2], h[3], h[4], yon, alan)
+                    durum.cozumEkle(c); kaydet(); soruHedef = null; cozumZum.sifirla(); acikCozum = c.id
+                }) { Text("Çözüm penceresini aç") } },
+                dismissButton = { TextButton(onClick = { soruHedef = null }) { Text("Vazgeç") } },
+            )
+        }
+        if (cozumSilSor) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { cozumSilSor = false },
+            title = { Text("Çözüm silinsin mi?") },
+            text = { Text("Bu sorunun çözümü ve üzerindeki yazılar silinir.") },
+            confirmButton = { TextButton(onClick = {
+                acikCozum?.let { durum.cozumSil(it) }; acikCozum = null; cozumSilSor = false; kaydet()
+            }) { Text("Sil") } },
+            dismissButton = { TextButton(onClick = { cozumSilSor = false }) { Text("Vazgeç") } },
+        )
         metinHedef?.let { h ->
             val sf = h[0].toInt(); val sira = h[3].toInt()
             val var1 = durum.nesneler(sf).getOrNull(sira) as? com.okulevrak.app.kagitnotu.Nesne.Metin
@@ -238,17 +281,38 @@ fun DersKagidiEkrani(
                 when {
                     s == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     s.isEmpty() -> BosDurum("Belge açılamadı", "Paylaş düğmesiyle başka bir uygulamada açmayı deneyin.")
-                    else -> YakinlastirmaKutusu(zum, Modifier.fillMaxSize()) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            s.forEachIndexed { i, sayfa ->
-                                Box(Modifier.fillMaxWidth().shadow(2.dp).background(Color.White)) {
-                                    Image(sayfa, "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
-                                    if (sinifDers != null) NotKatmani(i, durum, ayar, onDegisti = kaydet, modifier = Modifier.matchParentSize(),
-                                        onMetin = { sf, x, y, sira -> metinHedef = listOf(sf.toFloat(), x, y, sira.toFloat()) },
-                                        onResim = { sf, x, y, sira ->
-                                            if (sira >= 0) resimHedef = listOf(sf.toFloat(), x, y, sira.toFloat())
-                                            else { resimSecici = listOf(sf.toFloat(), x, y); resimAl.launch("image/*") }
-                                        })
+                    else -> {
+                        val acik = acikCozum?.let { durum.cozum(it) }
+                        if (acik != null && sinifDers != null) {
+                            androidx.activity.compose.BackHandler { acikCozum = null }
+                            CozumPenceresi(acik, s[acik.sayfa.coerceIn(0, s.lastIndex)], ayar, kaydet, cozumZum,
+                                onKapat = { acikCozum = null }, onSil = { cozumSilSor = true })
+                        } else YakinlastirmaKutusu(zum, Modifier.fillMaxSize()) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                s.forEachIndexed { i, sayfa ->
+                                    Box(Modifier.fillMaxWidth().shadow(2.dp).background(Color.White)) {
+                                        Image(sayfa, "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
+                                        if (sinifDers != null) {
+                                            NotKatmani(i, durum, ayar, onDegisti = kaydet, modifier = Modifier.matchParentSize(),
+                                                onMetin = { sf, x, y, sira -> metinHedef = listOf(sf.toFloat(), x, y, sira.toFloat()) },
+                                                onResim = { sf, x, y, sira ->
+                                                    if (sira >= 0) resimHedef = listOf(sf.toFloat(), x, y, sira.toFloat())
+                                                    else { resimSecici = listOf(sf.toFloat(), x, y); resimAl.launch("image/*") }
+                                                },
+                                                onSoru = { sf, x, y, w, h -> soruHedef = listOf(sf.toFloat(), x, y, w, h) })
+                                            @Suppress("UNUSED_EXPRESSION") durum.surum
+                                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
+                                                durum.cozumler(i).forEach { c ->
+                                                    androidx.compose.material3.Surface(
+                                                        onClick = { acikCozum = c.id; cozumZum.sifirla() },
+                                                        shape = RoundedCornerShape(10.dp), color = Color(0xFFEF6C00),
+                                                        modifier = Modifier.offset(maxWidth * (c.x + c.w) - 84.dp, maxWidth * c.y - 14.dp),
+                                                    ) { Text("Çözüm ▸", color = Color.White, style = MaterialTheme.typography.labelLarge,
+                                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -257,7 +321,7 @@ fun DersKagidiEkrani(
                 if (s != null && s.isNotEmpty() && zum.olcek > 1.02f) Text("%${(zum.olcek * 100).toInt()}", style = MaterialTheme.typography.labelMedium,
                     color = Color.White, modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)
                         .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
-                if (sinifDers != null) NotCubugu(ayar, durum, kaydet, onSifirla = { sifirlaSor = true },
+                if (sinifDers != null) NotCubugu(ayar, acikCozum?.let { durum.cozum(it)?.durum } ?: durum, kaydet, onSifirla = { sifirlaSor = true },
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
             }
             if (sinifDers != null) HizliGecisCubugu(onHizli)

@@ -91,4 +91,23 @@ class KagitNotuTest {
         y.nesneSil(0, 0); assertTrue(y.nesneler(0).isEmpty())
         y.geriAl(); assertEquals(1, y.nesneler(0).size)
     }
+
+    @Test
+    fun cozumlerSoruylaKaydedilirVeSubeyeOzeldir() {
+        val depo = KagitNotlari(gecici.newFolder("cozum"))
+        val d = NotDurumu()
+        val c = Cozum(d.sonrakiCozumNo(), 1, 0.1f, 0.2f, 0.8f, 0.15f, 0, 1.4f)
+        c.durum.ekle(0, cizgi(0f, 0f, 0.5f, 0.5f)); c.durum.nesneEkle(0, Nesne.Metin(0.1f, 0.1f, "x=2", 0.03f, 1))
+        d.cozumEkle(c)
+        assertFalse(d.bos)
+        depo.kaydet(1, 11, "K", d)
+        val y = depo.yukle(1, 11, "K")
+        val k = y.cozumler(1).single()
+        assertEquals(0.8f, k.w, 1e-6f); assertEquals(1.4f, k.alan, 1e-6f)
+        assertEquals(1, k.durum.vuruslar(0).size)
+        assertEquals("x=2", (k.durum.nesneler(0).single() as Nesne.Metin).metin)
+        assertTrue(y.cozumler(0).isEmpty())
+        assertTrue("B şubesinde çözüm görünmez", depo.yukle(1, 12, "K").cozumler().isEmpty())
+        y.cozumSil(k.id); assertTrue(y.bos)
+    }
 }

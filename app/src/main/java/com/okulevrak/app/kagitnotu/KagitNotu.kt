@@ -71,15 +71,28 @@ sealed class Nesne {
 }
 
 /**
+ * Soru çözüm penceresi: sayfadaki soru bölgesi ([x], [y], [w], [h]; sayfa genişliği biriminde) ve o soruya ait
+ * ayrı çözüm kâğıdı ([durum], tek sayfa: 0). [yon]: 0 sorunun altında, 1 sağında; [alan]: çözüm alanının yükseklik/genişlik oranı.
+ */
+class Cozum(
+    val id: Int, val sayfa: Int, val x: Float, val y: Float, val w: Float, val h: Float,
+    val yon: Int, val alan: Float, val durum: NotDurumu = NotDurumu(),
+)
+
+/**
  * Bir kâğıdın tüm sayfalarındaki notlar (vuruşlar, metin kutuları, resimler) ve geri al/yinele geçmişi.
  * Saf Kotlin; çizim ve saklama dışarıdadır.
  */
-class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: Map<Int, List<Nesne>> = emptyMap()) {
+class NotDurumu(
+    baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: Map<Int, List<Nesne>> = emptyMap(),
+    baslangicCozum: List<Cozum> = emptyList(),
+) {
     private class Sayfa(val v: List<Vurus>, val n: List<Nesne>)
 
     private val sayfalar = HashMap<Int, Sayfa>().apply {
         (baslangic.keys + baslangicNesne.keys).forEach { put(it, Sayfa(baslangic[it].orEmpty(), baslangicNesne[it].orEmpty())) }
     }
+    private val cozumListe = ArrayList<Cozum>(baslangicCozum)
     private val geri = ArrayDeque<Pair<Int, Sayfa>>()
     private val ileri = ArrayDeque<Pair<Int, Sayfa>>()
 
@@ -91,7 +104,14 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap(), baslangicNesne: M
     fun nesneler(sayfa: Int): List<Nesne> = sayfalar[sayfa]?.n.orEmpty()
     fun tumu(): Map<Int, List<Vurus>> = sayfalar.mapValues { it.value.v }.filterValues { it.isNotEmpty() }
     fun tumNesneler(): Map<Int, List<Nesne>> = sayfalar.mapValues { it.value.n }.filterValues { it.isNotEmpty() }
-    val bos: Boolean get() = tumu().isEmpty() && tumNesneler().isEmpty()
+    val bos: Boolean get() = tumu().isEmpty() && tumNesneler().isEmpty() && cozumListe.isEmpty()
+
+    fun cozumler(sayfa: Int? = null): List<Cozum> = if (sayfa == null) cozumListe.toList() else cozumListe.filter { it.sayfa == sayfa }
+    fun cozum(id: Int): Cozum? = cozumListe.firstOrNull { it.id == id }
+    fun sonrakiCozumNo(): Int = (cozumListe.maxOfOrNull { it.id } ?: 0) + 1
+    /** Çözüm ekleme/silme geri alma geçmişine girmez (çözümün kendi geçmişi vardır). */
+    fun cozumEkle(c: Cozum) { cozumListe.add(c); surum++ }
+    fun cozumSil(id: Int) { cozumListe.removeAll { it.id == id }; surum++ }
     val geriAlinabilir: Boolean get() = geri.isNotEmpty()
     val yinelenebilir: Boolean get() = ileri.isNotEmpty()
 
@@ -197,7 +217,7 @@ class KagitNotlari(private val kok: File) {
     fun yukle(yilId: Long, sinifDersId: Long, kagit: String): NotDurumu {
         val f = dosya(yilId, sinifDersId, kagit)
         if (!f.exists()) return NotDurumu()
-        return runCatching { val m = f.readText(); NotDurumu(coz(m), nesneCoz(m)) }.getOrDefault(NotDurumu())
+        return runCatching { durumCoz(f.readText()) }.getOrDefault(NotDurumu())
     }
 
     fun kaydet(yilId: Long, sinifDersId: Long, kagit: String, d: NotDurumu) {
@@ -205,7 +225,7 @@ class KagitNotlari(private val kok: File) {
         if (d.bos) { f.delete(); return }
         f.parentFile?.mkdirs()
         val gecici = File(f.path + ".tmp")
-        gecici.writeText(JSONObject(yaz(d.tumu())).put("nesneler", nesneJson(d.tumNesneler())).toString())
+        gecici.writeText(durumJson(d).toString())
         if (!gecici.renameTo(f)) { f.delete(); gecici.renameTo(f) }
     }
 
@@ -245,6 +265,23 @@ class KagitNotlari(private val kok: File) {
                     )
                 }
             }
+        }
+
+        fun durumJson(d: NotDurumu): JSONObject = JSONObject(yaz(d.tumu())).put("nesneler", nesneJson(d.tumNesneler())).put("cozumler",
+            JSONArray().also { a -> d.cozumler().forEach { c ->
+                a.put(JSONObject().put("id", c.id).put("s", c.sayfa).put("x", c.x.toDouble()).put("y", c.y.toDouble())
+                    .put("w", c.w.toDouble()).put("h", c.h.toDouble()).put("yon", c.yon).put("alan", c.alan.toDouble()).put("ic", durumJson(c.durum)))
+            } })
+
+        fun durumCoz(metin: String): NotDurumu {
+            val j = JSONObject(metin)
+            val c = j.optJSONArray("cozumler")
+            val cozumler = if (c == null) emptyList() else List(c.length()) { i ->
+                val o = c.getJSONObject(i)
+                Cozum(o.getInt("id"), o.getInt("s"), o.getDouble("x").toFloat(), o.getDouble("y").toFloat(), o.getDouble("w").toFloat(),
+                    o.getDouble("h").toFloat(), o.optInt("yon", 0), o.optDouble("alan", 1.0).toFloat(), durumCoz(o.getJSONObject("ic").toString()))
+            }
+            return NotDurumu(coz(metin), nesneCoz(metin), cozumler)
         }
 
         fun nesneJson(sayfalar: Map<Int, List<Nesne>>): JSONObject {
