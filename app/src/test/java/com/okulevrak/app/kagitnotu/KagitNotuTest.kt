@@ -1,0 +1,59 @@
+package com.okulevrak.app.kagitnotu
+
+import com.okulevrak.app.yedek.Yedekleme
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+
+class KagitNotuTest {
+    @get:Rule val gecici = TemporaryFolder()
+
+    private fun cizgi(x0: Float, y0: Float, x1: Float, y1: Float) =
+        Vurus(VurusTuru.KALEM, 0xFF1565C0.toInt(), 0.004f, floatArrayOf(x0, x1), floatArrayOf(y0, y1), floatArrayOf(0.5f, 0.7f))
+
+    @Test
+    fun jsonGidisDonus() {
+        val d = NotDurumu(); d.ekle(2, cizgi(0.1f, 0.2f, 0.5f, 0.6f))
+        val geri = KagitNotlari.coz(KagitNotlari.yaz(d.tumu()))
+        val v = geri.getValue(2).single()
+        assertEquals(0xFF1565C0.toInt(), v.renk)
+        assertEquals(0.5f, v.x[1], 1e-6f); assertEquals(0.7f, v.basinc[1], 1e-6f)
+    }
+
+    @Test
+    fun subeNotlariAyriDir() {
+        val depo = KagitNotlari(gecici.newFolder("notlar"))
+        val a = NotDurumu(); a.ekle(0, cizgi(0f, 0f, 1f, 1f))
+        depo.kaydet(1, 101, "HAZ-T1-D01", a)           // Hazırlık A
+        assertTrue(depo.yukle(1, 101, "HAZ-T1-D01").tumu().isNotEmpty())
+        assertTrue("A'da yazılan not B'de görünmez", depo.yukle(1, 102, "HAZ-T1-D01").bos)
+        assertTrue(depo.yukle(2, 101, "HAZ-T1-D01").bos)   // başka eğitim yılı
+        depo.sifirla(1, 101, "HAZ-T1-D01")
+        assertTrue(depo.yukle(1, 101, "HAZ-T1-D01").bos)
+    }
+
+    @Test
+    fun silgiGeriAlYinele() {
+        val d = NotDurumu()
+        d.ekle(0, cizgi(0.1f, 0.1f, 0.4f, 0.1f)); d.ekle(0, cizgi(0.1f, 0.5f, 0.4f, 0.5f))
+        assertEquals(setOf(1), d.silgiVurusu(0, 0.25f, 0.5f, 0.01f))
+        d.sil(0, setOf(1)); assertEquals(1, d.vuruslar(0).size)
+        d.geriAl(); assertEquals(2, d.vuruslar(0).size)
+        d.yinele(); assertEquals(1, d.vuruslar(0).size)
+    }
+
+    @Test
+    fun yedegeGirerVeAcilir() {
+        val kok = gecici.newFolder("n"); val depo = KagitNotlari(kok)
+        val d = NotDurumu(); d.ekle(0, cizgi(0f, 0f, 1f, 1f)); depo.kaydet(1, 7, "K1", d)
+        val vt = gecici.newFile("okulevrak.db").apply { writeText("x") }
+        val notlar = kok.walkTopDown().filter { it.isFile }.associateBy { it.relativeTo(kok).invariantSeparatorsPath }
+        val cikis = ByteArrayOutputStream()
+        Yedekleme.yaz(cikis, Yedekleme.Bilgi("t", "v", 5, 0), vt, emptyList(), null, emptyList(), notlar)
+        val hedef = gecici.newFolder("ac"); Yedekleme.ac(ByteArrayInputStream(cikis.toByteArray()), hedef, 5)
+        assertFalse(KagitNotlari(hedef.resolve("notlar")).yukle(1, 7, "K1").bos)
+    }
+}

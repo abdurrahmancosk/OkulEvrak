@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -101,8 +102,21 @@ fun DersKagitlariEkrani(onGeri: () -> Unit, onAc: (String) -> Unit) {
 
 /** Bir ders kâğıdı: öğrenci kâğıdı ve cevap anahtarı; PDF görüntüleme, PDF/Word paylaşma. */
 @Composable
-fun DersKagidiEkrani(kod: String, onGeri: () -> Unit) {
+fun DersKagidiEkrani(
+    kod: String,
+    onGeri: () -> Unit,
+    tarih: java.time.LocalDate? = null,
+    dersNo: Int? = null,
+    onHizli: (HizliGecis) -> Unit = {},
+) {
     val baglam = LocalContext.current
+    val depo = com.okulevrak.app.ui.LocalDepo.current
+    val gp by remember(tarih) { if (tarih != null) depo.gunProgrami(tarih) else kotlinx.coroutines.flow.flowOf(null) }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val sinifDers = remember(gp, dersNo) { gp?.dersler?.firstOrNull { it.saat.no == dersNo }?.sinifDers }
+    val notlar = remember { com.okulevrak.app.kagitnotu.KagitNotlari(File(baglam.filesDir, com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR)) }
+    val ayar = remember { NotAyari() }
+    var sifirlaSor by remember { mutableStateOf(false) }
     val kapsam = rememberCoroutineScope()
     val k = remember(kod) { DersKagitlari.liste(baglam).firstOrNull { it.kod == kod } }
     var anahtar by rememberSaveable { mutableStateOf(false) }
@@ -148,11 +162,33 @@ fun DersKagidiEkrani(kod: String, onGeri: () -> Unit) {
                 runCatching { Tutanaklar.pdfSayfalari(DersKagitlari.cikar(baglam, ad, "pdf")).map { it.asImageBitmap() } }.getOrDefault(emptyList())
             }
         }
+        val kagitKimligi = "$kod-${if (anahtar) "cevap" else "ogrenci"}"
+        val durum = remember(sinifDers?.id, kagitKimligi) {
+            sinifDers?.let { notlar.yukle(it.yilId, it.id, kagitKimligi) } ?: com.okulevrak.app.kagitnotu.NotDurumu()
+        }
+        val kaydet = { sinifDers?.let { notlar.kaydet(it.yilId, it.id, kagitKimligi, durum) }; Unit }
         Column(Modifier.fillMaxSize().padding(ic)) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(selected = !anahtar, onClick = { anahtar = false }, label = { Text("Öğrenci kâğıdı") })
                 FilterChip(selected = anahtar, onClick = { anahtar = true }, label = { Text("Cevap anahtarı") })
+                if (sinifDers != null) Text("Not: ${sinifDers.sinifAd}", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
             }
+            if (sinifDers != null) NotCubugu(ayar, durum, kaydet, onSifirla = { sifirlaSor = true })
+            else Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp))
+            if (sifirlaSor && sinifDers != null) androidx.compose.material3.AlertDialog(
+                onDismissRequest = { sifirlaSor = false },
+                title = { Text("Notlar silinsin mi?") },
+                text = { Text("${sinifDers.sinifAd} şubesinin bu kâğıttaki tüm notları silinir. Diğer şubelerin notları etkilenmez.") },
+                confirmButton = { TextButton(onClick = {
+                    notlar.sifirla(sinifDers.yilId, sinifDers.id, kagitKimligi)
+                    (1..200).forEach { durum.sayfayiTemizle(it - 1) }; kaydet(); sifirlaSor = false
+                }) { Text("Sil") } },
+                dismissButton = { TextButton(onClick = { sifirlaSor = false }) { Text("Vazgeç") } },
+            )
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
                 val s = sayfalar
                 when {
@@ -163,13 +199,17 @@ fun DersKagidiEkrani(kod: String, onGeri: () -> Unit) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             s.forEachIndexed { i, sayfa ->
-                                Image(sayfa, "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth,
-                                    modifier = Modifier.width(gen).shadow(2.dp).background(Color.White))
+                                Box(Modifier.width(gen).shadow(2.dp).background(Color.White)) {
+                                    Image(sayfa, "Sayfa ${i + 1}", contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
+                                    if (sinifDers != null) NotKatmani(i, durum, ayar, onDegisti = kaydet,
+                                        modifier = Modifier.matchParentSize())
+                                }
                             }
                         }
                     }
                 }
             }
+            if (sinifDers != null) HizliGecisCubugu(onHizli)
             TextButton(onClick = {
                 runCatching {
                     val f = DersKagitlari.cikar(baglam, ad, "pdf")
@@ -183,5 +223,37 @@ fun DersKagidiEkrani(kod: String, onGeri: () -> Unit) {
                 Text("Başka uygulamada aç", Modifier.padding(start = 8.dp))
             }
         }
+    }
+}
+
+/** Ders sırasında kâğıttan diğer ders ekranlarına hızlı geçiş hedefleri. */
+enum class HizliGecis(val etiket: String) { TAHTA("Tahtaya kalk"), ODEV("Ödev kontrolü"), DAVRANIS("Davranış") }
+
+@Composable
+private fun HizliGecisCubugu(onHizli: (HizliGecis) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = true, onClick = {}, label = { Text("Kâğıt") })
+        HizliGecis.entries.forEach { h -> FilterChip(selected = false, onClick = { onHizli(h) }, label = { Text(h.etiket) }) }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun NotCubugu(ayar: NotAyari, durum: com.okulevrak.app.kagitnotu.NotDurumu, kaydet: () -> Unit, onSifirla: () -> Unit) {
+    @Suppress("UNUSED_EXPRESSION") durum.surum
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        FilterChip(selected = ayar.arac == NotAraci.KALEM, onClick = { ayar.arac = NotAraci.KALEM }, label = { Text("Kalem") })
+        FilterChip(selected = ayar.arac == NotAraci.FOSFORLU, onClick = { ayar.arac = NotAraci.FOSFORLU }, label = { Text("Fosforlu") })
+        FilterChip(selected = ayar.arac == NotAraci.SILGI, onClick = { ayar.arac = NotAraci.SILGI }, label = { Text("Silgi") })
+        NotAyari.RENKLER.forEach { r -> RenkNoktasi(r, ayar.renk == r) { ayar.renk = r; if (ayar.arac == NotAraci.SILGI) ayar.arac = NotAraci.KALEM } }
+        NotAyari.KALINLIKLAR.forEachIndexed { i, k ->
+            FilterChip(selected = ayar.kalinlik == k, onClick = { ayar.kalinlik = k }, label = { Text(listOf("İnce", "Orta", "Kalın")[i]) })
+        }
+        TextButton(onClick = { durum.geriAl(); kaydet() }, enabled = durum.geriAlinabilir) { Text("Geri al") }
+        TextButton(onClick = { durum.yinele(); kaydet() }, enabled = durum.yinelenebilir) { Text("Yinele") }
+        TextButton(onClick = onSifirla, enabled = !durum.bos) { Text("Notları sil") }
     }
 }
