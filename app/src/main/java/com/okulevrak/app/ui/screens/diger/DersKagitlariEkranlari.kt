@@ -245,15 +245,28 @@ private fun NotCubugu(ayar: NotAyari, durum: com.okulevrak.app.kagitnotu.NotDuru
         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        FilterChip(selected = ayar.arac == NotAraci.KALEM, onClick = { ayar.arac = NotAraci.KALEM }, label = { Text("Kalem") })
-        FilterChip(selected = ayar.arac == NotAraci.FOSFORLU, onClick = { ayar.arac = NotAraci.FOSFORLU }, label = { Text("Fosforlu") })
-        FilterChip(selected = ayar.arac == NotAraci.SILGI, onClick = { ayar.arac = NotAraci.SILGI }, label = { Text("Silgi") })
-        NotAyari.RENKLER.forEach { r -> RenkNoktasi(r, ayar.renk == r) { ayar.renk = r; if (ayar.arac == NotAraci.SILGI) ayar.arac = NotAraci.KALEM } }
-        NotAyari.KALINLIKLAR.forEachIndexed { i, k ->
-            FilterChip(selected = ayar.kalinlik == k, onClick = { ayar.kalinlik = k }, label = { Text(listOf("İnce", "Orta", "Kalın")[i]) })
+        androidx.compose.foundation.layout.Box {
+            var menu by remember { mutableStateOf(false) }
+            FilterChip(selected = true, onClick = { menu = true }, label = { Text("Araç: ${ayar.arac.etiket} ▾") })
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                NotAraci.entries.forEach { a ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(a.etiket) }, onClick = { ayar.arac = a; menu = false })
+                }
+            }
         }
-        TextButton(onClick = { durum.geriAl(); kaydet() }, enabled = durum.geriAlinabilir) { Text("Geri al") }
-        TextButton(onClick = { durum.yinele(); kaydet() }, enabled = durum.yinelenebilir) { Text("Yinele") }
+        listOf(NotAraci.KALEM, NotAraci.DOLMA, NotAraci.FOSFORLU, NotAraci.SILGI, NotAraci.KEMENT).forEach { a ->
+            FilterChip(selected = ayar.arac == a, onClick = { ayar.arac = a }, label = { Text(a.etiket) })
+        }
+        NotAyari.RENKLER.forEach { r -> RenkNoktasi(r, ayar.renk == r) { ayar.renk = r; if (ayar.arac == NotAraci.SILGI || ayar.arac == NotAraci.ALAN_SILGI || ayar.arac == NotAraci.KEMENT || ayar.arac == NotAraci.LAZER) ayar.arac = NotAraci.KALEM } }
+        androidx.compose.material3.Slider(
+            value = ayar.kalinlik, onValueChange = { ayar.kalinlik = it }, valueRange = NotAyari.EN_INCE..NotAyari.EN_KALIN,
+            modifier = Modifier.width(140.dp),
+        )
+        if (ayar.secim.isNotEmpty()) TextButton(onClick = {
+            durum.sil(ayar.secimSayfa, ayar.secim); ayar.secimiTemizle(); kaydet()
+        }) { Text("Seçiliyi sil") }
+        TextButton(onClick = { durum.geriAl(); ayar.secimiTemizle(); kaydet() }, enabled = durum.geriAlinabilir) { Text("Geri al") }
+        TextButton(onClick = { durum.yinele(); ayar.secimiTemizle(); kaydet() }, enabled = durum.yinelenebilir) { Text("Yinele") }
         TextButton(onClick = onSifirla, enabled = !durum.bos) { Text("Notları sil") }
     }
 }

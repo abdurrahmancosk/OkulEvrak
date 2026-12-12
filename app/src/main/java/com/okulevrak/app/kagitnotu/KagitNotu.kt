@@ -10,7 +10,8 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
-enum class VurusTuru { KALEM, FOSFORLU }
+/** KALEM: tükenmez (hafif basınç), FOSFORLU: yarı saydam, DOLMA: basınca çok duyarlı. */
+enum class VurusTuru { KALEM, FOSFORLU, DOLMA }
 
 /**
  * Bir kalem vuruşu. Koordinatlar sayfa genişliğine oranlanmıştır (x: 0..1, y: sayfa genişliği biriminde),
@@ -80,6 +81,9 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
         degistir(sayfa, vuruslar(sayfa).filterIndexed { i, _ -> i !in silinecek })
     }
 
+    /** Toplu değişiklik (alan silgi, taşıma) tek geri al adımı olarak. */
+    fun topluDegistir(sayfa: Int, yeni: List<Vurus>) = degistir(sayfa, yeni)
+
     fun sayfayiTemizle(sayfa: Int) { if (vuruslar(sayfa).isNotEmpty()) degistir(sayfa, emptyList()) }
 
     fun geriAl(): Int? {
@@ -98,7 +102,48 @@ class NotDurumu(baslangic: Map<Int, List<Vurus>> = emptyMap()) {
     fun silgiVurusu(sayfa: Int, px: Float, py: Float, yaricap: Float): Set<Int> =
         vuruslar(sayfa).withIndex().filter { it.value.yakin(px, py, yaricap) }.map { it.index }.toSet()
 
-    companion object { const val GECMIS = 200 }
+    companion object {
+        const val GECMIS = 200
+
+        /** Alan silgisi: (px, py) çevresindeki yarıçap içinde kalan parçalar çıkarılır, vuruş bölünür. */
+        fun alanSil(liste: List<Vurus>, px: Float, py: Float, r: Float): List<Vurus> {
+            if (liste.none { it.yakin(px, py, r) }) return liste
+            val sonuc = ArrayList<Vurus>()
+            for (v in liste) {
+                if (!v.yakin(px, py, r)) { sonuc.add(v); continue }
+                if (v.nokta == 1) continue
+                var bas = -1
+                fun kapat(son: Int) {
+                    if (bas >= 0 && son > bas) sonuc.add(Vurus(v.tur, v.renk, v.kalinlik, v.x.copyOfRange(bas, son + 1), v.y.copyOfRange(bas, son + 1), v.basinc.copyOfRange(bas, son + 1)))
+                    bas = -1
+                }
+                for (i in 0 until v.nokta - 1) {
+                    val kesik = Vurus(v.tur, v.renk, 0f, floatArrayOf(v.x[i], v.x[i + 1]), floatArrayOf(v.y[i], v.y[i + 1]), floatArrayOf(0f, 0f)).yakin(px, py, r)
+                    if (kesik) kapat(i) else if (bas < 0) bas = i
+                }
+                kapat(v.nokta - 1)
+            }
+            return sonuc
+        }
+
+        fun tasi(liste: List<Vurus>, secim: Set<Int>, dx: Float, dy: Float): List<Vurus> = liste.mapIndexed { i, v ->
+            if (i !in secim) v else Vurus(v.tur, v.renk, v.kalinlik, FloatArray(v.nokta) { v.x[it] + dx }, FloatArray(v.nokta) { v.y[it] + dy }, v.basinc)
+        }
+
+        /** Kement çokgeninin içinde en az yarısı kalan vuruşlar. */
+        fun kementSec(liste: List<Vurus>, cokgenX: FloatArray, cokgenY: FloatArray): Set<Int> {
+            fun icinde(x: Float, y: Float): Boolean {
+                var ic = false; var j = cokgenX.size - 1
+                for (i in cokgenX.indices) {
+                    if ((cokgenY[i] > y) != (cokgenY[j] > y) && x < (cokgenX[j] - cokgenX[i]) * (y - cokgenY[i]) / (cokgenY[j] - cokgenY[i]) + cokgenX[i]) ic = !ic
+                    j = i
+                }
+                return ic
+            }
+            if (cokgenX.size < 3) return emptySet()
+            return liste.withIndex().filter { (_, v) -> (0 until v.nokta).count { icinde(v.x[it], v.y[it]) } * 2 >= v.nokta }.map { it.index }.toSet()
+        }
+    }
 }
 
 /**

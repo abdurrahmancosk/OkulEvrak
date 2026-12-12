@@ -56,4 +56,22 @@ class KagitNotuTest {
         val hedef = gecici.newFolder("ac"); Yedekleme.ac(ByteArrayInputStream(cikis.toByteArray()), hedef, 5)
         assertFalse(KagitNotlari(hedef.resolve("notlar")).yukle(1, 7, "K1").bos)
     }
+
+    @Test
+    fun alanSilgisiVurusuBoler() {
+        val v = Vurus(VurusTuru.KALEM, 1, 0.004f, floatArrayOf(0f, 0.1f, 0.2f, 0.3f, 0.4f), FloatArray(5) { 0.5f }, FloatArray(5) { 0.5f })
+        val s = NotDurumu.alanSil(listOf(v), 0.2f, 0.5f, 0.02f)
+        assertEquals(2, s.size)
+        assertTrue(s.all { it.nokta >= 2 })
+    }
+
+    @Test
+    fun kementVeTasima() {
+        val d = NotDurumu(); d.ekle(0, cizgi(0.1f, 0.1f, 0.2f, 0.2f)); d.ekle(0, cizgi(0.8f, 0.8f, 0.9f, 0.9f))
+        val sec = NotDurumu.kementSec(d.vuruslar(0), floatArrayOf(0f, 0.5f, 0.5f, 0f), floatArrayOf(0f, 0f, 0.5f, 0.5f))
+        assertEquals(setOf(0), sec)
+        d.topluDegistir(0, NotDurumu.tasi(d.vuruslar(0), sec, 0.1f, 0f))
+        assertEquals(0.2f, d.vuruslar(0)[0].x[0], 1e-6f)
+        d.geriAl(); assertEquals(0.1f, d.vuruslar(0)[0].x[0], 1e-6f)
+    }
 }
