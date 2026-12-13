@@ -241,9 +241,9 @@ private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (St
                             turler.forEach { t ->
                                 FilledTonalButton(onClick = { onKagit(d.id, t) }) { Text(t.ad) }
                             }
-                            KitapDugmesi(d.id, onKitap)
                         }
                     }
+                    KitapDugmesi(d.id, onKitap)
                     // Ek kâğıtlar (ek alıştırma, mini quiz, örnek yazılı sınav): her biri için öğrenci kâğıdı ve cevap anahtarı
                     CalismaKagitlari.ekler(baglam, d.id).forEach { ek ->
                         Text(
@@ -254,8 +254,8 @@ private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (St
                             CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, ek.id, it) }.forEach { t ->
                                 FilledTonalButton(onClick = { onKagit(ek.id, t) }) { Text(t.ad) }
                             }
-                            KitapDugmesi(ek.id, onKitap)
                         }
+                        KitapDugmesi(ek.id, onKitap)
                     }
                 }
             } else {
@@ -296,9 +296,9 @@ private fun HazirlikKagitlariBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onAc
                             Text(k.tur, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                             Text(k.baslik, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         }
-                        KitapDugmesi(k.kod, onKitap)
                         FilledTonalButton(onClick = { onAc(k.kod) }) { Text("Aç") }
                     }
+                    KitapDugmesi(k.kod, onKitap)
                 }
             }
             Text(

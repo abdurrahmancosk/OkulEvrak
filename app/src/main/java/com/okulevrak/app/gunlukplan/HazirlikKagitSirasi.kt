@@ -16,7 +16,10 @@ object HazirlikKagitSirasi {
     /** Yıllık plan hazırlık matematiğine mi ait (öğrenme çıktıları "H.1.1" biçiminde)? */
     fun uygunMu(satirlar: List<PlanSatiri>): Boolean {
         val s = satirlar.filter { !it.ozelSatir && !it.tatilMi }
-        return s.isNotEmpty() && s.all { CIKTI.containsMatchIn(it.ciktiKodu.trim()) }
+        // Hazırlık satırlarının çoğu "H.x.y" olmalı; 9–12. sınıf kodu ("9.1.1") taşıyan plan hazırlık sayılmaz.
+        val eslesen = s.count { CIKTI.containsMatchIn(it.ciktiKodu.trim()) }
+        val dokuz = s.count { Regex("""^(MAT\.)?(9|10|11|12)\.\d""").containsMatchIn(it.ciktiKodu.trim()) }
+        return eslesen > 0 && dokuz == 0 && eslesen * 2 >= s.size
     }
 
     /** Ders sırasıyla (tema, ders no) dizilmiş ders anahtarları. */
