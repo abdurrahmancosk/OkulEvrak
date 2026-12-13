@@ -1,0 +1,563 @@
+{
+ "aciklama": "Çalışma kâğıtlarının başlığındaki \"DERS KİTABI S.\" bilgisi. Sayfalar basılı sayfa numarasıdır; PDF sayfa sırası ile aynıdır (fark 0, 9. sınıf kitapları).",
+ "kitaplar": {
+  "matematik-9-kitap-1": "Matematik 9. Sınıf Ders Kitabı, 1. Kitap",
+  "matematik-9-kitap-2": "Matematik 9. Sınıf Ders Kitabı, 2. Kitap"
+ },
+ "dersler": {
+  "MAT9-T2-D01": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    90,
+    91
+   ]
+  },
+  "MAT9-T2-D02": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    91,
+    92,
+    105,
+    106
+   ]
+  },
+  "MAT9-T2-D03": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    92,
+    97
+   ]
+  },
+  "MAT9-T2-D04": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    96,
+    97
+   ]
+  },
+  "MAT9-T2-D05": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    98,
+    99
+   ]
+  },
+  "MAT9-T2-D06-GN": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    99,
+    101
+   ]
+  },
+  "MAT9-T2-D06": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    99,
+    101
+   ]
+  },
+  "MAT9-T2-D07": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    97,
+    102
+   ]
+  },
+  "MAT9-T2-D08": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    97,
+    102,
+    103
+   ]
+  },
+  "MAT9-T2-D09-EA1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    91,
+    106,
+    2
+   ]
+  },
+  "MAT9-T2-D09": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    103,
+    106
+   ]
+  },
+  "MAT9-T2-D10": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    107,
+    109
+   ]
+  },
+  "MAT9-T2-D11": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    110
+   ]
+  },
+  "MAT9-T2-D12": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    103,
+    106
+   ]
+  },
+  "MAT9-T2-D13": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    100,
+    101,
+    104
+   ]
+  },
+  "MAT9-T2-D14": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    104
+   ]
+  },
+  "MAT9-T2-D15": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    99,
+    106
+   ]
+  },
+  "MAT9-T2-D16-EA2": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    99,
+    115,
+    2
+   ]
+  },
+  "MAT9-T2-D16": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    112,
+    115
+   ]
+  },
+  "MAT9-T2-D17": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    115,
+    119
+   ]
+  },
+  "MAT9-T2-D18": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    120,
+    124
+   ]
+  },
+  "MAT9-T2-D19": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    124,
+    125
+   ]
+  },
+  "MAT9-T2-D20": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    125,
+    127
+   ]
+  },
+  "MAT9-T2-D21": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    128,
+    130
+   ]
+  },
+  "MAT9-T2-D22": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    124,
+    127
+   ]
+  },
+  "MAT9-T2-D23": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    126,
+    127,
+    131,
+    133
+   ]
+  },
+  "MAT9-T2-D24-EA3": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    120,
+    133,
+    2
+   ]
+  },
+  "MAT9-T2-D24": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    122,
+    123,
+    129
+   ]
+  },
+  "MAT9-T2-D25": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    134,
+    135
+   ]
+  },
+  "MAT9-T2-D26": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    136,
+    140
+   ]
+  },
+  "MAT9-T2-D27": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    138,
+    141
+   ]
+  },
+  "MAT9-T2-D28": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    137,
+    139
+   ]
+  },
+  "MAT9-T2-D29-EA4": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    136,
+    143,
+    2
+   ]
+  },
+  "MAT9-T2-D29": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    141,
+    143
+   ]
+  },
+  "MAT9-T2-D30": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    143,
+    146
+   ]
+  },
+  "MAT9-T2-D31": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    165
+   ]
+  },
+  "MAT9-T2-D32": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    150
+   ]
+  },
+  "MAT9-T2-D33-QZ2": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    136,
+    150
+   ]
+  },
+  "MAT9-T2-D33": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    147
+   ]
+  },
+  "MAT9-T2-D34": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    151,
+    152
+   ]
+  },
+  "MAT9-T2-D35": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    153,
+    155
+   ]
+  },
+  "MAT9-T2-D36-EA5": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    143,
+    158,
+    2
+   ]
+  },
+  "MAT9-T2-D36-OS1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    90,
+    158
+   ]
+  },
+  "MAT9-T2-D36": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    156,
+    158
+   ]
+  },
+  "MAT9-T2-D37": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    159,
+    169
+   ]
+  },
+  "MAT9-T2-D38": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    161,
+    169
+   ]
+  },
+  "MAT9-T3-D06-EA1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    174,
+    183,
+    3
+   ]
+  },
+  "MAT9-T3-D10-EA2": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    184,
+    188,
+    3
+   ]
+  },
+  "MAT9-T3-D10-QZ1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    174,
+    188
+   ]
+  },
+  "MAT9-T3-D12-OS1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    174,
+    191
+   ]
+  },
+  "MAT9-T4-D08-EA1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    14,
+    33,
+    4
+   ]
+  },
+  "MAT9-T4-D08": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    34
+   ]
+  },
+  "MAT9-T4-D17-EA2": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    36,
+    49,
+    4
+   ]
+  },
+  "MAT9-T4-D21-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    53,
+    58,
+    4
+   ]
+  },
+  "MAT9-T4-D29-EA4": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    60,
+    72,
+    4
+   ]
+  },
+  "MAT9-T4-D33-EA5": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    76,
+    83,
+    4
+   ]
+  },
+  "MAT9-T4-D35-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    7,
+    84
+   ]
+  },
+  "MAT9-T5-D07-EA1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    100,
+    110,
+    5
+   ]
+  },
+  "MAT9-T5-D14-EA2": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    111,
+    122,
+    5
+   ]
+  },
+  "MAT9-T5-D17-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    123,
+    124,
+    5
+   ]
+  },
+  "MAT9-T5-D18": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    125
+   ]
+  },
+  "MAT9-T5-D21-QZ1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    127,
+    129
+   ]
+  },
+  "MAT9-T5-D24-EA4": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    127,
+    134,
+    5
+   ]
+  },
+  "MAT9-T5-D28-EA5": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    135,
+    140,
+    5
+   ]
+  },
+  "MAT9-T5-D29-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    95,
+    148
+   ]
+  },
+  "MAT9-T6-D07": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    188
+   ]
+  },
+  "MAT9-T6-D09-EA1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    154,
+    192,
+    6
+   ]
+  },
+  "MAT9-T6-D15-EA2": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    154,
+    192,
+    6
+   ]
+  },
+  "MAT9-T6-D21-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    154,
+    192,
+    6
+   ]
+  },
+  "MAT9-T6-D32-EA4": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    193,
+    210,
+    6
+   ]
+  },
+  "MAT9-T6-D32-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    154,
+    210
+   ]
+  },
+  "MAT9-T7-D06-EA1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    204,
+    213,
+    7
+   ]
+  },
+  "MAT9-T7-D12-EA2": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    214,
+    225,
+    7
+   ]
+  },
+  "MAT9-T7-D15-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    214,
+    225,
+    7
+   ]
+  },
+  "MAT9-T7-D15-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    200,
+    225
+   ]
+  },
+  "MAT9-T7-D16": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    226
+   ]
+  }
+ }
+}
