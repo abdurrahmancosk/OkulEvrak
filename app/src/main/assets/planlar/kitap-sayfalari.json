@@ -811,7 +811,7 @@
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
-     173,
+     172,
      174
     ]
    ],
@@ -961,7 +961,7 @@
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     7,
+     12,
      13
     ]
    ],
@@ -1345,7 +1345,7 @@
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     95,
+     96,
      99
     ]
    ],
@@ -1655,7 +1655,7 @@
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     149,
+     150,
      153
     ]
    ],
@@ -1956,7 +1956,7 @@
    "sayfalar": [
     [
      193,
-     210
+     194
     ]
    ],
    "kaynak": "kâğıt başlığı"
@@ -1966,7 +1966,7 @@
    "sayfalar": [
     [
      154,
-     210
+     198
     ]
    ],
    "kaynak": "kâğıt başlığı"
@@ -1975,7 +1975,7 @@
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     199,
+     201,
      205
     ]
    ],
@@ -2175,173 +2175,141 @@
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
-     3,
-     3
+     192,
+     200
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T4-D21": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     4,
-     4
-    ],
-    [
-     3,
-     3
+     59,
+     59
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T4-D29": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     4,
-     4
-    ],
-    [
-     4,
-     4
+     74,
+     74
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T4-D35": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     4,
-     4
+     85,
+     94
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T5-D07": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     5,
-     5
-    ],
-    [
-     1,
-     1
+     126,
+     126
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T5-D17": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     5,
-     5
-    ],
-    [
-     1,
-     1
+     126,
+     126
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T5-D28": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     5,
-     5
-    ],
-    [
-     3,
-     3
+     140,
+     140
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T5-D29": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     5,
-     5
-    ],
-    [
-     3,
-     3
+     140,
+     140
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T5-D30": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     5,
-     5
+     140,
+     140
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T6-D27": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     6,
-     6
-    ],
-    [
-     1,
-     1
+     189,
+     189
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T6-D28": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     6,
-     6
+     189,
+     189
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T6-D33": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     6,
-     6
-    ],
-    [
-     2,
-     2
+     193,
+     194
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T6-D34": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     6,
-     6
+     195,
+     199
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T7-D17": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
-     7,
-     7
+     227,
+     237
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "kitap içindekiler/bölüm sayfası"
   },
   "MAT9-T6-D31": {
    "kitap": "matematik-9-kitap-2",
