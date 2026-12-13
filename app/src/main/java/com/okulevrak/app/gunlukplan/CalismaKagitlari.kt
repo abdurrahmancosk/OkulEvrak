@@ -1,6 +1,7 @@
 package com.okulevrak.app.gunlukplan
 
 import android.content.Context
+import com.okulevrak.app.belge.DersKitaplari
 import java.io.File
 
 /**
@@ -62,6 +63,9 @@ object CalismaKagitlari {
     fun dosya(context: Context, dersId: String, tur: Tur, baslik: KagitBasligi.Bilgi? = null): File {
         val ham = hamDosya(context, dersId, tur)
         if (baslik == null || baslik.bos) return ham
+        // Başlığa dersin ders kitabı sayfa aralığı da yazılır (kitap-sayfalari.json)
+        val kitap = DersKitaplari.bul(context, dersId)?.metin.orEmpty()
+        val baslik = baslik.copy(kitap = kitap)
         val f = File(ham.parentFile, "${ham.nameWithoutExtension}_${baslik.anahtar}.pdf")
         if (!f.exists() || f.length() == 0L) {
             val basili = runCatching { KagitBasligi.bas(ham.readBytes(), baslik) }.getOrNull() ?: return ham

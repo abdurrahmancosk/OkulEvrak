@@ -32,10 +32,10 @@ object KagitBasligi {
     const val YUKSEKLIK = 177
     private const val SURUM = 1  // çizim değişirse önbellek yenilensin
 
-    data class Bilgi(val okul: String, val yil: String, val ogretmen: String, val logolar: Logolar?) {
+    data class Bilgi(val okul: String, val yil: String, val ogretmen: String, val logolar: Logolar?, val kitap: String = "") {
         val bos: Boolean get() = okul.isBlank() && ogretmen.isBlank() && (logolar == null || logolar.bos)
         /** Önbellek dosya adı için: bilgiler değişince başlık yeniden basılır. */
-        val anahtar: String get() = Integer.toHexString(listOf(SURUM, okul, yil, ogretmen, logolar?.sol, logolar?.sag).hashCode())
+        val anahtar: String get() = Integer.toHexString(listOf(SURUM, okul, yil, ogretmen, logolar?.sol, logolar?.sag, kitap).hashCode())
     }
 
     /** Telefondaki Profil, etkin eğitim yılı ve logolar. Kâğıtlar 9. sınıf Matematik içindir; branş yazılmaz, sabittir. */
@@ -85,7 +85,10 @@ object KagitBasligi {
         val satirlar = listOfNotNull(
             bilgi.okul.takeIf { it.isNotBlank() }?.let { it.uppercase(TR) to true },
             (if (bilgi.yil.isNotBlank()) "${bilgi.yil} EĞİTİM-ÖĞRETİM YILI · 9. SINIF MATEMATİK DERSİ" else "9. SINIF MATEMATİK DERSİ") to false,
-            bilgi.ogretmen.takeIf { it.isNotBlank() }?.let { "Ders öğretmeni: $it" to false },
+            listOfNotNull(
+                bilgi.ogretmen.takeIf { it.isNotBlank() }?.let { "Ders öğretmeni: $it" },
+                bilgi.kitap.takeIf { it.isNotBlank() }?.let { "Ders kitabı: $it" },
+            ).takeIf { it.isNotEmpty() }?.let { it.joinToString(" · ") to false },
         )
         val kalin = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         val boyut = { k: Boolean -> if (k) 46f else 34f }

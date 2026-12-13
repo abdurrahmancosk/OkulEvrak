@@ -5,6 +5,316 @@
   "matematik-9-kitap-2": "Matematik 9. Sınıf Ders Kitabı, 2. Kitap"
  },
  "dersler": {
+  "MAT9-T1-D01": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     10,
+     12
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D02": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     13,
+     15
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D03": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     17,
+     22
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D04": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     13,
+     16
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D05": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     23,
+     25
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D06": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     25,
+     27
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D07": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     28,
+     33
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D08": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     32,
+     34
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D09-EA1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     35,
+     36
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D09": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     35,
+     36
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D10": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     37,
+     39
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D11": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     39,
+     41
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D12": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     42,
+     44
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D13": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     45,
+     46
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D14": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     47,
+     50
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D15": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     51,
+     54
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D16-QZ1": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     55,
+     56
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D16": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     55,
+     56
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D17": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     57,
+     60
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D18": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     60,
+     62
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D19": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     63,
+     65
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D20-EA2": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     65,
+     66
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D20": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     65,
+     66
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D21": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     67,
+     69
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D22": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     70,
+     72
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D23": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     73,
+     74
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D24": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     75,
+     79
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D25-QZ2": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     80,
+     80
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D25": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     80,
+     80
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D27": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     82,
+     82
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T1-D31": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     82,
+     82
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T2-D01": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
@@ -59,7 +369,7 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D06": {
+  "MAT9-T2-D06-GN": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
@@ -69,7 +379,7 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D06-GN": {
+  "MAT9-T2-D06": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
@@ -107,21 +417,21 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D09": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     103,
-     106
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T2-D09-EA1": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
      91,
+     106
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T2-D09": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     103,
      106
     ]
    ],
@@ -199,21 +509,21 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D16": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     112,
-     115
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T2-D16-EA2": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
      99,
+     115
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T2-D16": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     112,
      115
     ]
    ],
@@ -293,6 +603,16 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T2-D24-EA3": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     120,
+     133
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
   "MAT9-T2-D24": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
@@ -303,16 +623,6 @@
     [
      129,
      129
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T2-D24-EA3": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     120,
-     133
     ]
    ],
    "kaynak": "kâğıt başlığı"
@@ -357,21 +667,21 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D29": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     141,
-     143
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T2-D29-EA4": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
     [
      136,
+     143
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T2-D29": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     141,
      143
     ]
    ],
@@ -407,16 +717,6 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D33": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     147,
-     147
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T2-D33-QZ2": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
@@ -426,6 +726,16 @@
     ]
    ],
    "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T2-D33": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     147,
+     148
+    ]
+   ],
+   "kaynak": "hazır plan"
   },
   "MAT9-T2-D34": {
    "kitap": "matematik-9-kitap-1",
@@ -447,16 +757,6 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
-  "MAT9-T2-D36": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     156,
-     158
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T2-D36-EA5": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
@@ -472,6 +772,16 @@
    "sayfalar": [
     [
      90,
+     158
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T2-D36": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     156,
      158
     ]
    ],
@@ -505,7 +815,7 @@
      174
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D02": {
    "kitap": "matematik-9-kitap-1",
@@ -515,7 +825,7 @@
      176
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D03": {
    "kitap": "matematik-9-kitap-1",
@@ -525,7 +835,7 @@
      177
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D04": {
    "kitap": "matematik-9-kitap-1",
@@ -535,7 +845,7 @@
      179
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D05": {
    "kitap": "matematik-9-kitap-1",
@@ -545,17 +855,7 @@
      180
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T3-D06": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     181,
-     183
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D06-EA1": {
    "kitap": "matematik-9-kitap-1",
@@ -567,6 +867,16 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T3-D06": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     181,
+     183
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T3-D07": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
@@ -575,7 +885,7 @@
      185
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D08": {
    "kitap": "matematik-9-kitap-1",
@@ -585,7 +895,7 @@
      186
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D09": {
    "kitap": "matematik-9-kitap-1",
@@ -595,17 +905,7 @@
      187
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T3-D10": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     187,
-     188
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D10-EA2": {
    "kitap": "matematik-9-kitap-1",
@@ -627,6 +927,16 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T3-D10": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     187,
+     188
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T3-D11": {
    "kitap": "matematik-9-kitap-1",
    "sayfalar": [
@@ -635,17 +945,7 @@
      191
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T3-D12": {
-   "kitap": "matematik-9-kitap-1",
-   "sayfalar": [
-    [
-     3,
-     3
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T3-D12-OS1": {
    "kitap": "matematik-9-kitap-1",
@@ -665,7 +965,7 @@
      13
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D02": {
    "kitap": "matematik-9-kitap-2",
@@ -675,7 +975,7 @@
      17
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D03": {
    "kitap": "matematik-9-kitap-2",
@@ -685,7 +985,7 @@
      18
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D04": {
    "kitap": "matematik-9-kitap-2",
@@ -695,7 +995,7 @@
      21
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D05": {
    "kitap": "matematik-9-kitap-2",
@@ -705,7 +1005,7 @@
      23
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D06": {
    "kitap": "matematik-9-kitap-2",
@@ -715,7 +1015,7 @@
      30
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D07": {
    "kitap": "matematik-9-kitap-2",
@@ -725,17 +1025,7 @@
      33
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T4-D08": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     34,
-     34
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D08-EA1": {
    "kitap": "matematik-9-kitap-2",
@@ -747,6 +1037,16 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T4-D08": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     34,
+     35
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T4-D09": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
@@ -755,7 +1055,7 @@
      38
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D10": {
    "kitap": "matematik-9-kitap-2",
@@ -765,7 +1065,7 @@
      39
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D11": {
    "kitap": "matematik-9-kitap-2",
@@ -779,7 +1079,7 @@
      42
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D12": {
    "kitap": "matematik-9-kitap-2",
@@ -789,7 +1089,7 @@
      42
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D13": {
    "kitap": "matematik-9-kitap-2",
@@ -799,7 +1099,7 @@
      45
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D14": {
    "kitap": "matematik-9-kitap-2",
@@ -809,7 +1109,7 @@
      46
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D15": {
    "kitap": "matematik-9-kitap-2",
@@ -819,7 +1119,7 @@
      47
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D16": {
    "kitap": "matematik-9-kitap-2",
@@ -829,17 +1129,7 @@
      49
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T4-D17": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     50,
-     52
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D17-EA2": {
    "kitap": "matematik-9-kitap-2",
@@ -851,6 +1141,16 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T4-D17": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     50,
+     52
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T4-D18": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
@@ -859,7 +1159,7 @@
      55
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D19": {
    "kitap": "matematik-9-kitap-2",
@@ -869,7 +1169,7 @@
      57
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D20": {
    "kitap": "matematik-9-kitap-2",
@@ -879,21 +1179,7 @@
      58
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T4-D21": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     4,
-     4
-    ],
-    [
-     3,
-     3
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D21-EA3": {
    "kitap": "matematik-9-kitap-2",
@@ -913,7 +1199,7 @@
      61
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D23": {
    "kitap": "matematik-9-kitap-2",
@@ -923,7 +1209,7 @@
      63
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D24": {
    "kitap": "matematik-9-kitap-2",
@@ -933,7 +1219,7 @@
      65
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D25": {
    "kitap": "matematik-9-kitap-2",
@@ -943,7 +1229,7 @@
      67
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D26": {
    "kitap": "matematik-9-kitap-2",
@@ -953,7 +1239,7 @@
      68
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D27": {
    "kitap": "matematik-9-kitap-2",
@@ -963,7 +1249,7 @@
      70
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D28": {
    "kitap": "matematik-9-kitap-2",
@@ -973,21 +1259,7 @@
      72
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T4-D29": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     4,
-     4
-    ],
-    [
-     4,
-     4
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D29-EA4": {
    "kitap": "matematik-9-kitap-2",
@@ -1007,7 +1279,7 @@
      77
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D31": {
    "kitap": "matematik-9-kitap-2",
@@ -1017,7 +1289,7 @@
      79
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D32": {
    "kitap": "matematik-9-kitap-2",
@@ -1027,17 +1299,7 @@
      81
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T4-D33": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     82,
-     83
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D33-EA5": {
    "kitap": "matematik-9-kitap-2",
@@ -1049,6 +1311,16 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T4-D33": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     82,
+     83
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T4-D34": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
@@ -1057,17 +1329,7 @@
      84
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T4-D35": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     4,
-     4
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T4-D35-OS1": {
    "kitap": "matematik-9-kitap-2",
@@ -1087,7 +1349,7 @@
      99
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D02": {
    "kitap": "matematik-9-kitap-2",
@@ -1097,7 +1359,7 @@
      100
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D03": {
    "kitap": "matematik-9-kitap-2",
@@ -1107,7 +1369,7 @@
      104
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D04": {
    "kitap": "matematik-9-kitap-2",
@@ -1117,7 +1379,7 @@
      105
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D05": {
    "kitap": "matematik-9-kitap-2",
@@ -1127,7 +1389,7 @@
      108
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D06": {
    "kitap": "matematik-9-kitap-2",
@@ -1137,21 +1399,7 @@
      110
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D07": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     5,
-     5
-    ],
-    [
-     1,
-     1
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D07-EA1": {
    "kitap": "matematik-9-kitap-2",
@@ -1171,7 +1419,7 @@
      111
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D09": {
    "kitap": "matematik-9-kitap-2",
@@ -1181,7 +1429,7 @@
      112
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D10": {
    "kitap": "matematik-9-kitap-2",
@@ -1191,7 +1439,7 @@
      113
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D11": {
    "kitap": "matematik-9-kitap-2",
@@ -1201,7 +1449,7 @@
      114
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D12": {
    "kitap": "matematik-9-kitap-2",
@@ -1211,7 +1459,7 @@
      116
     ]
    ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D13": {
    "kitap": "matematik-9-kitap-2",
@@ -1221,17 +1469,7 @@
      118
     ]
    ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D14": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     119,
-     122
-    ]
-   ],
-   "kaynak": "ders planı"
+   "kaynak": "hazır plan"
   },
   "MAT9-T5-D14-EA2": {
    "kitap": "matematik-9-kitap-2",
@@ -1243,12 +1481,754 @@
    ],
    "kaynak": "kâğıt başlığı"
   },
+  "MAT9-T5-D14": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     119,
+     122
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
   "MAT9-T5-D16": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
      123,
      124
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D17-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     123,
+     124
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T5-D18": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     125,
+     126
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D19": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     127,
+     127
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D20": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     127,
+     129
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D21-QZ1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     127,
+     129
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T5-D21": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     128,
+     129
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D22": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     130,
+     130
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D23": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     131,
+     131
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D24-EA4": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     127,
+     134
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T5-D24": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     132,
+     134
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D25": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     135,
+     136
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D26": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     137,
+     137
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D27": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     138,
+     140
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T5-D28-EA5": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     135,
+     140
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T5-D29-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     95,
+     148
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T6-D01": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     149,
+     153
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D02": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     154,
+     155
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D03": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     156,
+     157
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D04": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     158,
+     159
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D05": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     160,
+     161
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D06": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     162,
+     165
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D07": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     168,
+     169
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D08": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     168,
+     169
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D09-EA1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     154,
+     192
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T6-D09": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     170,
+     171
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D10": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     172,
+     173
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D11": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     172,
+     175
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D12": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     174,
+     175
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D13": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     176,
+     176
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D14": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     176,
+     176
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D15-EA2": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     154,
+     192
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T6-D15": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     177,
+     177
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D16": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     178,
+     182
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D17": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     178,
+     182
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D18": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     183,
+     185
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D19": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     186,
+     187
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D21-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     154,
+     192
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T6-D21": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     186,
+     187
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D22": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     186,
+     186
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D23": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     186,
+     187
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D24": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     188,
+     188
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D25": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     188,
+     188
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D26": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     188,
+     188
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D29": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     193,
+     195
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D30": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     195,
+     197
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T6-D32-EA4": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     193,
+     210
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T6-D32-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     154,
+     210
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T7-D01": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     199,
+     205
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D02": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     206,
+     206
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D03": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     206,
+     209
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D04": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     206,
+     209
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D05": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     209,
+     210
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D06-EA1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     204,
+     213
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T7-D06": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     211,
+     213
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D07": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     214,
+     214
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D08": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     215,
+     216
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D09": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     217,
+     218
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D10": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     219,
+     219
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D11": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     220,
+     221
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D12-EA2": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     214,
+     225
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T7-D12": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     219,
+     222
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D13": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     223,
+     225
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D14": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     223,
+     223
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D15-EA3": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     214,
+     225
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T7-D15-OS1": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     200,
+     225
+    ]
+   ],
+   "kaynak": "kâğıt başlığı"
+  },
+  "MAT9-T7-D15": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     225,
+     225
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T7-D16": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     226,
+     226
+    ]
+   ],
+   "kaynak": "hazır plan"
+  },
+  "MAT9-T3-D12": {
+   "kitap": "matematik-9-kitap-1",
+   "sayfalar": [
+    [
+     3,
+     3
+    ]
+   ],
+   "kaynak": "ders planı"
+  },
+  "MAT9-T4-D21": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     4,
+     4
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "kaynak": "ders planı"
+  },
+  "MAT9-T4-D29": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "kaynak": "ders planı"
+  },
+  "MAT9-T4-D35": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     4,
+     4
+    ]
+   ],
+   "kaynak": "ders planı"
+  },
+  "MAT9-T5-D07": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     5,
+     5
+    ],
+    [
+     1,
+     1
     ]
    ],
    "kaynak": "ders planı"
@@ -1267,136 +2247,6 @@
    ],
    "kaynak": "ders planı"
   },
-  "MAT9-T5-D17-EA3": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     123,
-     124
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T5-D18": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     125,
-     125
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T5-D19": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     127,
-     127
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D20": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     127,
-     129
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D21": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     128,
-     129
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D21-QZ1": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     127,
-     129
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T5-D22": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     130,
-     130
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D23": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     131,
-     131
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D24": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     132,
-     134
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D24-EA4": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     127,
-     134
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T5-D25": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     135,
-     136
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D26": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     137,
-     137
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T5-D27": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     138,
-     140
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
   "MAT9-T5-D28": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
@@ -1410,16 +2260,6 @@
     ]
    ],
    "kaynak": "ders planı"
-  },
-  "MAT9-T5-D28-EA5": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     135,
-     140
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
   },
   "MAT9-T5-D29": {
    "kitap": "matematik-9-kitap-2",
@@ -1435,302 +2275,12 @@
    ],
    "kaynak": "ders planı"
   },
-  "MAT9-T5-D29-OS1": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     95,
-     148
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T5-D30": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
     [
      5,
      5
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D01": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     149,
-     153
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D02": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     154,
-     155
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D03": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     156,
-     157
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D04": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     158,
-     159
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D05": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     160,
-     161
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D06": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     162,
-     165
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D07": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     188,
-     188
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T6-D08": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     168,
-     169
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D09": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     170,
-     171
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D09-EA1": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     154,
-     192
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T6-D10": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     172,
-     173
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D11": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     172,
-     175
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D12": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     174,
-     175
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D13": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     176,
-     176
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D14": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     176,
-     176
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D15": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     177,
-     177
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D15-EA2": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     154,
-     192
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T6-D16": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     178,
-     182
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D17": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     178,
-     182
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D18": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     183,
-     185
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D19": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     186,
-     187
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D21": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     186,
-     187
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D21-EA3": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     154,
-     192
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T6-D22": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     186,
-     186
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D23": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     186,
-     187
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D24": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     188,
-     188
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D25": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     188,
-     188
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D26": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     188,
-     188
     ]
    ],
    "kaynak": "ders planı"
@@ -1759,46 +2309,6 @@
    ],
    "kaynak": "ders planı"
   },
-  "MAT9-T6-D29": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     193,
-     195
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D30": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     195,
-     197
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T6-D32-EA4": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     193,
-     210
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T6-D32-OS1": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     154,
-     210
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
   "MAT9-T6-D33": {
    "kitap": "matematik-9-kitap-2",
    "sayfalar": [
@@ -1822,206 +2332,6 @@
     ]
    ],
    "kaynak": "ders planı"
-  },
-  "MAT9-T7-D01": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     199,
-     205
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D02": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     206,
-     206
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D03": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     206,
-     209
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D04": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     206,
-     209
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D05": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     209,
-     210
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D06": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     211,
-     213
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D06-EA1": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     204,
-     213
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T7-D07": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     214,
-     214
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D08": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     215,
-     216
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D09": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     217,
-     218
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D10": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     219,
-     219
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D11": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     220,
-     221
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D12": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     219,
-     222
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D12-EA2": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     214,
-     225
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T7-D13": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     223,
-     225
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D14": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     223,
-     223
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D15": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     225,
-     225
-    ]
-   ],
-   "kaynak": "ders planı"
-  },
-  "MAT9-T7-D15-EA3": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     214,
-     225
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T7-D15-OS1": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     200,
-     225
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
-  },
-  "MAT9-T7-D16": {
-   "kitap": "matematik-9-kitap-2",
-   "sayfalar": [
-    [
-     226,
-     226
-    ]
-   ],
-   "kaynak": "kâğıt başlığı"
   },
   "MAT9-T7-D17": {
    "kitap": "matematik-9-kitap-2",
