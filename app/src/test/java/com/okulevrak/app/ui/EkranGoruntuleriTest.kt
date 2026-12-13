@@ -380,7 +380,7 @@ class EkranGoruntuleriTest {
     fun gunlukPlan() {
         baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
         bekle("HZ-B")
-        git("ders/2026-12-02/6", "Günlük planı görüntüle")
+        git("ders/2026-12-02/6", "Ders içi kayıtlar")
         kaydet("32-ders-ayrintisi-gunluk-plan")
         git("gunlukplan/2026-12-02/6", "PDF indir")
         compose.waitUntil(30_000) {
@@ -567,8 +567,8 @@ class EkranGoruntuleriTest {
         baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
         bekle("Ödev kontrolü")
         kaydet("60-bugun-odev-uyarisi")
-        git("ders/2026-12-02/$dersNo", "Günlük planı görüntüle")
-        compose.onNodeWithText("kontrol listeleri", substring = true).performScrollTo()
+        git("ders/2026-12-02/$dersNo", "Ders içi kayıtlar")
+        compose.onNodeWithText("Sınıf listeleri", substring = true).performScrollTo()
         compose.waitForIdle()
         kaydet("61-ders-odev-bolumu")
         compose.onNodeWithText("Tahtaya kalkacak", substring = true).performScrollTo()
