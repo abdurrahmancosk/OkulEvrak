@@ -9,7 +9,7 @@ import com.okulevrak.app.data.model.TahtaSonucu
  * Bir öğrencinin bir dönemdeki notunu oluşturan faktörler: her kaynaktan kaç puan alındığı ve kaç puan kırıldığı.
  * [DonemNotuHesaplayici] notu bu sınıftan hesaplar; ekran ve ölçek belgeleri de aynı sayıları gösterir.
  *
- * 1. performans (20–100): her kaynak ölçütlerinin bir bölümünü belirler (tahta 10, ödev 6, kitap 4 ölçüt); kaynağın
+ * 1. performans (0–100): her kaynak ölçütlerinin bir bölümünü belirler (tahta 10, ödev 6, kitap 4 ölçüt); kaynağın
  * puanı = o ölçütlerin düzeylerinin toplamıdır. Kaynağın en çok puanı ölçüt sayısı × 5, kırılan puan = en çok − alınan.
  * 2. performans (0–100): tema sınavı ortalaması (0–50) + davranış (50 − olumsuz kayıt kesintileri).
  */

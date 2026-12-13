@@ -225,7 +225,7 @@ fun DonemNotlariSekmesi(
                     if (donem == 2) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Proje", style = MaterialTheme.typography.bodyMedium)
-                            Text(if (proje == null) "Proje notu girilmedi" else "20 ölçütün düzey toplamı (20–100)",
+                            Text(if (proje == null) "Proje notu girilmedi" else "20 ölçütün düzey toplamı (0–100)",
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(proje?.let { "${ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler))} · ${ProjeOlcegi.derece(ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler)).toDouble())}" } ?: "—",

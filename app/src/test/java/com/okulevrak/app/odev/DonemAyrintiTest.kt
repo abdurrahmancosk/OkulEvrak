@@ -82,6 +82,28 @@ class DonemAyrintiTest {
     }
 
     @Test
+    fun hicDuzeyi_oranSifirsaSifirPuan() {
+        // Tahtada hiç çözemedi, ödevde hiç yapmadı, kitabı hiç getirmedi → üç kaynak da düzey 0 (Hiç): not 0
+        val a = NotAyrintisi.olustur(
+            tahtaSonuclari = listOf(TahtaSonucu.COZEMEDI),
+            ozgunSoru = 0,
+            odevDurumlari = listOf(com.okulevrak.app.data.model.OdevDurumu.YAPMADI),
+            kitapDurumlari = listOf(com.okulevrak.app.data.model.KitapDurumu.GETIRMEDI),
+            davranislar = emptyList(), sinavlar = emptyList(),
+        )
+        assertEquals(0, a.kaynakDuzeyi(OnBesOlcek.Kaynak.TAHTA))
+        assertEquals(0, a.kaynakPuani(OnBesOlcek.Kaynak.TAHTA))
+        assertEquals(50, a.kaynakKirilan(OnBesOlcek.Kaynak.TAHTA))
+        assertEquals(0, a.birinciToplam)
+        // Düşük ama sıfır olmayan oran hâlâ 1 (Zayıf)
+        assertEquals(1, OnBesOlcek.oranDuzeyi(0.2))
+        assertEquals("Hiç", OnBesOlcek.DUZEY_ADLARI[0])
+        assertEquals(0, com.okulevrak.app.domain.ProjeOlcegi.puanTam(com.okulevrak.app.domain.ProjeOlcegi.duzeyleriOku(List(20) { 0 }.joinToString(","))))
+        val belge = DonemBelgeleri.birinci("Okul", "2026-2027", "Ayşe Yılmaz", 1, "Deniz Aksoy", "9-A", a)
+        assertEquals("X", belge.ogeler.filterIsInstance<Oge.Tablo>().first().satirlar[5][7]) // 0 sütunu
+    }
+
+    @Test
     fun ayrintilar_notlarlaAyniToplamiVerir() = runBlocking {
         val dao = db.odevDao()
         val yilId = db.yilDao().ekle(EgitimYili(ad = "2026-2027", baslangic = LocalDate.of(2026, 9, 7), bitis = LocalDate.of(2027, 6, 18), aktif = true))
@@ -136,8 +158,8 @@ class DonemAyrintiTest {
         // Tahta ölçütü (6. satır): düzey 2 işaretlenir
         assertEquals("Tahta", tablo.satirlar[5][1])
         assertEquals("X", tablo.satirlar[5][5])
-        assertEquals("2", tablo.satirlar[5][7])
-        assertEquals("", bos1.ogeler.filterIsInstance<Oge.Tablo>().first().satirlar[5][7])
+        assertEquals("2", tablo.satirlar[5][8])
+        assertEquals("", bos1.ogeler.filterIsInstance<Oge.Tablo>().first().satirlar[5][8])
         val sinav = dolu2.ogeler.filterIsInstance<Oge.Tablo>().first()
         assertEquals("40", sinav.satirlar[0][1]) // Tema 2
         File("build/ekranlar").mkdirs()

@@ -42,14 +42,14 @@ object DonemBelgeleri {
         val satirlar = OnBesOlcek.PERFORMANS.mapIndexed { i, o ->
             val d = a?.takeIf { it.birinciVar }?.birinciDuzeyler?.get(i)
             listOf("${i + 1}. ${o.ad}", KAYNAK_KISA.getValue(kaynakOf.getValue(i))) +
-                (5 downTo 1).map { duzey -> if (d == duzey) "X" else "" } + listOf(d?.toString() ?: "")
+                (5 downTo 0).map { duzey -> if (d == duzey) "X" else "" } + listOf(d?.toString() ?: "")
         }
         return Belge(buildList {
             addAll(ust(okul, yil, "1. PERFORMANS DEĞERLENDİRME ÖLÇEĞİ", ogrenci, sinif, donem))
-            add(Oge.AraBaslik("DEĞERLENDİRME ÖLÇÜTLERİ (her ölçüt için bir düzey; 1 Zayıf · 2 Kabul edilebilir · 3 Orta · 4 İyi · 5 Çok iyi)"))
+            add(Oge.AraBaslik("DEĞERLENDİRME ÖLÇÜTLERİ (her ölçüt için bir düzey; 0 Hiç · 1 Zayıf · 2 Kabul edilebilir · 3 Orta · 4 İyi · 5 Çok iyi)"))
             add(Oge.Tablo(
-                listOf("Ölçüt", "Kaynak", "5", "4", "3", "2", "1", "Düzey"),
-                listOf(5.4f, 1.1f, 0.7f, 0.7f, 0.7f, 0.7f, 0.7f, 1.0f), satirlar,
+                listOf("Ölçüt", "Kaynak", "5", "4", "3", "2", "1", "0", "Düzey"),
+                listOf(5.0f, 1.1f, 0.65f, 0.65f, 0.65f, 0.65f, 0.65f, 0.65f, 1.0f), satirlar,
             ))
             if (a != null && a.birinciVar) {
                 add(Oge.AraBaslik("PUANIN FAKTÖRLERİ"))
@@ -71,8 +71,8 @@ object DonemBelgeleri {
                 add(kalin("1. PERFORMANS NOTU: …… / 100"))
             }
             add(Oge.Paragraf(Metin.duz(
-                "Not, 20 ölçütün düzeylerinin toplamıdır (20–100). Her ölçüt, bağlı olduğu kaynağın kontrol listesindeki başarı oranına göre " +
-                    "düzeylenir: %95 ve üstü 5 · %80–94 4 · %60–79 3 · %40–59 2 · %40'ın altı 1. " +
+                "Not, 20 ölçütün düzeylerinin toplamıdır (0–100). Her ölçüt, bağlı olduğu kaynağın kontrol listesindeki başarı oranına göre " +
+                    "düzeylenir: %95 ve üstü 5 · %80–94 4 · %60–79 3 · %40–59 2 · %40'ın altı 1 · hiç yapılmamış (%0) 0. " +
                     "Kaynaklar: tahtaya kalkma ve soru çözme %50 (10 ölçüt), ödev kontrolü %30 (6 ölçüt), kitap kontrolü %20 (4 ölçüt). " +
                     "Tahtada her kalkış 3 puan üzerinden değerlendirilir (çözdü 3, yardımla çözdü 2, kısmen 1, çözemedi 0); özgün soru kalkış sayılmaz, " +
                     "her biri +3 puan ekler (oran en çok %100). Ödevde yaptı 1, yarım 0,5, yapmadı 0; kitapta getirdi / getirmedi oranına bakılır. " +

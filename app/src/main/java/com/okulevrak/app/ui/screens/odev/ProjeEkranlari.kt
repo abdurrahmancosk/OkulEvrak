@@ -152,8 +152,8 @@ fun ProjeOlcekDialog(
                 ProjeOlcegi.OLCUTLER.forEachIndexed { i, o ->
                     Text(o.ad, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(5, 4, 3, 2, 1).forEach { d ->
-                            FilterChip(selected = duzeyler[i] == d, onClick = { duzeyler[i] = d }, label = { Text(ProjeOlcegi.DUZEY_ADLARI[d - 1]) })
+                        listOf(5, 4, 3, 2, 1, 0).forEach { d ->
+                            FilterChip(selected = duzeyler[i] == d, onClick = { duzeyler[i] = d }, label = { Text(ProjeOlcegi.DUZEY_ADLARI[d]) })
                         }
                     }
                 }
