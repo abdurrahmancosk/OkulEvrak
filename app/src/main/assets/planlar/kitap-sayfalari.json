@@ -2342,6 +2342,50 @@
     ]
    ],
    "kaynak": "ders planı"
+  },
+  "MAT9-T6-D31": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     193,
+     194
+    ]
+   ],
+   "kaynak": "öğretim programı konusuna en yakın kitap sayfaları"
+  },
+  "MAT9-T6-D32": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     193,
+     194
+    ]
+   ],
+   "kaynak": "öğretim programı konusuna en yakın kitap sayfaları"
+  },
+  "MAT9-T6-D20": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     161,
+     163
+    ],
+    [
+     168,
+     168
+    ]
+   ],
+   "kaynak": "öğretim programı konusuna en yakın kitap sayfaları"
+  },
+  "MAT9-T5-D15": {
+   "kitap": "matematik-9-kitap-2",
+   "sayfalar": [
+    [
+     123,
+     124
+    ]
+   ],
+   "kaynak": "öğretim programı konusuna en yakın kitap sayfaları"
   }
  }
 }

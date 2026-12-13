@@ -182,7 +182,9 @@ class HazirDersPlaniTest {
         val klasor = java.io.File("src/main/assets/${CalismaKagitlari.KLASOR}")
         assertEquals(206, planlar.dersler.size)  // Tema 1–7
         // Kâğıdı olmayan dersler (generator KAGITSIZ listesi) açıkça işaretli; bunların dosyası olmaz
-        val kagitsiz = setOf(26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38).map { "MAT9-T1-D%02d".format(it) }.toSet()
+        val kagitsiz = setOf(26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38).map { "MAT9-T1-D%02d".format(it) }.toSet() +
+            // Öğretim programında ve ders kitabında karşılığı bulunamayan genel dersler (geri bildirim, yıl sonu yansıtma)
+            setOf("MAT9-T4-D36", "MAT9-T7-D18")
         kagitsiz.forEach { id -> CalismaKagitlari.Tur.entries.forEach { t ->
             assertTrue(id, !java.io.File(klasor, CalismaKagitlari.dosyaAdi(id, t)).exists())
         } }
@@ -212,7 +214,7 @@ class HazirDersPlaniTest {
                 assertTrue(f.name, f.length() > 1000 && f.readBytes().copyOf(5).decodeToString() == "%PDF-")
             }
         }
-        assertEquals(2 * (195 + ekler.size), tumu.size)  // Tema 1: 27 kâğıtlı ders, Tema 2–7: 168 ders
+        assertEquals(2 * (193 + ekler.size), tumu.size)  // Tema 1: 27 kâğıtlı ders, Tema 2–7: 166 ders (T4-D36 ve T7-D18 kâğıtsız)
         assertEquals(38, ekler.size)
         assertEquals("MAT9-T2-D05 Cevap anahtarı.pdf", CalismaKagitlari.gorunenAd("MAT9-T2-D05", CalismaKagitlari.Tur.CEVAP))
     }
