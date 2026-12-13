@@ -152,7 +152,11 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
                         onHazirlikKagidi = { kod -> nav.navigate("diger/derskagidi/$kod?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
                         onBosSayfa = { nav.navigate("gunlukplan/bos/${e.arguments!!.getString("tarih")}/${e.arguments!!.getInt("no")}") },
+                        onKitap = { nav.navigate("gunlukplan/kitap/$it") },
                     )
+                }
+                composable("gunlukplan/kitap/{kod}", arguments = listOf(navArgument("kod") { type = NavType.StringType })) { e ->
+                    com.okulevrak.app.ui.screens.gunlukplan.KitapEkrani(kod = e.arguments!!.getString("kod")!!, onGeri = { nav.popBackStack() })
                 }
                 composable(
                     "gunlukplan/bos/{tarih}/{no}",

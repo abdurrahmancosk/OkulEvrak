@@ -102,7 +102,7 @@ const val GUNLUK_PLAN_BIRLESIK = "gunlukplan.birlesik"
 @Composable
 fun GunlukPlanEkrani(
     tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit = { _, _ -> },
-    onHazirlikKagidi: (String) -> Unit = {}, onBosSayfa: () -> Unit = {},
+    onHazirlikKagidi: (String) -> Unit = {}, onBosSayfa: () -> Unit = {}, onKitap: (String) -> Unit = {},
 ) {
     val depo = LocalDepo.current
     val kapsam = rememberCoroutineScope()
@@ -174,7 +174,7 @@ fun GunlukPlanEkrani(
                                 surum++
                             }
                         },
-                        onKagit = onKagit,
+                        onKagit = onKagit, onKitap = onKitap,
                         onHazirlikKagidi = onHazirlikKagidi,
                     )
                     val belge = remember(d.plan.icerik) { GunlukPlanBelgesi.belge(d.plan.icerik) }
@@ -189,7 +189,7 @@ fun GunlukPlanEkrani(
 @Composable
 private fun UstBilgi(
     hz: HazirPlan, birlesik: Boolean, onBirlesik: (Boolean) -> Unit, onTaslagaDon: () -> Unit, onKayma: (Int) -> Unit,
-    onKagit: (String, CalismaKagitlari.Tur) -> Unit, onHazirlikKagidi: (String) -> Unit,
+    onKagit: (String, CalismaKagitlari.Tur) -> Unit, onHazirlikKagidi: (String) -> Unit, onKitap: (String) -> Unit,
 ) {
     val i = hz.icerik
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -206,8 +206,8 @@ private fun UstBilgi(
                 TextButton(onClick = onTaslagaDon) { Text("Taslağa dön") }
             }
         }
-        if (hz.hazirPlanUygun) HazirPlanBilgisi(hz, onKayma, onKagit)
-        if (hz.hazirlikSira.isNotEmpty()) HazirlikKagitlariBilgisi(hz, onKayma, onHazirlikKagidi)
+        if (hz.hazirPlanUygun) HazirPlanBilgisi(hz, onKayma, onKagit, onKitap)
+        if (hz.hazirlikSira.isNotEmpty()) HazirlikKagitlariBilgisi(hz, onKayma, onHazirlikKagidi, onKitap)
         if (hz.blok.ilk.planSatiri == null) {
             BilgiKarti(renk = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text("Yıllık planda bu ders için kayıt yok. Kalem simgesiyle boş alanları doldurabilirsiniz.",
@@ -223,7 +223,7 @@ private fun UstBilgi(
  * ya da geri kaydırma. Kayma bu sınıfın sonraki bütün derslerine uygulanır.
  */
 @Composable
-private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit) {
+private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit, onKitap: (String) -> Unit) {
     val baglam = LocalContext.current
     BilgiKarti(renk = MaterialTheme.colorScheme.secondaryContainer) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -241,6 +241,7 @@ private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (St
                             turler.forEach { t ->
                                 FilledTonalButton(onClick = { onKagit(d.id, t) }) { Text(t.ad) }
                             }
+                            KitapDugmesi(d.id, onKitap)
                         }
                     }
                     // Ek kâğıtlar (ek alıştırma, mini quiz, örnek yazılı sınav): her biri için öğrenci kâğıdı ve cevap anahtarı
@@ -253,6 +254,7 @@ private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (St
                             CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, ek.id, it) }.forEach { t ->
                                 FilledTonalButton(onClick = { onKagit(ek.id, t) }) { Text(t.ad) }
                             }
+                            KitapDugmesi(ek.id, onKitap)
                         }
                     }
                 }
@@ -279,7 +281,7 @@ private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (St
 
 /** Hazırlık sınıfı: bu dersin çalışma kâğıdı, ek alıştırma, quiz ve sınavları (gömülü ders kâğıtları). */
 @Composable
-private fun HazirlikKagitlariBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onAc: (String) -> Unit) {
+private fun HazirlikKagitlariBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onAc: (String) -> Unit, onKitap: (String) -> Unit) {
     val baglam = LocalContext.current
     val liste = remember { com.okulevrak.app.belge.DersKagitlari.liste(baglam) }
     val gruplar = hz.hazirlikSira.map { it to HazirlikKagitSirasi.kagitlar(liste, it) }.filter { it.second.isNotEmpty() }
@@ -294,6 +296,7 @@ private fun HazirlikKagitlariBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onAc
                             Text(k.tur, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                             Text(k.baslik, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         }
+                        KitapDugmesi(k.kod, onKitap)
                         FilledTonalButton(onClick = { onAc(k.kod) }) { Text("Aç") }
                     }
                 }
@@ -368,4 +371,12 @@ private fun SureliAlan(etiket: String, metin: String, sure: Int, onDegis: (Strin
         }
         OutlinedTextField(value = metin, onValueChange = { onDegis(it, sure) }, minLines = 2, modifier = Modifier.fillMaxWidth())
     }
+}
+
+/** "Ders kitabı s. x–y" düğmesi: kitap sayfaları kâğıttan bağımsız açılır; sayfa bilgisi ya da kitap yoksa görünmez. */
+@Composable
+internal fun KitapDugmesi(kod: String, onKitap: (String) -> Unit) {
+    val baglam = LocalContext.current
+    val a = remember(kod) { if (com.okulevrak.app.belge.DersKitaplari.acilabilir(baglam, kod)) com.okulevrak.app.belge.DersKitaplari.bul(baglam, kod) else null } ?: return
+    androidx.compose.material3.OutlinedButton(onClick = { onKitap(kod) }) { Text("Ders kitabı ${a.metin}") }
 }
