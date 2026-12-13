@@ -7,6 +7,8 @@ Lise matematik öğretmeni için Android uygulaması (Kotlin, Jetpack Compose, R
 
 ## Derleme ve test
 
+- Her APK üretiminde (`assembleRelease`) `app/build.gradle.kts` içindeki `versionCode` 1 artırılır ve `versionName` güncellenir.
+
 ```bash
 ./gradlew testDebugUnitTest      # alan mantığı, paket, Room (Robolectric), ekran görüntüleri
 ./gradlew assembleRelease        # app/build/outputs/apk/release/app-release.apk
@@ -33,15 +35,30 @@ Kullanıcıya gönderilen her APK bu anahtarla imzalanmalıdır; başka anahtarl
 
 `app/src/main/assets/kisisel/kurulum.json` (gitignore'da) varsa APK'ya gömülür; uygulama açılışta içindeki yıllık planları, planı olmayan sınıflara bir kez ekler (`PlanBirlestirici`, diğer verilere dokunmaz). Kullanıcının okul planları (Matematik Uygulamaları I/II, üçüncü taraf PDF'lerden) bu yolla gelir; herkese açık depoya **konmaz**. Kullanıcının kurulum paketi elinizde değilse bu klasörü boş bırakın: bir kez uygulanan planlar telefondaki veritabanında kalır.
 
+## Ders kâğıtları (hazırlık sınıfı)
+
+Hazırlık sınıfı çalışma kâğıtları, ek alıştırmalar, quizler, etkinlik kâğıtları, tema değerlendirmeleri ve örnek yazılı sınavlar (Tema 1–5; öğrenci kâğıdı + cevap anahtarı, PDF ve Word) kişiye özel APK'ya `app/src/main/assets/kisisel/derskagitlari/` ile gömülür (gitignore'da; okul adı, logo ve öğretmen adı belgelerde basılıdır, **depoya konmaz**). Biçim: `liste.json` (`tema`, `kod`, `baslik`, `tur`, `ogrenci`, `anahtar`), `pdf/<ad>.pdf`, `docx/<ad>.docx` (`belge/DersKagitlari`). Dosyalar veritabanına girmez, telefona kopyalanmaz, yedeğe eklenmez; Diğer › Ders kâğıtları ekranı (`DersKagitlariEkranlari`) açarken önbelleğe çıkarır, PDF'i uygulama içinde gösterir, PDF/Word paylaştırır. Gömülü dosya yoksa Diğer menüsünde bu satır görünmez. Belgeler uygulama dışında (Python, reportlab/python-docx) üretilir; üretim betikleri depoda değildir. Günlük plan ekranında hazırlık sınıfı dersinde (yıllık planın çıktı kodları `H.x.y`; `HazirlikKagitSirasi.uygunMu`) o dersin kâğıtları listelenir: kâğıtlar MEB hazırlık planıyla birebir sıralıdır (20+20+26+32+6 = 104 ders), eşleşme 9. sınıftaki gibi yıllık ders sırası + kayma (`HazirPlan.hazirlikSira`); ders kâğıdı, ek alıştırma, quiz, etkinlik, tema değerlendirmesi ve yazılı sınav "Aç" ile `diger/derskagidi/{kod}` ekranına gider.
+
+## Kâğıt üzerine not (Ders kâğıtları ekranı)
+
+`kagitnotu/` (`KagitNotu.kt`: `Vurus`, `Nesne` metin/resim, `Cozum`, `BosSayfa`, `NotDurumu`, `KagitNotlari`; `NotPdf.kt`: notlu PDF) ve `ui/screens/diger/` (`NotKatmani`, `YakinlastirmaKutusu`, `CozumPenceresi`, `TahtaModu`, `DersKagidiEkrani`). Not alma yalnız hazırlık kâğıtlarına özgü değildir: hazır planın (9–12. sınıf) öğrenci kâğıdı/cevap anahtarı/ek kâğıtları da aynı ekranda (`DersKagidiEkrani`, `KagitKaynagi` arayüzüyle; rota `gunlukplan/kagit/{ders}/{tur}?tarih=&no=`) açılır; not kimliği ders kimliğidir. Derse bağlı yeni bir PDF türü eklenirse ona da bir `KagitKaynagi` yazılıp bu ekrana verilmelidir. Notlar yalnızca sınıf-ders (şube) bağlamıyla açılan kâğıtta alınır (günlük plandan "Aç"; rota `diger/derskagidi/{kod}?tarih=&no=`); Diğer menüsünden açılırsa not alınmaz. Not dosyası `files/notlar/<yıl>/<sınıfDers>/<kâğıt>-ogrenci|cevap.json` (şubeye özel; JSON, Room şeması değişmez; yedeğe girer — `Yedekleme.yaz` `notlar`). Koordinatlar sayfa genişliğine oranlıdır; kalem (Stylus/Eraser/Mouse) çizer, parmak kaydırır/yakınlaştırır. Açılışta dolma kalem, en ince kalınlık seçili. Kalem şekli (düz çizgi, dikdörtgen, daire/elips, üçgen, dörtgen) bırakılınca temizlenir (`kagitnotu/SekilTanima`, kalem menüsündeki "Şekilleri düzelt" anahtarı; açık eğriler ve yazı olduğu gibi kalır). Araçlar: tükenmez, dolma kalem, fosforlu, çizgi/alan silgisi, kement (seç, taşı), şekiller (çizgi, ok, dikdörtgen, elips, daire, üçgen, koordinat sistemi, sayı doğrusu, ızgara; kesikli seçeneği; şekil çizilince seçilir ve çizgisinden sürüklenerek taşınır), metin kutusu (kalın/italik, renk, arka plan, boyut, matematik simgeleri, sağ kenar tutamacıyla satır genişliği, çoğalt), resim, lazer (nokta ya da çizgi; çizgi lazer 1 veya 3 sn görünür), "Soru seç" (çözüm penceresi: soru kesiti + sağında/altında çözüm kâğıdı), boş sayfa ekleme (anahtar `ANAHTAR_TABAN` + id). PDF'ten bağımsız boş not sayfası (`gunlukplan/bos/{tarih}/{no}`, `BOS_SAYFA_KAGIDI`) günlük plandan ve PDF ekranının üst çubuğundan açılır; şubeye özel `bos-ogrenci.json`. Lazer ışık görünümlü (hale + çekirdek, `lazerCizgisiCiz`, `lazerNoktasiCiz`). Tahta modu: yatay, tam ekran, ekran açık kalır, alt çubuk (sayfa gezinme, küçük resimler, hızlı geçiş). Notlu PDF: sayfa + çözüm sayfaları + boş sayfalar (raster, `PdfDocument`; Robolectric'te PDF yazılamaz, yalnızca `sayfalariCiz` sınanır).
+
+## Ders kitabı (kâğıttan bağımsız)
+
+`belge/DersKitaplari` + `ui/screens/gunlukplan/KitapEkrani` (rota `gunlukplan/kitap/{kod}`): hazır plan ve hazırlık kâğıdı satırlarında "Ders kitabı s. x–y" düğmesi, o dersin kitap sayfalarını (yalnız o aralık çizilir) kâğıttan bağımsız açar. 9. sınıf aralıkları `assets/planlar/kitap-sayfalari.json` (kâğıt başlığı, yoksa `mat9-tymm.json` `ders_kitabi`; "Program önerisi" 6 dersin kitap sayfası yoktur), hazırlık aralıkları kişisel `kisisel/kitaplar/hazirlik-sayfalari.json` (kâğıt başlıklarından). Kitap PDF'leri (`kisisel/kitaplar/matematik-9-kitap-1|2.pdf`, `matematik-hazirlik.pdf`, tymm.meb.gov.tr) yalnız kişisel APK'ya gömülür, **depoya konmaz**; basılı sayfa = PDF sayfa sırası. Kitap yoksa düğme görünmez.
+
+## Hesap tablosu
+
+`tablo/` (`FormulMotoru`, `Tablo`, `TabloDeposu`) ve `ui/screens/diger/HesapTablosuEkrani.kt`: internetsiz, formüllü (A1 adresleri, + - * / ^, TOPLA, ORTALAMA, MAK, MİN, EĞİM, KESİM, EĞER…) tablo; sütun/çizgi/nokta/daire grafiği ve en uygun doğru (y = mx + n, R²). Tablolar `Ayar` tablosunda (`tablo.liste`, `tablo.<id>`) tutulur, şema değişmez, yedeğe kendiliğinden girer. Grafik diyalog değil ekran içi moddur (Robolectric'te diyaloglar takılıyor).
+
 ## Veritabanı
 
 Şema sürümü 12. Her şema değişikliği gerçek bir `Migration` ile yapılmalı ve `GocTest`'e eklenmeli; kullanıcının verisi var. `fallbackToDestructiveMigrationFrom(1)` yalnızca ilk deneme sürümü içindir.
 
-## Pansiyon listeleri ve okul zili
+## Pansiyon listeleri
 
 - Pansiyon (belletmen) listeleri telefonda ML Kit ile okunur (`data/pansiyon/`): kelime kutularından tablo kurulur (`OcrTablo`), tarih sütunu ve öğretmenin adı aranır (`BelletmenListesi`, `AdEslestirici`). Listelerdeki öğretmen adları kişisel veridir; gerçek listeler ve adlar **depoya konmaz**. Test fikstürleri `tools/ocr-ornek/` ile uydurma adlardan üretilmiştir.
 - Kullanıcının kendi nöbet günleri kişisel pakete (`pansiyonListeleri`) yazılır; gömülü paket her listeyi bir kez uygular.
-- Zil sesleri `tools/zil_sesleri.py` ile sentezlenir (`res/raw/`; varsayılan kısa çınlama `zil_cinleme`). Zil, kesin alarm (`setAlarmClock`, `USE_EXACT_ALARM`) ve `ZilServisi` ön plan hizmetiyle çalar. Varsayılan kapsam yalnızca dersi olan saatlerdir (`ZilKapsami.DERSLERIM`); eski kayıtlı "bütün saatler" tercihi bir kez bu varsayılana çekilir (`ZilAyarlari.kapsamiBirKezGuncelle`).
 
 ## Günlük plan
 
@@ -101,5 +118,6 @@ Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/Belg
 - Ders bazında "deftere yazıldı / işlenemedi" işaretleme, defter boşluk listesi ve gün sonu defter bildirimi **istenmiyor**: tatil dışındaki her ders işlenmiş sayılır, dersin yapılmadığı durum Tatil ekranından girilir. `DersOturumu` tablosu yalnızca şema uyumu için duruyor.
 - 12. sınıfta yalnızca "12. Sınıf Matematik Ders Kitabı (TUTKU)" kullanılır, Maarif kitabı kullanılmaz.
 - Günlük plan için okul örneği yok; tek ve sabit bir biçim kullanılır (`docs/PLAN.md` §8). Belgeler önce uygulama içinde görüntülenir, indirme isteğe bağlıdır.
+- Okul zili (ders başlangıç ve bitişlerinde çalan zil, ses dosyaları, zil ekranı) kullanıcının isteğiyle **tamamen kaldırıldı** (0.25.9); geri getirmeyin. Eski zil alarmları `HatirlatmaPlanlayici.hepsiniIptal` ile iptal edilir, `zil` bildirim kanalı silinir.
 - Kulüp etkinlikleri için afiş, sunum ve video üretimi (0.19–0.21) kullanıcının isteğiyle **tamamen kaldırıldı** (0.22.0); geri getirmeyin. Telefonda kalan `files/urunler/` açılışta silinir (`OkulEvrakApp`).
-- Pansiyon nöbeti bir gün önce saat 17:00'de hatırlatılır (saat Bildirimler'den değişebilir). Okul zili uygulama kapalıyken de ders başlangıç ve bitişlerinde çalar; kullanıcının kişisel paketinde açık gelir.
+- Pansiyon nöbeti bir gün önce saat 17:00'de hatırlatılır (saat Bildirimler'den değişebilir).

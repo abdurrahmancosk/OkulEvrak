@@ -77,11 +77,12 @@ class PaketYukleyiciTest {
         dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2027, 1, 4), "Ocak", "", "ocak listesi"))
         val liste = PansiyonListesi("Aralık", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31),
             listOf(PansiyonGunu(LocalDate.of(2026, 12, 3), "Belletmen (Erkek)", "Ali VELİ")))
-        PaketYukleyici(db, testKatalogu).yukle(paket.copy(pansiyonListeleri = listOf(liste), ayarlar = mapOf("zil.acik" to "true")))
+        PaketYukleyici(db, testKatalogu).yukle(paket.copy(pansiyonListeleri = listOf(liste), ayarlar = mapOf("bildirim.dersOncesi" to "true")))
         val hepsi = dao.pansiyonNobetleri().first()
         assertEquals(listOf(LocalDate.of(2026, 12, 3), LocalDate.of(2027, 1, 4)), hepsi.map { it.tarih })
         assertEquals("Aralık", hepsi.first().kaynak)
-        assertEquals("true", db.ayarDao().getir("zil.acik"))
+        assertEquals("true", db.ayarDao().getir("bildirim.dersOncesi"))
+        assertEquals(null, db.ayarDao().getir("zil.acik"))
     }
 
     @Test

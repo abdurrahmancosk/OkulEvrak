@@ -17,7 +17,6 @@ Lise matematik öğretmenlerinin okulda ihtiyaç duyduğu evraklara tek yerden u
 | | Ders bazında "yazıldı / işlenemedi" işaretleme (kullanıcı isteğiyle yok: tatil dışındaki her ders işlenmiş sayılır; geçmiş günlere Bugün ekranından bakılır) |
 | Nöbet çizelgesi (haftalık dönen yerler + istisna) | |
 | Pansiyon (belletmen) nöbeti: okulun aylık listesi fotoğraf/PDF/Excel olarak yüklenir, öğretmenin günleri cihazda okunur; bir gün önce 17:00'de hatırlatma | |
-| Okul zili: ders başlangıç ve bitişlerinde, uygulama kapalıyken de zil (klasik, melodili ya da telefondaki bir ses) | |
 | Kulüpler: çok öğretmenli, plan, etkinlik kaydı, öğrenci listesi, aylık/dönemlik/yıllık rapor (PDF/Word) | |
 | Toplantı tutanakları (PDF yükle/görüntüle) | |
 | Belge içe aktarma: PDF/resim/Excel → Gemini → onay ekranı → kayıt | |
@@ -30,7 +29,7 @@ Lise matematik öğretmenlerinin okulda ihtiyaç duyduğu evraklara tek yerden u
 - **Yapay zekâ:** Gemini API (REST). Kullanıcı kendi API anahtarını girer; anahtar `EncryptedSharedPreferences` ile saklanır. PDF ve resimler doğrudan modele gönderilir, yanıt JSON şemasıyla alınır.
 - **Excel okuma:** Yıllık plan xlsx dosyaları cihazda ayrıştırılır (Gemini'ye gerek yok, birleştirilmiş hücreler desteklenir).
 - **Çıktı:** PDF için Android `PdfDocument`; Word için şablondan `.docx` üretimi.
-- **Bildirim:** AlarmManager (ders öncesi, nöbet sabahı, pansiyon nöbetinden bir gün önce). Okul zili tam zamanında çalsın diye kesin alarm (alarm saati) ve kısa süreli ön plan hizmeti kullanır.
+- **Bildirim:** AlarmManager (ders öncesi, nöbet sabahı, pansiyon nöbetinden bir gün önce).
 - **Metin tanıma:** Pansiyon listeleri ML Kit ile telefonda okunur (model uygulamanın içinde, internet gerekmez); listedeki adlar hiçbir yere gönderilmez.
 - **Yedekleme:** Tüm veritabanı + ekler tek `.zip` olarak dışa/içe aktarılır.
 - **Derleme:** GitHub Actions ile imzalı APK, Releases'a yüklenir.
@@ -110,7 +109,6 @@ Belge(id, tur[TUTANAK|DIGER], baslik, tarih, dosyaUri)
 9. **Belgeler:** Toplantı tutanakları ve diğer PDF'ler; uygulama içi görüntüleyicide açılır, indirme isteğe bağlı.
 10. **İçe aktar:** Dosya seç → tür seç (yıllık plan / ders programı / kulüp listesi) → çözümle → onay tablosu → kaydet.
 11. **Ayarlar:** Profil, eğitim yılı, tatiller, Gemini anahtarı, yedekle/geri yükle.
-12. **Okul zili:** Aç/kapat, başlangıç/bitiş, bütün ders saatleri ya da yalnızca kendi dersleri, zil sesi, ses düzeyi, sessizde çalma, deneme; bugünkü zil saatleri.
 
 ## 6. Yapay zekâ kullanımı
 
@@ -221,7 +219,7 @@ Raporlar, girilen etkinlik kayıtlarından otomatik doldurulur; Gemini yalnızca
 | 4 ✅ | **Bugün ekranında öğrenme çıktısı** (kod + metin, kopyala), ders ayrıntısı, yıllık plan gezgini, haftaya bağlı ders sayacı | Asıl ihtiyaç karşılanır |
 | 5 ✅ | Bildirimler (ders öncesi öğrenme çıktısıyla, nöbet sabahı). Ders bazında işaretleme ve defter boşluk listesi kullanıcı isteğiyle çıkarıldı | |
 | 6 ✅ | Nöbet ekranı: düzen, yaklaşan haftalar, haftalık değişiklikler | |
-| 6b ✅ | Pansiyon nöbeti (liste fotoğraf/PDF/Excel'den cihazda okunur, bir gün önce hatırlatma) ve okul zili | 0.5.0 |
+| 6b ✅ | Pansiyon nöbeti (liste fotoğraf/PDF/Excel'den cihazda okunur, bir gün önce hatırlatma) | 0.5.0 |
 | 7 | Gemini: ders programı / plan okuma + onay ekranı | Yeni yılda kendin yükle |
 | 8 ✅ | Günlük plan: taslak, önizleme, düzenleme, PDF/Word indirme ve paylaşma (Gemini ile zenginleştirme 7. aşamada) | 0.6.0 |
 | 9 ✅ | Kulüpler: çok öğretmen, öğrenci listesi (Excel, e-Okul web çıktısı, yapıştırma), yıllık çalışma planı (şablonlu), etkinlik kaydı, aylık/dönem/yıl sonu raporları (PDF/Word) | 0.7.0 |
@@ -234,3 +232,19 @@ Her aşama sonunda APK yayımlanır ve telefonda denenir.
 - İlk ders programı (121-1, 14–27 Eylül) bulunamadı; şimdilik 121-2 "tahmini" olarak kullanılıyor.
 - Örnek e-Okul kulüp öğrenci listesi (isimler değiştirilmiş) — 9. aşamadan önce gerekli.
 - 12. sınıf TUTKU kitabı Drive'da; günlük plan içeriği için gerekli bölümler oradan okunacak.
+
+## Kâğıt üzerine not ve "çözüm penceresi" (0.26–0.28)
+
+Yapıldı (0.26.x–0.27.0): kalemle not (şubeye özel kayıt: `notlar/<yıl>/<sınıf-ders>/<kâğıt>.json`), araç çubuğu, silgiler, kement, şekiller (koordinat sistemi, sayı doğrusu, ızgara…), kesikli çizgi, metin kutusu, resim, iki parmakla yakınlaştırma, hızlı geçiş.
+
+### Çözüm penceresi (0.28.0'da yapıldı; notlu PDF dışa aktarma 0.29.0'da: sayfalar + çözüm sayfaları, `kagitnotu/NotPdf`)
+
+Amaç: PDF'te soruya yer yetmediğinde soruyu seçip yanında/altında boş alan açmak; çözüm o soruyla birlikte kaydedilir.
+
+1. **Soru seçimi:** Araç çubuğunda "Soru seç" aracı; kalemle soruyu çevreleyen dikdörtgen çizilir (sayfa, x, y, genişlik, yükseklik; sayfa genişliğine oranlı). Kâğıt PDF'ine dokunulmaz.
+2. **Çözüm alanı:** Seçim sayfada "çözüm kutusu" olarak işaretlenir (turuncu çerçeve). Düğme: "Altına / sağına alan aç" ve alan boyutu (yarım sayfa, tam sayfa, ek sayfa).
+3. **Pencere:** Tam ekran bir çözüm sayfası açılır: üstte seçilen soru görüntüsü (PDF'in o bölgesi, keskin işlenir), altında/sağında sınırsız boş kâğıt. Aynı araçlar (kalem, silgi, şekil, metin, resim, geri al) ve yakınlaştırma burada da çalışır.
+4. **Saklama:** Çözüm, ana notla aynı JSON'da "çözümler" listesinde, soru dikdörtgenine bağlı (yıl + sınıf-ders + kâğıt + çözüm kimliği); şubeye özel, yedeğe kendiliğinden girer. Şema değişmez.
+5. **Kâğıtta görünüm:** Soru yanında "çözüm var" rozeti; dokununca çözüm penceresi açılır. Rozetten silinebilir.
+6. **Dışa aktarma:** Notlu PDF'e çözümler soru sayfasının ardına ek sayfa olarak eklenir.
+7. **Sınama:** Birim: dikdörtgen oranları, şube ayrımı, yedek; el ile: tablette kalemle seçim ve çözüm.
