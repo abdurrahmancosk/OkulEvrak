@@ -28,8 +28,8 @@ object DonemNotuHesaplayici {
         dao.donemNotuKaydet(mevcut.copy(eokulIslendi = islendi))
     }
 
-    /** Sınıfın dönem notlarını kontrol listelerinden yeniden hesaplar ve saklar. */
-    suspend fun yenile(dao: OdevDao, yil: EgitimYili, sinifId: Long, donem: Int) {
+    /** Sınıfın her öğrencisinin dönem notunu oluşturan faktörler (öğrenci kimliğine göre). */
+    suspend fun ayrintilar(dao: OdevDao, yil: EgitimYili, sinifId: Long, donem: Int): Map<Long, NotAyrintisi> {
         val aralik = DonemHesabi.donemAraligi(yil, donem)
         val ogrenciler = dao.ogrencileriGetir(sinifId)
         val odevler = dao.odevler(yil.id, sinifId).first().filter { it.tur != OdevTuru.PROJE && it.teslim in aralik }
@@ -39,51 +39,43 @@ object DonemNotuHesaplayici {
         val kitapKayitlari = dao.sinifinKitapKayitlari(yil.id, sinifId).first().filter { it.kontrolId in kitapKontrolIdleri }
         val tahtaKayitlari = dao.tahtaKayitlari(yil.id, sinifId).first().filter { it.tarih in aralik }
         val davranislar = dao.davranislar(yil.id, sinifId).first().filter { it.tarih in aralik }
-        val mevcut = dao.donemNotlari(yil.id, donem).first()
         val sinavlar = dao.temaSinavlari(yil.id, donem).first().groupBy { it.ogrenciId }
-
-        for (o in ogrenciler) {
-            val odev = OnBesOlcek.odevOrani(odevKontrolleri.filter { it.ogrenciId == o.id }.map { it.durum })
-            val kitap = DonemHesabi.kitapOrani(kitapKayitlari.filter { it.ogrenciId == o.id }.map { it.durum })
-            val ogrenciDavranis = davranislar.filter { it.ogrenciId == o.id }
-            val tahta = DonemHesabi.tahtaOrani(
-                tahtaKayitlari.filter { it.ogrenciId == o.id }.mapNotNull { it.sonuc },
-                ozgunSayisi = ogrenciDavranis.count { it.tur == DavranisTuru.OZGUN_SORU_SORDU },
+        return ogrenciler.associate { o ->
+            val ogrenciDavranis = davranislar.filter { it.ogrenciId == o.id }.map { it.tur }
+            o.id to NotAyrintisi.olustur(
+                tahtaSonuclari = tahtaKayitlari.filter { it.ogrenciId == o.id }.mapNotNull { it.sonuc },
+                ozgunSoru = ogrenciDavranis.count { it == DavranisTuru.OZGUN_SORU_SORDU },
+                odevDurumlari = odevKontrolleri.filter { it.ogrenciId == o.id }.map { it.durum },
+                kitapDurumlari = kitapKayitlari.filter { it.ogrenciId == o.id }.map { it.durum },
+                davranislar = ogrenciDavranis,
+                sinavlar = (sinavlar[o.id] ?: emptyList()).map { it.temaNo to it.puan },
             )
+        }
+    }
 
-            val birinci = OnBesOlcek.duzeyler(
-                buildMap {
-                    tahta?.let { put(OnBesOlcek.Kaynak.TAHTA, OnBesOlcek.oranDuzeyi(it)) }
-                    odev?.let { put(OnBesOlcek.Kaynak.ODEV, OnBesOlcek.oranDuzeyi(it)) }
-                    kitap?.let { put(OnBesOlcek.Kaynak.KITAP, OnBesOlcek.oranDuzeyi(it)) }
-                },
-                OnBesOlcek.BIRINCI_PERFORMANS,
-            )
-            // 2. performans: tema sınavı ortalaması (0–50) + davranış puanı (0–50, olumsuz kayıt yoksa 50).
-            val sinav = OnBesOlcek.sinavPuani((sinavlar[o.id] ?: emptyList()).map { it.puan })
-            val kayitSayilari = OnBesOlcek.OLUMSUZ_TURLER.map { tur -> ogrenciDavranis.count { it.tur == tur } }
-            val davranis = OnBesOlcek.davranisPuani(kayitSayilari)
-            val ikinciToplam = (sinav ?: 0) + davranis
-            val ikinciAyrinti = ProjeOlcegi.duzeyleriYaz(listOf(sinav ?: 0) + kayitSayilari)
+    /** Sınıfın dönem notlarını kontrol listelerinden yeniden hesaplar ve saklar. */
+    suspend fun yenile(dao: OdevDao, yil: EgitimYili, sinifId: Long, donem: Int) {
+        val ayrintilar = ayrintilar(dao, yil, sinifId, donem)
+        val mevcut = dao.donemNotlari(yil.id, donem).first()
 
+        for ((ogrenciId, a) in ayrintilar) {
             // Veri yoksa not yazılmaz (e-Okul metninde "—"). 2. performans için dönemde en az bir tema sınavı girilmelidir.
-            val birinciVar = tahta != null || odev != null || kitap != null
-            val ikinciVar = sinav != null
+            val ikinciAyrinti = ProjeOlcegi.duzeyleriYaz(listOf(a.sinavPuani ?: 0) + a.kayitSayilari)
             val notlar = listOf(
-                Triple(DonemOlcegi.PERFORMANS_ODEV, birinciVar, OnBesOlcek.puan(birinci) to ProjeOlcegi.duzeyleriYaz(birinci)),
-                Triple(DonemOlcegi.DERS_ICI, ikinciVar, ikinciToplam to ikinciAyrinti),
+                Triple(DonemOlcegi.PERFORMANS_ODEV, a.birinciVar, a.birinciToplam to ProjeOlcegi.duzeyleriYaz(a.birinciDuzeyler)),
+                Triple(DonemOlcegi.DERS_ICI, a.ikinciVar, a.ikinciToplam to ikinciAyrinti),
             )
             for ((olcek, veriVar, sonuc) in notlar) {
-                val eski = mevcut.firstOrNull { it.ogrenciId == o.id && it.olcek == olcek }
+                val eski = mevcut.firstOrNull { it.ogrenciId == ogrenciId && it.olcek == olcek }
                 if (!veriVar) {
-                    if (eski != null) dao.donemNotuSil(yil.id, o.id, donem, olcek)
+                    if (eski != null) dao.donemNotuSil(yil.id, ogrenciId, donem, olcek)
                     continue
                 }
                 val (yeniToplam, duzeyler) = sonuc
                 val degisti = eski == null || eski.toplam != yeniToplam
                 dao.donemNotuKaydet(
                     DonemNotu(
-                        yilId = yil.id, ogrenciId = o.id, donem = donem, olcek = olcek,
+                        yilId = yil.id, ogrenciId = ogrenciId, donem = donem, olcek = olcek,
                         toplam = yeniToplam,
                         duzeyler = duzeyler,
                         elleGirildi = false,

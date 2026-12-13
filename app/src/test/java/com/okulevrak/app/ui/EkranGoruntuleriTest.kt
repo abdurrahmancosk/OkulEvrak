@@ -529,6 +529,8 @@ class EkranGoruntuleriTest {
         kaydet("71-sinif-ders-ici")
         git("odev/sinif/$sinifId?sekme=5", "e-Okul metnini kopyala")
         kaydet("81-donem-notlari")
+        kaydir("Ders içi davranış")
+        kaydet("81b-donem-ogrenci-ayrinti")
         git("odev/ver/$sinifId?tarih=2026-12-02&ders=$dersNo", "Kontrol (teslim) günü")
         bekle("ders")
         kaydet("69-odev-ver")
