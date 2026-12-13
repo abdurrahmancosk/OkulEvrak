@@ -85,29 +85,68 @@ enum class NotAraci(val etiket: String) {
     DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
 }
 
-/** Kalem ayarları: araç, renk, kalınlık ve kement seçimi. */
-class NotAyari {
-    var arac by mutableStateOf(NotAraci.DOLMA)
-    private var kalemRenk by mutableIntStateOf(RENKLER[1])
+/**
+ * Kalem ayarları: araç, renk, kalınlık, silgi, lazer ve metin kutusu tercihleri. [tercih] verilirse her değişiklik
+ * hemen saklanır ve uygulama yeniden açıldığında aynı ayarlarla başlanır.
+ */
+class NotAyari(private val tercih: android.content.SharedPreferences? = null) {
+    private fun k(ad: String, v: Int) = tercih?.getInt("kalem.$ad", v) ?: v
+    private fun k(ad: String, v: Float) = tercih?.getFloat("kalem.$ad", v) ?: v
+    private fun k(ad: String, v: Boolean) = tercih?.getBoolean("kalem.$ad", v) ?: v
+    private fun s(ad: String, v: Int) { tercih?.edit()?.putInt("kalem.$ad", v)?.apply() }
+    private fun s(ad: String, v: Float) { tercih?.edit()?.putFloat("kalem.$ad", v)?.apply() }
+    private fun s(ad: String, v: Boolean) { tercih?.edit()?.putBoolean("kalem.$ad", v)?.apply() }
+
+    private var aracDeger by mutableStateOf(
+        NotAraci.entries.getOrNull(k("arac", NotAraci.DOLMA.ordinal))?.takeIf { it != NotAraci.RESIM && it != NotAraci.SORU_SEC } ?: NotAraci.DOLMA)
+    var arac: NotAraci
+        get() = aracDeger
+        set(v) { aracDeger = v; s("arac", v.ordinal) }
+    private var kalemRenk by mutableIntStateOf(k("kalemRenk", RENKLER[1]))
     val kalemRengi: Int get() = kalemRenk
     val fosforRengi: Int get() = fosforRenk
-    private var kalemKalinlik by mutableFloatStateOf(EN_INCE)
-    private var fosforRenk by mutableIntStateOf(FOSFORLAR[0])
-    private var fosforKalinlik by mutableFloatStateOf(0.004f)
+    private var kalemKalinlik by mutableFloatStateOf(k("kalemKalinlik", EN_INCE))
+    private var fosforRenk by mutableIntStateOf(k("fosforRenk", FOSFORLAR[0]))
+    private var fosforKalinlik by mutableFloatStateOf(k("fosforKalinlik", 0.004f))
     var renk: Int
         get() = if (arac == NotAraci.FOSFORLU) fosforRenk else kalemRenk
-        set(v) { if (arac == NotAraci.FOSFORLU) fosforRenk = v else kalemRenk = v }
-    var kesikli by mutableStateOf(false)
+        set(v) { if (arac == NotAraci.FOSFORLU) { fosforRenk = v; s("fosforRenk", v) } else { kalemRenk = v; s("kalemRenk", v) } }
+    private var kesikliDeger by mutableStateOf(k("kesikli", false))
+    var kesikli: Boolean
+        get() = kesikliDeger
+        set(v) { kesikliDeger = v; s("kesikli", v) }
     /** Silgi yarıçapı (sayfa genişliğine oran) ve yalnız fosforluyu silme seçeneği. */
-    var silgiYaricap by mutableFloatStateOf(0.012f)
-    var yalnizFosforlu by mutableStateOf(false)
+    private var silgiDeger by mutableFloatStateOf(k("silgiYaricap", 0.012f))
+    var silgiYaricap: Float
+        get() = silgiDeger
+        set(v) { silgiDeger = v; s("silgiYaricap", v) }
+    private var yalnizFosforDeger by mutableStateOf(k("yalnizFosforlu", false))
+    var yalnizFosforlu: Boolean
+        get() = yalnizFosforDeger
+        set(v) { yalnizFosforDeger = v; s("yalnizFosforlu", v) }
     /** Çizgi lazerin ekranda kalma süresi (saniye). */
-    var lazerSuresi by mutableIntStateOf(3)
+    private var lazerDeger by mutableIntStateOf(k("lazerSuresi", 3))
+    var lazerSuresi: Int
+        get() = lazerDeger
+        set(v) { lazerDeger = v; s("lazerSuresi", v) }
     /** Kalemle çizilen düz ve kapalı şekilleri (çizgi, dikdörtgen, daire, elips, üçgen) temizleyerek düzeltme. */
-    var otomatikDuzelt by mutableStateOf(true)
+    private var duzeltDeger by mutableStateOf(k("otomatikDuzelt", true))
+    var otomatikDuzelt: Boolean
+        get() = duzeltDeger
+        set(v) { duzeltDeger = v; s("otomatikDuzelt", v) }
     var kalinlik: Float
         get() = if (arac == NotAraci.FOSFORLU) fosforKalinlik else kalemKalinlik
-        set(v) { if (arac == NotAraci.FOSFORLU) fosforKalinlik = v else kalemKalinlik = v }
+        set(v) { if (arac == NotAraci.FOSFORLU) { fosforKalinlik = v; s("fosforKalinlik", v) } else { kalemKalinlik = v; s("kalemKalinlik", v) } }
+
+    /** Yeni metin kutusu için son kullanılan biçim. */
+    var metinBoyut: Float = k("metinBoyut", 0.028f); private set
+    var metinKalin: Boolean = k("metinKalin", false); private set
+    var metinEgik: Boolean = k("metinEgik", false); private set
+    var metinZemin: Int = k("metinZemin", 0); private set
+    fun metinBicimiKaydet(boyut: Float, kalin: Boolean, egik: Boolean, zemin: Int) {
+        metinBoyut = boyut; metinKalin = kalin; metinEgik = egik; metinZemin = zemin
+        s("metinBoyut", boyut); s("metinKalin", kalin); s("metinEgik", egik); s("metinZemin", zemin)
+    }
     var secimSayfa by mutableIntStateOf(-1)
     var secim by mutableStateOf<Set<Int>>(emptySet())
     fun secimiTemizle() { secim = emptySet(); secimSayfa = -1 }
@@ -554,7 +593,7 @@ private fun SimgeDugmesi(simge: androidx.compose.ui.graphics.vector.ImageVector,
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: () -> Unit, modifier: Modifier = Modifier) {
+fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: () -> Unit, modifier: Modifier = Modifier, onResimEkle: (() -> Unit)? = null) {
     @Suppress("UNUSED_EXPRESSION") durum.surum
     val cs = androidx.compose.material3.MaterialTheme.colorScheme
     var acik by remember { mutableStateOf<String?>(null) }
@@ -650,7 +689,7 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
                 }
             }
             SimgeDugmesi(Icons.Outlined.TextFields, "Metin kutusu", ayar.arac == NotAraci.METIN, renk = ayar.kalemRengi) { ayar.arac = NotAraci.METIN; acik = null }
-            SimgeDugmesi(Icons.Outlined.Image, "Resim ekle", ayar.arac == NotAraci.RESIM) { ayar.arac = NotAraci.RESIM; acik = null }
+            SimgeDugmesi(Icons.Outlined.Image, "Resim ekle", ayar.arac == NotAraci.RESIM) { ayar.arac = NotAraci.RESIM; acik = null; onResimEkle?.invoke() }
             SimgeDugmesi(Icons.Outlined.CropFree, "Soru seç (çözüm penceresi)", ayar.arac == NotAraci.SORU_SEC) { ayar.arac = NotAraci.SORU_SEC; acik = null }
             Box {
                 SimgeDugmesi(Icons.Outlined.TouchApp, "Lazer işaretçi", grup(ayar.arac) == "lazer") { sec("lazer", NotAraci.LAZER) }

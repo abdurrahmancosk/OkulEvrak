@@ -151,12 +151,13 @@ fun DersKagidiEkrani(
         .collectAsStateWithLifecycle(initialValue = null)
     val sinifDers = remember(gp, dersNo) { gp?.dersler?.firstOrNull { it.saat.no == dersNo }?.sinifDers }
     val notlar = remember { com.okulevrak.app.kagitnotu.KagitNotlari(File(baglam.filesDir, com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR)) }
-    val ayar = remember { NotAyari() }
+    val ayar = remember { NotAyari(baglam.getSharedPreferences("okulevrak", android.content.Context.MODE_PRIVATE)) }
     var sifirlaSor by remember { mutableStateOf(false) }
     // Metin kutusu / resim penceresi: (sayfa, x, y, var olan nesnenin sırası ya da -1)
     var metinHedef by remember { mutableStateOf<List<Float>?>(null) }
     var resimHedef by remember { mutableStateOf<List<Float>?>(null) }
     var resimSecici by remember { mutableStateOf<List<Float>?>(null) }
+    var resimSecenek by remember { mutableStateOf(false) }
     var soruHedef by remember { mutableStateOf<List<Float>?>(null) }      // sayfa, x, y, w, h
     var acikCozum by remember { mutableStateOf<Int?>(null) }
     var cozumSilSor by remember { mutableStateOf(false) }
@@ -274,7 +275,7 @@ fun DersKagidiEkrani(
             if (sinifDers == null && !tahta.value) Text("Kâğıda not almak için dersi günlük plan ekranından açın (not şubeye özel saklanır).",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp))
-        val resimAl = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+        fun resimEkle(uri: android.net.Uri?) {
             val h = resimSecici; resimSecici = null
             if (uri != null && h != null) kapsam.launch {
                 val r = withContext(Dispatchers.IO) { runCatching { resimHazirla(baglam, uri) }.getOrNull() }
@@ -286,6 +287,28 @@ fun DersKagidiEkrani(
                 }
             }
         }
+        val resimAl = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { resimEkle(it) }
+        var kameraDosyasi by remember { mutableStateOf<File?>(null) }
+        val kameraAl = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { tamam ->
+            val f = kameraDosyasi; kameraDosyasi = null
+            if (tamam && f != null) resimEkle(androidx.core.content.FileProvider.getUriForFile(baglam, "${baglam.packageName}.dosyalar", f))
+            else resimSecici = null
+        }
+        if (resimSecenek) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { resimSecenek = false; resimSecici = null },
+            title = { Text("Resim ekle") },
+            text = { Text("Resmi nereden alalım?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    resimSecenek = false
+                    val f = File(File(baglam.cacheDir, "kamera").apply { mkdirs() }, "foto-${System.currentTimeMillis()}.jpg")
+                    kameraDosyasi = f
+                    runCatching { kameraAl.launch(androidx.core.content.FileProvider.getUriForFile(baglam, "${baglam.packageName}.dosyalar", f)) }
+                        .onFailure { resimSecici = null; kapsam.launch { snackbar.showSnackbar("Kamera açılamadı") } }
+                }) { Text("Kamera ile çek") }
+            },
+            dismissButton = { TextButton(onClick = { resimSecenek = false; resimAl.launch("image/*") }) { Text("Galeriden seç") } },
+        )
         bosSil?.let { id ->
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { bosSil = null },
@@ -335,12 +358,14 @@ fun DersKagidiEkrani(
         metinHedef?.let { h ->
             val sf = h[0].toInt(); val sira = h[3].toInt()
             val var1 = durum.nesneler(sf).getOrNull(sira) as? com.okulevrak.app.kagitnotu.Nesne.Metin
-            MetinPenceresi(var1, ayar.kalemRengi, onTamam = { m ->
+            MetinPenceresi(var1, ayar.kalemRengi, ayar, onTamam = { m ->
+                ayar.metinBicimiKaydet(m.boyut, m.kalin, m.egik, m.zemin)
                 if (var1 != null) durum.nesneDegistir(sf, sira, var1.degisik(m.metin, m.boyut, m.renk, m.kalin, m.egik, m.zemin))
                 else if (m.metin.isNotBlank()) durum.nesneEkle(sf, com.okulevrak.app.kagitnotu.Nesne.Metin(h[1], h[2], m.metin, m.boyut, m.renk, m.kalin, m.egik, m.zemin))
                 kaydet(); metinHedef = null
             }, onSil = { if (var1 != null) { durum.nesneSil(sf, sira); kaydet() }; metinHedef = null },
                 onCogalt = if (var1 == null) null else { m ->
+                    ayar.metinBicimiKaydet(m.boyut, m.kalin, m.egik, m.zemin)
                     durum.nesneEkle(sf, com.okulevrak.app.kagitnotu.Nesne.Metin(var1.x + 0.03f, var1.y + 0.03f, m.metin, m.boyut, m.renk, m.kalin, m.egik, m.zemin, var1.genislik))
                     kaydet(); metinHedef = null
                 }, onKapat = { metinHedef = null })
@@ -401,7 +426,7 @@ fun DersKagidiEkrani(
                                                     onMetin = { sf, x, y, sira -> metinHedef = listOf(sf.toFloat(), x, y, sira.toFloat()) },
                                                     onResim = { sf, x, y, sira ->
                                                         if (sira >= 0) resimHedef = listOf(sf.toFloat(), x, y, sira.toFloat())
-                                                        else { resimSecici = listOf(sf.toFloat(), x, y); resimAl.launch("image/*") }
+                                                        else { resimSecici = listOf(sf.toFloat(), x, y); resimSecenek = true }
                                                     },
                                                     onSoru = { sf, x, y, w, h -> if (g.bosId == null) soruHedef = listOf(sf.toFloat(), x, y, w, h) })
                                                 if (g.bosId == null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
@@ -435,6 +460,9 @@ fun DersKagidiEkrani(
                     color = Color.White, modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)
                         .background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp))
                 if (sinifDers != null) NotCubugu(ayar, acikCozum?.let { durum.cozum(it)?.durum } ?: durum, kaydet, onSifirla = { sifirlaSor = true },
+                    onResimEkle = {
+                        sayfaListesi.getOrNull(gecerliGiris.value)?.let { g -> resimSecici = listOf(g.anahtar.toFloat(), 0.5f, 0.08f); resimSecenek = true }
+                    },
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
                 if (tahta.value && s != null && s.isNotEmpty() && acikCozum == null) {
                     val gidis: (Int) -> Unit = { idx ->
@@ -516,15 +544,15 @@ private val ZEMINLER = listOf(0, 0xFFFFF59D.toInt(), 0xFFBBDEFB.toInt(), 0xFFC8E
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun MetinPenceresi(
-    var1: com.okulevrak.app.kagitnotu.Nesne.Metin?, varsayilanRenk: Int,
+    var1: com.okulevrak.app.kagitnotu.Nesne.Metin?, varsayilanRenk: Int, ayar: NotAyari,
     onTamam: (MetinAyarlari) -> Unit, onSil: () -> Unit, onCogalt: ((MetinAyarlari) -> Unit)?, onKapat: () -> Unit,
 ) {
     var deger by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(var1?.metin ?: "", androidx.compose.ui.text.TextRange((var1?.metin ?: "").length))) }
-    var boyut by remember { mutableStateOf(var1?.boyut ?: 0.028f) }
+    var boyut by remember { mutableStateOf(var1?.boyut ?: ayar.metinBoyut) }
     var renk by remember { mutableStateOf(var1?.renk ?: varsayilanRenk) }
-    var kalin by remember { mutableStateOf(var1?.kalin ?: false) }
-    var egik by remember { mutableStateOf(var1?.egik ?: false) }
-    var zemin by remember { mutableStateOf(var1?.zemin ?: 0) }
+    var kalin by remember { mutableStateOf(var1?.kalin ?: ayar.metinKalin) }
+    var egik by remember { mutableStateOf(var1?.egik ?: ayar.metinEgik) }
+    var zemin by remember { mutableStateOf(var1?.zemin ?: ayar.metinZemin) }
     fun ayarlar() = MetinAyarlari(deger.text, boyut, renk, kalin, egik, zemin)
     fun ekle(t: String) {
         val sel = deger.selection
