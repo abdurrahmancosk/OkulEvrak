@@ -152,8 +152,8 @@ fun ProjeOlcekDialog(
                 ProjeOlcegi.OLCUTLER.forEachIndexed { i, o ->
                     Text(o.ad, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(5, 4, 3, 2, 1).forEach { d ->
-                            FilterChip(selected = duzeyler[i] == d, onClick = { duzeyler[i] = d }, label = { Text(ProjeOlcegi.DUZEY_ADLARI[d - 1]) })
+                        listOf(5, 4, 3, 2, 1, 0).forEach { d ->
+                            FilterChip(selected = duzeyler[i] == d, onClick = { duzeyler[i] = d }, label = { Text(ProjeOlcegi.DUZEY_ADLARI[d]) })
                         }
                     }
                 }
@@ -190,7 +190,9 @@ fun ProjeOlcekBelgeEkrani(odevId: Long, ogrenciId: Long?, onGeri: () -> Unit) {
     val ogr = ogrenciler.firstOrNull { it.id == ogrenciId }
     val d = degerlendirmeler.firstOrNull { it.ogrenciId == ogrenciId }
     val belge = remember(o, ogr, d, profil, yil, atamalar) {
-        if (o == null || yil == null) null else ProjeBelgesi.olcek(
+        if (yil == null || (o == null && odevId > 0)) null else if (o == null) ProjeBelgesi.olcek(
+            okul = profil?.okulAdi.orEmpty(), yil = yil?.ad.orEmpty(), ogretmen = profil?.ogretmen.orEmpty(),
+        ) else ProjeBelgesi.olcek(
             okul = profil?.okulAdi.orEmpty(), yil = yil?.ad.orEmpty(), ogretmen = profil?.ogretmen.orEmpty(),
             ogrenci = ogr?.adSoyad, sinif = siniflar.firstOrNull { it.id == o.sinifId }?.ad,
             konu = atamalar.firstOrNull { it.ogrenciId == ogrenciId }?.konu?.takeIf { it.isNotBlank() } ?: o.icerik.takeIf { ogr == null }.orEmpty(),

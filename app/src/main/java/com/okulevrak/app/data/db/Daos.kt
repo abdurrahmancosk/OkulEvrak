@@ -457,6 +457,9 @@ interface AyarDao {
     @Query("SELECT deger FROM Ayar WHERE anahtar = :anahtar")
     suspend fun getir(anahtar: String): String?
 
+    @Query("SELECT * FROM Ayar WHERE anahtar LIKE :onek || '%'")
+    fun onekle(onek: String): Flow<List<Ayar>>
+
     @Upsert
     suspend fun kaydet(ayar: Ayar)
 

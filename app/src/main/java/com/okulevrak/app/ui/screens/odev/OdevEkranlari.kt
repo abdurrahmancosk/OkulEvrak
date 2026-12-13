@@ -196,6 +196,8 @@ fun SinifOdevEkrani(
     onOdevAc: (Long) -> Unit,
     onKitapAc: (Long) -> Unit,
     onDavranis: (LocalDate, Int?, com.okulevrak.app.data.model.DavranisTuru) -> Unit = { _, _, _ -> },
+    onDonemOlcek: (tur: Int, ogrenciId: Long?, donem: Int) -> Unit = { _, _, _ -> },
+    onProjeOlcek: (odevId: Long?, ogrenciId: Long?) -> Unit = { _, _ -> },
 ) {
     val depo = LocalDepo.current
     val siniflar by depo.dersVerilenSiniflar.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -215,7 +217,7 @@ fun SinifOdevEkrani(
                 2 -> DavranisSekmesi(sinifId, onDavranis, onOgrenciler = { sekme = 4 })
                 3 -> TahtaSekmesi(sinifId, onOgrenciler = { sekme = 4 })
                 4 -> OgrencilerSekmesi(sinifId, siniflar, snackbar)
-                else -> DonemNotlariSekmesi(sinifId, snackbar)
+                else -> DonemNotlariSekmesi(sinifId, snackbar, onDonemOlcek, onProjeOlcek)
             }
         }
     }

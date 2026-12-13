@@ -262,6 +262,23 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onOdevAc = { nav.navigate("odev/kontrol/$it") },
                         onKitapAc = { nav.navigate("odev/kitap/$it") },
                         onDavranis = { t, d, tur -> nav.navigate("odev/davranis/$id?tarih=$t&ders=${d ?: -1}&tur=${tur.name}") },
+                        onDonemOlcek = { tur, ogr, donem -> nav.navigate("odev/donemolcek/$id/$tur?ogrenci=${ogr ?: -1L}&donem=$donem") },
+                        onProjeOlcek = { odev, ogr -> nav.navigate("odev/olcek/${odev ?: -1L}?ogrenci=${ogr ?: -1L}") },
+                    )
+                }
+                composable(
+                    "odev/donemolcek/{sinif}/{tur}?ogrenci={ogrenci}&donem={donem}",
+                    arguments = listOf(
+                        navArgument("sinif") { type = NavType.LongType },
+                        navArgument("tur") { type = NavType.IntType },
+                        navArgument("ogrenci") { type = NavType.LongType; defaultValue = -1L },
+                        navArgument("donem") { type = NavType.IntType; defaultValue = 1 },
+                    ),
+                ) { e ->
+                    val a = e.arguments!!
+                    com.okulevrak.app.ui.screens.odev.DonemOlcekBelgeEkrani(
+                        tur = a.getInt("tur"), sinifId = a.getLong("sinif"), donem = a.getInt("donem"),
+                        ogrenciId = a.getLong("ogrenci").takeIf { it > 0 }, onGeri = { nav.popBackStack() },
                     )
                 }
                 composable(
