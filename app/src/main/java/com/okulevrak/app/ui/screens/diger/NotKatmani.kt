@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.ChangeHistory
 import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.outlined.Timeline
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.runtime.Composable
@@ -75,14 +76,14 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 private val SEKIL_ARACLARI = setOf(NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE,
-    NotAraci.UCGEN, NotAraci.DIK_UCGEN, NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA)
+    NotAraci.UCGEN, NotAraci.DIK_UCGEN, NotAraci.KOORDINAT, NotAraci.KOORDINAT_IZGARA, NotAraci.CIFT_OK, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA)
 
 enum class NotAraci(val etiket: String) {
     KALEM("Tükenmez"), DOLMA("Dolma kalem"), FOSFORLU("Fosforlu"),
     SILGI("Çizgi silgisi"), ALAN_SILGI("Alan silgisi"), KEMENT_SILGI("Kement silgisi"), KEMENT("Kement"),
     CIZGI("Düz çizgi"), DIKDORTGEN("Dikdörtgen"), ELIPS("Elips"), OK("Ok"), LAZER("Nokta lazer"), CIZGI_LAZER("Çizgi lazer"),
     METIN("Metin kutusu"), RESIM("Resim"), SORU_SEC("Soru seç"),
-    DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
+    DAIRE("Daire"), UCGEN("Üçgen"), DIK_UCGEN("Dik üçgen"), KOORDINAT("Koordinat sistemi"), KOORDINAT_IZGARA("Koordinat (kareli)"), CIFT_OK("Çift yönlü ok"), SAYI_DOGRUSU("Sayı doğrusu"), IZGARA("Kareli ızgara"),
 }
 
 /**
@@ -225,7 +226,7 @@ internal fun DrawScope.vurusCiz(v: Vurus, soluk: Boolean = false) {
 
 /** (a→b) sürüklemesinden şeklin çokgenleri (normalleştirilmiş; her biri ayrı vuruş). */
 /** [parcalar]'ın [inceBaslangic] sırasından sonrakiler ince çizilir (çentikler gibi). */
-private class SekilSonucu(val parcalar: List<List<Offset>>, val inceBaslangic: Int = Int.MAX_VALUE)
+private class SekilSonucu(val parcalar: List<List<Offset>>, val inceBaslangic: Int = Int.MAX_VALUE, val izgaraBaslangic: Int = Int.MAX_VALUE)
 
 private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): SekilSonucu {
     val x0 = minOf(a.x, b.x); val x1 = maxOf(a.x, b.x); val y0 = minOf(a.y, b.y); val y1 = maxOf(a.y, b.y)
@@ -234,7 +235,7 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): SekilSonucu {
         fun k(d: Double) = Offset(uc.x - boy * cos(ang + d).toFloat(), uc.y - boy * sin(ang + d).toFloat())
         return listOf(k(0.45), uc, k(-0.45))
     }
-    if (arac == NotAraci.KOORDINAT || arac == NotAraci.SAYI_DOGRUSU) return eksenSekli(arac, a, b, x0, x1, y0, y1, ::ok)
+    if (arac == NotAraci.KOORDINAT || arac == NotAraci.KOORDINAT_IZGARA || arac == NotAraci.SAYI_DOGRUSU) return eksenSekli(arac, a, b, x0, x1, y0, y1, ::ok)
     return SekilSonucu(when (arac) {
         NotAraci.DIKDORTGEN -> listOf(listOf(a, Offset(b.x, a.y), b, Offset(a.x, b.y), a))
         NotAraci.ELIPS -> {
@@ -248,6 +249,7 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): SekilSonucu {
         NotAraci.UCGEN -> listOf(listOf(Offset((x0 + x1) / 2, y0), Offset(x1, y1), Offset(x0, y1), Offset((x0 + x1) / 2, y0)))
         NotAraci.DIK_UCGEN -> listOf(listOf(Offset(x0, y0), Offset(x0, y1), Offset(x1, y1), Offset(x0, y0)))
         NotAraci.OK -> listOf(listOf(a, b), ok(a, b))
+        NotAraci.CIFT_OK -> listOf(listOf(a, b), ok(a, b), ok(b, a))
         NotAraci.IZGARA -> {
             val adim = 0.03f
             val l = ArrayList<List<Offset>>()
@@ -261,11 +263,13 @@ private fun sekilNoktalari(arac: NotAraci, a: Offset, b: Offset): SekilSonucu {
 
 private fun eksenSekli(arac: NotAraci, a: Offset, b: Offset, x0: Float, x1: Float, y0: Float, y1: Float,
                         ok: (Offset, Offset, Float) -> List<Offset>): SekilSonucu {
-    val adim = if (arac == NotAraci.KOORDINAT) 0.03f else 0.04f
+    val koordinat = arac == NotAraci.KOORDINAT || arac == NotAraci.KOORDINAT_IZGARA
+    val adim = if (koordinat) 0.03f else 0.04f
     val t = 0.0035f   // çentik yarı uzunluğu: yalnız belli olacak kadar kısa
     val cizgiler = ArrayList<List<Offset>>()
     val isaretler = ArrayList<List<Offset>>()
-    if (arac == NotAraci.KOORDINAT) {
+    val izgara = ArrayList<List<Offset>>()
+    if (koordinat) {
         val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
         cizgiler += listOf(listOf(Offset(x0, cy), Offset(x1, cy)), listOf(Offset(cx, y1), Offset(cx, y0)),
             ok(Offset(x0, cy), Offset(x1, cy), 0.02f), ok(Offset(cx, y1), Offset(cx, y0), 0.02f))
@@ -273,12 +277,19 @@ private fun eksenSekli(arac: NotAraci, a: Offset, b: Offset, x0: Float, x1: Floa
         u = cx - adim; while (u > x0 + 0.01f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u -= adim }
         var w = cy + adim; while (w < y1 - 0.01f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w += adim }
         w = cy - adim; while (w > y0 + 0.02f) { isaretler.add(listOf(Offset(cx - t, w), Offset(cx + t, w))); w -= adim }
+        if (arac == NotAraci.KOORDINAT_IZGARA) {
+            // Birim kareler: eksenlere paralel, soluk ve kesikli çizgiler (eksenlerin üstüne gelmez)
+            var gx = cx + adim; while (gx < x1 - 0.005f) { izgara.add(listOf(Offset(gx, y0), Offset(gx, y1))); gx += adim }
+            gx = cx - adim; while (gx > x0 + 0.005f) { izgara.add(listOf(Offset(gx, y0), Offset(gx, y1))); gx -= adim }
+            var gy = cy + adim; while (gy < y1 - 0.005f) { izgara.add(listOf(Offset(x0, gy), Offset(x1, gy))); gy += adim }
+            gy = cy - adim; while (gy > y0 + 0.005f) { izgara.add(listOf(Offset(x0, gy), Offset(x1, gy))); gy -= adim }
+        }
     } else {
         val cy = a.y
         cizgiler += listOf(listOf(Offset(x0, cy), Offset(x1, cy)), ok(Offset(x0, cy), Offset(x1, cy), 0.02f), ok(Offset(x1, cy), Offset(x0, cy), 0.02f))
         var u = x0 + adim; while (u < x1 - 0.02f) { isaretler.add(listOf(Offset(u, cy - t), Offset(u, cy + t))); u += adim }
     }
-    return SekilSonucu(cizgiler + isaretler, cizgiler.size)
+    return SekilSonucu(cizgiler + isaretler + izgara, cizgiler.size, cizgiler.size + isaretler.size)
 }
 
 /**
@@ -302,6 +313,7 @@ fun NotKatmani(
     }
     var nesneTasima by remember(sayfa) { mutableStateOf<Pair<Int, Offset>?>(null) }
     var metinGenisligi by remember(sayfa) { mutableStateOf<Pair<Int, Float>?>(null) }
+    var resimBoyu by remember(sayfa) { mutableStateOf<Pair<Int, Float>?>(null) }
     var soruKutusu by remember(sayfa) { mutableStateOf<Pair<Offset, Offset>?>(null) }
     val soruCb by androidx.compose.runtime.rememberUpdatedState(onSoru)
     val metinCb by androidx.compose.runtime.rememberUpdatedState(onMetin)
@@ -363,6 +375,14 @@ fun NotKatmani(
                             ilkN.x in n.x + w - 0.012f..n.x + w + 0.03f && ilkN.y in n.y - 0.01f..n.y + h + 0.01f
                         }
                     } ?: -1
+                    // Resmin sağ alt köşesindeki tutamaç: resmin genişliğini değiştirir (oran korunur)
+                    val resimTutamac = if (arac != NotAraci.RESIM) -1 else liste.indices.reversed().firstOrNull { i ->
+                        val n = liste[i]
+                        if (n !is Nesne.Resim) false else {
+                            val (w, h) = boyut(n)
+                            ilkN.x in n.x + w - 0.03f..n.x + w + 0.02f && ilkN.y in n.y + h - 0.03f..n.y + h + 0.02f
+                        }
+                    } ?: -1
                     var son = ilkN
                     var tasindi = false
                     while (true) {
@@ -373,6 +393,9 @@ fun NotKatmani(
                         if (tutamac >= 0) {
                             if (hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
                             if (tasindi) metinGenisligi = tutamac to (son.x - liste[tutamac].x).coerceIn(0.06f, 1f - liste[tutamac].x)
+                        } else if (resimTutamac >= 0) {
+                            if (hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
+                            if (tasindi) resimBoyu = resimTutamac to (son.x - liste[resimTutamac].x).coerceIn(0.05f, 1.2f)
                         } else {
                             if (vurulan >= 0 && hypot(son.x - ilkN.x, son.y - ilkN.y) > 0.01f) { tasindi = true }
                             if (tasindi) nesneTasima = vurulan to Offset(son.x - ilkN.x, son.y - ilkN.y)
@@ -382,6 +405,9 @@ fun NotKatmani(
                     if (tutamac >= 0) {
                         metinGenisligi?.let { (i, w) -> durum.nesneDegistir(sayfa, i, (liste[i] as Nesne.Metin).degisik(genislik = w)) }
                         metinGenisligi = null
+                    } else if (resimTutamac >= 0 && tasindi) {
+                        resimBoyu?.let { (i, w) -> durum.nesneDegistir(sayfa, i, (liste[i] as Nesne.Resim).boyutlu(w)) }
+                        resimBoyu = null
                     } else if (tasindi) {
                         val d = Offset(son.x - ilkN.x, son.y - ilkN.y)
                         durum.nesneDegistir(sayfa, vurulan, liste[vurulan].tasinmis(d.x, d.y))
@@ -418,13 +444,16 @@ fun NotKatmani(
                         NotAraci.LAZER -> lazer = (lazer + n).takeLast(25)
                         NotAraci.CIZGI_LAZER -> cizgiLazer = cizgiLazer + n
                         NotAraci.CIZGI, NotAraci.DIKDORTGEN, NotAraci.ELIPS, NotAraci.OK, NotAraci.DAIRE, NotAraci.UCGEN, NotAraci.DIK_UCGEN,
-                        NotAraci.KOORDINAT, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA -> {
+                        NotAraci.KOORDINAT, NotAraci.KOORDINAT_IZGARA, NotAraci.CIFT_OK, NotAraci.SAYI_DOGRUSU, NotAraci.IZGARA -> {
                             val sonuc = sekilNoktalari(arac, ilkN, n)
                             canli = sonuc.parcalar.mapIndexed { sira, nk ->
-                                val ince = arac == NotAraci.IZGARA || sira >= sonuc.inceBaslangic
-                                Vurus(VurusTuru.KALEM, ayar.renk, if (ince) ayar.kalinlik * 0.4f else ayar.kalinlik,
+                                val izgara = sira >= sonuc.izgaraBaslangic
+                                val ince = arac == NotAraci.IZGARA || izgara || sira >= sonuc.inceBaslangic
+                                // Birim kareler soluk (yarı saydam) ve kesikli çizilir
+                                val renk = if (izgara) (ayar.renk and 0x00FFFFFF) or (0x73 shl 24) else ayar.renk
+                                Vurus(VurusTuru.KALEM, renk, if (ince) ayar.kalinlik * 0.4f else ayar.kalinlik,
                                     FloatArray(nk.size) { nk[it].x }, FloatArray(nk.size) { nk[it].y }, FloatArray(nk.size) { 0.5f },
-                                    ayar.kesikli && !ince, grupNo)
+                                    izgara || (ayar.kesikli && !ince), grupNo)
                             }
                         }
                         else -> {
@@ -517,9 +546,17 @@ fun NotKatmani(
                         drawCircle(Color(0xFFEF6C00), 9f, Offset(ox + en, oy + yer.size.height / 2f))
                     }
                 }
-                is Nesne.Resim -> drawImage(bitmap(n), dstOffset = androidx.compose.ui.unit.IntOffset(ox.toInt(), oy.toInt()),
-                    dstSize = androidx.compose.ui.unit.IntSize((n.genislik * g).toInt(), (n.genislik * n.oran * g).toInt()),
-                    filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+                is Nesne.Resim -> {
+                    val w = resimBoyu?.takeIf { it.first == i }?.second ?: n.genislik
+                    val h = w * n.oran
+                    drawImage(bitmap(n), dstOffset = androidx.compose.ui.unit.IntOffset(ox.toInt(), oy.toInt()),
+                        dstSize = androidx.compose.ui.unit.IntSize((w * g).toInt(), (h * g).toInt()),
+                        filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+                    if (ayar.arac == NotAraci.RESIM) {   // seçili düzenleme: çerçeve ve sağ alt köşe tutamacı
+                        drawRect(Color(0xFFFF9800), Offset(ox, oy), Size(w * g, h * g), style = Stroke(3f))
+                        drawCircle(Color(0xFFFF9800), 9f, Offset(ox + w * g, oy + h * g))
+                    }
+                }
             }
         }
         liste.forEachIndexed { i, v ->
@@ -667,9 +704,11 @@ fun NotCubugu(ayar: NotAyari, durum: NotDurumu, kaydet: () -> Unit, onSifirla: (
                     androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 8.dp).width(300.dp), maxItemsInEachRow = 4) {
                         listOf(
                             NotAraci.CIZGI to Icons.Outlined.HorizontalRule, NotAraci.OK to Icons.Outlined.ArrowRightAlt,
+                            NotAraci.CIFT_OK to Icons.Outlined.SwapHoriz,
                             NotAraci.DIKDORTGEN to Icons.Outlined.CropSquare, NotAraci.ELIPS to Icons.Outlined.PanoramaFishEye,
                             NotAraci.DAIRE to Icons.Outlined.RadioButtonUnchecked, NotAraci.UCGEN to Icons.Outlined.ChangeHistory,
                             NotAraci.DIK_UCGEN to Icons.Outlined.Landscape, NotAraci.KOORDINAT to Icons.Outlined.Timeline,
+                            NotAraci.KOORDINAT_IZGARA to Icons.Outlined.GridOn,
                             NotAraci.SAYI_DOGRUSU to Icons.Outlined.Straighten, NotAraci.IZGARA to Icons.Outlined.GridOn,
                         ).forEach { (a, simge) ->
                             androidx.compose.foundation.layout.Column(Modifier.width(70.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
