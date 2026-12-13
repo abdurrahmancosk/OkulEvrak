@@ -50,6 +50,7 @@ import com.okulevrak.app.domain.DonemHesabi
 import com.okulevrak.app.domain.DonemNotuHesaplayici
 import com.okulevrak.app.domain.NotAyrintisi
 import com.okulevrak.app.domain.ProjeOdevi
+import com.okulevrak.app.domain.YaziliSinavlari
 import com.okulevrak.app.domain.ProjeOlcegi
 import com.okulevrak.app.data.model.OdevDurumu
 import com.okulevrak.app.data.model.OdevKontrolu
@@ -81,6 +82,8 @@ fun DonemNotlariSekmesi(
     var duzenle by remember { mutableStateOf<Pair<com.okulevrak.app.data.model.SinifOgrencisi, DonemOlcegi>?>(null) }
     var sinavAcik by remember { mutableStateOf(false) }
     var sinavTema by remember { mutableStateOf(2) }
+    var yaziliAcik by remember { mutableStateOf(false) }
+    var yaziliNo by remember { mutableStateOf(1) }
     var projeDegerlendir by remember { mutableStateOf<ProjeGirisi?>(null) }
 
     val ogrenciler by remember(sinifId) { dao.ogrenciler(sinifId) }.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -104,6 +107,10 @@ fun DonemNotlariSekmesi(
         value = o?.let { DonemNotuHesaplayici.ayrintilar(dao, it, sinifId, donem) } ?: emptyMap()
     }
 
+    val yaziliKayitlari by remember(o?.id, donem) { o?.let { depo.db.ayarDao().onekle(YaziliSinavlari.onek(it.id, donem)) } ?: flowOf(emptyList()) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val yazililar = YaziliSinavlari.coz(yaziliKayitlari)
+
     val eokulSatirlari = ogrenciler.map { ogr ->
         val perf1 = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == DonemOlcegi.PERFORMANS_ODEV }
         val perf2 = notlar.firstOrNull { it.ogrenciId == ogr.id && it.olcek == DonemOlcegi.DERS_ICI }
@@ -111,6 +118,8 @@ fun DonemNotlariSekmesi(
         EokulSatiri(
             okulNo = ogr.okulNo,
             adSoyad = ogr.adSoyad,
+            yazili1 = yazililar[ogr.id to 1],
+            yazili2 = yazililar[ogr.id to 2],
             perf1 = perf1?.toplam,
             perf2 = perf2?.toplam,
             proje = proje?.let { ProjeOlcegi.puanTam(ProjeOlcegi.duzeyleriOku(it.duzeyler)) },
@@ -187,15 +196,51 @@ fun DonemNotlariSekmesi(
         item {
             Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Yazılı sınav notları", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text("$donem. dönemde 2 yazılı; her biri 100 üzerinden girilir ve e-Okul tablosuna yazılır. " +
+                                "Girilen ${yazililar.keys.count { (_, n) -> n in 1..YaziliSinavlari.ADET }} not.",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(onClick = { yaziliAcik = !yaziliAcik }) { Text(if (yaziliAcik) "Kapat" else "Yazılı notu gir") }
+                    }
+                    if (yaziliAcik) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (1..YaziliSinavlari.ADET).forEach { n -> FilterChip(selected = yaziliNo == n, onClick = { yaziliNo = n }, label = { Text("$n. yazılı") }) }
+                        }
+                    }
+                }
+            }
+        }
+        if (yaziliAcik) {
+            items(ogrenciler, key = { "yazili-${it.id}" }) { ogr ->
+                SinavSatiri(
+                    ogr = ogr, puan = yazililar[ogr.id to yaziliNo], enCok = YaziliSinavlari.EN_COK,
+                    onPuan = { yeni ->
+                        val y = o ?: return@SinavSatiri
+                        val anahtar = YaziliSinavlari.anahtar(y.id, donem, yaziliNo, ogr.id)
+                        kapsam.launch {
+                            if (yeni == null) depo.db.ayarDao().sil(anahtar) else depo.db.ayarDao().kaydet(com.okulevrak.app.data.model.Ayar(anahtar, yeni.toString()))
+                        }
+                    },
+                )
+            }
+        }
+
+        item {
+            Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
                     Text("e-Okul'a girilecek notlar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     EokulTablosu(eokulSatirlari, projeVar = donem == 2)
                     Spacer(Modifier.height(10.dp))
                     Button(onClick = {
                         val metin = buildString {
-                            append("Okul No\tAd Soyad\t1. Perf.\t2. Perf." + (if (donem == 2) "\tProje" else "") + "\n")
+                            append("Okul No\tAd Soyad\t1. Yazılı\t2. Yazılı\t1. Perf.\t2. Perf." + (if (donem == 2) "\tProje" else "") + "\n")
                             eokulSatirlari.forEach { r ->
-                                append("${r.okulNo}\t${r.adSoyad}\t${r.perf1 ?: ""}\t${r.perf2 ?: ""}" + (if (donem == 2) "\t${r.proje ?: ""}" else "") + "\n")
+                                append("${r.okulNo}\t${r.adSoyad}\t${r.yazili1 ?: ""}\t${r.yazili2 ?: ""}\t${r.perf1 ?: ""}\t${r.perf2 ?: ""}" + (if (donem == 2) "\t${r.proje ?: ""}" else "") + "\n")
                             }
                         }
                         kopyala(metin, "e-Okul metni panoya kopyalandı")
@@ -215,6 +260,11 @@ fun DonemNotlariSekmesi(
             Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     Text("${ogr.okulNo} · ${ogr.adSoyad}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(6.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Yazılı sınavlar", style = MaterialTheme.typography.bodyMedium)
+                        Text("1. yazılı ${yazililar[ogr.id to 1] ?: "—"} · 2. yazılı ${yazililar[ogr.id to 2] ?: "—"}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    }
                     Spacer(Modifier.height(6.dp))
                     NotSatiri("1. performans (performans ödevi)", perf1, onTikla = { duzenle = ogr to DonemOlcegi.PERFORMANS_ODEV })
                     if (ay != null) birinciAyrintisi(ay).forEach { AyrintiSatiri(it) }
@@ -337,7 +387,7 @@ private fun ikinciAyrintisi(a: NotAyrintisi): List<AyrintiMetni> {
 }
 
 /** e-Okul'a girilecek bir öğrencinin notları (boşsa null). */
-private data class EokulSatiri(val okulNo: String, val adSoyad: String, val perf1: Int?, val perf2: Int?, val proje: Int?)
+private data class EokulSatiri(val okulNo: String, val adSoyad: String, val yazili1: Int?, val yazili2: Int?, val perf1: Int?, val perf2: Int?, val proje: Int?)
 
 /** Kopyalanacak tablonun ekrandaki görünümü: okul no, ad, 1. perf., 2. perf., proje. */
 @Composable
@@ -347,18 +397,22 @@ private fun EokulTablosu(satirlar: List<EokulSatiri>, projeVar: Boolean) {
     }
     Column {
         Row(Modifier.fillMaxWidth()) {
-            hucre("No", Modifier.weight(0.7f))
-            hucre("Ad Soyad", Modifier.weight(2.4f))
-            hucre("1. Perf.", Modifier.weight(0.9f))
-            hucre("2. Perf.", Modifier.weight(0.9f))
+            hucre("No", Modifier.weight(0.6f))
+            hucre("Ad Soyad", Modifier.weight(1.8f))
+            hucre("1.Yaz.", Modifier.weight(0.8f))
+            hucre("2.Yaz.", Modifier.weight(0.8f))
+            hucre("1.Prf.", Modifier.weight(0.8f))
+            hucre("2.Prf.", Modifier.weight(0.8f))
             if (projeVar) hucre("Proje", Modifier.weight(0.8f))
         }
         satirlar.forEach { r ->
             Row(Modifier.fillMaxWidth()) {
-                hucre(r.okulNo, Modifier.weight(0.7f))
-                hucre(r.adSoyad, Modifier.weight(2.4f))
-                hucre(r.perf1?.toString() ?: "—", Modifier.weight(0.9f))
-                hucre(r.perf2?.toString() ?: "—", Modifier.weight(0.9f))
+                hucre(r.okulNo, Modifier.weight(0.6f))
+                hucre(r.adSoyad, Modifier.weight(1.8f))
+                hucre(r.yazili1?.toString() ?: "—", Modifier.weight(0.8f))
+                hucre(r.yazili2?.toString() ?: "—", Modifier.weight(0.8f))
+                hucre(r.perf1?.toString() ?: "—", Modifier.weight(0.8f))
+                hucre(r.perf2?.toString() ?: "—", Modifier.weight(0.8f))
                 if (projeVar) hucre(r.proje?.toString() ?: "—", Modifier.weight(0.8f))
             }
         }
@@ -398,7 +452,7 @@ private fun NotDuzenleDialog(baslik: String, mevcut: DonemNotu?, onEokul: (Boole
 
 /** Bir öğrencinin seçili temadaki sınav puanı (0–50); boş bırakılırsa kayıt silinir. */
 @Composable
-private fun SinavSatiri(ogr: SinifOgrencisi, puan: Int?, onPuan: (Int?) -> Unit) {
+private fun SinavSatiri(ogr: SinifOgrencisi, puan: Int?, onPuan: (Int?) -> Unit, enCok: Int = OnBesOlcek.SINAV_EN_COK) {
     var metin by remember(ogr.id, puan) { mutableStateOf(puan?.toString() ?: "") }
     Card(colors = CardDefaults.cardColors(), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -406,13 +460,13 @@ private fun SinavSatiri(ogr: SinifOgrencisi, puan: Int?, onPuan: (Int?) -> Unit)
             OutlinedTextField(
                 value = metin,
                 onValueChange = { yeni ->
-                    val temiz = yeni.filter { it.isDigit() }.take(2)
-                    val sayi = temiz.toIntOrNull()?.coerceAtMost(OnBesOlcek.SINAV_EN_COK)
+                    val temiz = yeni.filter { it.isDigit() }.take(enCok.toString().length)
+                    val sayi = temiz.toIntOrNull()?.coerceAtMost(enCok)
                     metin = sayi?.toString() ?: ""
                     onPuan(sayi)
                 },
                 singleLine = true,
-                suffix = { Text("/${OnBesOlcek.SINAV_EN_COK}") },
+                suffix = { Text("/$enCok") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.width(110.dp),
             )

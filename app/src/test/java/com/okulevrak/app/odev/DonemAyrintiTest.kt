@@ -82,6 +82,18 @@ class DonemAyrintiTest {
     }
 
     @Test
+    fun yaziliSinavlari_donemdeIkiTane_ayarTablosunda() = runBlocking {
+        val ayar = db.ayarDao()
+        ayar.kaydet(com.okulevrak.app.data.model.Ayar(com.okulevrak.app.domain.YaziliSinavlari.anahtar(1, 1, 1, 7), "85"))
+        ayar.kaydet(com.okulevrak.app.data.model.Ayar(com.okulevrak.app.domain.YaziliSinavlari.anahtar(1, 1, 2, 7), "400"))
+        ayar.kaydet(com.okulevrak.app.data.model.Ayar(com.okulevrak.app.domain.YaziliSinavlari.anahtar(1, 2, 1, 7), "60"))
+        val d1 = com.okulevrak.app.domain.YaziliSinavlari.coz(ayar.onekle(com.okulevrak.app.domain.YaziliSinavlari.onek(1, 1)).first())
+        assertEquals(mapOf((7L to 1) to 85, (7L to 2) to 100), d1) // 100'ü aşan puan sınırlanır; 2. dönem karışmaz
+        ayar.sil(com.okulevrak.app.domain.YaziliSinavlari.anahtar(1, 1, 1, 7))
+        assertEquals(1, com.okulevrak.app.domain.YaziliSinavlari.coz(ayar.onekle(com.okulevrak.app.domain.YaziliSinavlari.onek(1, 1)).first()).size)
+    }
+
+    @Test
     fun hicDuzeyi_oranSifirsaSifirPuan() {
         // Tahtada hiç çözemedi, ödevde hiç yapmadı, kitabı hiç getirmedi → üç kaynak da düzey 0 (Hiç): not 0
         val a = NotAyrintisi.olustur(
