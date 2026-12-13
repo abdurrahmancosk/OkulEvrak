@@ -139,6 +139,9 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         onKitapAc = { nav.navigate("odev/kitap/$it") },
                         onSinifOdev = { nav.navigate("odev/sinif/$it") },
                         onDavranis = { sinifId, tur -> nav.navigate("odev/davranis/$sinifId?tarih=${e.arguments!!.getString("tarih")}&ders=${e.arguments!!.getInt("no")}&tur=${tur.name}") },
+                        onKagit = { ders, tur -> nav.navigate("gunlukplan/kagit/$ders/${tur.name}?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
+                        onHazirlikKagidi = { kod -> nav.navigate("diger/derskagidi/$kod?tarih=${e.arguments!!.getString("tarih")}&no=${e.arguments!!.getInt("no")}") },
+                        onKitap = { nav.navigate("gunlukplan/kitap/$it") },
                     )
                 }
                 composable(

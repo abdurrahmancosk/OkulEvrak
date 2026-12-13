@@ -975,20 +975,14 @@ private fun TarihSatiri(simge: androidx.compose.ui.graphics.vector.ImageVector, 
 // =====================================================================================================================
 
 /**
- * Derse girince: bugün kontrol edilecek (ya da kontrolü kalmış) ödevler için uyarı; ödev verme, ödev ve kitap kontrol
- * listeleri.
+ * Derse girince: bugün kontrol edilecek (ya da kontrolü kalmış) ödevler için uyarı kartları ve bu derste verilen ödev.
+ * Hiçbiri yoksa hiçbir şey çizmez. Ödev verme, kitap yoklaması ve ders içi listeler Ders ayrıntısındaki eylem kartlarındadır.
  */
 @Composable
-fun DersOdevBolumu(
+fun DersOdevUyarilari(
     sinifId: Long,
-    sinifAd: String,
     tarih: LocalDate,
-    dersNo: Int,
-    onOdevVer: () -> Unit,
     onOdevAc: (Long) -> Unit,
-    onKitapAc: (Long) -> Unit,
-    onSinif: () -> Unit,
-    onDavranis: (com.okulevrak.app.data.model.DavranisTuru) -> Unit = {},
 ) {
     val depo = LocalDepo.current
     val dao = depo.db.odevDao()
@@ -1007,8 +1001,8 @@ fun DersOdevBolumu(
     val kalan = OdevTakvimi.kontrolBekleyen(odevler, isaretli, tarih).filter { it.teslim != tarih }
     val verilen = odevler.filter { it.verilis == tarih }
 
+    if (bugunku.isEmpty() && kalan.isEmpty() && verilen.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Ödev ve kitap", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         (bugunku + kalan).forEach { o ->
             val n = isaretSayisi[o.id] ?: 0
             val sorumluSayisi = OdevTakvimi.sorumlular(ogrenciler, odevAtamalari[o.id].orEmpty()).size
@@ -1039,18 +1033,5 @@ fun DersOdevBolumu(
             Text("Bu derste verilen ${if (o.tur == OdevTuru.EV) "ödev" else o.tur.ad.lowercase(java.util.Locale.forLanguageTag("tr"))}: ${o.icerik.lines().first()} → ${Bicim.gun(o.teslim)} ${kisaTarih(o.teslim)}",
                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onOdevAc(o.id) }.padding(4.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = onOdevVer, modifier = Modifier.weight(1f)) {
-                Icon(Icons.AutoMirrored.Outlined.Assignment, contentDescription = null)
-                Text("Ödev ver", Modifier.padding(start = 6.dp))
-            }
-            FilledTonalButton(onClick = { kapsam.launch { onKitapAc(kitapKontroluAc(depo, y.id, sinifId, tarih, dersNo)) } }, modifier = Modifier.weight(1f)) {
-                Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null)
-                Text("Kitap kontrolü", Modifier.padding(start = 6.dp))
-            }
-        }
-        Text("Ders içi listeler", style = MaterialTheme.typography.labelLarge, color = cs.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
-        DersDavranisDugmeleri(sinifId, tarih, dersNo, onDavranis)
-        OutlinedButton(onClick = onSinif, modifier = Modifier.fillMaxWidth()) { Text("$sinifAd kontrol listeleri") }
     }
 }

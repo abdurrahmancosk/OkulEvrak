@@ -80,6 +80,13 @@ Hazırlık sınıfı çalışma kâğıtları, ek alıştırmalar, quizler, etki
 - Etkinlik önerileri (`kulup/EtkinlikOnerileri`): etkinlik düzenleme ekranında o ayın plan satırları ve dijital öneriler (`DIJITAL`) dokunarak seçilir.
 - Kullanıcı etkinlikleri elle doldurmak istemiyor: etkinlik kayıtları yıllık plandan kendiliğinden üretilir (`KulupEtkinlikUretici`, `KulupDoldurucu`; kulüp günü ayarlanabilir), raporlar hazır gelir. Kullanıcının öğrenci listesi kişisel pakette (`kulupler[].ogrenciler`).
 
+## Ders ayrıntısı ve günlük plan görünümü
+
+- `DersAyrintiEkrani`: sınıf renginde başlık kartı (`DersBaslikKarti`), ödev kontrolü uyarıları (`DersOdevUyarilari`), 2 sütunlu eylem kartları (`EylemKarti`: Günlük plan, **Kâğıtlar ve kitap**, Ödev ver, Kitap yoklaması), tahta, "Ders içi kayıtlar" (olumsuz/olumlu iki grup çip, metin kesilmez) ve katlanabilir "Plan ayrıntıları" (`KatlanirBolum`). Bileşenler `ui/screens/DersAyrintiBilesenleri.kt`.
+- "Kâğıtlar ve kitap" alt sayfası dersin hazır plan kâğıtlarını (öğrenci/cevap), ek kâğıtları ve **ders kitabı sayfası** düğmelerini bir arada gösterir; kâğıt yoksa kart çıkmaz. Liste `gunlukplan/KagitListesi` ile üretilir; Günlük plan ekranındaki üst kart (`KagitKarti`, `ui/screens/gunlukplan/KagitBilesenleri.kt`) aynı listeyi kullanır (ana kâğıt görünür, ek kâğıtlar katlanır, kayma `KaymaKontrolu`).
+- Eski `HazirPlanBilgisi`, `HazirlikKagitlariBilgisi`, `KitapDugmesi` ve `DersOdevBolumu` kaldırıldı; veritabanı şemasına dokunulmadı. "Kitap kontrolü" düğmesi ders kitabıyla karışmasın diye **"Kitap yoklaması"** adını aldı.
+- Ekran görüntüleri: `EkranGoruntuleriTest` içindeki `dersAyrintisiYeniTasarim*` ve `kagitBilesenleri*` testleri (açık/koyu) `50`–`53` numaralı PNG'leri yazar.
+
 ## Ödev ve kitap kontrolü
 
 - Şema 6: `SinifOgrencisi`, `Odev`, `OdevKontrolu` (YAPTI/YARIM/YAPMADI/KONTROLDE_YOK/VERILISTE_YOK), `KitapKontrolu`, `KitapKontrolKaydi` (GETIRDI/GETIRMEDI/OKULDA_YOK); `OdevDao`. Paket yeniden yüklenince ödev ve kitap kontrolleri yeni yıla taşınır.

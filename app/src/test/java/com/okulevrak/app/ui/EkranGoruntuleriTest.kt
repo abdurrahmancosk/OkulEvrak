@@ -234,6 +234,70 @@ class EkranGoruntuleriTest {
         kaydet("22-ders-ayrintisi-kazanim")
     }
 
+    private fun dersEkranlari(onek: String) {
+        baslat(LocalDateTime.of(2026, 12, 2, 14, 10))
+        bekle("HZ-B")
+        git("ders/2026-12-02/7", "Ders içi kayıtlar")
+        kaydet("$onek-ders-ayrintisi-ust")
+        compose.onNodeWithText("Plan ayrıntıları").performScrollTo()
+        kaydet("$onek-ders-ayrintisi-alt")
+        git("gunlukplan/2026-12-02/7", "Aynı konudaki ardışık")
+        kaydet("$onek-gunluk-plan")
+    }
+
+    @Test
+    fun dersAyrintisiYeniTasarim() = dersEkranlari("50")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "tr-w400dp-h860dp-night-xxhdpi")
+    fun dersAyrintisiYeniTasarimKoyu() = dersEkranlari("51-koyu")
+
+    private fun kagitBilesenleri(onek: String) {
+        val ana = com.okulevrak.app.gunlukplan.KagitListesi.Grup(
+            "Çalışma kâğıdı", true,
+            listOf(
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Öğrenci", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.OGRENCI, "MAT9-T2-D05"),
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Cevap", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.CEVAP, "MAT9-T2-D05"),
+            ), "MAT9-T2-D05", "s. 45–48",
+        )
+        fun ek(ad: String, kitap: String?) = com.okulevrak.app.gunlukplan.KagitListesi.Grup(
+            ad, false,
+            listOf(
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Öğrenci", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.OGRENCI, "x"),
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Cevap", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.CEVAP, "x"),
+            ), kitap?.let { "x" }, kitap,
+        )
+        compose.setContent {
+            OkulEvrakTheme {
+                Surface {
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.padding(vertical = 16.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                    ) {
+                        com.okulevrak.app.ui.screens.KagitlarVeKitapIcerigi(listOf(ana, ek("Ek alıştırma 1", "s. 49"), ek("Mini quiz", null)), { _, _ -> }, {}, {})
+                        androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp)) {
+                            com.okulevrak.app.ui.screens.gunlukplan.KagitKartiGovdesi(
+                                "Hazır plan · Tema 2 · 5. ders", "Üçgenlerde eşlik: K.A.K., A.K.A.", null,
+                                listOf(ana, ek("Ek alıştırma 1", "s. 49"), ek("Mini quiz", null)), 1, false, {}, { _, _ -> }, {}, {},
+                            )
+                        }
+                        androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp)) {
+                            com.okulevrak.app.ui.screens.gunlukplan.KaymaKontrolu(0, {})
+                        }
+                    }
+                }
+            }
+        }
+        kaydet("$onek-kagit-bilesenleri")
+    }
+
+    @Test
+    fun kagitBilesenleriAcik() = kagitBilesenleri("52")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "tr-w400dp-h860dp-night-xxhdpi")
+    fun kagitBilesenleriKoyu() = kagitBilesenleri("53-koyu")
+
     @Test
     fun hesapTablosu() {
         val t = com.okulevrak.app.tablo.Tablo.dogrusalSablon("deneme", "y = 2x + 3 değer tablosu")

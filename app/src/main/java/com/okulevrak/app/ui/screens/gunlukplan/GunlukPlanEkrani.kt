@@ -206,8 +206,7 @@ private fun UstBilgi(
                 TextButton(onClick = onTaslagaDon) { Text("Taslağa dön") }
             }
         }
-        if (hz.hazirPlanUygun) HazirPlanBilgisi(hz, onKayma, onKagit, onKitap)
-        if (hz.hazirlikSira.isNotEmpty()) HazirlikKagitlariBilgisi(hz, onKayma, onHazirlikKagidi, onKitap)
+        KagitKarti(hz, onKayma, onKagit, onHazirlikKagidi, onKitap)
         if (hz.blok.ilk.planSatiri == null) {
             BilgiKarti(renk = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text("Yıllık planda bu ders için kayıt yok. Kalem simgesiyle boş alanları doldurabilirsiniz.",
@@ -216,103 +215,6 @@ private fun UstBilgi(
         }
     }
     HorizontalDivider()
-}
-
-/**
- * Hazır ders planı bilgisi: hangi hazır dersin kullanıldığı ve sınıf takvimin önünde/gerisindeyse bir ders ileri
- * ya da geri kaydırma. Kayma bu sınıfın sonraki bütün derslerine uygulanır.
- */
-@Composable
-private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit, onKitap: (String) -> Unit) {
-    val baglam = LocalContext.current
-    BilgiKarti(renk = MaterialTheme.colorScheme.secondaryContainer) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            val dersler = hz.hazirDersler
-            if (dersler.isNotEmpty()) {
-                val metin = dersler.joinToString(" + ") { "Tema ${it.temaNo} · ${it.sira}. ders" }
-                Text("Hazır ders planı: $metin", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                Text(dersler.joinToString(" / ") { it.baslik }, style = MaterialTheme.typography.bodySmall)
-                // Çalışma kâğıtları: her ders için öğrenci kâğıdı ve cevap anahtarı (dosyası olanlar)
-                dersler.forEach { d ->
-                    val turler = CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, d.id, it) }
-                    if (turler.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (dersler.size > 1) Text("${d.sira}. ders:", style = MaterialTheme.typography.bodySmall)
-                            turler.forEach { t ->
-                                FilledTonalButton(onClick = { onKagit(d.id, t) }) { Text(t.ad) }
-                            }
-                        }
-                    }
-                    KitapDugmesi(d.id, onKitap)
-                    // Ek kâğıtlar (ek alıştırma, mini quiz, örnek yazılı sınav): her biri için öğrenci kâğıdı ve cevap anahtarı
-                    CalismaKagitlari.ekler(baglam, d.id).forEach { ek ->
-                        Text(
-                            (if (dersler.size > 1) "${d.sira}. ders · " else "") + ek.ad,
-                            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, ek.id, it) }.forEach { t ->
-                                FilledTonalButton(onClick = { onKagit(ek.id, t) }) { Text(t.ad) }
-                            }
-                        }
-                        KitapDugmesi(ek.id, onKitap)
-                    }
-                }
-            } else {
-                Text("Bu derse denk gelen hazır plan yok (Tema 1 ya da okul temelli planlama).", style = MaterialTheme.typography.bodyMedium)
-            }
-            Text(
-                if (hz.kayma == 0) "Sınıfınız başka bir derste ise ileri/geri alın; sonraki dersler de kayar."
-                else "Bu sınıf için kayma: ${if (hz.kayma > 0) "+" else ""}${hz.kayma} ders.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (hz.kayit != null) {
-                Text("Kaydedilmiş planınız gösteriliyor; hazır planı görmek için “Taslağa dön”.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { onKayma(hz.kayma - 1) }) { Text("◀ Önceki ders") }
-                OutlinedButton(onClick = { onKayma(hz.kayma + 1) }) { Text("Sonraki ders ▶") }
-                if (hz.kayma != 0) TextButton(onClick = { onKayma(0) }) { Text("Sıfırla") }
-            }
-        }
-    }
-}
-
-/** Hazırlık sınıfı: bu dersin çalışma kâğıdı, ek alıştırma, quiz ve sınavları (gömülü ders kâğıtları). */
-@Composable
-private fun HazirlikKagitlariBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onAc: (String) -> Unit, onKitap: (String) -> Unit) {
-    val baglam = LocalContext.current
-    val liste = remember { com.okulevrak.app.belge.DersKagitlari.liste(baglam) }
-    val gruplar = hz.hazirlikSira.map { it to HazirlikKagitSirasi.kagitlar(liste, it) }.filter { it.second.isNotEmpty() }
-    if (gruplar.isEmpty()) return
-    BilgiKarti(renk = MaterialTheme.colorScheme.secondaryContainer) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Ders kâğıtları (hazırlık)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            gruplar.forEach { (_, kagitlar) ->
-                kagitlar.forEach { k ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(k.tur, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                            Text(k.baslik, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                        }
-                        FilledTonalButton(onClick = { onAc(k.kod) }) { Text("Aç") }
-                    }
-                    KitapDugmesi(k.kod, onKitap)
-                }
-            }
-            Text(
-                if (hz.kayma == 0) "Sınıfınız başka bir derste ise ileri/geri alın; sonraki dersler de kayar."
-                else "Bu sınıf için kayma: ${if (hz.kayma > 0) "+" else ""}${hz.kayma} ders.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { onKayma(hz.kayma - 1) }) { Text("◀ Önceki ders") }
-                OutlinedButton(onClick = { onKayma(hz.kayma + 1) }) { Text("Sonraki ders ▶") }
-                if (hz.kayma != 0) TextButton(onClick = { onKayma(0) }) { Text("Sıfırla") }
-            }
-        }
-    }
 }
 
 @Composable
@@ -371,12 +273,4 @@ private fun SureliAlan(etiket: String, metin: String, sure: Int, onDegis: (Strin
         }
         OutlinedTextField(value = metin, onValueChange = { onDegis(it, sure) }, minLines = 2, modifier = Modifier.fillMaxWidth())
     }
-}
-
-/** "Ders kitabı s. x–y" düğmesi: kitap sayfaları kâğıttan bağımsız açılır; sayfa bilgisi ya da kitap yoksa görünmez. */
-@Composable
-internal fun KitapDugmesi(kod: String, onKitap: (String) -> Unit) {
-    val baglam = LocalContext.current
-    val a = remember(kod) { if (com.okulevrak.app.belge.DersKitaplari.acilabilir(baglam, kod)) com.okulevrak.app.belge.DersKitaplari.bul(baglam, kod) else null } ?: return
-    androidx.compose.material3.OutlinedButton(onClick = { onKitap(kod) }) { Text("Ders kitabı ${a.metin}") }
 }
