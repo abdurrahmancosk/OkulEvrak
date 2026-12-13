@@ -129,7 +129,7 @@ fun DonemNotlariSekmesi(
             Text("1. performans (performans ödevi): tahtaya kalkma ve özgün soru %50, ödev kontrolü %30, kitap kontrolü %20. " +
                 "2. performans (ders içi): yarısı tema sınavları (50 üzerinden, ortalama), yarısı ders içi davranış " +
                 "(50 puanla başlar; geç gelme, akışı bozma, uyuma, öğretmene ve arkadaşa saygısızlık eşit ağırlıklıdır, " +
-                "her olumsuz kayıt 2 puan düşürür, her tür en çok 10 puan). Notlar kayıtlardan hesaplanır; toplam girilmez. Proje notu her öğrencinin kartındaki \"Not gir\" düğmesiyle 20 ölçüte göre girilir.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                "her olumsuz kayıt 2 puan düşürür, her tür en çok 10 puan). Notlar kayıtlardan hesaplanır; toplam girilmez. Proje notu yalnız 2. dönemde, öğrencinin kartındaki \"Not gir\" düğmesiyle 20 ölçüte göre girilir.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         item {
@@ -142,7 +142,7 @@ fun DonemNotlariSekmesi(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedButton(onClick = { onOlcek(1, null, donem) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("1. Performans", maxLines = 1) }
                         OutlinedButton(onClick = { onOlcek(2, null, donem) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("2. Performans", maxLines = 1) }
-                        OutlinedButton(onClick = { onProjeOlcek(null, null) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Proje", maxLines = 1) }
+                        if (donem == 2) OutlinedButton(onClick = { onProjeOlcek(null, null) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Proje", maxLines = 1) }
                     }
                 }
             }
@@ -189,13 +189,13 @@ fun DonemNotlariSekmesi(
                 Column(Modifier.padding(12.dp)) {
                     Text("e-Okul'a girilecek notlar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
-                    EokulTablosu(eokulSatirlari)
+                    EokulTablosu(eokulSatirlari, projeVar = donem == 2)
                     Spacer(Modifier.height(10.dp))
                     Button(onClick = {
                         val metin = buildString {
-                            append("Okul No\tAd Soyad\t1. Perf.\t2. Perf.\tProje\n")
+                            append("Okul No\tAd Soyad\t1. Perf.\t2. Perf." + (if (donem == 2) "\tProje" else "") + "\n")
                             eokulSatirlari.forEach { r ->
-                                append("${r.okulNo}\t${r.adSoyad}\t${r.perf1 ?: ""}\t${r.perf2 ?: ""}\t${r.proje ?: ""}\n")
+                                append("${r.okulNo}\t${r.adSoyad}\t${r.perf1 ?: ""}\t${r.perf2 ?: ""}" + (if (donem == 2) "\t${r.proje ?: ""}" else "") + "\n")
                             }
                         }
                         kopyala(metin, "e-Okul metni panoya kopyalandı")
@@ -222,7 +222,7 @@ fun DonemNotlariSekmesi(
                     NotSatiri("2. performans (ders içi)", perf2, onTikla = { duzenle = ogr to DonemOlcegi.DERS_ICI })
                     if (ay != null) ikinciAyrintisi(ay).forEach { AyrintiSatiri(it) }
                     Spacer(Modifier.height(6.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    if (donem == 2) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Proje", style = MaterialTheme.typography.bodyMedium)
                             Text(if (proje == null) "Proje notu girilmedi" else "20 ölçütün düzey toplamı (20–100)",
@@ -242,7 +242,7 @@ fun DonemNotlariSekmesi(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedButton(onClick = { onOlcek(1, ogr.id, donem) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("1. Perf. ölçeği", maxLines = 1) }
                         OutlinedButton(onClick = { onOlcek(2, ogr.id, donem) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("2. Perf. ölçeği", maxLines = 1) }
-                        OutlinedButton(onClick = { onProjeOlcek(proje?.odevId, if (proje != null) ogr.id else null) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Proje ölçeği", maxLines = 1) }
+                        if (donem == 2) OutlinedButton(onClick = { onProjeOlcek(proje?.odevId, if (proje != null) ogr.id else null) }, Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Proje ölçeği", maxLines = 1) }
                     }
                 }
             }
@@ -341,7 +341,7 @@ private data class EokulSatiri(val okulNo: String, val adSoyad: String, val perf
 
 /** Kopyalanacak tablonun ekrandaki görünümü: okul no, ad, 1. perf., 2. perf., proje. */
 @Composable
-private fun EokulTablosu(satirlar: List<EokulSatiri>) {
+private fun EokulTablosu(satirlar: List<EokulSatiri>, projeVar: Boolean) {
     val hucre: @Composable (String, Modifier) -> Unit = { metin, m ->
         Text(metin, style = MaterialTheme.typography.bodySmall, modifier = m, maxLines = 1)
     }
@@ -351,7 +351,7 @@ private fun EokulTablosu(satirlar: List<EokulSatiri>) {
             hucre("Ad Soyad", Modifier.weight(2.4f))
             hucre("1. Perf.", Modifier.weight(0.9f))
             hucre("2. Perf.", Modifier.weight(0.9f))
-            hucre("Proje", Modifier.weight(0.8f))
+            if (projeVar) hucre("Proje", Modifier.weight(0.8f))
         }
         satirlar.forEach { r ->
             Row(Modifier.fillMaxWidth()) {
@@ -359,7 +359,7 @@ private fun EokulTablosu(satirlar: List<EokulSatiri>) {
                 hucre(r.adSoyad, Modifier.weight(2.4f))
                 hucre(r.perf1?.toString() ?: "—", Modifier.weight(0.9f))
                 hucre(r.perf2?.toString() ?: "—", Modifier.weight(0.9f))
-                hucre(r.proje?.toString() ?: "—", Modifier.weight(0.8f))
+                if (projeVar) hucre(r.proje?.toString() ?: "—", Modifier.weight(0.8f))
             }
         }
     }
