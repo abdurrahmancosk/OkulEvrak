@@ -210,6 +210,7 @@ fun OkulEvrakUygulamasi(depo: Depo, nav: NavHostController = rememberNavControll
                         }
                         DersKagidiEkrani(
                             kod = dersId, kaynak = kaynak, baslangicAnahtar = tur == CalismaKagitlari.Tur.CEVAP,
+                            onBosSayfa = if (no > 0) ({ nav.navigate("gunlukplan/bos/$t/$no") }) else null,
                             onGeri = { nav.popBackStack() }, tarih = LocalDate.parse(t), dersNo = no.takeIf { it > 0 },
                             onHizli = { h ->
                                 val id = sinifId ?: return@DersKagidiEkrani
