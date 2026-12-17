@@ -110,9 +110,6 @@ Başlıklı belgelerde (`Oge.Baslik`) solda MEB, sağda okul logosu (`belge/Belg
 
 ## Görünüm
 
-- Renk teması (14) ve biçim (6) kullanıcı seçimiyle: `ui/theme/Gorunum.kt` (`GorunumTercihi`, `RenkSecenekleri`, `BicimSecenekleri`, `GorunumUretici`). Varsayılan seçili değildir; ilk açılışta `ui/screens/diger/GorunumEkrani.kt` (`GorunumSecimEkrani`) çıkar, renk ve biçim seçilmeden "Devam" açılmaz, atlama yoktur. Sonra Diğer › Görünüm'den değişir (anında uygulanır). Tercih `okulevrak` tercihlerinde `gorunum.renk` / `gorunum.bicim`; şema ve yedek formatı değişmez.
-- Ana sayfa düzenleri henüz uygulanmadı (ayrı aşama).
-
 - Tema `ui/theme/Theme.kt`: uygulamanın kendi paleti (lacivert ana renk, turuncu, yeşil-mavi), dinamik (duvar kağıdı) renkler kullanılmaz; açık ve koyu tema. Üst çubuk geçişli lacivert (`EkranIskeleti`), durum çubuğu simgeleri açık renk.
 - `OkulTema.renkler.sinif(ad)`: her sınıfın sabit rengi (düzey + şube harfi; aynı düzeyin şubeleri farklı renk). Bugün kartları ve program ayrıntısı bunu kullanır. Menü simgeleri `YuvarlakSimge`.
 
