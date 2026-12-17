@@ -16,6 +16,8 @@ data class HazirPlan(
     val kayma: Int = 0,
     /** Hazır plan bu ders için mümkün mü (9. sınıf Maarif matematik planı)? */
     val hazirPlanUygun: Boolean = false,
+    /** Hazırlık sınıfı: bloktaki derslerin ders kâğıtları listesindeki sırası (kayma dahil); hazırlık planı değilse boş. */
+    val hazirlikSira: List<Int> = emptyList(),
 ) {
     val icerik: GunlukPlanIcerik
         get() = kayit?.let { runCatching { GunlukPlanIcerik.json(it.icerikJson) }.getOrNull() } ?: taslak
@@ -59,7 +61,15 @@ object GunlukPlanHazirlayici {
                 }
             }
         }
+        var hazirlikSira = emptyList<Int>()
+        if (!uygun && HazirlikKagitSirasi.uygunMu(satirlar)) {
+            kayma = db.ayarDao().getir(HazirPlanSirasi.kaymaAnahtari(sd.id))?.toIntOrNull() ?: 0
+            val v = depo.yilVerisi.first()
+            if (v != null) hazirlikSira = blok.dersler.mapNotNull { d ->
+                HazirPlanSirasi.yillikSira(v, sd, blok.tarih, d.saat.no)?.plus(kayma)
+            }.distinct()
+        }
         val kayit = db.gunlukPlanDao().gunun(blok.tarih, sd.id).firstOrNull { it.dersSaatleri == blok.saatNolari }
-        return PlanDurumu.Var(HazirPlan(blok, taslak, kayit, hazir, kayma, uygun))
+        return PlanDurumu.Var(HazirPlan(blok, taslak, kayit, hazir, kayma, uygun, hazirlikSira))
     }
 }

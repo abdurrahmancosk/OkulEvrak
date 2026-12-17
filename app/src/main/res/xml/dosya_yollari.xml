@@ -2,4 +2,5 @@
 <!-- Paylaşılan belgeler (günlük plan PDF/Word) yalnızca bu önbellek klasöründen verilir -->
 <paths>
     <cache-path name="paylasim" path="paylasim/" />
+    <cache-path name="kamera" path="kamera/" />
 </paths>

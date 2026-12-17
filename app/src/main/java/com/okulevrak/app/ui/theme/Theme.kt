@@ -15,30 +15,30 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /*
- * OkulEvrak renkleri: uygulama simgesindeki lacivert ana renk, sıcak turuncu ikincil, yeşil-mavi üçüncül renk.
+ * OkulEvrak renkleri: uygulama simgesindeki lacivert ana renk, simgedeki turkuaz üçüncül, turuncu ikincil renk.
  * Telefonun duvar kağıdından türeyen (dinamik) renkler kullanılmaz; uygulama her telefonda aynı görünür.
  */
 private val Acik = lightColorScheme(
-    primary = Color(0xFF24478F),
+    primary = Color(0xFF203866),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCE5FF),
-    onPrimaryContainer = Color(0xFF0B1E47),
-    inversePrimary = Color(0xFFB1C5FF),
-    secondary = Color(0xFFA35600),
+    primaryContainer = Color(0xFFD3ECE8),
+    onPrimaryContainer = Color(0xFF053B3A),
+    inversePrimary = Color(0xFF8FC7C1),
+    secondary = Color(0xFFB45F0B),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFE0C2),
-    onSecondaryContainer = Color(0xFF331A00),
-    tertiary = Color(0xFF00796B),
+    secondaryContainer = Color(0xFFFBE1C4),
+    onSecondaryContainer = Color(0xFF3A1C00),
+    tertiary = Color(0xFF075C5E),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFC6EFE6),
-    onTertiaryContainer = Color(0xFF00201B),
-    background = Color(0xFFF4F6FB),
-    onBackground = Color(0xFF1A1C22),
-    surface = Color(0xFFF4F6FB),
-    onSurface = Color(0xFF1A1C22),
-    surfaceVariant = Color(0xFFE0E5F0),
-    onSurfaceVariant = Color(0xFF4A5060),
-    surfaceTint = Color(0xFF24478F),
+    tertiaryContainer = Color(0xFFC9EEEA),
+    onTertiaryContainer = Color(0xFF00302F),
+    background = Color(0xFFF4F8F8),
+    onBackground = Color(0xFF17202B),
+    surface = Color(0xFFF4F8F8),
+    onSurface = Color(0xFF17202B),
+    surfaceVariant = Color(0xFFDCE8E7),
+    onSurfaceVariant = Color(0xFF424D57),
+    surfaceTint = Color(0xFF203866),
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color(0xFFFAFBFE),
     surfaceContainer = Color(0xFFEEF1F8),
@@ -51,23 +51,23 @@ private val Acik = lightColorScheme(
 )
 
 private val Koyu = darkColorScheme(
-    primary = Color(0xFFB1C5FF),
-    onPrimary = Color(0xFF0E2C66),
-    primaryContainer = Color(0xFF26447F),
-    onPrimaryContainer = Color(0xFFDCE5FF),
-    inversePrimary = Color(0xFF24478F),
-    secondary = Color(0xFFFFB877),
-    onSecondary = Color(0xFF4A2800),
+    primary = Color(0xFF8FD0CA),
+    onPrimary = Color(0xFF003A38),
+    primaryContainer = Color(0xFF0B4F4D),
+    onPrimaryContainer = Color(0xFFD3ECE8),
+    inversePrimary = Color(0xFF203866),
+    secondary = Color(0xFFF4A34E),
+    onSecondary = Color(0xFF3A1C00),
     secondaryContainer = Color(0xFF6A3B00),
-    onSecondaryContainer = Color(0xFFFFE0C2),
-    tertiary = Color(0xFF7FD8C6),
+    onSecondaryContainer = Color(0xFFFBE1C4),
+    tertiary = Color(0xFF7CCFC7),
     onTertiary = Color(0xFF003730),
-    tertiaryContainer = Color(0xFF005047),
-    onTertiaryContainer = Color(0xFFC6EFE6),
-    background = Color(0xFF11141B),
-    onBackground = Color(0xFFE2E4EC),
-    surface = Color(0xFF11141B),
-    onSurface = Color(0xFFE2E4EC),
+    tertiaryContainer = Color(0xFF075C5E),
+    onTertiaryContainer = Color(0xFFC9EEEA),
+    background = Color(0xFF0E1620),
+    onBackground = Color(0xFFE2EAEE),
+    surface = Color(0xFF0E1620),
+    onSurface = Color(0xFFE2EAEE),
     surfaceVariant = Color(0xFF424858),
     onSurfaceVariant = Color(0xFFC2C7D6),
     surfaceTint = Color(0xFFB1C5FF),
@@ -123,9 +123,9 @@ class OkulRenkleri(
 }
 
 private val AcikPalet = listOf(
-    RenkCifti(Color(0xFF2F5DB8), Color(0xFFDDE7FF), Color(0xFF0D2357)), // mavi
-    RenkCifti(Color(0xFF00897B), Color(0xFFCDF1EA), Color(0xFF00332D)), // yeşil-mavi
-    RenkCifti(Color(0xFFD9730D), Color(0xFFFFE5CC), Color(0xFF3F2000)), // turuncu
+    RenkCifti(Color(0xFF203866), Color(0xFFDCE4F2), Color(0xFF0C1A33)), // lacivert
+    RenkCifti(Color(0xFF075C5E), Color(0xFFCDEBEA), Color(0xFF00302F)), // turkuaz
+    RenkCifti(Color(0xFFD9720E), Color(0xFFFBE1C4), Color(0xFF3A1C00)), // turuncu
     RenkCifti(Color(0xFF8E44AD), Color(0xFFF0DEF8), Color(0xFF34104A)), // mor
     RenkCifti(Color(0xFFC2185B), Color(0xFFFDDDE8), Color(0xFF47001F)), // gül
     RenkCifti(Color(0xFF2E7D32), Color(0xFFD7F0D8), Color(0xFF07320A)), // yeşil
@@ -145,13 +145,13 @@ private val KoyuPalet = listOf(
 )
 
 private val AcikOkul = OkulRenkleri(
-    baslik = Brush.linearGradient(listOf(Color(0xFF1F3A68), Color(0xFF2F5DB8))),
+    baslik = Brush.linearGradient(listOf(Color(0xFF075C5E), Color(0xFF203866))),
     baslikUstu = Color.White,
     palet = AcikPalet,
 )
 
 private val KoyuOkul = OkulRenkleri(
-    baslik = Brush.linearGradient(listOf(Color(0xFF14264A), Color(0xFF1F3A68))),
+    baslik = Brush.linearGradient(listOf(Color(0xFF06302F), Color(0xFF14284D))),
     baslikUstu = Color(0xFFE8EDFF),
     palet = KoyuPalet,
 )

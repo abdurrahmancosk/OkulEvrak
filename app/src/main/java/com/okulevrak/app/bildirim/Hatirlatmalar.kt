@@ -5,21 +5,11 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import com.okulevrak.app.MainActivity
 import com.okulevrak.app.OkulEvrakApp
 import com.okulevrak.app.data.Depo
 import com.okulevrak.app.data.model.Ayar
 import com.okulevrak.app.domain.GunProgrami
 import com.okulevrak.app.ui.Bicim
-import com.okulevrak.app.zil.ZilAyarlari
-import com.okulevrak.app.zil.ZilCalar
-import com.okulevrak.app.zil.ZilPlani
-import com.okulevrak.app.zil.ZilServisi
-import com.okulevrak.app.zil.ZilSesi
-import com.okulevrak.app.zil.ZilZamani
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -27,12 +17,10 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Günün hatırlatmalarını ve zillerini AlarmManager ile kurar. Hatırlatmalar birkaç dakikalık pencereli alarmlardır
- * (kesin alarm gerekmez); okul zili ise tam zamanında çalsın diye kesin alarm (alarm saati) kullanır.
- * Her gün gece yarısından sonra, açılışta ve ayar değişince yeniden planlanır.
+ * Günün hatırlatmalarını AlarmManager ile kurar. Hatırlatmalar birkaç dakikalık pencereli alarmlardır
+ * (kesin alarm izni gerekmez). Her gün gece yarısından sonra, açılışta ve ayar değişince yeniden planlanır.
  */
 class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo) {
 
@@ -68,7 +56,6 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
             }
         }
         if (ayar.pansiyon) pansiyonHatirlat(bugun, simdi, ayar)
-        zilleriKur(bugun, simdi, g, depo.gunProgrami(bugun.plusDays(1)).first())
         // Ertesi gün için yeniden planla
         kur(KOD_YENIDEN, bugun.plusDays(1).atTime(0, 10), TUR_YENIDEN, "", "", "")
     }
@@ -112,47 +99,8 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         }
     }
 
-    /**
-     * Bugünün ve yarının zilleri. Yarınınkiler de şimdiden kurulur: gece yeniden planlama telefonun uyku kipinde
-     * gecikse bile sabah zilleri kaçmasın.
-     */
-    private suspend fun zilleriKur(bugun: LocalDate, simdi: LocalDateTime, g: GunProgrami, yarin: GunProgrami) {
-        val zil = ZilAyarlari.getir(depo.db.ayarDao())
-        if (!zil.acik) return
-        val v = depo.yilVerisi.first() ?: return
-        fun derslerim(p: GunProgrami) =
-            if (p.durum == GunProgrami.Durum.NORMAL) p.dersler.filter { it.tatil == null }.map { it.saat.no }.toSet() else emptySet()
-        (ZilPlani.zamanlar(bugun, v.yil, v.saatler, v.tatiller, derslerim(g), zil) +
-            ZilPlani.zamanlar(bugun.plusDays(1), v.yil, v.saatler, v.tatiller, derslerim(yarin), zil))
-            .filter { it.an.isAfter(simdi) }
-            .take(ZIL_EN_FAZLA)
-            .forEachIndexed { i, z -> zilKur(KOD_ZIL + i, z, zil) }
-    }
-
-    private fun zilKur(kod: Int, z: ZilZamani, zil: ZilAyarlari) {
-        val niyet = Intent(context, HatirlatmaAlici::class.java)
-            .putExtra(EK_TUR, TUR_ZIL).putExtra(EK_KOD, kod)
-            .putExtra(ZilServisi.EK_BASLIK, z.aciklama)
-            .putExtra(ZilServisi.EK_SES, zil.ses.name)
-            .putExtra(ZilServisi.EK_SESSIZDE, zil.sessizde)
-            .putExtra(ZilServisi.EK_SEVIYE, zil.seviye)
-            .putExtra(ZilServisi.EK_DOSYA, zil.dosya)
-        val ms = z.an.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val bekleyen = bekleyen(kod, niyet)
-        if (kesinAlarmVar()) {
-            val goster = PendingIntent.getActivity(context, kod, Intent(context, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            alarm?.setAlarmClock(AlarmManager.AlarmClockInfo(ms, goster), bekleyen)
-        } else {
-            alarm?.setWindow(AlarmManager.RTC_WAKEUP, ms, 10_000L, bekleyen)
-        }
-    }
-
-    /** Zilin tam zamanında çalması için kesin alarm izni (Android 12 ve sonrasında). */
-    fun kesinAlarmVar(): Boolean = Build.VERSION.SDK_INT < 31 || alarm?.canScheduleExactAlarms() == true
-
     fun hepsiniIptal() {
-        (listOf(KOD_NOBET, KOD_ESKI_DEFTER, KOD_YENIDEN, KOD_PANSIYON) + (1..15).map { KOD_DERS + it } + (1..15).map { KOD_ODEV + it } + (0 until ZIL_EN_FAZLA).map { KOD_ZIL + it })
+        (listOf(KOD_NOBET, KOD_ESKI_DEFTER, KOD_ESKI_ZIL, KOD_YENIDEN, KOD_PANSIYON) + (1..15).map { KOD_DERS + it } + (1..15).map { KOD_ODEV + it } + (0 until ESKI_ZIL_SAYISI).map { KOD_ESKI_ZIL + it })
             .forEach { kod -> alarm?.cancel(bekleyen(kod, Intent(context, HatirlatmaAlici::class.java))) }
     }
 
@@ -161,9 +109,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
             .putExtra(EK_TUR, tur).putExtra(EK_KANAL, kanal).putExtra(EK_BASLIK, baslik).putExtra(EK_METIN, metin).putExtra(EK_KOD, kod)
         tarih?.let { niyet.putExtra(EK_TARIH, it.toString()) }
         val ms = zaman.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        // Kesin alarm izni varsa telefon uyku kipindeyken de zamanında gelir
-        if (kesinAlarmVar()) alarm?.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, bekleyen(kod, niyet))
-        else alarm?.setWindow(AlarmManager.RTC_WAKEUP, ms, PENCERE_MS, bekleyen(kod, niyet))
+        alarm?.setWindow(AlarmManager.RTC_WAKEUP, ms, PENCERE_MS, bekleyen(kod, niyet))
     }
 
     private fun bekleyen(kod: Int, niyet: Intent): PendingIntent =
@@ -179,7 +125,6 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         const val TUR_DERS = "ders"
         const val TUR_NOBET = "nobet"
         const val TUR_PANSIYON = "pansiyon"
-        const val TUR_ZIL = "zil"
         const val TUR_YENIDEN = "yeniden"
         const val TUR_ODEV = "odev"
         const val KOD_DERS = 1000
@@ -188,9 +133,10 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
         private const val KOD_ESKI_DEFTER = 3000
         const val KOD_YENIDEN = 4000
         const val KOD_PANSIYON = 5000
-        const val KOD_ZIL = 6000
+        /** Eski sürümlerdeki okul zili alarmları; kurulu kalmışsa iptal edilir. */
+        private const val KOD_ESKI_ZIL = 6000
+        private const val ESKI_ZIL_SAYISI = 40
         const val KOD_ODEV = 7000
-        private const val ZIL_EN_FAZLA = 40
         private const val PENCERE_MS = 60_000L
         /** Son pansiyon hatırlatmasının yapıldığı nöbet tarihi (aynı nöbet için iki kez hatırlatılmasın). */
         const val PANSIYON_BILDIRILDI = "pansiyon.bildirildi"
@@ -209,7 +155,7 @@ class HatirlatmaPlanlayici(private val context: Context, private val depo: Depo)
     }
 }
 
-/** Alarm geldiğinde bildirimi gösterir, zili çalar ya da ertesi günün hatırlatmalarını kurar. */
+/** Alarm geldiğinde bildirimi gösterir ya da ertesi günün hatırlatmalarını kurar. */
 class HatirlatmaAlici : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val tur = intent.getStringExtra(HatirlatmaPlanlayici.EK_TUR)
@@ -233,29 +179,11 @@ class HatirlatmaAlici : BroadcastReceiver() {
                     }
                 }
             }
-            HatirlatmaPlanlayici.TUR_ZIL -> zilCal(context, intent)
             HatirlatmaPlanlayici.TUR_YENIDEN -> {
                 val sonuc = goAsync()
                 HatirlatmaPlanlayici.arkaPlandaPlanla(context) { sonuc.finish() }
             }
         }
-    }
-
-    /** Zili ön plan hizmetiyle çalar; Android hizmete izin vermezse alıcının içinde kısa süre çalar. */
-    private fun zilCal(context: Context, intent: Intent) {
-        if (ZilServisi.baslat(context, intent)) return
-        val sonuc = goAsync()
-        val bitti = AtomicBoolean(false)
-        val bitir = { if (bitti.compareAndSet(false, true)) sonuc.finish() }
-        val ses = ZilSesi.entries.firstOrNull { it.name == intent.getStringExtra(ZilServisi.EK_SES) } ?: ZilSesi.KLASIK
-        val calar = ZilCalar(context.applicationContext)
-        val sessizde = intent.getBooleanExtra(ZilServisi.EK_SESSIZDE, true)
-        val seviye = intent.getIntExtra(ZilServisi.EK_SEVIYE, 80)
-        if (!calar.cal(ses, sessizde, seviye, intent.getStringExtra(ZilServisi.EK_DOSYA).orEmpty()) { bitir() }) {
-            bitir()
-            return
-        }
-        Handler(Looper.getMainLooper()).postDelayed({ calar.durdur(); bitir() }, 9_000L)
     }
 }
 

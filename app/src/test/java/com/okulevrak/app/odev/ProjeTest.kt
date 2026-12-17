@@ -41,10 +41,10 @@ class ProjeTest {
     fun kapat() = db.close()
 
     @Test
-    fun olcekYirmiOlcutBesDuzey() {
+    fun olcekYirmiOlcutAltiDuzey() {
         assertEquals(20, ProjeOlcegi.OLCUTLER.size)
         assertEquals(100, ProjeOlcegi.TOPLAM)
-        assertEquals(listOf("Zayıf", "Kabul edilebilir", "Orta", "İyi", "Çok iyi"), ProjeOlcegi.DUZEY_ADLARI)
+        assertEquals(listOf("Hiç", "Zayıf", "Kabul edilebilir", "Orta", "İyi", "Çok iyi"), ProjeOlcegi.DUZEY_ADLARI)
     }
 
     @Test
@@ -128,6 +128,6 @@ class ProjeTest {
         // Sütunlar: ölçüt, 5, 4, 3, 2, 1, düzey. Düzey 4 işaretlenir.
         assertEquals("", tablo.satirlar[0][1])
         assertEquals("X", tablo.satirlar[0][2])
-        assertEquals("4", tablo.satirlar[0][6])
+        assertEquals("4", tablo.satirlar[0][7])
     }
 }

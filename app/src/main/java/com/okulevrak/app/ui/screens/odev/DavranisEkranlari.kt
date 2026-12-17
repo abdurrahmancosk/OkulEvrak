@@ -1,6 +1,9 @@
 package com.okulevrak.app.ui.screens.odev
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -238,31 +241,38 @@ fun DavranisSekmesi(sinifId: Long, onAc: (LocalDate, Int?, DavranisTuru) -> Unit
     }
 }
 
-/** Ders ayrıntısında liste düğmeleri: olumsuz kayıtlar (akışı bozan, geç gelen, uyuyan, saygısızlık) ve olumlu kayıtlar (söz aldı, özgün soru). */
+/**
+ * Ders ayrıntısında "Ders içi kayıtlar": olumsuz (akışı bozan, geç gelen, uyuyan, iki saygısızlık) ve olumlu (söz aldı,
+ * özgün soru) kayıtlar iki grupta, metni kesilmeyen çipler olarak; kayıt sayısı çipin yanında görünür.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DersDavranisDugmeleri(sinifId: Long, tarih: LocalDate, dersNo: Int, onAc: (DavranisTuru) -> Unit) {
     val dao = LocalDepo.current.db.odevDao()
     val kayitlar by remember(sinifId, tarih, dersNo) { dao.dersinDavranislari(sinifId, tarih, dersNo) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
-    val olumsuz = listOf(DavranisTuru.AKISI_BOZDU, DavranisTuru.GEC_GELDI, DavranisTuru.UYUDU)
-    val saygi = listOf(DavranisTuru.OGRETMENE_SAYGISIZ, DavranisTuru.ARKADASA_SAYGISIZ)
+    val cs = MaterialTheme.colorScheme
+    val olumsuz = listOf(DavranisTuru.AKISI_BOZDU, DavranisTuru.GEC_GELDI, DavranisTuru.UYUDU, DavranisTuru.OGRETMENE_SAYGISIZ, DavranisTuru.ARKADASA_SAYGISIZ)
     val olumlu = listOf(DavranisTuru.SOZ_ALDI, DavranisTuru.OZGUN_SORU_SORDU)
     @Composable
-    fun Sira(turler: List<DavranisTuru>) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    fun Grup(ad: String, turler: List<DavranisTuru>, zemin: androidx.compose.ui.graphics.Color, yazi: androidx.compose.ui.graphics.Color) {
+        Text(ad, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             turler.forEach { t ->
                 val n = kayitlar.count { it.tur == t }
-                OutlinedButton(onClick = { onAc(t) }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                    colors = if (n > 0) ButtonDefaults.outlinedButtonColors(containerColor = renk(t).zemin, contentColor = renk(t).zeminUstu)
-                    else ButtonDefaults.outlinedButtonColors()) {
-                    Text(t.kisaAd + if (n > 0) " ($n)" else "", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                val sekil = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                Text(
+                    t.kisaAd + if (n > 0) " ($n)" else "",
+                    Modifier.clip(sekil).background(zemin).let { if (n > 0) it.border(1.5.dp, yazi, sekil) else it }
+                        .clickable { onAc(t) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelLarge, color = yazi, fontWeight = if (n > 0) FontWeight.Bold else FontWeight.Normal,
+                )
             }
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Sira(olumsuz)
-        Sira(saygi)
-        Sira(olumlu)
+        Grup("Olumsuz", olumsuz, cs.errorContainer, cs.onErrorContainer)
+        Spacer(Modifier.height(2.dp))
+        Grup("Olumlu", olumlu, cs.tertiaryContainer, cs.onTertiaryContainer)
     }
 }

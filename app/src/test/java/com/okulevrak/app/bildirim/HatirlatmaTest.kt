@@ -24,12 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowAlarmManager
 import com.okulevrak.app.data.model.PansiyonNobeti
-import com.okulevrak.app.zil.ZilAyarlari
-import com.okulevrak.app.zil.ZilKapsami
-import com.okulevrak.app.zil.ZilServisi
-import com.okulevrak.app.zil.ZilSesi
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -99,50 +94,6 @@ class HatirlatmaTest {
         assertEquals("Yarın pansiyon nöbetiniz var", shadowOf(bildirimler.first()).contentTitle)
         val metin = shadowOf(bildirimler.first()).contentText.toString()
         assertTrue(metin, metin.endsWith("Belletmen (Erkek) · Ali VELİ ile"))
-    }
-
-    @Test
-    fun zilAcikkenDersSaatlerineKesinAlarmKurulur() = runBlocking {
-        ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true, kapsam = ZilKapsami.TUM_DERSLER))
-        planlayici.planla(LocalDateTime.of(2026, 12, 2, 8, 0))
-        val gece = ms(LocalDateTime.of(2026, 12, 3, 0, 0))
-        // Yarının (Perşembe) zilleri de şimdiden kurulur
-        assertEquals(32, alarm.scheduledAlarms.count { it.alarmClockInfo != null })
-        val ziller = alarm.scheduledAlarms.filter { it.alarmClockInfo != null && it.triggerAtTime < gece }
-        assertEquals(16, ziller.size)
-        assertEquals(ms(LocalDateTime.of(2026, 12, 2, 8, 20)), ziller.minOf { it.triggerAtTime })
-        assertEquals(ms(LocalDateTime.of(2026, 12, 2, 15, 30)), ziller.maxOf { it.triggerAtTime })
-        // Yalnızca derslerim: Çarşamba 2-8. dersler
-        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true, kapsam = ZilKapsami.DERSLERIM))
-        planlayici.planla(LocalDateTime.of(2026, 12, 2, 8, 0))
-        assertEquals(14, alarm.scheduledAlarms.count { it.alarmClockInfo != null && it.triggerAtTime < gece })
-        // Kapatınca hepsi kaldırılır
-        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = false))
-        planlayici.planla(LocalDateTime.of(2026, 12, 2, 8, 0))
-        assertEquals(0, alarm.scheduledAlarms.count { it.alarmClockInfo != null })
-    }
-
-    @Test
-    fun cumaPlanlanincaHaftaSonuZiliKurulmaz() = runBlocking {
-        ShadowAlarmManager.setCanScheduleExactAlarms(true)
-        ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true, kapsam = ZilKapsami.TUM_DERSLER))
-        planlayici.planla(LocalDateTime.of(2026, 12, 4, 15, 0)) // Cuma 15:00: yalnızca 8. dersin bitişi
-        assertEquals(listOf(ms(LocalDateTime.of(2026, 12, 4, 15, 30))),
-            alarm.scheduledAlarms.filter { it.alarmClockInfo != null }.map { it.triggerAtTime })
-    }
-
-    @Test
-    fun zilAlarmiGelinceZilHizmetiBaslar() {
-        val niyet = Intent(baglam, HatirlatmaAlici::class.java)
-            .putExtra(HatirlatmaPlanlayici.EK_TUR, HatirlatmaPlanlayici.TUR_ZIL)
-            .putExtra(ZilServisi.EK_BASLIK, "3. ders başlıyor")
-            .putExtra(ZilServisi.EK_SES, ZilSesi.MELODI.name)
-        HatirlatmaAlici().onReceive(baglam, niyet)
-        val hizmet = shadowOf(baglam as Application).nextStartedService
-        assertEquals(ZilServisi::class.java.name, hizmet.component?.className)
-        assertEquals("3. ders başlıyor", hizmet.getStringExtra(ZilServisi.EK_BASLIK))
-        assertEquals(ZilSesi.MELODI.name, hizmet.getStringExtra(ZilServisi.EK_SES))
     }
 
     @Test

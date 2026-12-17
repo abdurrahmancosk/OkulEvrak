@@ -6,20 +6,21 @@ import com.okulevrak.app.data.model.OdevDurumu
 /**
  * Zümrenin 20 ölçütlü ölçeği (Proje ve Performans notları için aynı yapı).
  *
- * Her ölçüt 1–5 düzeyindedir (1 Zayıf · 2 Kabul edilebilir · 3 Orta · 4 İyi · 5 Çok iyi).
- * Puan = 20 ölçütün toplamı; en az 20, en çok 100.
+ * Her ölçüt 0–5 düzeyindedir (0 Hiç · 1 Zayıf · 2 Kabul edilebilir · 3 Orta · 4 İyi · 5 Çok iyi).
+ * Puan = 20 ölçütün toplamı; en az 0, en çok 100.
  *
  * Kaynak: sınıf değerlendirme dosyasındaki "Ölçüt1" (proje) ve "Ölçüt2" (performans) sayfaları.
  * Ölçüt sayısı ve adları dosyayla birebir aynıdır.
  */
 object OnBesOlcek {
     const val OLCUT_SAYISI = 20
-    const val EN_AZ_DUZEY = 1
+    const val EN_AZ_DUZEY = 0
     const val EN_COK_DUZEY = 5
     const val EN_AZ_PUAN = OLCUT_SAYISI * EN_AZ_DUZEY
     const val EN_COK_PUAN = OLCUT_SAYISI * EN_COK_DUZEY
 
-    val DUZEY_ADLARI = listOf("Zayıf", "Kabul edilebilir", "Orta", "İyi", "Çok iyi")
+    /** Düzey adları; dizin = düzey (0 Hiç … 5 Çok iyi). */
+    val DUZEY_ADLARI = listOf("Hiç", "Zayıf", "Kabul edilebilir", "Orta", "İyi", "Çok iyi")
 
     /** Ölçütler: ad, grup adı. Sıra dosyadaki sırayla aynıdır. */
     class Olcut(val ad: String, val grup: String)
@@ -162,6 +163,7 @@ object OnBesOlcek {
 
     /** Kontrol listesindeki oranı düzeye çevirir (oran 0..1). */
     fun oranDuzeyi(oran: Double): Int = when {
+        oran <= 0.0 -> 0
         oran >= 0.95 -> 5
         oran >= 0.80 -> 4
         oran >= 0.60 -> 3

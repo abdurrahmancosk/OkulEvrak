@@ -21,6 +21,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
@@ -74,6 +75,7 @@ import com.okulevrak.app.gunlukplan.HazirPlan
 import com.okulevrak.app.gunlukplan.HazirPlanSirasi
 import androidx.compose.material3.FilledTonalButton
 import com.okulevrak.app.gunlukplan.CalismaKagitlari
+import com.okulevrak.app.gunlukplan.HazirlikKagitSirasi
 import com.okulevrak.app.gunlukplan.PlanDurumu
 import com.okulevrak.app.ui.BilgiKarti
 import com.okulevrak.app.ui.BosDurum
@@ -98,7 +100,10 @@ const val GUNLUK_PLAN_BIRLESIK = "gunlukplan.birlesik"
  * paylaşılır. Önizleme indirilen PDF ile aynı çizimdir.
  */
 @Composable
-fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit = { _, _ -> }) {
+fun GunlukPlanEkrani(
+    tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit = { _, _ -> },
+    onHazirlikKagidi: (String) -> Unit = {}, onBosSayfa: () -> Unit = {}, onKitap: (String) -> Unit = {},
+) {
     val depo = LocalDepo.current
     val kapsam = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -124,6 +129,7 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit:
         geri = { if (duzenle) duzenle = false else onGeri() },
         snackbar = snackbar,
         eylemler = {
+            if (!duzenle) IconButton(onClick = onBosSayfa) { Icon(Icons.Outlined.NoteAdd, contentDescription = "Boş not sayfası") }
             if (!duzenle && h != null) {
                 IconButton(onClick = { duzenle = true }) { Icon(Icons.Outlined.Edit, contentDescription = "Düzenle") }
                 BelgeEylemleri(yakin, { yakin = it }) { word -> islemler.paylas(GunlukPlanBelgesi.belge(h.icerik), dosyaAdi(h), word) }
@@ -168,7 +174,8 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit:
                                 surum++
                             }
                         },
-                        onKagit = onKagit,
+                        onKagit = onKagit, onKitap = onKitap,
+                        onHazirlikKagidi = onHazirlikKagidi,
                     )
                     val belge = remember(d.plan.icerik) { GunlukPlanBelgesi.belge(d.plan.icerik) }
                     BelgeOnizleme(belge, yakin, Modifier.weight(1f))
@@ -182,7 +189,7 @@ fun GunlukPlanEkrani(tarih: LocalDate, dersNo: Int, onGeri: () -> Unit, onKagit:
 @Composable
 private fun UstBilgi(
     hz: HazirPlan, birlesik: Boolean, onBirlesik: (Boolean) -> Unit, onTaslagaDon: () -> Unit, onKayma: (Int) -> Unit,
-    onKagit: (String, CalismaKagitlari.Tur) -> Unit,
+    onKagit: (String, CalismaKagitlari.Tur) -> Unit, onHazirlikKagidi: (String) -> Unit, onKitap: (String) -> Unit,
 ) {
     val i = hz.icerik
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -199,7 +206,7 @@ private fun UstBilgi(
                 TextButton(onClick = onTaslagaDon) { Text("Taslağa dön") }
             }
         }
-        if (hz.hazirPlanUygun) HazirPlanBilgisi(hz, onKayma, onKagit)
+        KagitKarti(hz, onKayma, onKagit, onHazirlikKagidi, onKitap)
         if (hz.blok.ilk.planSatiri == null) {
             BilgiKarti(renk = MaterialTheme.colorScheme.tertiaryContainer) {
                 Text("Yıllık planda bu ders için kayıt yok. Kalem simgesiyle boş alanları doldurabilirsiniz.",
@@ -208,65 +215,6 @@ private fun UstBilgi(
         }
     }
     HorizontalDivider()
-}
-
-/**
- * Hazır ders planı bilgisi: hangi hazır dersin kullanıldığı ve sınıf takvimin önünde/gerisindeyse bir ders ileri
- * ya da geri kaydırma. Kayma bu sınıfın sonraki bütün derslerine uygulanır.
- */
-@Composable
-private fun HazirPlanBilgisi(hz: HazirPlan, onKayma: (Int) -> Unit, onKagit: (String, CalismaKagitlari.Tur) -> Unit) {
-    val baglam = LocalContext.current
-    BilgiKarti(renk = MaterialTheme.colorScheme.secondaryContainer) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            val dersler = hz.hazirDersler
-            if (dersler.isNotEmpty()) {
-                val metin = dersler.joinToString(" + ") { "Tema ${it.temaNo} · ${it.sira}. ders" }
-                Text("Hazır ders planı: $metin", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                Text(dersler.joinToString(" / ") { it.baslik }, style = MaterialTheme.typography.bodySmall)
-                // Çalışma kâğıtları: her ders için öğrenci kâğıdı ve cevap anahtarı (dosyası olanlar)
-                dersler.forEach { d ->
-                    val turler = CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, d.id, it) }
-                    if (turler.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (dersler.size > 1) Text("${d.sira}. ders:", style = MaterialTheme.typography.bodySmall)
-                            turler.forEach { t ->
-                                FilledTonalButton(onClick = { onKagit(d.id, t) }) { Text(t.ad) }
-                            }
-                        }
-                    }
-                    // Ek kâğıtlar (ek alıştırma, mini quiz, örnek yazılı sınav): her biri için öğrenci kâğıdı ve cevap anahtarı
-                    CalismaKagitlari.ekler(baglam, d.id).forEach { ek ->
-                        Text(
-                            (if (dersler.size > 1) "${d.sira}. ders · " else "") + ek.ad,
-                            style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            CalismaKagitlari.Tur.entries.filter { CalismaKagitlari.varMi(baglam, ek.id, it) }.forEach { t ->
-                                FilledTonalButton(onClick = { onKagit(ek.id, t) }) { Text(t.ad) }
-                            }
-                        }
-                    }
-                }
-            } else {
-                Text("Bu derse denk gelen hazır plan yok (Tema 1 ya da okul temelli planlama).", style = MaterialTheme.typography.bodyMedium)
-            }
-            Text(
-                if (hz.kayma == 0) "Sınıfınız başka bir derste ise ileri/geri alın; sonraki dersler de kayar."
-                else "Bu sınıf için kayma: ${if (hz.kayma > 0) "+" else ""}${hz.kayma} ders.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (hz.kayit != null) {
-                Text("Kaydedilmiş planınız gösteriliyor; hazır planı görmek için “Taslağa dön”.", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton(onClick = { onKayma(hz.kayma - 1) }) { Text("◀ Önceki ders") }
-                OutlinedButton(onClick = { onKayma(hz.kayma + 1) }) { Text("Sonraki ders ▶") }
-                if (hz.kayma != 0) TextButton(onClick = { onKayma(0) }) { Text("Sıfırla") }
-            }
-        }
-    }
 }
 
 @Composable

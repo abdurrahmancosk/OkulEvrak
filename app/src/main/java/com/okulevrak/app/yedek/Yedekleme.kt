@@ -41,11 +41,14 @@ object Yedekleme {
         val belgeler = Tutanaklar.klasor(context).listFiles().orEmpty().filter { it.isFile }
         val tercihler = File(context.applicationInfo.dataDir, "shared_prefs/$TERCIHLER")
         val logolar = BelgeLogolari.klasor(context).listFiles().orEmpty().filter { it.isFile }
+        val notKok = File(context.filesDir, com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR)
+        val notlar = notKok.walkTopDown().filter { it.isFile && it.extension == "json" }.associateBy { it.relativeTo(notKok).invariantSeparatorsPath }
         yaz(cikis, Bilgi(LocalDateTime.now().withNano(0).toString(), BuildConfig.VERSION_NAME, db.openHelper.readableDatabase.version,
-            belgeler.size), vt, belgeler, tercihler.takeIf { it.exists() }, logolar)
+            belgeler.size), vt, belgeler, tercihler.takeIf { it.exists() }, logolar, notlar)
     }
 
-    internal fun yaz(cikis: OutputStream, bilgi: Bilgi, vt: File, belgeler: List<File>, tercihler: File?, logolar: List<File> = emptyList()) {
+    internal fun yaz(cikis: OutputStream, bilgi: Bilgi, vt: File, belgeler: List<File>, tercihler: File?, logolar: List<File> = emptyList(),
+                      notlar: Map<String, File> = emptyMap()) {
         ZipOutputStream(cikis).use { z ->
             fun ekle(ad: String, f: File) {
                 z.putNextEntry(ZipEntry(ad)); f.inputStream().use { it.copyTo(z) }; z.closeEntry()
@@ -57,6 +60,7 @@ object Yedekleme {
             ekle(VT_ADI, vt)
             belgeler.forEach { ekle("${Tutanaklar.KLASOR}/${it.name}", it) }
             logolar.forEach { ekle("${BelgeLogolari.KLASOR}/${it.name}", it) }
+            notlar.forEach { (yol, f) -> ekle("${com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR}/$yol", f) }
             tercihler?.let { ekle(TERCIHLER, it) }
         }
     }
@@ -104,6 +108,9 @@ object Yedekleme {
         val logolar = BelgeLogolari.klasor(context)
         logolar.deleteRecursively()
         File(gecici, BelgeLogolari.KLASOR).listFiles()?.let { l -> logolar.mkdirs(); l.forEach { it.copyTo(File(logolar, it.name), overwrite = true) } }
+        val notKok = File(context.filesDir, com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR)
+        notKok.deleteRecursively()
+        File(gecici, com.okulevrak.app.kagitnotu.KagitNotlari.KLASOR).takeIf { it.isDirectory }?.copyRecursively(notKok, overwrite = true)
         File(gecici, TERCIHLER).takeIf { it.exists() }?.copyTo(File(context.applicationInfo.dataDir, "shared_prefs/$TERCIHLER"), overwrite = true)
         gecici.deleteRecursively()
         // Uygulama kısa süre sonra yeniden açılır; süreç yeni verilerle baştan başlar

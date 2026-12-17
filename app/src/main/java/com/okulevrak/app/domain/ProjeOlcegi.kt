@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 /**
  * Proje değerlendirme ölçeği: zümrenin 20 ölçütlü ölçeği ([OnBesOlcek.PROJE]), her ölçüt 1–5 düzey.
- * Puan = ölçüt düzeylerinin toplamı (20–100). Derece: Ortaöğretim Kurumları Yönetmeliği md. 44.
+ * Puan = ölçüt düzeylerinin toplamı (0–100). Derece: Ortaöğretim Kurumları Yönetmeliği md. 44.
  */
 object ProjeOlcegi {
     /** Düzey adları, 1..5 (dizin = düzey - 1). */
@@ -17,7 +17,7 @@ object ProjeOlcegi {
 
     /** Dosyadaki düzeyler metni: 20 değer, virgülle. Eski 6 ölçütlü kayıtlar okunmaz (boş sayılır). */
     fun duzeyleriOku(metin: String): List<Int> {
-        val l = metin.split(',').map { it.trim().toIntOrNull()?.coerceIn(1, 5) }
+        val l = metin.split(',').map { it.trim().toIntOrNull()?.coerceIn(OnBesOlcek.EN_AZ_DUZEY, OnBesOlcek.EN_COK_DUZEY) }
         if (l.size != OnBesOlcek.OLCUT_SAYISI || l.any { it == null }) return List(OnBesOlcek.OLCUT_SAYISI) { 1 }
         return l.map { it!! }
     }

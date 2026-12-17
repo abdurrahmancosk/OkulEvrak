@@ -36,7 +36,7 @@ data class KurulumPaketi(
     val yillikPlanlar: List<PlanBilgisi> = emptyList(),
     /** Okulun pansiyon (belletmen) listelerinden öğretmenin kendi nöbetleri. */
     val pansiyonListeleri: List<PansiyonListesi> = emptyList(),
-    /** Uygulama ayarları (yalnızca [AYAR_ONEKLERI] ile başlayan anahtarlar), ör. "zil.acik" = "true". */
+    /** Uygulama ayarları (yalnızca [AYAR_ONEKLERI] ile başlayan anahtarlar), ör. "bildirim.dersOncesi" = "true". */
     val ayarlar: Map<String, String> = emptyMap(),
     /** Sınıf listeleri (ödev, kitap ve ders içi listeler için); `sinif` alanına göre sınıflara dağıtılır. */
     val sinifOgrencileri: List<OgrenciBilgisi> = emptyList(),
@@ -105,7 +105,6 @@ data class KurulumPaketi(
                 "${l.ad.ifEmpty { "liste" }}: ${l.nobetler.size} gün (${l.baslangic.format(t)} – ${l.bitis.format(t)})"
             }
         }
-        if (ayarlar["zil.acik"] == "true") satirlar += "Okul zili" to "Açık"
         val planli = sinifDersleri.filter { it.plan != null }
         if (planli.isNotEmpty()) {
             satirlar += "Yıllık planlar" to planli.joinToString { sd ->
@@ -121,7 +120,7 @@ data class KurulumPaketi(
         const val TUR = "okulevrak-kurulum"
         const val SURUM = 1
         /** Paketle değiştirilebilecek ayar grupları. */
-        val AYAR_ONEKLERI = listOf("zil.", "bildirim.")
+        val AYAR_ONEKLERI = listOf("bildirim.")
 
         fun ayristir(metin: String): KurulumPaketi {
             val kok = try {

@@ -41,8 +41,6 @@ import com.okulevrak.app.ui.screens.diger.PansiyonOnizleme
 import com.okulevrak.app.data.model.PansiyonNobeti
 import com.okulevrak.app.data.pansiyon.BelletmenListesi
 import com.okulevrak.app.data.pansiyon.OkunanListe
-import com.okulevrak.app.zil.ZilAyarlari
-import org.robolectric.shadows.ShadowAlarmManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -236,6 +234,92 @@ class EkranGoruntuleriTest {
         kaydet("22-ders-ayrintisi-kazanim")
     }
 
+    private fun dersEkranlari(onek: String) {
+        baslat(LocalDateTime.of(2026, 12, 2, 14, 10))
+        bekle("HZ-B")
+        git("ders/2026-12-02/7", "Ders içi kayıtlar")
+        kaydet("$onek-ders-ayrintisi-ust")
+        compose.onNodeWithText("Plan ayrıntıları").performScrollTo()
+        kaydet("$onek-ders-ayrintisi-alt")
+        git("gunlukplan/2026-12-02/7", "Aynı konudaki ardışık")
+        kaydet("$onek-gunluk-plan")
+    }
+
+    @Test
+    fun dersAyrintisiYeniTasarim() = dersEkranlari("50")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "tr-w400dp-h860dp-night-xxhdpi")
+    fun dersAyrintisiYeniTasarimKoyu() = dersEkranlari("51-koyu")
+
+    private fun kagitBilesenleri(onek: String) {
+        val ana = com.okulevrak.app.gunlukplan.KagitListesi.Grup(
+            "Çalışma kâğıdı", true,
+            listOf(
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Öğrenci", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.OGRENCI, "MAT9-T2-D05"),
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Cevap", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.CEVAP, "MAT9-T2-D05"),
+            ), "MAT9-T2-D05", "s. 45–48",
+        )
+        fun ek(ad: String, kitap: String?) = com.okulevrak.app.gunlukplan.KagitListesi.Grup(
+            ad, false,
+            listOf(
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Öğrenci", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.OGRENCI, "x"),
+                com.okulevrak.app.gunlukplan.KagitListesi.Eylem("Cevap", com.okulevrak.app.gunlukplan.CalismaKagitlari.Tur.CEVAP, "x"),
+            ), kitap?.let { "x" }, kitap,
+        )
+        compose.setContent {
+            OkulEvrakTheme {
+                Surface {
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.padding(vertical = 16.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp),
+                    ) {
+                        com.okulevrak.app.ui.screens.KagitlarVeKitapIcerigi(listOf(ana, ek("Ek alıştırma 1", "s. 49"), ek("Mini quiz", null)), { _, _ -> }, {}, {})
+                        androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp)) {
+                            com.okulevrak.app.ui.screens.gunlukplan.KagitKartiGovdesi(
+                                "Hazır plan · Tema 2 · 5. ders", "Üçgenlerde eşlik: K.A.K., A.K.A.", null,
+                                listOf(ana, ek("Ek alıştırma 1", "s. 49"), ek("Mini quiz", null)), 1, false, {}, { _, _ -> }, {}, {},
+                            )
+                        }
+                        androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp)) {
+                            com.okulevrak.app.ui.screens.gunlukplan.KaymaKontrolu(0, {})
+                        }
+                    }
+                }
+            }
+        }
+        kaydet("$onek-kagit-bilesenleri")
+    }
+
+    @Test
+    fun kagitBilesenleriAcik() = kagitBilesenleri("52")
+
+    @Test
+    @Config(sdk = [34], qualifiers = "tr-w400dp-h860dp-night-xxhdpi")
+    fun kagitBilesenleriKoyu() = kagitBilesenleri("53-koyu")
+
+    @Test
+    fun hesapTablosu() {
+        val t = com.okulevrak.app.tablo.Tablo.dogrusalSablon("deneme", "y = 2x + 3 değer tablosu")
+        runBlocking { com.okulevrak.app.tablo.TabloDeposu(db.ayarDao()).kaydet(t, 1L) }
+        baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
+        bekle("HZ-B")
+        git("diger/hesaptablosu", "Hesap tabloları")
+        bekle("değer tablosu")
+        kaydet("40-hesap-tablolari")
+        git("diger/hesaptablosu/deneme", "Aşağı doldur")
+        kaydet("41-hesap-tablosu")
+        compose.onNodeWithContentDescription("Grafik").performClick()
+        bekle("En uygun doğru")
+        kaydet("42-hesap-grafik-nokta")
+        compose.onNodeWithText("Sütun").performClick()
+        compose.waitForIdle()
+        kaydet("43-hesap-grafik-sutun")
+        compose.onNodeWithText("Daire").performClick()
+        compose.waitForIdle()
+        kaydet("44-hesap-grafik-daire")
+    }
+
     @Test
     fun nobetEkrani() {
         baslat(LocalDateTime.of(2026, 12, 2, 16, 0))
@@ -245,23 +329,19 @@ class EkranGoruntuleriTest {
     }
 
     @Test
-    fun pansiyonVeZil() {
+    fun pansiyonVeBildirimler() {
         val kaynak = "2026 Aralık Ayı Belletmen Öğretmen Listesi"
         runBlocking {
             val dao = db.nobetDao()
             dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 3), "Belletmen (Erkek)", "Kemal AKSU", kaynak))
             dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 5), "Belletmen (Erkek)", "Mehmet KARA", kaynak))
             dao.pansiyonKaydet(PansiyonNobeti(LocalDate.of(2026, 12, 16), "Belletmen (Erkek)", "Abdulkadir KOÇAK", kaynak))
-            ZilAyarlari.kaydet(db.ayarDao(), ZilAyarlari(acik = true))
         }
-        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
         bekle("Yarın pansiyon")
         kaydet("26-bugun-pansiyon-yarin")
         git("diger/nobet", "Liste yükle")
         kaydet("27-nobet-pansiyon")
-        git("diger/zil", "Bugünkü ziller")
-        kaydet("28-zil")
         git("diger/bildirim", "Pansiyon nöbeti")
         kaydet("24-bildirimler")
     }
@@ -300,7 +380,7 @@ class EkranGoruntuleriTest {
     fun gunlukPlan() {
         baslat(LocalDateTime.of(2026, 12, 2, 13, 20))
         bekle("HZ-B")
-        git("ders/2026-12-02/6", "Günlük planı görüntüle")
+        git("ders/2026-12-02/6", "Ders içi kayıtlar")
         kaydet("32-ders-ayrintisi-gunluk-plan")
         git("gunlukplan/2026-12-02/6", "PDF indir")
         compose.waitUntil(30_000) {
@@ -487,8 +567,8 @@ class EkranGoruntuleriTest {
         baslat(LocalDateTime.of(2026, 12, 2, 8, 30))
         bekle("Ödev kontrolü")
         kaydet("60-bugun-odev-uyarisi")
-        git("ders/2026-12-02/$dersNo", "Günlük planı görüntüle")
-        compose.onNodeWithText("kontrol listeleri", substring = true).performScrollTo()
+        git("ders/2026-12-02/$dersNo", "Ders içi kayıtlar")
+        compose.onNodeWithText("Sınıf listeleri", substring = true).performScrollTo()
         compose.waitForIdle()
         kaydet("61-ders-odev-bolumu")
         compose.onNodeWithText("Tahtaya kalkacak", substring = true).performScrollTo()
@@ -529,6 +609,12 @@ class EkranGoruntuleriTest {
         kaydet("71-sinif-ders-ici")
         git("odev/sinif/$sinifId?sekme=5", "e-Okul metnini kopyala")
         kaydet("81-donem-notlari")
+        compose.onNodeWithText("Yazılı notu gir").performScrollTo().performClick()
+        compose.waitForIdle()
+        kaydir("Yazılı sınav notları")
+        kaydet("81c-donem-yazili")
+        kaydir("Ders içi davranış")
+        kaydet("81b-donem-ogrenci-ayrinti")
         git("odev/ver/$sinifId?tarih=2026-12-02&ders=$dersNo", "Kontrol (teslim) günü")
         bekle("ders")
         kaydet("69-odev-ver")
