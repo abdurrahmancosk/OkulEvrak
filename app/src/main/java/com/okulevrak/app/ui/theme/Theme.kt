@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -167,7 +168,37 @@ object OkulTema {
 @Composable
 fun OkulEvrakTheme(content: @Composable () -> Unit) {
     val koyu = isSystemInDarkTheme()
-    androidx.compose.runtime.CompositionLocalProvider(LocalOkulRenkleri provides if (koyu) KoyuOkul else AcikOkul) {
-        MaterialTheme(colorScheme = if (koyu) Koyu else Acik, shapes = Sekiller, content = content)
+    // Kullanıcının seçtiği renk ve biçim; seçim yoksa (ilk açılış) lacivert temel görünüm kullanılır
+    val renk = GorunumTercihi.renk()
+    val bicim = GorunumTercihi.bicim()
+    val okul = when {
+        renk == null -> if (koyu) KoyuOkul else AcikOkul
+        else -> OkulRenkleri(
+            baslik = Brush.linearGradient(listOf(GorunumUretici.koyuRenk(renk.ana, 0.35f), renk.ana)),
+            baslikUstu = if (koyu) Color(0xFFE8EDFF) else Color.White,
+            palet = if (koyu) KoyuPalet else AcikPalet,
+        )
+    }
+    val sema = when {
+        renk == null -> if (koyu) Koyu else Acik
+        koyu -> GorunumUretici.koyuSema(renk)
+        else -> GorunumUretici.acikSema(renk)
+    }
+    val sekiller = bicim?.let { GorunumUretici.sekiller(it) } ?: Sekiller
+    val tipografi = bicim?.let { Typography().yaziAilesi(it.yazi) } ?: Typography()
+    androidx.compose.runtime.CompositionLocalProvider(LocalOkulRenkleri provides okul) {
+        MaterialTheme(colorScheme = sema, shapes = sekiller, typography = tipografi, content = content)
     }
 }
+
+/** Tüm yazı stillerinin yazı ailesini değiştirir (biçim seçimi). */
+private fun Typography.yaziAilesi(f: androidx.compose.ui.text.font.FontFamily) = Typography(
+    displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f),
+    displaySmall = displaySmall.copy(fontFamily = f), headlineLarge = headlineLarge.copy(fontFamily = f),
+    headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
+    titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f),
+    titleSmall = titleSmall.copy(fontFamily = f), bodyLarge = bodyLarge.copy(fontFamily = f),
+    bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
+    labelLarge = labelLarge.copy(fontFamily = f), labelMedium = labelMedium.copy(fontFamily = f),
+    labelSmall = labelSmall.copy(fontFamily = f),
+)

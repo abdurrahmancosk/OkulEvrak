@@ -7,6 +7,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import com.okulevrak.app.bildirim.HatirlatmaPlanlayici
 import com.okulevrak.app.ui.OkulEvrakUygulamasi
+import com.okulevrak.app.ui.screens.diger.GorunumSecimEkrani
+import com.okulevrak.app.ui.theme.GorunumTercihi
 import com.okulevrak.app.ui.theme.OkulEvrakTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,9 +22,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)) // üst çubuk her temada koyu
         val app = application as OkulEvrakApp
+        GorunumTercihi.yukle(this)
         setContent {
             OkulEvrakTheme {
-                OkulEvrakUygulamasi(app.depo)
+                // Renk ve biçim seçilmeden uygulamaya girilmez (varsayılan seçili değildir)
+                if (GorunumTercihi.secildi) {
+                    OkulEvrakUygulamasi(app.depo)
+                } else {
+                    GorunumSecimEkrani(onBitti = {})
+                }
             }
         }
     }
